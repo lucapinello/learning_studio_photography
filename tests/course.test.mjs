@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { lessons, presets } from '../dist/course.js';
+import { equipment } from '../dist/equipment.js';
+
+const knownUnits = new Set(equipment.map(unit => unit.id));
+const presetById = new Map(presets.map(preset => [preset.id, preset]));
+const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
+
+test('every lesson opens an existing study with a valid quiz', () => {
+  assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length, 'Lesson IDs must be unique');
+  for (const lesson of lessons) {
+    assert.ok(presetById.has(lesson.presetId), `${lesson.id}: missing lab study`);
+    assert.ok(lesson.sections?.length && lesson.exercise?.steps?.length, `${lesson.id}: incomplete lesson`);
+    assert.ok(Number.isInteger(lesson.quiz.answer), `${lesson.id}: answer must be an index`);
+    assert.ok(lesson.quiz.answer >= 0 && lesson.quiz.answer < lesson.quiz.options.length, `${lesson.id}: answer outside options`);
+    assert.equal(new Set(lesson.quiz.options).size, lesson.quiz.options.length, `${lesson.id}: duplicate answer options`);
+    assert.ok(lesson.quiz.explanation, `${lesson.id}: missing answer explanation`);
+  }
+});
+
+test('lesson light counts agree with their opening configurations', () => {
+  for (const lesson of lessons) {
+    const active = presetById.get(lesson.presetId).lights.filter(light => light.on).length;
+    assert.equal(lesson.lightCount, active, `${lesson.id}: light-count label disagrees with initial lab state`);
+  }
+});
+
+test('presets use four distinct known flashes and finite geometry', () => {
+  assert.equal(presetById.size, presets.length, 'Preset IDs must be unique');
+  for (const preset of presets) {
+    assert.equal(preset.lights.length, 4, `${preset.id}: four selectable sources are required`);
+    assert.equal(new Set(preset.lights.map(light => light.id)).size, 4, `${preset.id}: duplicate source label`);
+    assert.equal(new Set(preset.lights.map(light => light.unit)).size, 4, `${preset.id}: one physical flash used twice`);
+    for (const light of preset.lights) {
+      assert.ok(knownUnits.has(light.unit), `${preset.id}: unknown unit ${light.unit}`);
+      assert.ok([light.x, light.y, light.z, light.ev, light.beam, light.size, ...light.target].every(Number.isFinite), `${preset.id}/${light.id}: non-finite geometry`);
+      assert.equal(light.target.length, 3, `${preset.id}/${light.id}: invalid target`);
+      assert.ok(light.z > 0 && light.size > 0 && light.beam > 0 && light.beam <= 180, `${preset.id}/${light.id}: invalid dimensions`);
+      assert.ok(Math.hypot(light.target[0] - light.x, light.target[1] - light.y, light.target[2] - light.z) > 0.05, `${preset.id}/${light.id}: light coincides with its target`);
+      assert.match(light.gel, /^#[0-9a-f]{6}$/i, `${preset.id}/${light.id}: invalid color`);
+    }
+    assert.equal(preset.lightCount, preset.lights.filter(light => light.on).length, `${preset.id}: stale active count`);
+  }
+});
+
+test('starting recipes fit the two softboxes, one SR adapter and one AK-R1 kit', () => {
+  for (const preset of presets) {
+    const active = preset.lights.filter(light => light.on);
+    const boxes = active.filter(light => light.modifier === 'softbox');
+    assert.ok(boxes.length <= 2, `${preset.id}: more than two softboxes`);
+    assert.equal(new Set(boxes.map(light => light.size)).size, boxes.length, `${preset.id}: repeats a physical softbox`);
+    for (const box of boxes) assert.ok([0.65, 0.8].includes(box.size), `${preset.id}: unavailable softbox size`);
+
+    // Fabric grids stay with their softbox and do not consume the small AK-R1 grid.
+    const adapted = active.filter(light => ['nikon', 'sigma'].includes(light.unit)
+      && (['snoot', 'grid'].includes(light.modifier) || isColored(light)));
+    assert.ok(adapted.length <= 1, `${preset.id}: requires a second SR adapter`);
+    assert.ok(active.filter(light => light.modifier === 'snoot').length <= 1, `${preset.id}: requires a second snoot`);
+    assert.ok(active.filter(light => light.modifier === 'grid').length <= 1, `${preset.id}: requires a second AK-R1 grid`);
+    assert.ok(active.filter(isColored).length <= 1, `${preset.id}: requires another gel holder`);
+  }
+});
+
+test('all preset exposures stay within the lab normal-sync model', () => {
+  for (const preset of presets) {
+    assert.ok(preset.camera.shutter > 0 && preset.camera.shutter <= 200, `${preset.id}: HSS is outside this model`);
+    assert.ok(preset.camera.iso > 0 && preset.camera.aperture > 0, `${preset.id}: invalid camera exposure`);
+    assert.ok(preset.ambient >= 0 && preset.background >= 0 && preset.background <= 1, `${preset.id}: invalid scene illumination`);
+  }
+});

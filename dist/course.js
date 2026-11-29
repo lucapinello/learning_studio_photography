@@ -1,0 +1,395 @@
+// Original course content. Simulator EV values are illustrative relative output,
+// not flash exposure compensation or a conversion of manufacturer power ratings.
+
+const face = [0, 0, 1.25];
+const backgroundTarget = [0, 1.8, 1.25];
+const hair = [0, 0.04, 1.4];
+const baseLights = () => [
+  { id: 'A', unit: 'ad300', name: 'AD300Pro II', role: 'Key', on: true, x: -0.8, y: -0.8, z: 1.65, ev: 0, modifier: 'softbox', size: 0.65, gel: '#ffffff', target: [...face], beam: 100 },
+  { id: 'B', unit: 'v100', name: 'V100', role: 'Fill', on: false, x: 0.4, y: -1.2, z: 1.3, ev: -2, modifier: 'softbox', size: 0.8, gel: '#ffffff', target: [...face], beam: 100 },
+  { id: 'C', unit: 'nikon', name: 'SB-5000', role: 'Background', on: false, x: 0.6, y: 0.8, z: 1.05, ev: -1, modifier: 'bare', size: 0.07, gel: '#ffffff', target: [...backgroundTarget], beam: 70 },
+  { id: 'D', unit: 'sigma', name: 'Sigma EF-530', role: 'Hair accent', on: false, x: -0.8, y: 0.65, z: 1.65, ev: -1.5, modifier: 'snoot', size: 0.06, gel: '#ffffff', target: [...hair], beam: 20 }
+];
+function recipe(id, name, category, description, why, steps, changes) {
+  return {
+    id, name, category, description, why, steps,
+    lights: baseLights().map((light, index) => ({ grid: false, ...light, ...changes[index] })),
+    camera: { iso: 100, aperture: 5.6, shutter: 160 },
+    ambient: 0,
+    background: 0.18
+  };
+}
+
+export const presets = [
+  recipe('single-light', 'One light, clear shadows', 'Foundation',
+    'A single 65 cm softbox reveals what direction, distance, and source size each do.',
+    'The AD300 offers a modeling lamp and ample headroom for learning through diffusion. Start with one visible cause for every shadow.',
+    ['Use the S65T on the AD300 and switch the other three lights off.', 'Move the key around the subject while keeping its distance and height steady.', 'Then change only height; watch the nose shadow and eye sockets.'],
+    [{}, {}, {}, {}]),
+  recipe('soft-loop', 'Soft loop portrait', 'Classic',
+    'Keep the original 65 cm key and add a restrained 80 cm fill to make the shadows more readable.',
+    'The key is unchanged from the one-light baseline, so the new fill is the only added cause. The broad fill opens shadows while Nikon and Sigma remain off.',
+    ['Keep AD300 + S65T in the same position and at the same output as the one-light baseline.', 'Add V100 + Lapgood 80 cm close to the camera axis.', 'Set fill visibly weaker than key; preserve the short nose shadow.'],
+    [{}, { on: true }, {}, {}]),
+  recipe('rembrandt', 'Rembrandt with a narrow rim', 'Classic',
+    'A gridded softbox shapes the face; an optional Nikon snoot separates the upper hair and shoulder.',
+    'This uses the Nikon on the adjustable accent rather than assigning it permanently to fill. The exact triangle depends on the subject’s facial structure and head angle.',
+    ['Use AD300 + S65T + fabric grid to the side and above the face.', 'Turn the face until the nose and cheek shadows almost join, leaving a small lit triangle.', 'Add SB-5000 + SR adapter + AK-R1 snoot only as strongly as needed.'],
+    [{ x: -1.0, y: -0.5, z: 1.7, grid: true, beam: 60 }, { on: false, ev: -3 }, { on: true, role: 'Hair / shoulder rim', x: 0.85, y: 0.65, z: 1.65, modifier: 'snoot', size: 0.06, target: [...hair], beam: 20, ev: -1.3 }, { modifier: 'bare', role: 'Optional background', target: [...backgroundTarget], x: -0.55, y: 0.8, z: 0.9, beam: 70 }]),
+  recipe('clamshell', 'Seated clamshell', 'Classic',
+    'Two softboxes above and below the camera axis make open, nearly symmetrical face lighting.',
+    'The 80 cm upper key does most of the work. The smaller lower fill lifts the chin and eye shadows without becoming the dominant upward light.',
+    ['Use AD300 + Lapgood 80 cm above the camera, angled down.', 'Use V100 + S65T 65 cm below the camera, angled up and substantially weaker.', 'Keep a clear gap for the lens and raise lower fill only until the shadows open.'],
+    [{ x: -0.22, y: -0.95, z: 1.8, size: 0.8 }, { on: true, x: 0.22, y: -0.75, z: 0.65, size: 0.65, ev: -2 }, {}, { modifier: 'bare', role: 'Optional rim', beam: 70 }]),
+  recipe('classic-four', 'Four-light studio portrait', 'Classic',
+    'Separate control of facial shape, shadow brightness, hair accent, and background tone.',
+    'AD300 and V100 handle diffusion. The Nikon lights a broader background area, while the Sigma uses the SR adapter and snoot for a small accent.',
+    ['Keep AD300 + S65T key, V100 + Lapgood 80 cm fill, and Sigma + SR adapter + snoot exactly as in the three-light preset.', 'Add only the bare SB-5000, aimed at the background.', 'Adjust that new background source to set the backdrop tone without changing the face.'],
+    [{}, { on: true, ev: -2 }, { on: true, ev: -1.2 }, { on: true, ev: -1.5 }]),
+  recipe('color-four', 'Neutral face, colored background', 'Creative',
+    'The V100 supplies a controlled blue background patch while the other flashes preserve neutral facial lighting.',
+    'The native magnetic head makes the V100 convenient for the gel holder and grid. Nikon moves into the 80 cm fill softbox; the separate snoot goes on the Sigma’s SR adapter.',
+    ['AD300 + S65T + grid: keep white key light off the backdrop.', 'V100 + V11C gel + AK-R1 holder/grid: aim at a patch of backdrop behind the head.', 'SB-5000 + Lapgood 80 cm: weak fill. Sigma + SR adapter + snoot: a neutral hair accent.'],
+    [{ grid: true, beam: 60 }, { on: true, role: 'Colored background', x: 0.6, y: 0.75, z: 1.05, ev: -0.8, modifier: 'grid', size: 0.075, gel: '#50a5ff', target: [...backgroundTarget], beam: 45 }, { on: true, role: 'Soft fill', x: 0.4, y: -1.2, z: 1.3, ev: -2.2, modifier: 'softbox', size: 0.8, target: [...face], beam: 100 }, { on: true, ev: -1.5 }]),
+  recipe('color-edge', 'Color along the edge', 'Creative',
+    'A blue rim traces the far shoulder while a neutral soft key keeps the face readable.',
+    'Color lives on a different surface from the main facial light. The V100 carries the gel; the two rectangular speedlights can remain off until a specific gap needs filling.',
+    ['AD300 + S65T + grid: build a neutral face with substantial shadow.', 'V100 + V11C gel + AK-R1 holder/grid: place behind and to camera-right, aimed toward the far shoulder.', 'Rotate the rim away from the lens and reduce white spill before increasing gel power.'],
+    [{ grid: true, beam: 60 }, { on: true, role: 'Colored shoulder rim', x: 0.8, y: 0.6, z: 1.55, ev: -0.5, modifier: 'grid', size: 0.075, gel: '#50a5ff', target: [0.15, 0, 1.1], beam: 45 }, { role: 'Optional soft fill', x: 0.35, y: -1.2, z: 1.25, ev: -3, modifier: 'softbox', size: 0.8, target: [...face], beam: 100 }, { role: 'Optional background', modifier: 'bare', target: [...backgroundTarget], x: -0.55, y: 0.8, z: 0.9, beam: 70 }]),
+  recipe('hard-editorial', 'Hard editorial portrait', 'Creative',
+    'A small V100 key makes crisp shadows; the AD300 becomes a very weak soft fill.',
+    'The most powerful flash does not have to be the key. Source size and direction define this look; the Nikon snoot and Sigma background light finish the separation.',
+    ['V100 bare: put the small source above and to the side for a crisp nose shadow.', 'AD300 + Lapgood 80 cm: add only enough fill to retain shadow detail.', 'SB-5000 + SR adapter + snoot: narrow rim. Sigma bare: an independently controlled background pool.'],
+    [{ role: 'Weak soft fill', x: 0.3, y: -1.2, z: 1.3, size: 0.8, ev: -3 }, { on: true, role: 'Hard key', x: -0.6, y: -0.85, z: 1.65, ev: 0, modifier: 'bare', size: 0.075, target: [...face], beam: 75 }, { on: true, role: 'Narrow rim', x: 0.8, y: 0.6, z: 1.6, ev: -1.8, modifier: 'snoot', size: 0.06, target: [...hair], beam: 20 }, { on: true, role: 'Background pool', x: -0.55, y: 0.85, z: 0.9, ev: -1.4, modifier: 'bare', size: 0.07, target: [...backgroundTarget], beam: 70 }])
+];
+
+const coreLessons = [
+  {
+    id: 'know-your-lights', title: 'Know your four lights', eyebrow: 'Start with the equipment', duration: '15 min',
+    summary: 'Compare useful capabilities without turning incompatible specifications into a false power ranking.',
+    sections: [
+      { heading: 'Energy and beam are different', text: 'The AD300Pro II is rated at 300 Ws. The V100’s maximum is 100 Ws in manual mode. Watt-seconds describe flash energy; guide numbers describe reach for a particular beam and ISO. A tightly zoomed speedlight can deliver a bright central spot without matching a studio flash’s total energy. Do not convert the Nikon or Sigma guide number into a precise watt-second figure, or predict softbox exposure from it.' },
+      { heading: 'Nikon versus Sigma', text: 'At ISO 100 and matched zoom, the SB-5000’s standard FX guide numbers are 34.5, 40.5, and 50 metres at 35, 50, and 105 mm. The Sigma EF-530 DG Super is 31, 40, and 53. Their output is close, and the small advantage changes with zoom. The Nikon’s quoted NiMH recycling is about 1.8 seconds versus about 4 seconds for the Sigma, with different battery test conditions. Faster recycling can matter more than this small output difference.' },
+      { heading: 'Choose by the job', text: 'Use the AD300 when diffusion, distance, or a small aperture demands headroom. The V100 is convenient for frequent changes between a softbox and magnetic accessories. Either older speedlight can fill, light a background, or carry a snoot through your SR adapter. In the lab, EV is an illustrative relative output setting, not a measured output ranking, TTL compensation, or a physical power fraction.' }
+    ],
+    exercise: { title: 'Build your own output reference', steps: ['Fix camera exposure, white balance, flash-to-subject distance, and a neutral target.', 'Compare Nikon and Sigma at the same manual fraction and 50 mm zoom, one flash at a time.', 'Repeat through the same softbox without moving its front face; record the setting needed for a similar exposure.', 'Keep your tested triggering method and note battery type and recycling behavior.'], success: 'You can explain which differences come from beam coverage, modifier loss, and recycling instead of a single headline number.' },
+    quiz: { question: 'Which comparison is the most meaningful?', options: ['GN 53 versus GN 34.5 without checking zoom', 'The same target, distance, modifier, ISO, and beam setting', '300 Ws versus GN 53 as if they shared units'], answer: 1, explanation: 'A controlled comparison holds the optical setup constant. Watt-seconds and guide numbers measure different things.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'shadow-direction', title: 'Learn to read a shadow', eyebrow: 'Direction', duration: '20 min',
+    summary: 'The nose shadow, cheek shadow, and catchlights reveal where the light actually is.',
+    sections: [
+      { heading: 'Start from the face', text: 'A flash’s position only becomes useful in relation to the face. Move a key toward the camera axis and the two sides receive more similar illumination. Move it sideways and one cheek falls into shadow. Turning the subject’s head also changes this relationship, even when the stand does not move. Watch the face before naming the pattern.' },
+      { heading: 'Height has a separate job', text: 'Raise the key and the nose shadow falls downward. Raise it too far and the brow can hide the eyes. Lower it below eye level and the nose shadow points upward, creating an unfamiliar effect. For a seated subject, begin with the light centre roughly 30–50 cm above the eyes, aimed toward the face. This is a starting position, not a rule about flattering every person.' },
+      { heading: 'Separate observation from labels', text: 'A short nose shadow that does not meet the cheek shadow is often called loop lighting. A lit triangle under the far eye can indicate a Rembrandt pattern. A near-side key gives broad lighting when it illuminates the cheek most visible to the camera; illuminating the smaller visible cheek gives short lighting. These depend on head angle as well as stand position. The simulator’s simplified face is a guide; check a real subject’s eye sockets and nose shape.' }
+    ],
+    exercise: { title: 'Make a direction contact sheet', steps: ['Use one light and a fixed camera exposure.', 'Photograph the key near the camera, at roughly 30°, at 60°, and at the side.', 'Keep the most useful angle and photograph three different heights.', 'Describe the nose shadow, far cheek, and catchlights before choosing a favorite.'], success: 'You can predict which side of the face will darken before moving the light.' },
+    quiz: { question: 'The stand stays still but the subject turns their head. Can the lighting pattern change?', options: ['No; the stand defines the pattern', 'Yes; direction is relative to the face', 'Only if flash power also changes'], answer: 1, explanation: 'Light direction is measured relative to the surfaces it reaches. Head rotation changes those surfaces.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'relative-size', title: 'Softness is about apparent size', eyebrow: 'Quality of light', duration: '20 min',
+    summary: 'A nearby source looks larger to the subject, making the transition into shadow more gradual.',
+    sections: [
+      { heading: 'Think from the subject’s position', text: 'A softbox is not permanently soft. Its apparent size depends on its width and distance from the face. Move the same box farther away and it occupies less of the subject’s view, so shadow transitions become crisper. At comparable distances, your 80 cm box is larger than your 65 cm box. A 65 cm box around 0.8 m away has roughly the same angular size as an 80 cm box at 1 m.' },
+      { heading: 'Softness is not low contrast', text: 'Softness describes how gradually a shadow edge changes. Contrast describes the brightness difference between lit and shaded regions. One large softbox in a dark room can create very soft edges and deep shadows. A small bare flash with strong fill can create crisp edges and modest contrast. Change the fill level to explore contrast; change the key’s apparent size to explore softness.' },
+      { heading: 'Spread is a third variable', text: 'A grid limits where light travels. A snoot makes a narrow patch. Neither automatically turns a small source into a large soft one. A fabric grid on a softbox can preserve a broad source while reducing spill, though its angle and close placement affect the result. A small plastic dome mainly redistributes light; it becomes useful for softening when nearby walls and ceilings provide a larger bounce source.' },
+      { heading: 'Watch reflections separately', text: 'A soft shadow does not guarantee an absence of shine. Skin and eyeglasses can reflect the source toward the camera, and a larger source may create a broader reflection. Observe those highlights while changing light angle. The lab’s matte shading does not predict skin sheen, eyeglass reflections, or catchlights; inspect them in real photographs.' }
+    ],
+    exercise: { title: 'Change one quality at a time', steps: ['Predict how the nose-shadow edge will change, then photograph the 65 cm softbox at about 0.7 m and 1.4 m.', 'Adjust power to keep the lit side similarly exposed.', 'Compare the transition under the nose, not only overall brightness.', 'Then keep key position fixed and change only its power to see brightness change without changing source size.'], success: 'You can distinguish shadow-edge softness from overall exposure.' },
+    quiz: { question: 'A snoot’s main job is to…', options: ['Make a tiny flash behave like a large softbox', 'Limit the illuminated area', 'Remove all shadows'], answer: 1, explanation: 'A snoot controls beam spread. The apparent source size still determines shadow-edge softness.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'distance-falloff', title: 'Use distance to control falloff', eyebrow: 'Light in space', duration: '20 min',
+    summary: 'Distance changes brightness, softness, and how independently you can light the backdrop.',
+    sections: [
+      { heading: 'A useful approximation', text: 'For a compact source in free space, illumination follows an inverse-square relationship. Doubling distance gives roughly one quarter of the light, a loss of two stops. Increasing distance by about 1.4× costs roughly one stop. A large softbox close to a face is not a perfect point source, so treat these as planning estimates rather than exact predictions at every distance.' },
+      { heading: 'Near light, fast relative falloff', text: 'A close key can make the face bright while allowing a more distant background to go dark. As the key moves farther from both, their distances become more similar in proportion, so exposure is more even across the scene. This is why a distant source can help with groups and why close light is useful in a compact room when you want a dark backdrop.' },
+      { heading: 'Distance changes more than exposure', text: 'Moving your softbox farther away also makes it smaller in apparent size. Raising power recovers brightness but does not recover softness. To compare falloff alone, use a small source or increase modifier size as distance increases. For actual portraits, choose the look first, then compensate exposure. Keep the subject’s distance from the background separate from the key’s distance from the subject; those two adjustments solve different problems.' }
+    ],
+    exercise: { title: 'Make one wall look lighter and darker', steps: ['Put the subject comfortably in front of a wall and start with a close key.', 'Photograph the face and wall, then move the key farther away.', 'Increase flash power to restore a similar face exposure.', 'Compare the wall tone and shadow-edge quality; record both changes.'], success: 'You can darken a backdrop without assuming you need a black backdrop.' },
+    quiz: { question: 'Under the point-source approximation, doubling distance changes illumination by…', options: ['−1 stop', '−2 stops', '+2 stops'], answer: 1, explanation: 'Twice the distance gives 1/4 the illumination. One quarter equals two stops less.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'exposure-control', title: 'Make exposure repeatable', eyebrow: 'Power and synchronization', duration: '25 min',
+    summary: 'Separate ambient exposure from flash exposure, and separate transmitter settings from flash settings.',
+    sections: [
+      { heading: 'Begin below normal sync', text: 'For a seated studio exercise on the Nikon Zf, start at 1/160 s, ISO 100, f/5.6, with Auto ISO off. Take a frame without flash. If the room is still prominent, reduce ambient light or adjust exposure. At normal sync, shutter speed mainly changes the continuous ambient contribution; aperture and ISO change both flash and ambient. HSS allows faster shutter speeds with a compatible chain, but reduces usable flash output and is unnecessary for this starting exercise.' },
+      { heading: 'Use manual output to learn', text: 'A fixed studio scene is easier to diagnose with fixed flash output. Moving from 1/4 to 1/8 power reduces one flash by one stop. Moving f/5.6 to f/8 reduces exposure by one stop for every light. TTL can be excellent when distance changes, but changing framing or reflective clothing can also change the automatic result. A TTL compensation of −2 is not a guarantee that fill measures two stops below key.' },
+      { heading: 'Check the whole trigger chain', text: 'The AD300 and V100 have Godox X receivers. The SB-5000 uses your XR; keep the Nikon in the receiver-required normal TTL mode even when commanding manual output from the transmitter. The Sigma fires successfully in your setup, but that alone does not establish remote TTL or HSS. If you are using its simple optical slave, avoid TTL preflashes in the triggering lights so it fires during the exposure. Keep its optical sensor visible to a triggering flash.' }
+    ],
+    exercise: { title: 'Prove each exposure control', steps: ['Make an ambient-only frame at the starting exposure.', 'With one flash in manual, compare 1/160 s and 1/80 s: look for an ambient change.', 'Return to 1/160 s and change f/5.6 to f/8.', 'Restore the original aperture, halve flash output, and compare the effect.'], success: 'You can choose whether to change one light, all flash exposure, or just the ambient contribution.' },
+    quiz: { question: 'At normal sync, which adjustment primarily changes ambient while keeping a fixed short flash exposure similar?', options: ['Changing ISO', 'Changing aperture', 'Changing shutter speed within the sync range'], answer: 2, explanation: 'The short flash pulse usually fits inside either exposure. Ambient light accumulates throughout the shutter interval.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'classic-shaping', title: 'Shape a classic portrait', eyebrow: 'Loop and Rembrandt', duration: '30 min',
+    summary: 'Use one key and the subject’s head angle to create loop and Rembrandt patterns before adding fill.',
+    sections: [
+      { heading: 'Build the key first', text: 'Begin with the AD300 in the 65 cm or 80 cm softbox, about 30–45° from the camera and above the eyes. Adjust its position until the nose casts a short downward shadow that stays separate from the cheek shadow. For a more dramatic pattern, move farther to the side or turn the face so the shadows connect and leave a lit triangle below the far eye. Small movements matter more than exact textbook angles.' },
+      { heading: 'Let the head angle participate', text: 'Keep the light fixed and ask the subject to turn slightly toward it, then away. Watch the nose shadow, the lit cheek, and the visibility of the far eye. Small turns can create a larger visual change than moving the stand several centimetres. Try short lighting, with the smaller visible cheek illuminated, and broad lighting, with the larger visible cheek illuminated. Neither is universally better; choose the face shape and mood you intend.' },
+      { heading: 'Control what the background receives', text: 'Use the S65T grid when a soft key spills onto the wall. Aim the softbox slightly across the face rather than directly at the wall behind it; this is feathering. Check how the background tone helps or hides the unlit side of the subject. For this lesson, leave every other flash off. Notice any shadow that seems too deep and record it as a specific problem for the next lesson’s fill light, rather than solving everything at once.' }
+    ],
+    exercise: { title: 'Make a two-look portrait pair', steps: ['Photograph loop lighting with only the key.', 'Predict what turning the face slightly away from that light will change.', 'Turn the face, then separately move the key toward a Rembrandt pattern while maintaining exposure.', 'Compare nose-shadow shape, far-eye visibility, and the background edge; keep the other flashes off.'], success: 'Both portraits have intentional facial shape and controlled catchlights using the same single source.' },
+    quiz: { question: 'Which change can alter a classic lighting pattern without moving the stand?', options: ['Turning the subject’s face', 'Raising ISO while leaving the scene unchanged', 'Halving flash output while leaving the scene unchanged'], answer: 0, explanation: 'Head angle changes which surfaces face the light and how the nose and cheek shadows meet. ISO and power primarily change exposure.' },
+    presetId: 'single-rembrandt'
+  },
+  {
+    id: 'clamshell-beauty', title: 'Build clamshell and beauty light', eyebrow: 'Soft frontal portraits', duration: '25 min',
+    summary: 'Balance upper and lower light without losing facial dimension or lighting upward too strongly.',
+    sections: [
+      { heading: 'Let the upper source lead', text: 'Place the AD300 with the 80 cm softbox above the camera axis, tilted down toward a seated subject. Use the V100 with the 65 cm softbox below the lens and tilt it up. Keep a clear shooting gap between them. A slight lateral offset can make the supports practical, but large offsets introduce a different left-to-right lighting pattern.' },
+      { heading: 'Add lower fill slowly', text: 'Begin with the lower light off and inspect the shadows beneath the nose, lower lip, and chin. Turn it on weakly and raise it until those shadows open. If the lower source becomes too strong, it can create upward shadows, bright nostrils, or two competing directions. The two catchlights are expected, but their position and brightness should look intentional. Watch eyeglass reflections and change light height or angle before sacrificing the whole lighting pattern.' },
+      { heading: 'Explore a crisper variant', text: 'Your S65T deflector plate offers a beauty-dish-style option when assembled according to its instructions. Compare it with the diffused box using the same position and similar face exposure. Removing diffusion can change both brightness and character, so re-meter or retest. Do not assume a plate exactly duplicates a dedicated rigid beauty dish. A background or hair light is optional; this setup can succeed with just two sources.' }
+    ],
+    exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Add the lower fill at a clearly weak level.', 'Increase it in small steps, then deliberately make it too strong.', 'Compare the nose, chin, eyes, and catchlights; choose the last natural-looking balance.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },
+    quiz: { question: 'In a conventional clamshell starting setup, which light should usually lead?', options: ['The lower light', 'The upper light', 'Both must always have identical output'], answer: 1, explanation: 'The upper source establishes the primary direction. A weaker lower source opens its shadows.' },
+    presetId: 'clamshell'
+  },
+  {
+    id: 'four-light-separation', title: 'Give four lights four jobs', eyebrow: 'Complete studio portrait', duration: '35 min',
+    summary: 'Control the face, shadows, background, and accent independently, then test for unwanted overlap.',
+    sections: [
+      { heading: 'Assign roles, not permanent identities', text: 'For this recipe, use AD300 + S65T for key, V100 + 80 cm softbox for fill, bare SB-5000 for the background, and Sigma + SR adapter + snoot for a small hair accent. This allocation saves the diffused jobs for convenient sources with headroom and puts the snoot on the light serving a small area. It does not mean the Sigma must always be the accent or the Nikon cannot be a key.' },
+      { heading: 'Add in a diagnostic order', text: 'Set the key alone. Add fill until the shadow side has the desired depth. Light the background to the tone you want rather than automatically making it white. Finally, add the accent and watch for clipped hair or a distracting bright shoulder. Photograph each light alone as well as all together. If a background light changes the face, or a rim changes the backdrop, adjust its aim, position, or beam control.' },
+      { heading: 'Four lights are a capacity, not a quota', text: 'A small home room can accumulate wall bounce rapidly. More sources can erase the shape you established with the key. Switch off any light whose job is already supplied by another source or the room. All four active sources need appropriate support; the plan diagram’s stand symbols do not imply four owned stands. Maintain a clear route around the camera and subject, and keep the narrow accent beam out of the camera lens.' }
+    ],
+    exercise: { title: 'Create a five-frame lighting record', steps: ['Make one frame for key alone, fill alone, background alone, and accent alone.', 'Make a fifth frame with the complete setup.', 'Name the intended surface for each light and identify spill elsewhere.', 'Remove one light and decide exactly what is lost or improved.'], success: 'Every active light has a visible purpose, and the complete setup preserves the facial shape of the key.' },
+    quiz: { question: 'What is the best reason to activate a fourth light?', options: ['Four is always more professional than three', 'It solves a visible problem or creates an intended effect', 'Every flash should use the same power fraction'], answer: 1, explanation: 'The number of lights serves the picture. An additional source is useful only when its contribution helps.' },
+    presetId: 'classic-four'
+  },
+  {
+    id: 'color-spill', title: 'Place color where you want it', eyebrow: 'Creative gels', duration: '35 min',
+    summary: 'Keep neutral facial light separate from a colored background or edge, using the accessories you actually own.',
+    sections: [
+      { heading: 'Separate the surfaces', text: 'Start with a neutral key on the face and a gelled light aimed at the background. Move the subject away from the wall when space allows, and use the key’s fabric grid to reduce white spill. In this recipe, the V100 uses the AK-R1 gel holder and grid with a V11C color gel. The SB-5000 moves into the 80 cm fill softbox, while the separate snoot uses the SR adapter on the Sigma. No accessory piece needs to be in two places at once.' },
+      { heading: 'More power does not always mean more color', text: 'A gel absorbs part of the light. Increasing that light can help exposure, but pushing the backdrop too bright can wash out the color or clip a channel. White key or fill spill can also dilute the result. First reduce contamination and check a raw file or histogram; then adjust gel output. A neutral or moderately dark background is often easier to saturate than a brightly lit white wall.' },
+      { heading: 'Move the color to an edge', text: 'For another look, move the gelled V100 behind and to the side, aimed at a shoulder or the far side of the face. Keep the key neutral and check where the two beams overlap. Fix white balance so frame-to-frame color stays comparable. The simulator uses simplified RGB transmission and a diffuse mannequin; real gel spectra, camera response, skin, fabric, and reflective surfaces can change the actual color substantially.' }
+    ],
+    exercise: { title: 'Make a color-and-spill series', steps: ['Photograph the neutral key alone, then the gelled background alone.', 'Combine them and note whether the background becomes less saturated.', 'Reduce key spill before increasing the gel light.', 'Move the gel source into a rim position and make a second creative portrait.'], success: 'The face remains deliberately neutral or deliberately colored, and the backdrop color stays controlled.' },
+    quiz: { question: 'Your blue background becomes pale when the key turns on. What is the likely first fix?', options: ['Increase every light equally', 'Reduce neutral key spill onto the background', 'Raise ISO without changing anything else'], answer: 1, explanation: 'Neutral spill mixes with the colored illumination and can desaturate the background. Control that spill first.' },
+    presetId: 'color-four'
+  },
+  {
+    id: 'creative-capstone', title: 'Design a portrait from an intention', eyebrow: 'Creative practice', duration: '45 min',
+    summary: 'Reverse familiar assignments, use a small hard key, and turn a lighting recipe into your own visual decision.',
+    sections: [
+      { heading: 'Choose a visual sentence', text: 'Begin with an intention such as “a crisp, graphic face against a quiet background” or “neutral skin with a vivid blue edge.” Describe shadow sharpness, direction, contrast, and separation before naming equipment. Then choose the smallest set of sources that can create those qualities. The most powerful flash does not automatically deserve the key position.' },
+      { heading: 'Try the hard editorial recipe', text: 'Use the bare V100 as a small key above and to one side of the camera. Let the AD300 in the 80 cm box provide very weak fill. Put the SR adapter and snoot on the Nikon for a controlled accent, and use the bare Sigma for a background pool. This deliberately reverses earlier assignments: modifier, placement, and required output determine the role. Increase the key’s apparent size if crisp shadows emphasize texture you do not want.' },
+      { heading: 'Turn a result into knowledge', text: 'Make a clean reference frame, then change one variable and predict the effect before firing. Record the actual flash settings, distances, modifier, zoom, camera exposure, and triggering method. Save a frame that failed as well as one that worked, with a reason for each. The simulator is useful for testing a direction and learning relationships. Finish with a real photograph because it does not reproduce your exact face, room bounce, flash beam, or gel spectrum.' }
+    ],
+    exercise: { title: 'Make a three-portrait mini series', steps: ['Create one classic portrait with controlled soft shadows.', 'Create one portrait with a colored background or edge.', 'Create one hard-light portrait using a different flash as key.', 'For each, record an intention, lighting plan, actual settings, and one revision that improved it.'], success: 'You can explain why each light, modifier, and position belongs in the final portrait, then reproduce the result.' },
+    quiz: { question: 'Which practice builds the most transferable lighting skill?', options: ['Copying power fractions without matching distance or modifiers', 'Changing every setting between frames', 'Predicting one change, testing it, and recording the result'], answer: 2, explanation: 'A controlled experiment connects cause and effect. That understanding transfers to different rooms, subjects, and equipment.' },
+    presetId: 'hard-editorial'
+  }
+];
+
+presets.push(
+  { ...recipe('ambient-only', 'Ambient-only reference', 'Foundation',
+    'All four flashes are off so you can inspect the room-light contribution before building a flash setup.',
+    'A baseline shows what the camera records without flash. The lab’s ambient level is illustrative; take an actual test frame in your room.',
+    ['Switch all flash sources off without changing camera exposure.', 'Inspect the face and background for unwanted continuous-light contribution.', 'Adjust ambient or camera exposure, then return to the one-light preset and begin with the key.'],
+    [{ on: false }, { on: false }, { on: false }, { on: false }]), ambient: 0.12 },
+  recipe('single-rembrandt', 'One-light Rembrandt', 'Foundation',
+    'One gridded softbox makes the whole portrait. No fill, rim, or background flash is active.',
+    'A single source teaches facial direction and short lighting before other sources change the shadows.',
+    ['Use AD300 + S65T with its fabric grid.', 'Move the key sideways and raise it modestly; turn the face to find a lit triangle on the far cheek.', 'Keep the other three flashes off and judge how the unlit background affects separation.'],
+    [{ x: -1, y: -0.5, z: 1.7, grid: true, beam: 60 }, { on: false }, { on: false }, { on: false }]),
+  recipe('three-light', 'Add a third light for separation', 'Classic',
+    'A soft key and weak fill gain a narrow hair accent; the background remains unlit by a dedicated flash.',
+    'The third source solves dark hair merging with the backdrop. Compare it on and off rather than assuming the portrait needs it.',
+    ['Keep AD300 + S65T key and V100 + Lapgood 80 cm fill exactly as in the two-light preset.', 'Add Sigma + SR adapter + snoot as a restrained hair accent.', 'Leave the Nikon background flash off so only one new contribution is introduced.'],
+    [{}, { on: true }, { on: false }, { on: true }]),
+  { ...recipe('low-key', 'Low key with a small accent', 'Creative',
+    'A controlled soft key and restrained Sigma accent describe the subject against a dark background.',
+    'The key stays correctly exposed. Darkness comes from keeping light off unwanted surfaces, not simply underexposing the entire portrait.',
+    ['AD300 + S65T + grid: work close and aim across the face.', 'Leave frontal fill and background flash off.', 'Sigma + SR adapter + snoot: add a small edge only if the dark hair needs separation.'],
+    [{ x: -0.7, y: -0.65, z: 1.65, grid: true, beam: 55 }, { on: false }, { on: false }, { on: true, ev: -2 }]), background: 0.04 },
+  { ...recipe('high-key', 'Bright background, shaped face', 'Classic',
+    'A soft key and fill shape the face while Nikon and Sigma share the background coverage.',
+    'Two background sources can distribute light more evenly than one. Their job is coverage; the face still has its own exposure and shape.',
+    ['AD300 + Lapgood 80 cm: create a soft face key. V100 + S65T: weak fill.', 'Bare Nikon and Sigma: light opposite sides of a light-colored backdrop, aimed away from the face.', 'Increase background exposure only until the desired tone is reached; watch flare and washed-out edges.'],
+    [{ size: 0.8 }, { on: true, size: 0.65, ev: -1.8 }, { on: true, x: 0.8, y: 0.8, z: 1.1, ev: -0.4, target: [-0.45, 1.8, 1.25], beam: 85 }, { on: true, role: 'Background left', x: -0.8, y: 0.8, z: 1.1, ev: -0.4, modifier: 'bare', size: 0.07, target: [0.45, 1.8, 1.25], beam: 85 }]), background: 0.75 }
+);
+
+const additionalLessons = [
+  {
+    id: 'first-observation', title: 'Meet one light', eyebrow: 'Begin here', duration: '15 min', lightCount: 1,
+    summary: 'Make a prediction, move one light, and learn to notice the result before adding equipment.',
+    sections: [
+      { heading: 'Start with a question', text: 'Place one softbox beside a seated subject and switch off the other flashes. Ask one question: what happens to the far cheek when I move the key farther to the side? Make a prediction before touching the stand. A lighting lesson begins with a visible cause and effect, not a perfectly finished photograph.' },
+      { heading: 'Keep a useful baseline', text: 'Choose a neutral background and leave room between it and the subject. Keep camera position, framing, white balance, and exposure fixed during the comparison. Make a reference picture before every experiment. If available, use the AD300’s modeling lamp to help aim, but judge flash exposure from a test frame. Modeling-lamp brightness does not indicate the final flash contribution.' },
+      { heading: 'Use the lab, then the room', text: 'Open the one-light lab and move the active source. Notice the nose shadow, shaded cheek, and background. Repeat the same movement with your actual light. The mannequin is an approximation with simplified geometry and materials; your face, room bounce, modifier beam, and skin will produce differences. Treat a mismatch as an observation to investigate rather than evidence that one picture is wrong.' }
+    ],
+    exercise: { title: 'Make three intentional frames', steps: ['Make a reference frame with only the key active.', 'Write a prediction, then move the key farther to one side without changing anything else.', 'Return to the reference and raise the key instead.', 'Compare the nose shadow and far cheek; record one effect you expected and one you did not.'], success: 'You can point to a visible change and name the single movement that caused it.' },
+    quiz: { question: 'Why begin with just one flash?', options: ['One flash is always better', 'It makes cause and effect easier to see', 'Four flashes cannot be synchronized'], answer: 1, explanation: 'With one source, a changed shadow has fewer possible causes. Add complexity after the relationship is clear.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'two-light-fill', title: 'Add light to the shadows', eyebrow: 'Your second light', duration: '25 min', lightCount: 2,
+    summary: 'Keep the key’s shape while using a second source to choose how deep the shadows should be.',
+    sections: [
+      { heading: 'Name the problem first', text: 'Build a single-light portrait you like. If the shaded cheek is too dark for the intended mood, that is a reason to add fill. Do not move the key merely to brighten the far side if you already like its direction. Fill gives a separate control over shadow depth while preserving the key’s main pattern.' },
+      { heading: 'Keep the fill visually quiet', text: 'Put the second softbox near the camera axis, aimed at the face. The large apparent size and frontal direction help lift existing shadows without adding a strong competing direction. Keep AD300 + S65T 65 cm unchanged from the baseline, and add V100 + Lapgood 80 cm as fill. Begin with weak fill and increase it gradually. Equal power fractions on two different flashes do not guarantee equal contributions at the face.' },
+      { heading: 'Compare contribution, not labels', text: 'Make key-only, fill-only, and combined pictures. The fill-only frame should be darker than the key-only frame for a conventional dimensional portrait. A measured fill contribution two stops below key is a useful first experiment, not a universal rule. It also does not directly equal a final lit-cheek-to-shadow-cheek ratio, because both lights can illuminate the lit cheek. Evaluate the combined image for the result you want.' }
+    ],
+    exercise: { title: 'Find your preferred shadow depth', steps: ['Save a key-only reference and predict what adding frontal fill will change.', 'Add very weak fill without moving the key.', 'Increase only fill output through three levels.', 'Compare the far cheek and nose shadow; choose the weakest fill that achieves your intention.'], success: 'Shadow depth changes while the key’s direction and shadow-edge softness remain recognizable.' },
+    quiz: { question: 'Do matching power fractions on the AD300 and V100 guarantee equal face exposure?', options: ['Yes, because the fraction is the same', 'No; maximum output, distance, and modifier also matter', 'Only if both units are fully charged'], answer: 1, explanation: 'A fraction is relative to each unit’s own output. The light arriving at the face also depends on the optical setup.' },
+    presetId: 'soft-loop'
+  },
+  {
+    id: 'third-light', title: 'Add separation with a third light', eyebrow: 'Your third light', duration: '25 min', lightCount: 3,
+    summary: 'Introduce a hair or shoulder accent only when it gives the subject a useful edge against the background.',
+    sections: [
+      { heading: 'Find a specific missing edge', text: 'Keep the key and fill from your two-light portrait. Look for dark hair or clothing merging into the background. This is a reason to introduce a third source behind and to the side of the subject. If the subject is already clearly separated, a rim may be decorative rather than necessary. Make that choice deliberately.' },
+      { heading: 'Aim before raising power', text: 'For this exercise, use the Sigma with the SR adapter and snoot. Keep the existing key and fill unchanged. Aim the narrow beam toward upper hair or the far shoulder. A small position change can move the patch completely off the intended surface, so begin with a low output test and adjust aim carefully. Check for a bright ear, cheek, or shoulder that steals attention from the eyes. Keep the beam from shining directly into the lens.' },
+      { heading: 'Use alternatives thoughtfully', text: 'A snoot gives a localized highlight; a bare or zoomed head can cover a broader edge. The Nikon could take this job instead, and other recipes use it that way. Choose based on beam shape, attachment, recycling, and control convenience. Compare the accent alone with the combined result to identify spill. The A–D labels identify units, not the order of adding them: D is the third source here, while C remains off.' }
+    ],
+    exercise: { title: 'Trace an edge without clipping it', steps: ['Save the two-light reference and identify exactly where separation is missing.', 'Predict the edge a rear-side source will illuminate.', 'Add the snooted third light and change only aim until it reaches that edge.', 'Adjust only its output, then compare on/off frames and check highlights.'], success: 'The subject separates more clearly without a distracting clipped highlight or flare.' },
+    quiz: { question: 'The hair accent misses the hair. What should you change first?', options: ['Increase every flash', 'Correct the accent’s aim', 'Raise ISO'], answer: 1, explanation: 'More power does not fix a beam pointing at the wrong surface. Aim is a separate control.' },
+    presetId: 'three-light'
+  },
+  {
+    id: 'narrow-beams', title: 'Choose a grid or a snoot', eyebrow: 'Creative beam control', duration: '25 min', lightCount: 2,
+    summary: 'Control the illuminated area independently from the source’s apparent size and overall power.',
+    sections: [
+      { heading: 'Three different decisions', text: 'Direction decides which surfaces face the light. Apparent size controls the gradualness of shadow edges. Beam spread determines which parts of the scene receive light at all. A grid, snoot, or carefully aimed zoom head mainly changes that third decision. It can also reduce output, so compare with similar exposure on the intended surface.' },
+      { heading: 'Use the accessory that fits the job', text: 'Use the S65T fabric grid when you want a broad soft source with reduced spill. Use the AK-R1 grid for a controlled small-source patch. Use its snoot for a smaller localized accent, such as a hair highlight or a pool on the background. The grid and snoot do not project sharply focused patterns; a projection attachment would be a different tool. Do not expect the snoot to draw a perfectly crisp theatrical spotlight circle.' },
+      { heading: 'Share the kit deliberately', text: 'Your V100 accepts the magnetic accessories directly. Your SR adapter makes the same kit usable on either the Nikon or Sigma, based on your fit tests. With one adapter, only one of those rectangular heads uses that adapter at a time. Different pieces can work simultaneously: for example, the gel holder/grid on V100 and the separate snoot on Sigma. Move the accessory to the role rather than giving one flash a permanent identity.' }
+    ],
+    exercise: { title: 'Control a background patch', steps: ['Aim one small flash at a wall and predict which attachment will make the smallest patch.', 'Photograph the bare head, then the grid, then the snoot at the same distance.', 'Adjust only output to make the patch centres similarly bright.', 'Compare patch width, edge transition, and unwanted spill separately.'], success: 'You choose a modifier because of the area it controls, without confusing narrow with soft.' },
+    quiz: { question: 'Which accessory best preserves a large soft source while reducing its spill?', options: ['A fabric grid on the softbox', 'A small snoot on a bare flash', 'A narrower zoom setting alone'], answer: 0, explanation: 'The softbox remains the apparent source; the fabric grid limits the directions in which it sends light.' },
+    presetId: 'rembrandt'
+  },
+  {
+    id: 'low-key', title: 'Make darkness intentional', eyebrow: 'Low-key portraiture', duration: '25 min', lightCount: 2,
+    summary: 'Expose the face deliberately while keeping the background and unwanted surfaces dark.',
+    sections: [
+      { heading: 'Dark does not mean underexposed', text: 'Low-key photographs place much of the frame in dark tones, but the important facial highlights can still be well exposed. Start with the key only and decide which part of the face should remain readable. Lowering the camera exposure for the entire scene can hide the face along with the background; it does not solve uncontrolled spill.' },
+      { heading: 'Control the room', text: 'Use a close, carefully aimed key and the S65T grid. Increase the subject-to-background distance if the room allows. Check the ambient-only frame and reduce room light that competes with the intended shadows. Pale walls can bounce flash into the shaded cheek, so aim away from them or change the setup’s position. The simulator does not reproduce your room’s indirect bounce; compare the actual shadow depth before adding fill.' },
+      { heading: 'Add a small amount of information', text: 'If hair disappears completely, try a restrained Sigma accent through the SR adapter and snoot. Leave frontal fill and the background flash off at first. Decide whether a partially lost edge supports the mood or makes the pose unclear. A hint of highlight may be enough. Use the photograph’s overall hierarchy: eyes and face should receive attention before a bright shoulder or a wall patch.' }
+    ],
+    exercise: { title: 'Darken the background without losing the face', steps: ['Save a key-only portrait and predict what moving the subject farther from the wall will do.', 'Increase that separation without changing the key-to-face relationship.', 'Compare background tone at similar face exposure.', 'Add only a weak accent if an important edge needs to be recovered.'], success: 'The face remains intentional while the background darkens because of controlled light placement.' },
+    quiz: { question: 'A low-key background is still too bright. Which is the most targeted first adjustment?', options: ['Reduce key spill or increase subject-background separation', 'Underexpose the entire frame until the eyes vanish', 'Add a stronger background flash'], answer: 0, explanation: 'Control the light reaching the background while preserving the desired face exposure.' },
+    presetId: 'low-key'
+  },
+  {
+    id: 'high-key', title: 'Make a bright backdrop without losing shape', eyebrow: 'High-key portraiture', duration: '30 min', lightCount: 4,
+    summary: 'Treat backdrop brightness and facial lighting as separate tasks, and control excessive spill and flare.',
+    sections: [
+      { heading: 'Start with a light surface', text: 'A white or light neutral backdrop is the practical starting point. Build a soft face exposure with AD300 + 80 cm box and a weaker V100 + 65 cm fill. Then use Nikon and Sigma as background sources, aimed across different regions of the backdrop. Two sources can improve coverage; they do not guarantee an even result without testing their aim and distance.' },
+      { heading: 'Raise only what needs raising', text: 'Increase the background lights until the desired tone is reached in the finished frame. A pure-white background may require the backdrop to record brighter than the face, but there is no universal power fraction or meter offset for every material and room. Check the image and histogram. Excessive background output can bounce around the subject, reduce contrast, wash out edges, and create lens flare.' },
+      { heading: 'Keep the face dimensional', text: 'High key does not require equal key and fill or a shadowless face. Keep a gentle difference between the cheeks and watch the chin line. Move the subject away from the backdrop when possible and aim the background sources away from the face. If one side of the wall is darker, correct that source’s coverage rather than raising all four lights. Pale clothing and hair may need particular attention to retain separation.' }
+    ],
+    exercise: { title: 'Find the minimum useful background exposure', steps: ['Save a correctly exposed face with the background lights off.', 'Predict how the first background source will affect the wall, then add it.', 'Add the second source only to improve the remaining coverage.', 'Raise only background output in small increments and stop before contrast and edges become washed out.'], success: 'The backdrop is as bright and even as intended while the face retains shape and clear edges.' },
+    quiz: { question: 'Why can excessive background flash hurt a high-key portrait?', options: ['It always makes the flash recycle faster', 'Spill and flare can reduce subject contrast', 'White backdrops cannot be lit with speedlights'], answer: 1, explanation: 'Light bouncing from a bright backdrop or entering the lens can wash out contrast and edges.' },
+    presetId: 'high-key'
+  }
+];
+
+additionalLessons.push(
+  {
+    id: 'feathering', title: 'Aim the light across the face', eyebrow: 'Feathering', duration: '20 min', lightCount: 1,
+    summary: 'Rotate the softbox without moving its stand to explore which surfaces receive its light.',
+    sections: [
+      { heading: 'Separate position from aim', text: 'Leave the key at the same height and distance. Begin with the softbox aimed directly at the face, then turn it so its central direction passes beside the subject. The face can still receive light from the visible diffuser. This is feathering: you change the modifier’s orientation while keeping its location fixed. In the lab, use the horizontal aim offset to isolate this change.' },
+      { heading: 'Watch more than the face', text: 'Compare the cheek, shoulder, wall, and any light reaching the lens. A useful aim can preserve the facial illumination while reducing background spill. An extreme turn may lose the face or send light toward another reflective surface in the room. A grid can make the transition more controlled, but first learn how the ungridded box behaves.' },
+      { heading: 'Recheck exposure and apparent size', text: 'Rotating the box can reduce face exposure and make its visible surface narrower. Feathering therefore does not guarantee softer shadows. Judge brightness, shadow-edge transition, and unwanted spill separately. After observing the aim change at fixed power, restore a similar face exposure and compare the background again. Keep a reference frame so a darker result does not accidentally become your only evidence that the light improved.' }
+    ],
+    exercise: { title: 'Change aim, not position', steps: ['Predict what will happen to the wall when the key aims farther across the face.', 'Keep the stand and output fixed; make direct-aim and feathered frames.', 'Compare face exposure, wall tone, and shadow edges.', 'Then adjust only output to restore face exposure and compare again.'], success: 'You can use aim to control spill without confusing it with moving the source.' },
+    quiz: { question: 'Does feathering automatically make shadows softer?', options: ['Yes, the edge always produces softer light', 'No; apparent source size and orientation still matter', 'Only when all four flashes are active'], answer: 1, explanation: 'Rotation changes the source’s apparent shape and where its light goes. It does not guarantee softer shadow edges.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'ambient-hss', title: 'Balance flash with the world outside', eyebrow: 'Ambient light and HSS', duration: '30 min', lightCount: 1,
+    summary: 'Choose the ambient exposure first, then decide whether normal sync or high-speed sync best serves the portrait.',
+    sections: [
+      { heading: 'Make two exposure decisions', text: 'Start near a window or in open shade with a static subject. Switch the flash off and choose the background brightness using camera exposure. Add one soft key to bring the face to the intended level. Below normal sync, a slower shutter admits more ambient without similarly increasing a fixed short flash pulse. Aperture and ISO affect both contributions. Keep track of which part of the picture you are trying to change.' },
+      { heading: 'Use HSS for a specific reason', text: 'The Zf’s normal sync limit is 1/200 s. Selecting 1/200 s (Auto FP) enables HSS above that speed with a compatible flash and trigger chain. With mechanical shutter, the camera supports up to 1/8000 s; electronic front-curtain shutter limits this to 1/2000 s. HSS can preserve a wide aperture in bright conditions, but it costs usable flash output. A closer light, open shade, or a smaller aperture may be more effective than asking a distant softbox for maximum output.' },
+      { heading: 'Keep simulation and testing distinct', text: 'Your AD300 and V100 support HSS; verify that the selected transmitter mode and camera settings engage it. The Sigma’s successful firing does not establish HSS through its current trigger method, and its simple optical slave is not an HSS control link. Begin this exercise with one verified Godox source. The lab only models normal-sync ambient balance: it does not calculate HSS efficiency, curtain travel, or banding. Complete the faster-shutter comparison with the real camera.' }
+    ],
+    exercise: { title: 'Choose a background-to-face balance', steps: ['Photograph a static subject without flash and predict the effect of a one-stop slower shutter below sync.', 'Make that change, then restore the original shutter and add one flash to the face.', 'Change only flash output to make three different face-to-background balances.', 'If bright conditions require a wide aperture, test HSS on one confirmed Godox source and compare the available output against normal sync.'], success: 'You can explain whether each adjustment changes ambient, flash, or both, and identify the reason for using HSS.' },
+    quiz: { question: 'What is a useful reason to choose HSS for a static portrait?', options: ['To preserve a wide aperture in bright light when shutter speed must exceed sync', 'To obtain more flash output at the subject', 'To make an ordinary optical slave gain radio TTL'], answer: 0, explanation: 'HSS permits faster shutter speeds with a compatible chain, usually at a cost in usable flash output. It does not add radio control.' },
+    presetId: 'single-light'
+  },
+  {
+    id: 'motion-duration', title: 'Freeze movement or let it leave a trace', eyebrow: 'Flash duration and slow shutter', duration: '30 min', lightCount: 1,
+    summary: 'Learn when the flash pulse controls motion sharpness and when ambient exposure creates a second, blurred image.',
+    sections: [
+      { heading: 'A short exposure can come from the light', text: 'In a room where ambient records very dark, a brief flash pulse can define how long a moving subject is visibly illuminated. A shutter at 1/160 s can therefore record a sharp hand if the flash pulse is short enough. These electronically controlled flashes generally shorten the pulse at lower manual output, but duration depends on the unit, mode, and power setting. Increasing flash power is not automatically the best way to stop motion.' },
+      { heading: 'Read duration specifications carefully', text: 'The AD300Pro II lists normal-mode durations as long as 1/220 s using the t0.1 measurement, and provides a separate Freeze mode with a shorter published duration range. Do not assume the shortest advertised value applies at maximum output. The t0.1 value includes more of the pulse tail than t0.5, so figures using different methods are not directly comparable. HSS spreads illumination across shutter travel rather than behaving like one brief normal-sync pulse; it is a different motion-control situation.' },
+      { heading: 'Ambient can add a ghost', text: 'If room light also exposes a moving hand, it can leave a blurred trace around the flash-lit image. For a clean freeze, reduce that ambient contribution and test a lower flash setting with suitable exposure. For intentional movement, slow the shutter and allow more ambient to record while keeping a flash-lit reference. The lab renders a static mannequin and does not simulate flash duration, motion blur, HSS, or front/rear-curtain timing; this lesson’s result must be judged in real photographs.' }
+    ],
+    exercise: { title: 'Compare a frozen hand and a motion trace', steps: ['Use a safely seated subject and a gentle hand movement, with the camera held steady or supported.', 'Make an ambient-only frame at 1/160 s and ensure the hand records very dark before the flash test.', 'Use one flash at modest manual output and inspect sharpness; change only output for a comparison, compensating exposure separately afterward.', 'Allow some room light and try 1/30 s or slower with similar hand movement; compare the blur around the flash-lit position.'], success: 'You can identify whether an unwanted blur comes from flash duration or from the continuous ambient exposure.' },
+    quiz: { question: 'A sharp flash-lit hand has a blurred ghost beside it. What is the likely contributor?', options: ['Ambient light recording the hand during the rest of the shutter interval', 'The flash’s brand name', 'A narrow snoot automatically lengthening the shutter exposure'], answer: 0, explanation: 'Flash and ambient can both record the moving subject. Reducing ambient or deliberately using its trace changes that result.' },
+    presetId: 'single-light'
+  }
+);
+
+const references = {
+  first: [{ label: 'Strobist: Lighting 101', url: 'https://strobist.blogspot.com/2006/03/lighting-101.html' }],
+  gear: [
+    { label: 'Godox AD300Pro II specifications', url: 'https://godox.com/product-e/AD300ProII.html' },
+    { label: 'Godox V100 specifications', url: 'https://www.godox.com/product-b/Flash/V100.html' },
+    { label: 'Nikon SB-5000 specifications', url: 'https://www.nikonusa.com/p/sb-5000-af-speedlight/4815/overview' },
+    { label: 'Sigma EF-530 DG Super guide-number table', url: 'https://www.sigma-global.com/en/support/download/ef-530_dg_super_guidenumber_en.pdf' }
+  ],
+  size: [{ label: 'Strobist: Apparent light size', url: 'https://strobist.blogspot.com/2016/07/lighting-102-apparent-light-size.html' }],
+  feathering: [
+    { label: 'Gavin Hoey / Adorama: What feathering changes', url: 'https://www.adorama.com/alc/what-does-feathering-light-mean/' },
+    { label: 'Strobist: Restricting light and controlling spill', url: 'https://strobist.blogspot.com/2007/11/lighting-102-41-restricting-light.html' }
+  ],
+  distance: [{ label: 'Strobist: Distance', url: 'https://strobist.blogspot.com/2016/07/lighting-102-distance.html' }],
+  beam: [{ label: 'Strobist: Restricting light', url: 'https://strobist.blogspot.com/2007/11/lighting-102-41-restricting-light.html' }],
+  classic: [{ label: 'Hannah Couzens / Profoto: Rembrandt lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-rembrandt-light' }],
+  clamshell: [{ label: 'Hannah Couzens / Profoto: Clamshell lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-clamshell-lighting' }],
+  two: [{ label: 'Nikon: Lighting with two speedlights', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/lighting-with-two-speedlights' }],
+  roles: [{ label: 'Fujifilm: How to light a studio', url: 'https://www.fujifilm-x.com/en-gb/learning-centre/how-to-light-a-studio/' }],
+  color: [{ label: 'David Tejada / Nikon: A gel on the background flash', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/adding-a-gel-to-the-background-flash-for-effect' }],
+  highkey: [
+    { label: 'Profoto: A high-key portrait with controlled edges', url: 'https://www.profoto.com/int/en/still-photography/tips-tricks/how-to-create-a-high-key-portrait' },
+    { label: 'David Tejada / Nikon: Controlling light spill', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/controlling-the-light-spilling-onto-the-subject' }
+  ],
+  creative: [{ label: 'Sarah Edmunds / Godox: Creative lighting progression', url: 'https://godox.com/solutions-photography/1682.html' }],
+  sync: [
+    { label: 'Nikon Zf reference: Flash sync speed and Auto FP', url: 'https://onlinemanual.nikonimglib.com/zf/en/csme_flash_sync_speed_236.html' },
+    { label: 'Godox: Balancing ambient with off-camera flash', url: 'https://www.godox.com/solutions-photography/5009.html' }
+  ],
+  duration: [
+    { label: 'Godox AD300Pro II: t0.1 duration and Freeze mode', url: 'https://godox.com/product-e/AD300ProII.html' },
+    { label: 'Nikon: Lighting with two speedlights', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/lighting-with-two-speedlights' }
+  ]
+};
+
+const pathway = [
+  ['first-observation', 1, references.first],
+  ['know-your-lights', 1, references.gear],
+  ['shadow-direction', 1, references.roles],
+  ['relative-size', 1, references.size],
+  ['feathering', 1, references.feathering],
+  ['distance-falloff', 1, references.distance],
+  ['exposure-control', 1, references.two],
+  ['classic-shaping', 1, references.classic],
+  ['two-light-fill', 2, references.two],
+  ['clamshell-beauty', 2, references.clamshell],
+  ['third-light', 3, references.roles],
+  ['four-light-separation', 4, references.roles],
+  ['narrow-beams', 2, references.beam],
+  ['low-key', 2, references.distance],
+  ['high-key', 4, references.highkey],
+  ['color-spill', 4, references.color],
+  ['ambient-hss', 1, references.sync],
+  ['motion-duration', 1, references.duration],
+  ['creative-capstone', 4, references.creative]
+];
+
+export const lessons = pathway.map(([id, lightCount, sources]) => ({
+  ...[...coreLessons, ...additionalLessons].find(lesson => lesson.id === id),
+  lightCount,
+  references: sources
+}));
+
+presets.forEach(preset => { preset.lightCount = preset.lights.filter(light => light.on).length; });
