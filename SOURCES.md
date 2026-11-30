@@ -32,11 +32,11 @@ No private email, receipt, account or address data is included.
 
 ## Reading-map scope
 
-The deduplicated catalogue in `dist/resources.js` contains **176 entries** covering 130 web resources and 46 book assignments. The review states below describe how each entry was checked.
+The deduplicated catalogue in `dist/resources.js` contains **177 entries** covering 131 web resources and 46 book assignments. The review states below describe how each entry was checked.
 
 | Review state | Entries | Meaning |
 | --- | ---: | --- |
-| Written article reviewed | 102 | Accessible article or written video companion inspected |
+| Written article reviewed | 103 | Accessible article or written video companion inspected |
 | Index verified | 16 | Public video listing or introduction checked; video not claimed as watched |
 | Course reference · review pending | 12 | Linked by a lesson, without expanded-catalogue review |
 | Book reading pointer | 46 | Selected reading with its edition-specific locator and an original practice prompt |
@@ -51,7 +51,9 @@ The deduplicated catalogue in `dist/resources.js` contains **176 entries** cover
 
 `dist/godox-reading.js` records all **43 visible Academy listings** and **48 Photography Solutions listings** across their checked indexes. The course selects **53 distinct resources**, including 28 Academy selections: 39 written companions reviewed and 14 indexed videos. [Photography Lighting Academy](https://www.godox.com/lighting-academy-photography/) and [Photography Solutions](https://www.godox.com/solutions-photography/) define that coverage; it does not extend to all Godox pages, channels, languages, or historical archives. Excluded listings have recorded reasons. `officialgodox.com` was inaccessible.
 
-`dist/educator-reading.js` adds 20 selected resources across 11 publishers and photographers: 19 written reviews and one indexed video. Additional lesson references remain explicitly pending where no expanded-map review was recorded. Source photographs, diagrams, article text, and videos remain with their publishers.
+`dist/educator-reading.js` adds 21 selected resources across 12 publishers and photographers, including 20 written reviews and one indexed video. Additional lesson references remain explicitly pending where no expanded-map review was recorded. Source photographs, diagrams, article text, and videos remain with their publishers.
+
+The posing lesson draws on the practical cue in “Don’t Lean Back” and “Don’t Overdo It” in V-Flat World’s written recap of Peter Hurley’s session. These sections recommend a slight forward lean the sitter can hold comfortably. The embedded video was not watched. The fixed +45° camera, three-pose comparison, rendered portraits and hip-and-shoulder checks are original workshop material. [Pro Tips from Master Headshot Photographer Peter Hurley](https://vflatworld.com/blogs/behind-the-scenes/pro-tips-from-master-headshot-photographer-peter-hurley).
 
 
 ## Books added November 30, 2026

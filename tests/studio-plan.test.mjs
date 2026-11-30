@@ -175,6 +175,26 @@ test('empty space orbits; right clicks, secondary pointers and canceled captures
 import {subjectPlanGeometry} from '../dist/studio-plan.js';
 import {createMannequin} from '../dist/mannequin.js';
 const transformPoint=(p,t)=>t?t.m.reduce((out,_,i)=>{if(i%3===0)out.push(t.m[i]*p[0]+t.m[i+1]*p[1]+t.m[i+2]*p[2]+t.offset[i/3]);return out;},[]):p;
+test('the forward lean keeps the hips fixed and the head level in both schematic forms',()=>{
+  const delta=(point,reference)=>point.map((value,i)=>value-reference[i]);
+  for(const form of ['masculine','feminine']){
+    const subject={form,pose:'forward-lean'};
+    const neutral=subjectPlanGeometry({form}), lean=subjectPlanGeometry(subject);
+    const shoulder=delta(lean.shoulders[0],neutral.shoulders[0]);
+    const head=delta(lean.head,neutral.head);
+    assert.deepEqual(lean.outline[0],neutral.outline[0]);
+    assert.ok(shoulder[1]<-.07 && head[1]<shoulder[1]-.02);
+    assert.ok(head[2]<0 && head[2]>-.02);
+    for(const key of ['headTop','nose'])delta(lean[key],neutral[key]).forEach((value,i)=>near(value,head[i]));
+    for(let side=0;side<2;side++)lean.arms[side].forEach((point,joint)=>{
+      delta(point,neutral.arms[side][joint]).forEach((value,i)=>near(value,shoulder[i]));
+    });
+    const fallback=createMannequin(subject), upright=createMannequin({form});
+    const nose=fallback.find(shape=>shape.z===1.247);
+    transformPoint([0,-.22,1.25],nose.transform).forEach((value,i)=>near(value,lean.nose[i]));
+    assert.deepEqual(fallback.filter(shape=>shape.z===-.13),upright.filter(shape=>shape.z===-.13));
+  }
+});
 test('schematic facing direction matches the rendered head rotation',()=>{
   const subject={pose:'three-quarter'},g=subjectPlanGeometry(subject),head=createMannequin(subject).find(s=>s.z===1.247);
   const expected=transformPoint([0,-.22,1.25],head.transform);

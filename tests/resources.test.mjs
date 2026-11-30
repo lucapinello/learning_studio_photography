@@ -117,3 +117,14 @@ test('the Fick camera-mark study has its own plate and plan beside the existing 
   assert.equal(smallPool.id, 'book-fick-decoded-fick-one-pool');
   assert.equal(smallPool.pageLocator, 'Printed pp. 55–56 · PDF pp. 56–57');
 });
+
+test('the forward-lean lesson links once to the written Hurley recap with its review scope', () => {
+  const lesson = lessons.find(item => item.id === 'lean-from-hips');
+  const readings = filterResources(allResources, { lessonId: lesson.id, provider: 'V-Flat World', status: 'reviewed', query: 'Peter Hurley' });
+  assert.deepEqual(readings.map(item => item.id), ['vflat-hurley-forward-lean']);
+  const [source] = readings;
+  assert.equal(source.url, lesson.references[0].url);
+  assert.equal(source.format, 'Written session recap');
+  assert.match(source.kitNote, /embedded video was not watched/);
+  assert.equal(allResources.filter(item => canonicalResourceUrl(item.url) === canonicalResourceUrl(source.url)).length, 1);
+});

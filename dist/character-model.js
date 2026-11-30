@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {facingStudies,turnBackYaw,upwardChinPitch} from './pose-directions.js?v=0.7.12';
+import {facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.21';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -43,7 +43,7 @@ export function prepareCharacter(gltf){
   });
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
-  const extraClips = [...createOrientationClips(asset), ...createTempleClip(asset)];
+  const extraClips = [...createOrientationClips(asset), ...createTempleClip(asset), ...createForwardLeanClip(asset)];
   asset.animations = [...asset.animations.map(clip => clip.name === 'hand-hip' ? fitHandToHip(asset, clip) : clip), ...extraClips];
   return asset;
 }
@@ -119,16 +119,49 @@ function placeArm(upper, lower, hand, wristTarget, elbowHint) {
   pointBone(lower, hand, wristTarget);
 }
 
-function armClip(base, name, bones) {
-  const rotations = new Map(bones.map(bone => [bone.name + '.quaternion', bone.quaternion]));
+function fixedPoseClip(base, name, rotatedBones, movedBones = []) {
+  const values = new Map(rotatedBones.map(bone => [bone.name + '.quaternion', bone.quaternion]));
+  for (const bone of movedBones) values.set(bone.name + '.position', bone.position);
   const tracks = base.tracks.map(track => {
-    const rotation = rotations.get(track.name);
-    if (!rotation) return track;
+    const value = values.get(track.name);
+    if (!value) return track;
     const adjusted = track.clone();
-    for (let offset = 0; offset < adjusted.values.length; offset += 4) rotation.toArray(adjusted.values, offset);
+    const stride = track.getValueSize();
+    for (let offset = 0; offset < adjusted.values.length; offset += stride) value.toArray(adjusted.values, offset);
     return adjusted;
   });
   return new THREE.AnimationClip(name, base.duration, tracks);
+}
+
+function createForwardLeanClip(asset) {
+  const neutral = asset.animations.find(clip => clip.name === 'neutral');
+  const names = ['pelvis', 'thigh_l', 'thigh_r', 'upperarm_l', 'upperarm_r', 'neck_01', 'head'];
+  const bones = names.map(name => asset.source.getObjectByName(name));
+  if (!neutral || bones.some(bone => !bone?.isBone)) return [];
+  const [pelvis, leftThigh, rightThigh, leftArm, rightArm, neck, head] = bones;
+  const localRotations = bones.map(bone => bone.quaternion.clone()), pelvisPosition = pelvis.position.clone();
+  const upright = new Map(bones.map(bone => [bone, worldRotation(bone).normalize()]));
+  const pitch = angle => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), angle);
+  const hipMidpoint = () => position(leftThigh).lerp(position(rightThigh), 0.5);
+
+  // The pelvis origin sits slightly off the line through the two hip joints.
+  // Rotate about that line, so both feet stay planted as the torso comes forward.
+  const pivot = hipMidpoint();
+  applyWorldRotation(pelvis, pitch(forwardLeanPitch).multiply(upright.get(pelvis)));
+  const translated = position(pelvis).add(pivot.sub(hipMidpoint()));
+  pelvis.position.copy(pelvis.parent.worldToLocal(translated));
+  pelvis.updateWorldMatrix(false, true);
+
+  // Leave the thighs planted and let the arms hang beneath the new shoulders.
+  // Share the counter-rotation over the neck and head to keep the face level.
+  for (const bone of [leftThigh, rightThigh, leftArm, rightArm]) applyWorldRotation(bone, upright.get(bone));
+  applyWorldRotation(neck, pitch(forwardLeanPitch / 2).multiply(upright.get(neck)));
+  applyWorldRotation(head, upright.get(head));
+  const clip = fixedPoseClip(neutral, 'forward-lean', bones, [pelvis]);
+  bones.forEach((bone, index) => bone.quaternion.copy(localRotations[index]));
+  pelvis.position.copy(pelvisPosition);
+  asset.group.updateMatrixWorld(true);
+  return [clip];
 }
 
 function createTempleClip(asset) {
@@ -141,7 +174,7 @@ function createTempleClip(asset) {
     .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI - 0.38)).multiply(worldRotation(hand));
   placeArm(upper, lower, hand, new THREE.Vector3(-0.084, 1.181, 0.148), new THREE.Vector3(-0.27, 0.99, 0.15));
   applyWorldRotation(hand, raisedHand);
-  const clip = armClip(neutral, 'hair-tuck', bones);
+  const clip = fixedPoseClip(neutral, 'hair-tuck', bones);
   bones.forEach((bone, index) => bone.quaternion.copy(original[index]));
   asset.group.updateMatrixWorld(true);
   return [clip];
@@ -164,7 +197,7 @@ function fitHandToHip(asset, base) {
   const palm = fingers.clone().cross(position(index).sub(position(pinky)));
   const target = handBasis(new THREE.Vector3(-0.24, -0.95, 0.58), new THREE.Vector3(-1, 0.12, -0.8));
   applyWorldRotation(hand, target.multiply(handBasis(fingers, palm).invert()).multiply(worldRotation(hand)));
-  const clip = armClip(base, base.name, [upper, lower, hand]);
+  const clip = fixedPoseClip(base, base.name, [upper, lower, hand]);
   applyCharacterPose(asset, {pose: 'neutral'});
   return clip;
 }

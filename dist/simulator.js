@@ -1,5 +1,5 @@
 import {clamp, evToFactor, flashExposure, ambientExposure, beamFactor, hexToLinear} from './light-math.js';
-import {createSurface, isShadowed, roomOccludes, hairReflectance, backdropReflectance, MATERIAL} from './mannequin.js?v=0.7.12';
+import {createSurface, isShadowed, roomOccludes, hairReflectance, backdropReflectance, MATERIAL} from './mannequin.js?v=0.7.21';
 import {getCameraPose} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {rectangleIrradiance} from './daylight-math.js';

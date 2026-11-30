@@ -90,7 +90,7 @@ test('side lighting produces stronger contour contrast than frontal light on the
 test('every pose changes actual sampled surfaces for both forms',()=>{
   for(const form of ['masculine','feminine']){
     const neutral=createSurface(64,96,{form,pose:'neutral'},'body');
-    for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin']){
+    for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','forward-lean']){
       const posed=createSurface(64,96,{form,pose},'body');
       let changed=0;
       for(let i=0;i<neutral.objects.length;i++)if(neutral.objects[i]!==posed.objects[i]||Math.abs(neutral.pixels[i*8+1]-posed.pixels[i*8+1])>.002)changed++;

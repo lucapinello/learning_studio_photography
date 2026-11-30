@@ -1,4 +1,4 @@
-import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.12';
+import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset} from './pose-directions.js?v=0.7.21';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
@@ -98,7 +98,12 @@ export function createMannequin(subject={}){
   const bodyRows=feminine?
     [[.12,.17,.14,.04],[.25,.285,.175,.055],[.38,.255,.16,.05],[.54,.185,.11,.045],[.68,.21,.12,.03],[.80,.26,.16,.015],[.90,.285,.13,.05],[.95,.19,.10,.03],[.985,.055,.06,.023]]:
     [[.12,.16,.14,.04],[.25,.245,.155,.045],[.38,.24,.15,.05],[.54,.225,.14,.055],[.68,.26,.15,.05],[.82,.31,.16,.05],[.90,.335,.155,.05],[.95,.22,.13,.03],[.985,.06,.065,.023]];
-  const torso=profile(bodyRows,MATERIAL.CLOTH);torso.selfShadow=true;
+  const leaning=pose==='forward-lean';
+  const posedRows=leaning?bodyRows.map(([z,width,depth,y])=>{
+    const [,forward,drop]=schematicLeanOffset(.985+(z-.985)*.663);
+    return [z+drop/.663,width,depth,y+forward];
+  }):bodyRows;
+  const torso=profile(posedRows,MATERIAL.CLOTH);torso.selfShadow=true;
   const body=[torso];
   const shoulder=feminine?.275:.32,arm=feminine?.052:.065;
   for(const side of [-1,1]){
@@ -109,6 +114,10 @@ export function createMannequin(subject={}){
     if(pose==='arms-crossed'){
       b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];
       c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];tip=[-side*.20,c[1],c[2]+.012];
+    }
+    if(leaning){
+      const [,forward,drop]=schematicLeanOffset(.985+(.90-.985)*.663);
+      for(const joint of [a,b,c,tip]){joint[1]+=forward;joint[2]+=drop/.663;}
     }
     body.push(limb(a,b,arm,arm*.95),limb(b,c,arm*.83,arm*.8),limb(c,tip,.034,.032,MATERIAL.CLAY));
     body.push(ellipsoid(side*(feminine?.137:.12),.05,-.13,feminine?.123:.112,.14,.34,MATERIAL.CLOTH));
@@ -143,7 +152,8 @@ export function createMannequin(subject={}){
     head.forEach(s=>transformed(s,m,offset));
   }
   body.forEach(s=>poseTransform(s,bodyYaw,0,[0,0,.55]));
-  head.forEach(s=>poseTransform(s,headYaw,mannequinHeadPitch(pose),[0,0,1.08],pose==='chin-down'?[0,-.018,-.006]:[0,0,0]));
+  const headShift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
+  head.forEach(s=>poseTransform(s,headYaw,mannequinHeadPitch(pose),[0,0,1.08],headShift));
   return [...body,...head].map(setBound);
 }
 export function hairline(x,y){

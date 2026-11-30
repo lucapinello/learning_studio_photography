@@ -105,13 +105,14 @@ The seven clips are `neutral`, `three-quarter`, `chin-down`, `hand-hip`,
 `arms-crossed`, `head-tilt`, and `hand-chin`. They are static posing references,
 not animated human motion or a cloth simulation. For Hand on hip the app fits
 the left arm and wrist to each rig so the fingers rest along the front of the
-clothing. The source clip provides the torso, head and opposite arm. Five additional runtime clips
-use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
+clothing. The source clip provides the torso, head and opposite arm.
+Six additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
 head. Hand near temple lifts the right arm while holding the head still. Slight
 chin lift rotates the neck and head while keeping the shoulders fixed. Three-quarter,
 face turned back keeps the original three-quarter body and turns the face 33°
-across the camera axis by rotating the neck and head. These poses require no
-additional model download. Skin is a portable textured
+across the camera axis by rotating the neck and head. Lean slightly forward
+tilts the torso from the hips while the head stays level and the feet remain planted.
+These poses require no additional model download. Skin is a portable textured
 PBR approximation; it does not simulate measured skin subsurface transport.
 Hair, eyebrows, eyelashes, and the eye shell use alpha masks. Fine strands,
 contact shadows, cloth deformation, and hand contact remain approximate.

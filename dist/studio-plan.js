@@ -1,5 +1,5 @@
-import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.12';
-import {LIGHT_COLORS} from './simulator.js?v=0.7.12';
+import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset} from './pose-directions.js?v=0.7.21';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.21';
 import {getCameraPose} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
@@ -55,8 +55,14 @@ export function subjectPlanGeometry(subject={}) {
   // Keep these pose values aligned with createMannequin; tests verify the head transform.
   const {bodyYaw,headYaw}=poseFacing(pose);
   const headRoll=pose==='head-tilt'?.174533:0;
-  const pitch=mannequinHeadPitch(pose),pivot=[0,0,1.08],shift=pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
-  const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),.985+(z-.985)*.663];
+  const leaning=pose==='forward-lean',pitch=mannequinHeadPitch(pose),pivot=[0,0,1.08];
+  const shift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
+  const bodyHeight=z=>.985+(z-.985)*.663;
+  const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),bodyHeight(z)];
+  const torsoPoint=p=>leaning?add(bodyPoint(p),schematicLeanOffset(bodyHeight(p[2]))):bodyPoint(p);
+  const shoulderShift=leaning?schematicLeanOffset(bodyHeight(.90)):[0,0,0];
+  const armPoint=p=>add(bodyPoint(p),shoulderShift);
+  const neckBase=leaning?add([0,.02,.94],schematicLeanOffset(.94)):[0,.02,.94];
   const headPoint=([x,y,z])=>{
     x*=.72;y*=.72;z=1.25+(z-1.25)*.72;
     const dy=y-pivot[1],dz=z-pivot[2],yy=dy*Math.cos(pitch)-dz*Math.sin(pitch),zz=dy*Math.sin(pitch)+dz*Math.cos(pitch);
@@ -64,16 +70,16 @@ export function subjectPlanGeometry(subject={}) {
     return [xx*Math.cos(headYaw)-yy*Math.sin(headYaw)+shift[0],xx*Math.sin(headYaw)+yy*Math.cos(headYaw)+shift[1],pivot[2]+rolledZ+shift[2]];
   };
   const shoulder=feminine?.275:.32,waist=feminine?.185:.225,hip=feminine?.285:.245;
-  const outline=[[-hip,.04,.25],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,.25]].map(bodyPoint);
+  const outline=[[-hip,.04,.25],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,.25]].map(torsoPoint);
   const arms=[-1,1].map(side=>{
     const a=[side*shoulder,.035,.90];let b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18];
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];}
     if(pose==='arms-crossed'){b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];}
     if(pose==='hair-tuck'&&side===-1)return [a,...templeArm].map(bodyPoint);
     if(pose==='hand-chin'&&side===1)return [a,[.28,-.04,.70],[.07,-.16,1.14],[.04,-.18,1.18]].map(bodyPoint);
-    return [a,b,c].map(bodyPoint);
+    return [a,b,c].map(armPoint);
   });
-  return {feminine,pose,bodyYaw,headYaw,headRoll,outline,arms,head:headPoint([0,0,1.25]),headTop:headPoint([0,0,1.44]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(bodyPoint)};
+  return {feminine,pose,bodyYaw,headYaw,headRoll,outline,arms,neckBase,head:headPoint([0,0,1.25]),headTop:headPoint([0,0,1.44]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(armPoint)};
 }
 
 /** Icons move on a horizontal plane; a selected equipment grip controls height.
@@ -160,7 +166,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         if(is3d){
           fillPoly(subject.outline,'#8c8276','#cfbeaa55');
           for(const arm of subject.arms){line(arm[0],arm[1],'#b7a792',Math.max(3,projection.scale*.085));line(arm[1],arm[2],'#b7a792',Math.max(3,projection.scale*.07));if(arm[3])line(arm[2],arm[3],'#d1c0ad',Math.max(3,projection.scale*.06));}
-          line([0,.02,.94],subject.head,'#c4b19a',Math.max(3,projection.scale*.09));
+          line(subject.neckBase,subject.head,'#c4b19a',Math.max(3,projection.scale*.09));
           const q=P(subject.head),top=P(subject.headTop),headAngle=Math.atan2(top.y-q.y,top.x-q.x)+Math.PI/2;
           c.save();c.translate(q.x,q.y);c.rotate(headAngle);c.fillStyle='#cdbca5';c.beginPath();c.ellipse(0,0,projection.scale*(subject.feminine?.13:.14)*.72,projection.scale*.19*.72,0,0,Math.PI*2);c.fill();
           if(state.subject?.hair!=='none'){c.fillStyle='#4b3a32';c.beginPath();c.ellipse(0,-projection.scale*.11*.72,projection.scale*.145*.72,projection.scale*.09*.72,0,Math.PI,2*Math.PI);c.fill();}c.restore();

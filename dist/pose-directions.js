@@ -2,6 +2,14 @@
 const radians = degrees => degrees * Math.PI / 180;
 // Negative pitch lifts the face around the left-to-right world axis.
 export const upwardChinPitch = radians(-10);
+export const forwardLeanPitch = radians(12);
+
+// In the schematic's stage coordinates, front is −Y and height is Z.
+export function schematicLeanOffset(height) {
+  const lever = Math.max(0, height - 0.55);
+  return [0, -Math.sin(forwardLeanPitch) * lever, (Math.cos(forwardLeanPitch) - 1) * lever];
+}
+
 export function mannequinHeadPitch(pose) {
   if (pose === 'chin-up') return upwardChinPitch;
   return pose === 'chin-down' ? 0.09 : 0;

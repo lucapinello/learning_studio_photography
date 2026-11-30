@@ -1,8 +1,8 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.20';
-import { studioArtPractice } from './studio-art-practice.js?v=0.7.15';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.21';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.21';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice } from './mood-practice.js';
@@ -516,6 +516,7 @@ const pathway = [
   ]],
   ['face-body-contours', 1, [...references.roles, ...references.size]],
   ['posing-and-light', 1, references.posing],
+  ['lean-from-hips', 1, leanFromHipsPractice.references],
   ['hand-shadow-study', 1, references.posing],
   ['broad-short-study', 1, [
     { label: 'Hannah Couzens / Profoto: Broad lighting', url: 'https://www.profoto.com/gb/en/still-photography/tips-tricks/how-to-create-broad-lighting/ImportedBlogPage' },
@@ -673,7 +674,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {

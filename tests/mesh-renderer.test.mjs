@@ -288,7 +288,63 @@ for (const form of ['female', 'male']) test(`production ${form} hand on hip rest
   disposeCharacter(asset);
 });
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and twelve distinct skinned poses`,async()=>{
+for (const form of ['female', 'male']) test(`production ${form} leans from the hips with a level head, planted feet and attached hair`, async () => {
+  const asset = prepareCharacter(await geometryOnlyGlb(form));
+  const neutralClip = asset.animations.find(clip => clip.name === 'neutral');
+  const leanClip = asset.animations.find(clip => clip.name === 'forward-lean');
+  assert.ok(leanClip);
+  const changed = leanClip.tracks.filter((track, i) => track !== neutralClip.tracks[i]);
+  assert.deepEqual(changed.map(track => track.name).sort(), [
+    'head.quaternion', 'neck_01.quaternion', 'pelvis.position', 'pelvis.quaternion',
+    'thigh_l.quaternion', 'thigh_r.quaternion', 'upperarm_l.quaternion', 'upperarm_r.quaternion'
+  ]);
+
+  const neutral = sampledVertices(asset);
+  const bonePosition = name => asset.source.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+  const boneRotation = name => asset.source.getObjectByName(name).getWorldQuaternion(new THREE.Quaternion()).normalize();
+  const names = ['Root', 'pelvis', 'thigh_l', 'thigh_r', 'foot_l', 'foot_r', 'head', 'neck_01', 'upperarm_l', 'upperarm_r', 'hand_l', 'hand_r'];
+  const before = new Map(names.map(name => [name, {position: bonePosition(name), rotation: boneRotation(name)}]));
+  const feet = [], scalp = [];
+  const worldVertex = (mesh, index) => mesh.getVertexPosition(index, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+  asset.group.traverse(mesh => {
+    if (!mesh.isSkinnedMesh) return;
+    for (let i = 0; i < mesh.geometry.attributes.position.count; i += 11) {
+      const position = worldVertex(mesh, i);
+      if (position.y < 0.15) feet.push({mesh, i, position});
+      if (position.y > 1.30 && /portrait_hair/.test(mesh.material.name)) scalp.push({mesh, i, position});
+    }
+  });
+  assert.ok(feet.length > 500 && scalp.length > 20, 'Measure the actual footwear and textured hair mesh');
+  applyCharacterPose(asset, {pose: 'chin-down'});
+  const chinDown = sampledVertices(asset);
+  applyCharacterPose(asset, {pose: 'forward-lean'});
+  const lean = sampledVertices(asset);
+  const delta = name => bonePosition(name).sub(before.get(name).position);
+  for (const name of ['Root', 'thigh_l', 'thigh_r', 'foot_l', 'foot_r']) {
+    assert.ok(delta(name).length() < 1e-6, `The ${name} stays over its floor mark`);
+  }
+  for (const [name, degrees] of [['pelvis', 12], ['neck_01', 6], ['head', 0], ['upperarm_l', 0], ['upperarm_r', 0], ['thigh_l', 0], ['thigh_r', 0]]) {
+    const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), degrees * Math.PI / 180);
+    assert.ok(boneRotation(name).angleTo(rotation.multiply(before.get(name).rotation)) < 1e-5, `${name} turns ${degrees}° from upright in world space`);
+  }
+  const head = delta('head');
+  assert.ok(head.z > .09 && head.z < .11 && head.y < 0 && head.y > -.02, 'The level face moves toward the frontal camera');
+  for (const side of ['l', 'r']) {
+    const shoulder = delta('upperarm_' + side);
+    assert.ok(shoulder.z > .065 && shoulder.z < head.z);
+    assert.ok(delta('hand_' + side).distanceTo(shoulder) < 1e-6, 'The arm hangs under its advanced shoulder');
+  }
+  for (const {mesh, i, position} of feet) assert.ok(worldVertex(mesh, i).distanceTo(position) < 1e-6);
+  for (const {mesh, i, position} of scalp) assert.ok(worldVertex(mesh, i).sub(position).distanceTo(head) < 1e-6);
+
+  for (const [pose, expected] of [['forward-lean', lean], ['chin-down', chinDown], ['forward-lean', lean], ['neutral', neutral]]) {
+    applyCharacterPose(asset, {pose});
+    assert.deepEqual(sampledVertices(asset), expected, `${pose} restores the same skinned vertices`);
+  }
+  disposeCharacter(asset);
+});
+
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and thirteen distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
@@ -303,7 +359,7 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   applyCharacterPose(asset,{pose:'three-quarter'});
   const threeQuarterPoints = fixedBones.map(rigPosition), threeQuarterMesh = sampledVertices(asset);
   const facingAngles = {'three-quarter': [25,13], 'three-quarter-turn-back': [25,-20], 'side-profile': [-65,-88], 'over-shoulder': [106,43]};
-  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up']){
+  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up','forward-lean']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);

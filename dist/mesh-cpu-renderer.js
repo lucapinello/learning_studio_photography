@@ -3,7 +3,7 @@ import {getCameraPose,makeCameraRay} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} from './light-math.js';
 import {rectangleIrradiance} from './daylight-math.js';
-import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.12';
+import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.21';
 import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.7.0';
 import {yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';
 
@@ -259,7 +259,7 @@ function writeDisplayPixel(data,pixel,rgb){
   data[i+3]=255;
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.19')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.21')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;

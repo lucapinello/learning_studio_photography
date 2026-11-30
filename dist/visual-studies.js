@@ -158,6 +158,16 @@ const windowAndFlash = {
   ]
 };
 
+const leanFromHips = {
+  title: 'Read the ear and collar against the hip',
+  caption: 'Start at the top of the trousers, then look up to the near shoulder and ear. In the forward lean, both move toward image left and the chin stays level. In the third frame the torso is upright again and the chin tips toward the collar. The +45° camera, crop and single softbox stay fixed.',
+  images: [
+    image('hip-lean-reference.webp', 'Straight-on reference', 'The female sitter stands upright in a teal shirt. Her chin sits above the collar and the waistband and upper thighs are visible.'),
+    image('hip-lean-forward.webp', 'Lean slightly forward', 'The head and collar move toward image left over the hips. The chin stays level and the torso slopes forward above the trousers.'),
+    image('hip-lean-chin-down.webp', 'Chin forward and down', 'The torso returns upright above the thighs. The face tips down and the gap between the chin and the collar becomes smaller.')
+  ]
+};
+
 const castShadowView = {
   title: 'Find the head outline on the wall',
   caption: 'Follow the backdrop beside the shoulders. At −15°, the sitter hides most of the cast head. At +10°, its rounded outline appears on image right. Farther down that side, gray wall shows through the opening inside the shadow of the bent arm. Both crops use the same bare flash, Hand on hip pose and camera distance.',
@@ -264,6 +274,7 @@ export const lessonComparisons = {
   'window-flash-balance': windowAndFlash,
   'motion-duration': stationaryHand,
   'place-cast-shadow': castShadowView,
+  'lean-from-hips': leanFromHips,
   'first-observation': keyDirection,
   'shadow-direction': keyHeight,
   'key-height-study': keyHeight,

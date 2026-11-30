@@ -1,3 +1,5 @@
+import { cameraPositionFromOrbit } from './camera.js';
+
 const fillRadius = Math.hypot(0.4, 1.2);
 const fillAngle = 65 * Math.PI / 180;
 const publisherUrl = 'https://www.crowood.com/book/studio-photography-and-lighting/';
@@ -127,3 +129,47 @@ export const studioArtPractice = [{
     answer: 1, explanation: 'The shoulder is a control for light reaching the sitter. Restore that edge with the card outside the picture, then compare the same dark fold with and without the card.'
   }
 }];
+
+const leanCameraTarget = [0, 0, 0.89];
+export const leanFromHipsPractice = {
+  id: 'lean-from-hips',
+  title: 'Lean from the hips with the chin level',
+  eyebrow: 'One-light posing study', duration: '10 min',
+  summary: 'Compare a small forward lean with a chin dip. Follow the shoulder above the hip to tell which cue the sitter followed.',
+  presetId: 'single-light', lightCount: 1, labFocus: 'A', labShortcut: 'pose',
+  labView: 'body', labForm: 'feminine', labPose: 'neutral',
+  labLights: [{ id: 'A', x: 0, y: -Math.hypot(0.8, 0.8) }],
+  labCamera: {
+    position: cameraPositionFromOrbit({ azimuth: 45, distance: 25 / 12, height: 0.89, target: leanCameraTarget }),
+    target: leanCameraTarget, focalLength: 50
+  },
+  references: [{
+    label: 'V-Flat World · Pro Tips from Master Headshot Photographer Peter Hurley',
+    url: 'https://vflatworld.com/blogs/behind-the-scenes/pro-tips-from-master-headshot-photographer-peter-hurley'
+  }],
+  relatedLessonIds: ['posing-and-light', 'camera-perspective'],
+  studyBrief: {
+    lookFor: 'Trace the near shoulder down to the hip. During the lean the shoulder and ear move toward image left together. When only the chin dips, the shoulder stays in its starting place.',
+    change: 'Use Find the pose control. Compare Straight-on reference, Lean slightly forward and Chin forward and down, in that order.',
+    keepFixed: 'Keep Upper body framing, the +45° camera position, the 50 mm lens and the softbox fixed. Each pose starts with the feet on the same marks.'
+  },
+  sections: [
+    { heading: 'Use the hip as a landmark', text: 'In the upright frame, find the near shoulder and the side of the trousers below it. Flip to the lean and follow those same places. The upper chest and head move forward together while the hips stay over the feet. The face keeps its original pitch. In the chin-down frame, the chest returns upright and the chin tips closer to the collar.' },
+    { heading: 'Give one cue at a time', text: 'V-Flat World’s written recap of Peter Hurley’s session recommends keeping a forward lean small and comfortable. Try asking, “Keep your feet there and bring your chest a little forward.” Then look through the camera before giving a second cue. The three-frame comparison and the camera position here are the workshop’s own exercise.' }
+  ],
+  exercise: {
+    title: 'Make three frames from one camera mark',
+    steps: [
+      'Open the lab with Straight-on reference selected. This is the name of the upright pose. The camera already looks across the sitter at +45°. The gallery uses the female model with Chestnut hair on. Find the near shoulder, the ear and the hip before changing anything.',
+      'Choose Lean slightly forward. Check how far the near shoulder and ear travel together relative to the hip. Switch back to Straight-on reference, then choose Chin forward and down. Watch the chin-to-collar gap while checking whether the shoulder moved.',
+      'In the studio, mark the sitter’s feet and keep one softbox and the camera on their marks. Frame from an oblique angle with the near shoulder and hip both visible. Set the exposure, and refocus on the near eye for each photograph without reframing.',
+      'Photograph the sitter upright. Ask for a small, comfortable hinge at the hips, keeping the feet planted and the chin level, and make the second frame. Return to upright. Ask for a gentle chin dip with the chest still and make the third frame. Compare the shoulder against the hip in all three before looking under the jaw.'
+    ],
+    success: 'You can pick out the lean from the shoulder’s movement over the hip and pick out the chin dip from the face angle above a steady shoulder.'
+  },
+  quiz: {
+    question: 'You asked for a small forward lean. The chin moves closer to the collar, but the near shoulder stays in the same place above the hip. Which cue would you try next?',
+    options: ['Bring the camera a step closer', 'Return upright, then bring the chest a little forward while keeping the chin level', 'Lower the softbox to change the jaw shadow'],
+    answer: 1, explanation: 'The shoulder shows whether the torso moved. Starting again lets the sitter act on a single cue and gives you the original frame for comparison.'
+  }
+};

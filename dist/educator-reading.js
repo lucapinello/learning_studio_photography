@@ -5,6 +5,17 @@ const checkedOn = '2026-11-29';
 
 export const educatorReadingList = [
   {
+    id: 'vflat-hurley-forward-lean',
+    title: 'Pro Tips from Master Headshot Photographer Peter Hurley',
+    url: 'https://vflatworld.com/blogs/behind-the-scenes/pro-tips-from-master-headshot-photographer-peter-hurley',
+    provider: 'V-Flat World', author: 'V-Flat World, reporting on Peter Hurley', topic: 'Directing a subtle forward lean', level: 'Beginner',
+    takeaway: 'In “Don’t Lean Back” and “Don’t Overdo It,” Hurley encourages a slight forward lean that the sitter can hold comfortably.',
+    exercise: 'From one oblique camera mark, photograph the sitter upright, leaning slightly from the hips with their chin level, then upright with the chin lowered. Compare the shoulder’s position over the hip before you inspect the jaw.',
+    lessonId: 'lean-from-hips', fit: 'Current kit',
+    kitNote: 'Use one softbox and a fixed camera. The three poses and camera position are the workshop’s comparison. The publisher’s written recap was reviewed. The embedded video was not watched.',
+    format: 'Written session recap', verified: 'reviewed', checkedOn: '2026-11-30'
+  },
+  {
     id: 'shotkit-portrait-poses', title: '27 Flattering Portrait Poses for Photographers & Models',
     url: 'https://shotkit.com/portrait-poses/', provider: 'Shotkit', author: 'Ana Mireles',
     topic: 'Pose variations and relaxed hands', level: 'Beginner',
@@ -226,11 +237,11 @@ export const educatorReadingList = [
 ];
 
 export const educatorCoverage = {
-  checkedOn,
+  checkedOn: '2026-11-30',
   selected: educatorReadingList.length,
   providers: [...new Set(educatorReadingList.map(item => item.provider))],
   providerCount: new Set(educatorReadingList.map(item => item.provider)).size,
   writtenPagesReviewed: educatorReadingList.filter(item => item.verified === 'reviewed').length,
   indexedResources: educatorReadingList.filter(item => item.verified === 'indexed').length,
-  note: 'Selected 20 additional resources across 11 education publishers and photographers. Nineteen public written articles or written video companions were read; the Elinchrom/Felix Kunze video is included from its verified public chapter guide. Embedded videos are not claimed as watched. This is a curated extension, not an exhaustive review of each publisher’s archive. Experiments are original adaptations for the course; extra equipment and effects outside the simulator are identified explicitly.'
+  note: 'This selection covers public written articles and written video companions, including V-Flat World’s recap of Peter Hurley’s session. The Elinchrom/Felix Kunze entry was checked against its public chapter guide. Embedded videos were not watched. The course exercises are original adaptations. Each kit note identifies additional equipment or effects to test in the real studio.'
 };

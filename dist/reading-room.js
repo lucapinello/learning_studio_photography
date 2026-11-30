@@ -1,8 +1,8 @@
-import { lessons } from './course.js?v=0.7.20';
-import { allResources, filterResources } from './resources.js?v=0.7.20';
+import { lessons } from './course.js?v=0.7.21';
+import { allResources, filterResources } from './resources.js?v=0.7.21';
 import { godoxCoverage } from './godox-reading.js';
 import { nikonCoverage } from './nikon-extra-reading.js';
-import { educatorCoverage } from './educator-reading.js';
+import { educatorCoverage } from './educator-reading.js?v=0.7.21';
 import { bookCoverage, bookStudies } from './book-reading.js';
 import { studioBooks } from './studio-book-map.js?v=0.7.20';
 

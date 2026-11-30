@@ -2,7 +2,7 @@
 // photometric calibration of a particular flash, modifier, skin, or camera.
 import {THREE,WebGLPathTracer,PhysicalSpotLight,ShapedAreaLight,RectAreaLightUniformsLib} from './vendor/mesh-vendor.js';
 import {getCameraPose} from './camera.js';
-import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js?v=0.7.19';
+import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js?v=0.7.21';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {flashExposure,ambientExposure,evToFactor} from './light-math.js';
 import {MeshBvhWorker,createLatestUpdateQueue,yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';

@@ -74,6 +74,9 @@ const classicCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 245 };
 // Keep the crown, waist and separate elbow opening on the wall in both views.
 const castShadowStudy = { openingLesson: 'place-cast-shadow',
   crop: { fullWidth: 480, fullHeight: 600, left: 80, top: 24 } };
+// Register all three poses to the same hip-level crop of the oblique camera.
+const leanStudy = { openingLesson: 'lean-from-hips', samples: 32,
+  crop: { fullWidth: 576, fullHeight: 720, left: 84, top: 50 } };
 const classicKey = presets.find(preset => preset.id === 'single-rembrandt').lights[0];
 const classicRadius = Math.hypot(classicKey.x, classicKey.y);
 const classicSide = -57 * Math.PI / 180;
@@ -87,6 +90,9 @@ const frames = [
   ['key-direction-minus75.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }],
   ['key-height-230.webp', 'neutral', { z: 2.30 }],
   ['cheek-minus45.webp', 'three-quarter', {}],
+  ['hip-lean-reference.webp', 'neutral', {}, 'body', 'single-light', leanStudy],
+  ['hip-lean-forward.webp', 'forward-lean', {}, 'body', 'single-light', leanStudy],
+  ['hip-lean-chin-down.webp', 'chin-down', {}, 'body', 'single-light', leanStudy],
   ['hip-arm-neutral.webp', 'neutral', hipKey, 'body', 'single-light', hipStudy],
   ['hip-arm-bent.webp', 'hand-hip', hipKey, 'body', 'single-light', hipStudy],
   ['face-turn-female.webp', 'three-quarter-turn-back', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light' }],
