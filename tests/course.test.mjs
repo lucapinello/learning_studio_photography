@@ -388,6 +388,30 @@ test('the cheek-balance assignment follows fill direction and keeps its shared p
   assert.deepEqual(preset, baseline);
 });
 
+test('the Hough wall-edge rehearsal isolates a wall flash without changing the fixed face key', () => {
+  const lesson = lessons.find(item => item.id === 'background-shadow-edge');
+  assert.deepEqual([lesson.labFocus, lesson.labShortcut, lesson.lightCount], ['B', 'without', 2]);
+  const preset = presetById.get(lesson.presetId);
+  const before = structuredClone(preset);
+  const scene = createReferenceScene(preset, lesson);
+  const [key, background] = scene.lights;
+  assert.deepEqual(key, preset.lights[0]);
+  assert.deepEqual([background.id, background.unit, background.modifier, background.size, background.beam, background.ev],
+    ['B', 'v100', 'bare', .08, 60, .8]);
+  assert.deepEqual([background.z, background.target, scene.room.backdropY], [1.25, [-.7, 1.8, 1.12], 1.8]);
+  assert.ok(Math.abs(Math.hypot(background.x, background.y) - 1.41) < 1e-10);
+  assert.ok(Math.abs(Math.atan2(background.x, -background.y) * 180 / Math.PI + 115) < 1e-10);
+  for (const [mode, ids] of [['without', ['A']], ['solo', ['B']], ['', ['A', 'B']]]) {
+    const shown = comparisonScene(scene, mode, 'B');
+    assert.deepEqual(shown.lights.filter(light => light.on).map(light => light.id), ids);
+  }
+  assert.deepEqual(preset, before);
+  const [assignment] = filterResources(allResources, {lessonId: lesson.id, status: 'book', query: 'Hough'});
+  assert.equal(assignment.id, 'book-hough-studio-art-hough-shadow-edge-distance');
+  assert.match(assignment.pageLocator, /189–192.*4\.2.*190.*191/);
+  assert.ok(lesson.references.some(source => source.url === 'https://spark.iop.org/shadows-and-rays-screen'));
+});
+
 test('the folded-arm comparison keeps the key, pose and lens fixed as the camera crosses the sitter', () => {
   const posing = lessons.find(lesson => lesson.id === 'posing-and-light');
   const folded = lessons[lessons.indexOf(posing) + 1];

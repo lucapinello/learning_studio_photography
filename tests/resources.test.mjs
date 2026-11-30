@@ -142,7 +142,7 @@ test('Jade symmetry study uses the p. 18 text and preserves the separate key-and
 
 test('Hough’s front-diffuser card maps one plate and preserves the separate indexed Godox viewing prompt', () => {
   const book = studioBooks.find(item => item.id === 'hough-studio-art');
-  assert.equal(book.readings.length, 10);
+  assert.equal(book.readings.filter(reading => reading.lessonId === 'front-diffuser-test').length, 1);
   assert.ok(book.topicMap.some(item => item.pages.includes('171–174') && item.note.includes('p. 173')));
   const [chapter] = filterResources(allResources, { lessonId: 'front-diffuser-test', query: 'Hough 3.10 173', status: 'book' });
   assert.equal(chapter.id, 'book-hough-studio-art-hough-front-diffuser');

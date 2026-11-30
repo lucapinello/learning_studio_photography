@@ -58,6 +58,14 @@ export const studioArtBook = {
       fit: 'Current kit', kitNote: 'Godox’s English lighting catalogue, 40th edition, shows the S65T’s removable inner and front diffusers on printed pp. 169–170 (PDF viewer p. 86). Leave the inner panel fitted and the grid off for this original one-light exercise.'
     },
     {
+      id: 'hough-shadow-edge-distance', title: 'Use distance to control a plain card’s shadow edge',
+      pages: 'PDF viewer pp. 189–192 · chapter 4, One Light Setup 2 · fig. 4.2 on p. 190, focusing optics on p. 191',
+      lessonId: 'background-shadow-edge',
+      takeaway: 'Hough projects a patterned insert through a focused spotlight. On p. 191 he explains why placing a cutout in front of a standard reflector gives a different result.',
+      exercise: 'For this workshop variation, keep your background flash fixed. Compare one portrait without a card with two using the same straight edge, 12 cm and 45 cm from the wall. Align the edge midpoint and judge its width beside the same shoulder.',
+      fit: 'Adaptable', kitNote: 'Use a face softbox, a manual background flash, and an opaque card on a separate support. Hough’s pictured patterned projection uses a focusing spotlight.'
+    },
+    {
       id: 'hough-separate-meter-readings', title: 'Turn two individual readings into a prediction',
       pages: 'PDF viewer pp. 198–199 · chapter 4, fig. 4.4', lessonId: 'combined-flash-reading',
       takeaway: 'Hough meters key and fill individually in a three-light setup and adjusts the fill after judging the result.',

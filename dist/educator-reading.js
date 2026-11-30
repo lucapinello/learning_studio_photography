@@ -5,6 +5,16 @@ const checkedOn = '2026-11-29';
 
 export const educatorReadingList = [
   {
+    id: 'iop-shadow-penumbra', title: 'Shadows and rays on a screen',
+    url: 'https://spark.iop.org/shadows-and-rays-screen', provider: 'Institute of Physics', author: 'IOPSpark · Practical Physics',
+    topic: 'Control the width of a cast shadow edge', level: 'Intermediate',
+    takeaway: 'The teaching notes invite students to change the spacing between lamp, obstacle and screen to examine where part of the source remains visible.',
+    exercise: 'Keep a background flash fixed. Cast one straight edge onto a matte wall. Put the card first near the wall and then farther away, lining up the same edge midpoint for both photographs.',
+    lessonId: 'background-shadow-edge', fit: 'Adaptable',
+    kitNote: 'The classroom demonstration uses a lamp. The workshop adapts its geometry to a manual flash, matte card and two-light portrait.',
+    format: 'Written classroom demonstration', verified: 'reviewed', checkedOn: '2026-11-30'
+  },
+  {
     id: 'filer-near-shoulder', title: 'How to Pose for Photos: What to Do With Your Hands, Feet and Body',
     url: 'https://ginnyfilerphotography.com/family-blog/2023/2/17/posing-tips-how-to-stand-in-photos',
     provider: 'Ginny Filer Photography', author: 'Ginny Thomas', topic: 'Direct the shoulder nearest the camera', level: 'Beginner',

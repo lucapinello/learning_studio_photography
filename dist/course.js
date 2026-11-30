@@ -8,6 +8,7 @@ import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { crossedArmPractice } from './crossed-arm-practice.js?v=0.7.30';
+import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.7.34';
 import { shoulderPractice } from './shoulder-practice.js?v=0.7.33';
 import { normalizeRoom, normalizeWindow } from './room.js';
 import { skinColorPractice } from './skin-color-practice.js?v=0.7.32';
@@ -562,6 +563,7 @@ const pathway = [
   ['rim-flare-test', 2, studioArtPractice[2].references],
   ['four-light-separation', 4, references.roles],
   ['narrow-beams', 2, references.beam],
+  [backgroundShadowEdge.id, 2, backgroundShadowEdge.references],
   ['low-key', 2, references.distance],
   ['high-key', 4, references.highkey],
   ['color-spill', 4, references.color],
@@ -692,7 +694,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, backgroundShadowEdge, ...minimalistPractice, ...decodedPractice, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {

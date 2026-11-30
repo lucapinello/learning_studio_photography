@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="218" viewBox="0 0 360 218" role="img" aria-labelledby="title description">
+  <title id="title">Calculated wall shadow with the card 45 cm from the wall</title>
+  <desc id="description">A 24 cm strip of wall, from −12 to +12 cm. An ideal, uniformly bright 6 cm wide source faces the wall from 120 cm away. A straight, opaque card blocks the left side. Half the source is visible at the 0 cm mark. Across the 3.60 cm transition, the visible source increases from zero to full. This is the full calculated penumbra. The gray tones illustrate source visibility. A real flash’s emitting profile and angle can change the measured width.</desc>
+  <defs>
+    <!-- Wall-normal geometry. For emitting width w, source-to-wall distance L
+         and card-to-wall gap d, the full transition on the wall is w*d/(L-d). -->
+    <linearGradient id="source-visibility" gradientUnits="userSpaceOnUse" x1="154.800000" x2="205.200000" y1="0" y2="0" color-interpolation="linearRGB">
+      <stop offset="0" stop-color="#424242"/>
+      <stop offset="1" stop-color="#d6d6d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="218" rx="7" fill="#f4f5f0"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1d282b">
+    <text x="12" y="20" font-size="14" font-weight="bold" fill="#27635d">Calculated shadow edge</text>
+    <text x="12" y="48" font-size="23" font-weight="bold">Card 45 cm from wall</text>
+    <text x="12" y="69" font-size="15">Uniform 6 cm source, 120 cm to wall</text>
+
+    <rect id="wall-strip" x="12" y="81" width="336" height="59" fill="url(#source-visibility)"/>
+    <path d="M12 140.5h336 M12.5 140v7 M96 140v4 M180 140v7 M264 140v4 M347.5 140v7" fill="none" stroke="#46534f"/>
+    <g font-size="14" fill="#384641">
+      <text x="12" y="162">−12 cm</text>
+      <text x="180" y="162" text-anchor="middle">0 cm</text>
+      <text x="348" y="162" text-anchor="end">+12 cm</text>
+    </g>
+
+    <text x="12" y="187" font-size="17" font-weight="bold">Full transition width 3.60 cm</text>
+    <text x="12" y="207" font-size="15">Half the source is visible at the 0 cm mark.</text>
+  </g>
+</svg>

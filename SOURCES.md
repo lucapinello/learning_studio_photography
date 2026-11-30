@@ -32,14 +32,14 @@ No private email, receipt, account or address data is included.
 
 ## Reading-map scope
 
-The deduplicated catalogue in `dist/resources.js` contains **180 entries** covering 132 web resources and 48 book assignments. The review states below describe how each entry was checked.
+The deduplicated catalogue in `dist/resources.js` contains **182 entries** covering 133 web resources and 49 book assignments. The review states below describe how each entry was checked.
 
 | Review state | Entries | Meaning |
 | --- | ---: | --- |
-| Written article reviewed | 105 | Accessible article or written video companion inspected |
+| Written article reviewed | 106 | Accessible article or written video companion inspected |
 | Index verified | 16 | Public video listing or introduction checked; video not claimed as watched |
 | Course reference · review pending | 11 | Linked by a lesson, without expanded-catalogue review |
-| Book reading pointer | 48 | Selected reading with its edition-specific locator and an original practice prompt |
+| Book reading pointer | 49 | Selected reading with its edition-specific locator and an original practice prompt |
 
 “Current kit” refers to the original four-flash example; “Adaptable” identifies a transferable principle, and “Extra equipment” identifies additional requirements. Each resource links to lessons and a practical comparison. The coverage objects record indexes, exclusions, and review limits.
 
@@ -51,18 +51,18 @@ The deduplicated catalogue in `dist/resources.js` contains **180 entries** cover
 
 `dist/godox-reading.js` records all **43 visible Academy listings** and **48 Photography Solutions listings** across their checked indexes. The course selects **53 distinct resources**, including 28 Academy selections: 39 written companions reviewed and 14 indexed videos. [Photography Lighting Academy](https://www.godox.com/lighting-academy-photography/) and [Photography Solutions](https://www.godox.com/solutions-photography/) define that coverage; it does not extend to all Godox pages, channels, languages, or historical archives. Excluded listings have recorded reasons. `officialgodox.com` was inaccessible.
 
-`dist/educator-reading.js` adds 23 selected resources across 13 publishers and photographers, including 22 written reviews and one indexed video. Additional lesson references remain explicitly pending where no expanded-map review was recorded. Source photographs, diagrams, article text, and videos remain with their publishers.
+`dist/educator-reading.js` adds 24 selected resources across 14 publishers and photographers, including 23 written reviews and one indexed video. Additional lesson references remain explicitly pending where no expanded-map review was recorded. Source photographs, diagrams, article text, and videos remain with their publishers.
 
 The posing lesson draws on the practical cue in “Don’t Lean Back” and “Don’t Overdo It” in V-Flat World’s written recap of Peter Hurley’s session. These sections recommend a slight forward lean the sitter can hold comfortably. The embedded video was not watched. The fixed +45° camera, three-pose comparison, rendered portraits and hip-and-shoulder checks are original workshop material. [Pro Tips from Master Headshot Photographer Peter Hurley](https://vflatworld.com/blogs/behind-the-scenes/pro-tips-from-master-headshot-photographer-peter-hurley).
 
 
 ## Books added November 30, 2026
 
-The book view connects 35 reading assignments from the four additional books to workshop exercises. The original 13 Christopher Grey assignments are also available. Each of the four book pages offers a topic map with its own page locators. The broader routes were checked against the contents and selected passages. The Jade map covers only the available preview extracts. Click a study link to try an assignment. The portrait illustrations use the workshop’s own models. The scale and placement diagrams were drawn for the exercises.
+The book view connects 36 reading assignments from the four additional books to workshop exercises. The original 13 Christopher Grey assignments are also available. Each of the four book pages offers a topic map with its own page locators. The broader routes were checked against the contents and selected passages. The Jade map covers only the available preview extracts. Click a study link to try an assignment. The portrait illustrations use the workshop’s own models. The scale and placement diagrams were drawn for the exercises.
 
 | Book | Selection and locator | Original workshop application |
 | --- | --- | --- |
-| Christian Hough, *Studio Photography and Lighting: Art and Techniques* | Ten readings across the six chapters of the 2013 Crowood ebook. Its supplied 300-page file uses PDF viewer positions. Chapter and figure numbers provide a second locator. [Publisher](https://www.crowood.com/book/studio-photography-and-lighting/) | Isolate an off-axis fill and inspect its nose shadow before restoring the key. |
+| Christian Hough, *Studio Photography and Lighting: Art and Techniques* | Eleven readings across the six chapters of the 2013 Crowood ebook. Its supplied 300-page file uses PDF viewer positions. Chapter and figure numbers provide a second locator. [Publisher](https://www.crowood.com/book/studio-photography-and-lighting/) | Isolate an off-axis fill and inspect its nose shadow before restoring the key. |
 | Kirk Tuck, *Minimalist Lighting: Professional Techniques for Studio Photography* | Eight readings in the 2009 Amherst Media edition. Printed and one-based viewer numbers agree in the supplied 128-page PDF. [Book listing](https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ) | Compare direct flash with wall bounce at similar face exposure. In a separate exercise, alternate a shadow-side card with one fixed key. |
 | Lara Jade, *The Light Guide* | Seven assignments from selected visible passages through guide p. 45 in the supplied preview. Coverage excludes the individual setups in the later diagram collection. [Author](https://www.larajadeeducation.com/pdf-guides/light-guide) | Translate a brief into two observable features. For the symmetry study, judge separately what each softbox does to its own cheek. |
 | John Fick, *Lighting for Studio Photography DECODED* | Ten assignments from selected text, diagrams, and plates in the 2012 edition. The one-based PDF viewer is one page ahead of print. [Author](https://www.johnfickphotography.com/studio-lighting-decoded) | Rebuild a key from its floor mark and height. In a separate study, use camera position to place a cast shadow in the frame. |
@@ -70,6 +70,8 @@ The book view connects 35 reading assignments from the four additional books to 
 The portrait-series color exercise connects Hough's RAW examples (PDF pp. 261–265) with Tuck's discussion of mixed sources (printed pp. 26–27). Learners hold one neutral reference fixed, isolate each source, and check one cheek for reflected color. The lab rehearses source isolation. For studio flash, Nikon describes Flash and Preset manual in the [Z f white balance guide](https://onlinemanual.nikonimglib.com/zf/en/white_balance_36.html).
 
 The rim-flare field exercise draws on Hough’s troubleshooting on PDF pp. 137 and 166. Figure 3.1 appears on p. 134. Figure 3.8 appears on p. 163, with its caption on p. 164. The four-frame sequence and overhead drawing are original workshop material. They test whether a matte card can shade the lens while the rim still reaches the shoulder. Nikon’s written Tejada example illustrates a separate control at the flash, where a honeycomb grid restricts spill. [Simple Two-Flash Set-up](https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/simple-two-flash-set-up).
+
+In chapter 4 of the 2013 Crowood ebook, Hough illustrates a projected pattern in figure 4.2 (supplied PDF p. 190) and discusses a focused projector and a plain cut-out in the accompanying setup (pp. 189–192, especially p. 191). The book has no running print folios. The workshop’s card placements, calculated wall strips and three-portrait exercise are original. The Institute of Physics teaching notes explain how varying the lamp, obstacle and screen spacing reveals a shadow’s partially lit region. [The Crowood Press, ebook ISBN 9781847975638](https://www.crowood.com/book/studio-photography-and-lighting/) · [IOPSpark, “Shadows and rays on a screen”](https://spark.iop.org/shadows-and-rays-screen).
 
 Hough’s chapter 3, figure 3.10 (supplied PDF viewer p. 171), shows one setup. The explanation on pp. 172–174, especially p. 173, describes removing the front diffuser from a medium softbox. The workshop adds a fitted, removed and refitted sequence with the same checked cheek patch and nose-shadow edge. An earlier Godox Academy viewing prompt suggested trying diffusion configurations. Its video remains indexed and unwatched. Godox identifies separate removable inner and front diffusers for the S65T in the ST/SW product guide and in the lighting catalogue, printed pp. 169–170 (PDF viewer p. 86). The workshop diagrams are original. [Godox ST/SW product guide](https://www.godox.com/product-d/ST-Series.html) · [Godox catalogue, viewer p. 86](https://www.godox.com/Downloads/Godox_Photography_Lighting_Catalogue_EN.pdf#page=86).
 
