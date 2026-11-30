@@ -52,6 +52,10 @@ const sideAngle = -75 * Math.PI / 180;
 // Two identical 400 × 500 crops from the reference head-and-shoulders camera.
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
 const fillDirectionCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 225 };
+const classicCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 245 };
+const classicKey = presets.find(preset => preset.id === 'single-rembrandt').lights[0];
+const classicRadius = Math.hypot(classicKey.x, classicKey.y);
+const classicSide = -57 * Math.PI / 180;
 // The two-view exercise rebuilds the same floor position at two heights.
 const rebuildAngle = -60 * Math.PI / 180;
 const rebuildFootprint = { x: 1.40 * Math.sin(rebuildAngle), y: -1.40 * Math.cos(rebuildAngle) };
@@ -61,6 +65,8 @@ const frames = [
   ['key-height-230.webp', 'neutral', { z: 2.30 }],
   ['cheek-minus45.webp', 'three-quarter', {}],
   ['cheek-plus45.webp', 'three-quarter', { x: 0.8 }],
+  ['classic-loop-45.webp', 'neutral', {}, 'detail', 'single-rembrandt', { openingLesson: 'classic-shaping', crop: classicCrop, samples: 32 }],
+  ['classic-triangle-57.webp', 'neutral', { x: classicRadius * Math.sin(classicSide), y: -classicRadius * Math.cos(classicSide) }, 'detail', 'single-rembrandt', { openingLesson: 'classic-shaping', crop: classicCrop, samples: 32 }],
   ['fill-off.webp', 'neutral', {}, 'portrait'],
   ['fill-on.webp', 'neutral', {}, 'portrait', 'soft-loop'],
   ['fill-side-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 65, crop: fillDirectionCrop }],

@@ -1,7 +1,7 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.3';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.4';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.2';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.2';
 import { decodedPractice } from './decoded-practice.js';
@@ -208,7 +208,9 @@ const coreLessons = [
     ],
     exercise: { title: 'Make a two-look portrait pair', steps: ['Photograph loop lighting with only the key.', 'Predict what turning the face slightly away from that light will change.', 'Turn the face, then separately move the key toward a Rembrandt pattern while maintaining exposure.', 'Compare nose-shadow shape, far-eye visibility, and the background edge; keep the other flashes off.'], success: 'Both portraits have intentional facial shape and controlled catchlights using the same single source.' },
     quiz: { question: 'Which change can alter a classic lighting pattern without moving the stand?', options: ['Turning the subject’s face', 'Raising ISO while leaving the scene unchanged', 'Halving flash output while leaving the scene unchanged'], answer: 0, explanation: 'Head angle changes which surfaces face the light and how the nose and cheek shadows meet. ISO and power primarily change exposure.' },
-    presetId: 'single-rembrandt'
+    presetId: 'single-rembrandt', labFocus: 'A', labForm: 'feminine', labPose: 'neutral', labView: 'detail',
+    // Start at −45° while preserving the Rembrandt recipe's original floor distance.
+    labLights: [{ id: 'A', x: -Math.hypot(1, 0.5) / Math.SQRT2, y: -Math.hypot(1, 0.5) / Math.SQRT2 }]
   },
   {
     id: 'clamshell-beauty', title: 'Build clamshell and beauty light', eyebrow: 'Soft frontal portraits', duration: '25 min',
@@ -569,7 +571,7 @@ const studyBriefs = {
   },
   'classic-shaping': {
     lookFor: 'Read the nose-to-cheek shadow relationship and the small lit triangle; the pattern depends on the face as well as placement.',
-    change: 'Move the key sideways in the lab, then restore it and compare Neutral with Three-quarter; refine small head turns in the room.',
+    change: 'Set A’s Direction around subject from −45° to −57°. Return to −45° before comparing Straight-on reference with Three-quarter turn as a separate pose test.',
     keepFixed: 'Keep camera, exposure, modifier, and key distance steady; compare light movements and pose changes in separate sets of frames.'
   },
   'two-light-fill': {

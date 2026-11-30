@@ -12,6 +12,23 @@ const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
 
+test('the classic pattern comparison opens at its illustrated loop angle with one gridded key', () => {
+  const lesson = lessons.find(item => item.id === 'classic-shaping');
+  const preset = presetById.get(lesson.presetId);
+  const scene = createReferenceScene(preset, lesson);
+  const [key] = scene.lights.filter(light => light.on);
+  assert.deepEqual([key.id, key.modifier, key.size, key.grid, key.z], ['A', 'softbox', 0.65, true, 1.7]);
+  assert.equal(scene.lights.filter(light => light.on).length, 1);
+  assert.equal(Math.atan2(key.x, -key.y) * 180 / Math.PI, -45);
+  assert.ok(Math.abs(Math.hypot(key.x, key.y) - Math.hypot(preset.lights[0].x, preset.lights[0].y)) < 1e-12);
+  assert.deepEqual([lesson.labForm, lesson.labPose, lesson.labView], ['feminine', 'neutral', 'detail']);
+  assert.equal(lesson.comparison.images.length, 2);
+  for (const frame of lesson.comparison.images) {
+    const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
 test('the high-key wall comparison adds the second background light without moving the first', () => {
   const lesson = lessons.find(item => item.id === 'high-key');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);

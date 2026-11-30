@@ -136,7 +136,17 @@ const wallBalance = {
   ]
 };
 
+const classicShadows = {
+  title: 'Follow the nose shadow into the cheek',
+  caption: 'Trace the nose shadow toward image right. At −45° a strip of lit skin separates its tip from the cheek shadow. At −57° the shadows meet and a triangular patch of light remains below the eye. Both pictures are the same crop of the female model in Straight-on reference. Move only A’s Direction around subject; the gridded 65 cm box stays at 1.12 m on the floor and 1.70 m high, aimed at Face.',
+  images: [
+    image('classic-loop-45.webp', '−45° · nose shadow stays separate', 'The shadow points down and right from the nose, with a lighter gap before the outer cheek goes dark.'),
+    image('classic-triangle-57.webp', '−57° · shadows meet', 'The nose shadow reaches the darker outer cheek. Above their meeting point, lit skin tapers below the image-right eye.')
+  ]
+};
+
 export const lessonComparisons = {
+  'classic-shaping': classicShadows,
   'high-key': wallBalance,
   'camera-perspective': viewpointAndCrop,
   'color-spill': gelSpill,
