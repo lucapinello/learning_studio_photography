@@ -1,5 +1,5 @@
 import { lessons, presets } from './course.js';
-import { renderReadingRoom, hasReadingVisit } from './reading-room.js';
+import { renderReadingRoom, hasReadingVisit } from './reading-room.js?v=reading-return-1';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
 import { mountStudioControls } from './studio-controls.js';
