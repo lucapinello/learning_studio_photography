@@ -475,3 +475,15 @@ A virtual reviewer built the two light positions by hand with the 390 px lab con
 The original diagrams register the midpoint at zero in the same 24 cm wall strip. A 6 cm ideal source faces the wall from 1.20 m. A card 12 cm from the wall gives a 0.67 cm full transition; at 45 cm it spans 3.60 cm. These values are specific to the illustrated geometry. Both plates fill 351 px on a 390 px viewport and appear together on the first page of the A4 and US Letter lesson handouts.
 
 Next, repeat a kept-frame comparison where only the camera or pose changes. The collapsed replacement rows currently display the same flash summary for the two different portraits, so the learner has to reopen the viewer to identify the frame to replace.
+
+Release 0.7.34 reached Pages on `11185ca` with 291 passing tests. At 390 and 1280 px all 45 lessons retained their quiz and note, and all 98 figure placements decoded across 40 illustrated lessons. The photographer opened the Hough and Institute of Physics entries on Pages and verified the two diagrams on the first printed page. The reading map now has 49 book assignments and 133 web resources (106 reviewed, 16 indexed, 11 awaiting review). The calculated full widths are distinct from the optional 10–90% widths measured in the middle of a linear transition.
+
+### Identify the portrait to replace · Release 0.7.35
+
+The virtual novice kept two portraits made at different camera angles and then two made with different poses. In both exercises the rows beside the Replace buttons repeated the same lighting summary. Identifying a portrait required opening the comparison dialog. The compact rows can show a captured setting that differs, while each replacement control still acts on its own frame.
+
+At capture the panel retains stock pose and framing labels, the camera geometry, exposure, and active sources’ positions, modifiers and aim. If the flash summaries match, it displays one changed setting next to each replacement button. Captures with matching listed settings keep both independent controls. The note describes the summaries because other things in the images can still differ.
+
+A separate virtual photographer audit checked the dark edge under the sleeve in the shoulder and Fick cast-shadow studies. Sixteen detailed portraits covered both rigs, software Balanced/High and software-emulated WebGL at 16 and 64 samples. At the strongest male example, a skin pixel lay under an opaque cuff and all 64 test rays toward the softbox hit the shirt. The adjacent skin outside that shadow retained its light. Flat-shirt high-frequency variation fell from 1.94 to 1.47 for the male and from 1.78 to 1.16 for the female as WebGL sampling increased. The narrow cuff shadow stayed in place. Physical GPU behavior remains unverified.
+
+Next, let the combined-flash exercise accept the actual reading after both sources fire. Its present third input is the learner’s prediction. The field handout needs room for the observed result alongside the independent prediction for each fill setting.

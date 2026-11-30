@@ -1,4 +1,4 @@
-import {createKeptFrames} from './kept-frames.js?v=0.7.28';
+import {createKeptFrames, keptFrameSummary} from './kept-frames.js?v=0.7.35';
 import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.7.28';
 
 const store = createKeptFrames();
@@ -8,12 +8,13 @@ const nextSlot = () => store.frames.findIndex(frame => !frame);
 
 export function keptFramePanel(escape) {
   const rows = [0, 1].map(slot => `<li class="kept-frame-row" data-slot="${slot}" hidden>
-    <div><strong>Frame ${slot + 1}</strong> <span data-frame-label></span></div>
-    <button type="button" class="quiet" data-action="replace-frame" data-slot="${slot}" hidden>Replace frame ${slot + 1}</button>
+    <div><strong>Frame ${slot + 1}</strong> <span id="kept-frame-label-${slot + 1}" data-frame-label></span></div>
+    <button type="button" class="quiet" data-action="replace-frame" data-slot="${slot}" aria-describedby="kept-frame-label-${slot + 1}" hidden>Replace frame ${slot + 1}</button>
   </li>`).join('');
   return `<section id="kept-frames" aria-label="My kept frames">
     <p class="small kept-frame-status" role="status" aria-atomic="true"></p>
     <div data-kept-summary hidden><ul class="kept-frame-list">${rows}</ul>
+      <p class="small" data-frame-match-note hidden></p>
       <div class="kept-frame-actions">
         <button type="button" class="quiet" data-compare-open aria-haspopup="dialog" hidden>Compare my frames</button>
         <button type="button" class="quiet" data-action="clear-frames">Clear frames</button>
@@ -39,10 +40,14 @@ function refresh() {
   summary.hidden = !count && !busy;
   compare.hidden = !full;
   compare.setAttribute('aria-disabled', String(busy));
+  const {labels, note} = keptFrameSummary(store.frames);
+  const matchNote = panel.querySelector('[data-frame-match-note]');
+  matchNote.textContent = note;
+  matchNote.hidden = !note;
   for (const row of panel.querySelectorAll('.kept-frame-row')) {
-    const frame = store.frames[Number(row.dataset.slot)];
+    const slot = Number(row.dataset.slot), frame = store.frames[slot];
     row.hidden = !frame;
-    row.querySelector('[data-frame-label]').textContent = frame?.label || '';
+    row.querySelector('[data-frame-label]').textContent = labels[slot];
     const replace = row.querySelector('button');
     replace.hidden = !full;
     replace.setAttribute('aria-disabled', String(busy));

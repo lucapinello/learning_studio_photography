@@ -16,8 +16,8 @@ import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
 import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.34';
 
-import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.28';
-import { keptFrameMetadata } from './kept-frames.js?v=0.7.28';
+import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.35';
+import { keptFrameMetadata } from './kept-frames.js?v=0.7.35';
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.28';
 
 const $ = (s, root = document) => root.querySelector(s);

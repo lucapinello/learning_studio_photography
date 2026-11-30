@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createKeptFrames, keptFrameMetadata} from '../dist/kept-frames.js';
+import {createKeptFrames, keptFrameMetadata, keptFrameSummary} from '../dist/kept-frames.js';
+import {keptFramePanel} from '../dist/kept-frame-view.js';
 import {cameraPositionFromOrbit} from '../dist/camera.js';
+import {createReferenceScene, lessons, presets} from '../dist/course.js';
 
 function jade() {
   return {
@@ -77,6 +79,88 @@ test('two Fick camera marks retain their actual viewing direction and focal leng
   for (const [azimuth, label] of [[-15, '−15°'], [10, '+10°']]) {
     input.scene.camera.position = cameraPositionFromOrbit({azimuth, target, distance: 25 / 12, height: 0.89});
     assert.ok(keptFrameMetadata(input).detail.includes('Camera 50 mm at ' + label + ', 2.08 m from aim point on floor, 0.89 m high'));
+  }
+});
+
+test('matching light labels distinguish opposite camera angles, shoulder poses and other recorded changes', () => {
+  const reference = jade(), scene = reference.scene, target = [0, 0, .89];
+  Object.assign(scene.camera, {target, focalLength: 50, position: cameraPositionFromOrbit({target, height: .89, azimuth: -32})});
+  for (const [change, expected] of [
+    [input => { input.scene.camera.position = cameraPositionFromOrbit({target, height: .89, azimuth: 32}); }, ['Camera −32°', 'Camera +32°']],
+    [input => { input.poseLabel = 'Right shoulder gently raised'; }, ['Straight-on reference', 'Right shoulder gently raised']],
+    [input => { input.formLabel = 'Male'; }, ['Female', 'Male']],
+    [input => { input.viewLabel = 'Upper body'; }, ['Hair and face detail', 'Upper body']],
+    [input => { input.scene.camera.focalLength = 85; }, ['50 mm lens', '85 mm lens']],
+    [input => { input.scene.camera.aperture = 8; }, ['f/5.6', 'f/8']],
+    [input => { input.scene.lights[1].z = 1.90; }, ['B 1.55 m high', 'B 1.90 m high']]
+  ]) {
+    const second = structuredClone(reference);
+    change(second);
+    const frames = [reference, second].map(keptFrameMetadata);
+    assert.equal(frames[0].label, frames[1].label);
+    assert.deepEqual(keptFrameSummary(frames), {labels: expected.map(fact => frames[0].label + ' · ' + fact), note: ''});
+    assert.doesNotMatch(JSON.stringify(frames), /Private/);
+  }
+  const changedOutput = structuredClone(reference);
+  changedOutput.scene.lights[1].ev = .4;
+  changedOutput.poseLabel = 'Other pose';
+  const differentPrimary = [reference, changedOutput].map(keptFrameMetadata);
+  assert.deepEqual(keptFrameSummary(differentPrimary), {labels: differentPrimary.map(frame => frame.label), note: ''});
+});
+
+test('compact descriptions stay bound to the captured setting and are recomputed after replace or clear', async () => {
+  const {store} = fixture(), input = jade(), first = keptFrameMetadata(input);
+  const primary = first.label, referencePose = input.poseLabel;
+  let finish;
+  const pending = store.keep(0, () => new Promise(resolve => { finish = resolve; }), first);
+  first.facts.pose = 'Later pose';
+  finish(png());
+  await pending;
+  input.poseLabel = 'Right shoulder gently raised';
+  await store.keep(1, png, keptFrameMetadata(input));
+  assert.deepEqual(keptFrameSummary(store.frames).labels, [primary + ' · ' + referencePose, primary + ' · Right shoulder gently raised']);
+  input.scene.background = .42; // This setting is outside the compact summary.
+  await store.keep(0, png, keptFrameMetadata(input));
+  assert.deepEqual(keptFrameSummary(store.frames), {labels: [primary, primary], note: 'The settings shown in these summaries match.'});
+  store.clear(1);
+  assert.deepEqual(keptFrameSummary(store.frames), {labels: [primary, ''], note: ''});
+  store.dispose();
+  assert.deepEqual(keptFrameSummary(store.frames), {labels: ['', ''], note: ''});
+});
+
+test('the Relative size reference distinguishes diameter, modifier, grid, beam and aim without copying kit labels', () => {
+  const lesson = lessons.find(item => item.id === 'relative-size');
+  const scene = createReferenceScene(presets.find(item => item.id === lesson.presetId), lesson);
+  const reference = {scene, selected: 'A', comparisonMode: ''};
+  const capture = light => {
+    const copy = structuredClone(reference);
+    Object.assign(copy.scene.lights.find(item => item.id === 'A'), light);
+    return keptFrameMetadata(copy);
+  };
+  const baseline = capture({});
+  const pair = (first, second) => keptFrameSummary([first, second]).labels;
+  for (const [first, second, expected] of [
+    [baseline, capture({size: '0.8'}), ['A 65 cm softbox', 'A 80 cm softbox']],
+    [baseline, capture({modifier: 'bare', size: .08, beam: 70}), ['A softbox', 'A bare flash']],
+    [baseline, capture({grid: true, beam: 60}), ['A fabric grid off', 'A fabric grid on']],
+    [capture({modifier: 'snoot', beam: '14'}), capture({modifier: 'snoot', beam: 24}), ['A beam 14°', 'A beam 24°']],
+    [baseline, capture({target: [1.2, 0, 1.25]}), ['A aim offset 0 m', 'A aim offset +1.2 m']]
+  ]) {
+    assert.deepEqual(pair(first, second), expected.map(value => baseline.label + ' · ' + value));
+    for (const frame of [first, second]) assert.match(frame.detail, /A (65 cm softbox|80 cm softbox|bare flash|snoot)/);
+  }
+  const privateLight = capture({modifier: 'Private modifier', name: 'Private flash', role: 'Private client',
+    size: 5, beam: 'Private angle', target: ['Private aim', null, Infinity]});
+  assert.doesNotMatch(JSON.stringify(privateLight), /Private|Infinity|NaN/);
+  assert.equal(privateLight.facts['A.modifier'], undefined);
+  assert.equal(baseline.facts['A.beam'], undefined, 'An ungridded softbox has no beam-spread control');
+});
+
+test('each Replace control describes its own compact row', () => {
+  const html = keptFramePanel(value => value);
+  for (const slot of [1, 2]) {
+    assert.ok(html.includes(`id="kept-frame-label-${slot}" data-frame-label`));
+    assert.ok(html.includes(`aria-describedby="kept-frame-label-${slot}" hidden>Replace frame ${slot}</button>`));
   }
 });
 
