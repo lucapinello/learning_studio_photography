@@ -6,6 +6,10 @@ import { educatorCoverage } from './educator-reading.js';
 import { bookCoverage } from './book-reading.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+// Tab-local catalogue state is separate from exported notes and kit data.
+const readingViews = new Map();
+let lastReadingView = '';
+export const hasReadingVisit = () => readingViews.size > 0;
 const lessonMap = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const statuses = {reviewed: 'Written article reviewed', indexed: 'Index verified · video not watched', reference: 'Course reference · review pending', book: 'Book reading pointer'};
 const external = (url, text) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(text)} ↗</a>`;
@@ -19,14 +23,19 @@ function coverage() {
 
 export function renderReadingRoom(container, { lessonId = '' } = {}) {
   const initialLesson = lessonMap.has(lessonId) ? lessonId : '';
+  const viewKey = initialLesson || lastReadingView;
+  const remembered = readingViews.get(viewKey) || { lessonId: initialLesson };
+  lastReadingView = viewKey;
   const sources = allResources.filter(item => item.status !== 'book').length;
   const books = allResources.length - sources;
   container.innerHTML = `<section class="reading-room"><div class="page-intro"><div><div class="eyebrow">Read · observe · make a photograph</div><h1>Your portrait<br>reading map.</h1><p>Find another way to see the principle, then try one concrete change. ${sources} distinct web resources and ${books} book reading pointers connect to your learning path.</p></div></div><form class="reading-controls" role="search" aria-label="Filter the reading map"><label class="control-field reading-search">Search topics, educators, or equipment<input type="search" name="query" placeholder="Try feathering, posing, one light…" autocomplete="off"></label><label class="control-field">Source<select name="provider">${options([...new Set(allResources.map(item => item.provider))].sort().map(value => [value, value]))}</select></label><label class="control-field">Linked lesson<select name="lessonId">${options(lessons.map(lesson => [lesson.id, lesson.title]), initialLesson)}</select></label><label class="control-field">Review state<select name="status">${options(Object.entries(statuses))}</select></label><label class="control-field">Equipment fit<select name="fit">${options(['Current kit', 'Adaptable', 'Extra equipment'].map(value => [value, value]))}</select></label><button type="reset" class="quiet">Clear filters</button></form><div class="reading-results-head"><p class="small" data-reading-count role="status" aria-live="polite" aria-atomic="true"></p><a class="small" href="#lesson/first-observation">Start with the one-light lesson →</a></div><div class="reading-grid" data-reading-cards></div>${coverage()}</section>`;
   const form = container.querySelector('.reading-controls');
+  for (const field of form.elements) if (field.name && typeof remembered[field.name] === 'string') field.value = remembered[field.name];
   const results = container.querySelector('[data-reading-cards]');
   const count = container.querySelector('[data-reading-count]');
   function update() {
     const filters = Object.fromEntries(new FormData(form));
+    readingViews.set(viewKey, filters);
     const shown = filterResources(allResources, filters);
     const webCount = shown.filter(item => item.status !== 'book').length;
     count.textContent = `${shown.length} of ${allResources.length} reading entries · ${webCount} web resources · ${shown.length - webCount} book pointers`;
