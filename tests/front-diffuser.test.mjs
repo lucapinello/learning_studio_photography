@@ -38,3 +38,10 @@ test('the physical exercise returns to the fitted control and accepts an unchang
     assert.match(frame.alt, /inner diffuser/i);
   }
 });
+
+test('the diffuser field record keeps all three camera frames and their observations blank', () => {
+  const { columns, rows } = lesson.exercise.fieldRecord;
+  assert.deepEqual(columns, ['Frame', 'File ID', 'Manual flash power', 'Matte cheek', 'Nose-shadow edge']);
+  assert.deepEqual(rows.map(([label]) => label), ['1 · Front fitted', '2 · Front removed', '3 · Front refitted']);
+  for (const [, ...observations] of rows) assert.deepEqual(observations, ['', '', '', '']);
+});

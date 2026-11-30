@@ -3,7 +3,7 @@ import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
 import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.26';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.37';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.42';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.41';
 import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.41';

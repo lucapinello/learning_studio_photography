@@ -16,6 +16,8 @@ If a software portrait shows a dotted line in the hair, let Balanced or High fin
 
 To take one exercise to the studio, open the lesson and choose **Print this lesson**. The handout includes its illustrations, physical setup, quiz answer and reading references. The lesson button waits for its illustrations to load. You can also use the browser’s Print command once the figures have appeared. Open the lesson library and choose **Print the course** for the full workbook.
 
+The [front diffuser exercise](https://lucapinello.github.io/learning_studio_photography/#lesson/front-diffuser-test) lets you compare your own fitted, removed and refitted camera photos. Check the two fitted frames first, then compare the nose-shadow edge with the panel removed. The viewer keeps the selected files in the current tab. The photographs stay out of prints and notebook exports.
+
 The Reading room loads on first visit. Opening a study from a reading entry and returning via the lesson link or browser Back restores keyboard focus to that study in the original entry.
 
 ## What is included

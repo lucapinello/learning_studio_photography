@@ -142,6 +142,14 @@ export const studioArtPractice = [{
   eyebrow: 'One-light field study', duration: '15 min',
   summary: 'Keep the 65 cm softbox on its mark. After matching the lit cheek, can you see a change in the nose-shadow edge when the front fabric comes off?',
   presetId: 'single-light', labFocus: 'A', labShortcut: 'ev', labView: 'detail', labForm: 'feminine', labPose: 'neutral', lightCount: 1,
+  fieldPhotos: {
+    slots: ['Front fitted', 'Front removed · cheek matched', 'Front refitted'],
+    prompt: 'Use the same crop and processing for all three camera files. Compare the two fitted frames first. If the pose and lit cheek agree, switch between fitted and removed and follow the lower edge of the nose shadow.',
+    pairs: [
+      {label: 'Check the fitted repeat', slots: [0, 2]},
+      {label: 'Compare fitted and removed', slots: [0, 1]}
+    ]
+  },
   relatedLessonIds: ['know-your-lights', 'softbox-distance-study'],
   labPreparation: 'Locate the two skin patches and rehearse matching the lit cheek with A’s Relative output. Fit and remove the actual S65T front panel for the three photographs.',
   references: [
@@ -173,6 +181,15 @@ export const studioArtPractice = [{
       'Frame 3 · Front refitted. Return the front panel and flash power to their original settings. Take a confirming portrait. If the first and last frames differ, check the pose, aim and exposure before judging the panel.',
       'View all three files at the same magnification and with the same processing. At the lower nose-shadow edge, compare the width of the transition from shadow to lit skin. Record “no visible difference” if the transitions look alike after the cheek match.'
     ],
+    fieldRecord: {
+      caption: 'Match the matte cheek before comparing the nose-shadow edge. Check frame 3 against frame 1.',
+      columns: ['Frame', 'File ID', 'Manual flash power', 'Matte cheek', 'Nose-shadow edge'],
+      rows: [
+        ['1 · Front fitted', '', '', '', ''],
+        ['2 · Front removed', '', '', '', ''],
+        ['3 · Front refitted', '', '', '', '']
+      ]
+    },
     success: 'You can report the power needed to match the cheek and describe any change you can see at the same shadow edge.'
   },
   quiz: {
