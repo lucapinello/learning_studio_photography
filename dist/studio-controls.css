@@ -7,7 +7,7 @@
 .studio-environment details[open]>summary::before{transform:rotate(45deg)}
 .studio-environment .studio-summary-value{font-size:.875rem;font-weight:400;color:var(--muted,#abb6c3);margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .studio-environment .studio-section-body{padding:0 1.15rem 1.2rem;border-top:1px solid var(--line,#2e3946)}
-.studio-environment .studio-help{font-size:.875rem;line-height:1.65;margin:.9rem 0 1.1rem;max-width:75ch;color:var(--muted,#abb6c3)}
+.studio-environment .studio-help{font-size:.875rem;line-height:1.65;margin:.9rem 0 1.1rem;max-width:max(75ch,37.5em);color:var(--muted,#abb6c3)}
 .studio-environment .studio-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.25rem;margin:1rem 0}
 .studio-environment .studio-field{display:block;min-width:0;font-size:.875rem;line-height:1.5;position:relative}
 .studio-environment .studio-label{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;min-width:0}

@@ -1,0 +1,66 @@
+// Original reading prompts for selected pages of John Fick's 2012 book.
+export const decodedBook = {
+  id: 'fick-decoded',
+  author: 'John Fick',
+  title: 'Lighting for Studio Photography DECODED',
+  url: 'https://www.johnfickphotography.com/studio-lighting-decoded',
+  coverage: 'Selected text, diagrams and paired portraits checked in the 136-page 2012 Juicekitchen publication. The cover counts as PDF page 1. Printed page numbers are one lower. The link opens the author’s book page.',
+  readings: [
+    {
+      id: 'fick-two-views', title: 'Read one stand from two views', pages: 'Printed pp. 15–16 · PDF pp. 16–17',
+      lessonId: 'rebuild-key-from-two-views', fit: 'Current kit',
+      takeaway: 'The overhead diagram locates a source around the sitter. Fick’s perspective view adds information about elevation and aim.',
+      exercise: 'Rebuild a single key from your own diagram and identify the first facial shadow to betray an incorrect height.',
+      kitNote: 'Use A and the S65T. Record the centre of the box relative to your sitter’s eyes.'
+    },
+    {
+      id: 'fick-card-surfaces', title: 'Compare white and black beside one key', pages: 'Printed p. 26 · PDF p. 27',
+      lessonId: 'passive-card-fill', fit: 'Adaptable',
+      takeaway: 'Two portraits show how changing the surface beside the sitter affects the cheek opposite the softbox.',
+      exercise: 'Place equal-size white and matte black cards at the same mark, photographing a no-card reference first. Compare the shadow cheek.',
+      kitNote: 'Use the AD300Pro II and one softbox with real cards. The lab has no movable reflector.'
+    },
+    {
+      id: 'fick-one-pool', title: 'Read a small pool of light', pages: 'Printed pp. 55–56 · PDF pp. 56–57',
+      lessonId: 'narrow-beams', fit: 'Current kit',
+      takeaway: 'The seated portrait and its single-snoot diagram show how a narrow lit area can isolate a face and leave a visible wall shadow.',
+      exercise: 'Aim a narrow beam at one cheek, then move its aim toward the jacket. Mark where the pool ends in each frame.',
+      kitNote: 'Use the V100N with a compatible snoot, or explore the beam in the lab.'
+    },
+    {
+      id: 'fick-crosslight', title: 'Trace two directions on a boxer', pages: 'Printed pp. 69–70 · PDF pp. 70–71',
+      lessonId: 'face-body-contours', fit: 'Adaptable',
+      takeaway: 'A side softbox and a second flash across the figure reveal different planes of the boxer’s arms and torso.',
+      exercise: 'Pose a sitter with one bent arm. Compare the key-only, rim-only and combined frames at the elbow and shoulder.',
+      kitNote: 'Try the AD300Pro II in the S65T and a V100N behind the opposite shoulder. Keep the camera position fixed.'
+    },
+    {
+      id: 'fick-cover-portrait', title: 'Separate curl, cheek and backdrop', pages: 'Printed pp. 79–80 · PDF pp. 80–81',
+      lessonId: 'third-light', fit: 'Adaptable',
+      takeaway: 'The cover portrait separates dark curls from a dark wall with two softboxes, a background snoot and a white reflector.',
+      exercise: 'Read the bright curls, the cheek and the wall as three separate landmarks. Predict which changes when each active source is removed.',
+      kitNote: 'The lab can isolate the flashes. Use a physical white card to test passive fill.'
+    },
+    {
+      id: 'fick-prop-and-sitter', title: 'Give a prop its own light', pages: 'Printed pp. 93–94 · PDF pp. 94–95',
+      lessonId: 'four-light-separation', fit: 'Adaptable',
+      takeaway: 'A portrait with a gramophone pairs four lights with two distinct subjects competing for attention in the frame.',
+      exercise: 'Place a textured object beside a sitter. Adjust a separate narrow light until the object is legible while the face stays dominant.',
+      kitNote: 'Use a real object and compare on the camera. The studio plan contains a single model.'
+    },
+    {
+      id: 'fick-five-to-four', title: 'Budget two flashes for the backdrop', pages: 'Printed pp. 107–108 · PDF pp. 108–109',
+      lessonId: 'high-key', fit: 'Extra equipment',
+      takeaway: 'The white-background fashion example gives two of its five flashes to the wall. The other three serve the sitter.',
+      exercise: 'Design a four-flash variation. Keep both wall lights and decide which subject-light role could be dropped or filled by a white card.',
+      kitNote: 'The original uses a fifth flash and two background umbrellas. Test your own backdrop coverage at its centre and edges.'
+    },
+    {
+      id: 'fick-mobile-brief', title: 'Choose one light for a location brief', pages: 'Printed pp. 127–128 · PDF pp. 128–129',
+      lessonId: 'creative-capstone', fit: 'Current kit',
+      takeaway: 'A daytime street-fashion assignment uses one portable softened flash to move quickly between textured surroundings.',
+      exercise: 'Choose two nearby backgrounds. Keep one flash and record the placement and exposure that preserve your intended face-to-background balance at each.',
+      kitNote: 'Take the battery-powered AD300Pro II and S65T. Daylight and the actual surroundings belong in the camera test.'
+    }
+  ]
+};

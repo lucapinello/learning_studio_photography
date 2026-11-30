@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountLessonLibrary } from '../dist/lesson-library.js';
+import { comparisonFigure, mountLessonLibrary } from '../dist/lesson-library.js';
 
 function libraryFixture() {
   const elements = new Map();
@@ -50,4 +50,19 @@ test('catalogue filters combine without changing course order and recover after 
   assert.equal(status.textContent, '3 of 3 lessons');
   assert.equal(search.focused, true);
   assert.equal(root.querySelector('button').hidden, true);
+});
+
+test('only inline study images load before opening the viewer, and print keeps every original frame', () => {
+  const comparison = { title: 'Preview', caption: 'Read the diagram.', images: [
+    { src: 'portrait.webp', label: 'Portrait', alt: 'Lit cheek', width: 400, height: 500 },
+    { src: 'floor.svg', label: 'Floor', alt: 'Stationary softbox on the floor plan', width: 400, height: 290 }
+  ] };
+  const screen = comparisonFigure(comparison, String);
+  assert.match(screen, /aria-haspopup="dialog">Compare at full size/);
+  assert.equal((screen.match(/loading="lazy"/g) || []).length, 2);
+  assert.doesNotMatch(screen.split('<dialog')[1], /<img[^>]+src=/);
+  const printed = comparisonFigure(comparison, String, { print: true });
+  assert.doesNotMatch(printed, /dialog|data-compare-/);
+  assert.equal((printed.match(/loading="eager"/g) || []).length, 2);
+  assert.match(printed, /alt="Stationary softbox on the floor plan" width="400" height="290"/);
 });

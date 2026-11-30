@@ -16,7 +16,7 @@ The Reading room loads on first visit. Opening a study from a reading entry and 
 
 ## What is included
 
-- Twenty-seven searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Twelve lessons include comparisons rendered in the lab. Study a sideways key, an under-chin fill, a hand shadow, a background flash, and daylight at two shutter speeds. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
+- Thirty-four searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Seventeen lessons include original workshop portraits or scale diagrams. Study a sideways key, an under-chin fill, a hand shadow, a background flash, and daylight at two shutter speeds. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.
 - A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.
@@ -27,7 +27,7 @@ The Reading room loads on first visit. Opening a study from a reading entry and 
 - Controls for modifiers, size, relative output, color, and camera exposure. Black, gray, white, canvas, and plaster backdrops receive the scene's lighting in the renderer.
 - A browser-local kit editor: add your own flashes, record descriptive ratings and notes, assign up to four lab sources, and export/import a kit profile. Custom softbox diameters use metres; missing assignments stay off.
 - A source-backed equipment comparison that keeps guide numbers, watt-seconds, and triggering capabilities distinct.
-- A searchable reading room with 143 entries: 102 reviewed written resources, 16 index-verified video resources, 12 course references awaiting expanded-map review, and 13 book reading pointers. It includes all 12 David Tejada workshop studies and 53 Godox selections from the checked Academy and Photography Solutions indexes.
+- A searchable reading room with 130 web resources and 41 book assignments. The book view connects selected passages from Christian Hough, Kirk Tuck, Lara Jade, John Fick, and Christopher Grey to the corresponding exercises. [Browse the book assignments](https://lucapinello.github.io/learning_studio_photography/#reading/books). It includes all 12 David Tejada workshop studies and 53 Godox selections from the checked Academy and Photography Solutions indexes.
 - Browser-local progress, lesson notes, and saved setups, with notebook and individual setup export and import.
 
 ## Run locally
@@ -106,7 +106,8 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 | `dist/styles.css` | Responsive presentation |
 | `dist/course.js` | Original lessons, study briefs, exercises, quizzes, and scene presets |
 | `dist/reading.js`, `dist/nikon-extra-reading.js`, `dist/godox-reading.js`, `dist/educator-reading.js`, `dist/portrait-reading.js` | Tutorial mappings and bounded review coverage |
-| `dist/book-reading.js` | Thirteen printed-page reading pointers and original exercises |
+| `dist/studio-book-map.js` | Four additional book maps with edition-specific locators, practical assignments and kit notes |
+| `dist/book-reading.js` | Christopher Grey’s original thirteen page assignments |
 | `dist/resources.js`, `dist/reading-room.js`, `dist/reading-room.css` | Deduplicated resource catalogue, review states, search, and filters |
 | `dist/equipment.js` | Specifications, comparisons, and source links |
 | `dist/kit.js`, `dist/kit-ui.js` | Validated custom inventory, source assignments, and local editor |
@@ -151,7 +152,7 @@ Balanced starts at 64 GPU samples, three bounces, and 75% resolution. If grain o
 
 For loading, the selected model download starts concurrently with the renderer bundle. Lossless gzip transfer copies reduce the female asset from 7.04 MB to 5.23 MB and the male asset from 6.51 MB to 4.82 MB; decompressed bytes are identical to the original models. Browsers without native decompression or with a missing sidecar fall back to the original GLB. Only the selected model is downloaded, and its bytes are reused when returning to the lab. The first software pass is 96 pixels high with two shadow samples, followed by two refinement passes. Pixel work is split into short chunks so controls can remain responsive.
 
-Verification for this update: syntax and Node tests pass; browser checks cover the female default, quality presets, custom sample input, settings persistence, body framing and software rendering. The available browser lacks WebGL, so GPU output still needs visual confirmation on a compatible device. No device-independent loading-time guarantee is implied.
+Verification for this update: syntax and Node tests pass; browser checks cover the female default, quality presets, custom sample input, settings persistence, body framing and software rendering. The direct-light renderer and WebGL2 output through ANGLE/SwiftShader were visually checked. The latter ran on a CPU. Physical GPU performance and image quality still need a hardware check.
 
 ### Direct equipment placement in 3D
 

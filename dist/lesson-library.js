@@ -87,5 +87,46 @@ export function comparisonFigure(comparison, escape, { print = false } = {}) {
     <h2>${escape(comparison.title)}</h2>
     <div class="comparison-study-images">${images}</div>
     <p>${escape(comparison.caption)}</p>
+    ${print ? '' : `<button type="button" class="quiet" data-compare-open aria-haspopup="dialog">Compare at full size</button>
+      <dialog class="comparison-viewer" aria-labelledby="comparison-viewer-title">
+        <div class="comparison-viewer-header"><h2 id="comparison-viewer-title">${escape(comparison.title)}</h2>
+          <button type="button" class="quiet" data-compare-close autofocus>Close</button></div>
+        <div class="comparison-viewer-image"><img alt=""></div>
+        <div class="comparison-viewer-controls"><button type="button" class="quiet" data-compare-previous>Previous</button>
+          <button type="button" class="quiet" data-compare-next>Next</button></div>
+        <p class="comparison-viewer-label" role="status" aria-atomic="true"></p>
+      </dialog>`}
   </section>`;
+}
+
+export function mountComparisonViewer(root, comparison) {
+  if (!comparison?.images.length) return;
+  const trigger = root.querySelector('[data-compare-open]');
+  const dialog = root.querySelector('.comparison-viewer');
+  const image = dialog.querySelector('img');
+  const label = dialog.querySelector('[role=status]');
+  let index = 0;
+  function show(frameIndex) {
+    const frames = comparison.images;
+    index = (frameIndex + frames.length) % frames.length;
+    const frame = frames[index];
+    image.width = frame.width;
+    image.height = frame.height;
+    image.alt = frame.alt;
+    image.src = frame.src;
+    label.textContent = `${index + 1} of ${frames.length} · ${frame.label}`;
+  }
+  trigger.addEventListener('click', () => {
+    show(0);
+    dialog.showModal();
+  });
+  dialog.querySelector('[data-compare-close]').addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-compare-previous]').addEventListener('click', () => show(index - 1));
+  dialog.querySelector('[data-compare-next]').addEventListener('click', () => show(index + 1));
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+  dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
 }

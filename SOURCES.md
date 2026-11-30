@@ -30,14 +30,14 @@ No private email, receipt, account or address data is included.
 
 ## Reading-map scope
 
-The deduplicated catalogue in `dist/resources.js` contains **143 entries**: 130 web resources and 13 book pointers. These counts are derived from the current data, not a claim to have reviewed every linked page or video.
+The deduplicated catalogue in `dist/resources.js` contains **171 entries** covering 130 web resources and 41 book assignments. These counts are derived from the current data, not a claim to have reviewed every linked page or video.
 
 | Review state | Entries | Meaning |
 | --- | ---: | --- |
 | Written article reviewed | 102 | Accessible article or written video companion inspected |
 | Index verified | 16 | Public video listing or introduction checked; video not claimed as watched |
 | Course reference · review pending | 12 | Linked by a lesson, without expanded-catalogue review |
-| Book reading pointer | 13 | Selected printed-page assignment with an original practice prompt |
+| Book reading pointer | 41 | Selected reading with its edition-specific locator and an original practice prompt |
 
 “Current kit” refers to the original four-flash example; “Adaptable” identifies a transferable principle, and “Extra equipment” identifies additional requirements. Each resource links to lessons and a practical comparison. The coverage objects record indexes, exclusions, and review limits.
 
@@ -51,6 +51,17 @@ The deduplicated catalogue in `dist/resources.js` contains **143 entries**: 130 
 
 `dist/educator-reading.js` adds 20 selected resources across 11 publishers and photographers: 19 written reviews and one indexed video. Additional lesson references remain explicitly pending where no expanded-map review was recorded. Source photographs, diagrams, article text, and videos remain with their publishers.
 
+
+## Books added November 30, 2026
+
+The book view connects 28 new reading assignments to workshop exercises. The original 13 Christopher Grey assignments are also available. Click the study link to try a topic, or open the title page to find the book. The lesson illustrations were rendered with this workshop’s own models.
+
+| Book | Selection and locator | Original workshop application |
+| --- | --- | --- |
+| Christian Hough, *Studio Photography and Lighting: Art and Techniques* | Seven readings across the six chapters of the 2013 Crowood ebook. Its supplied 300-page file uses PDF viewer positions. Chapter and figure numbers provide a second locator. [Publisher](https://www.crowood.com/book/studio-photography-and-lighting/) | Isolate an off-axis fill and inspect its nose shadow before restoring the key. |
+| Kirk Tuck, *Minimalist Lighting: Professional Techniques for Studio Photography* | Seven readings in the 2009 Amherst Media edition. Printed and one-based viewer numbers agree in the supplied 128-page PDF. [Book listing](https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ) | Make three real portraits with one key and alternate the shadow-side card. |
+| Lara Jade, *The Light Guide* | Six assignments from selected visible passages through guide p. 45 in the supplied preview. Coverage excludes the individual setups in the later diagram collection. [Author](https://www.larajadeeducation.com/pdf-guides/light-guide) | Turn an editorial brief into two observable features and evaluate them on a matched portrait pair. |
+| John Fick, *Lighting for Studio Photography DECODED* | Eight assignments from selected text, diagrams, and plates in the 2012 edition. The one-based PDF viewer is one page ahead of print. [Author](https://www.johnfickphotography.com/studio-lighting-decoded) | Reconstruct a key from its footprint and elevation, then introduce a height error and compare the brow and nose shadows. |
 
 ## Posing and book-based studies
 
@@ -80,7 +91,7 @@ Custom equipment descriptions are user-entered notes, not verified manufacturer 
 
 ## Character assets and rendering paths
 
-The two clothed study characters use MakeHuman's base mesh, targets, GameEngine rig, and selected core body-part, hair, and clothing assets. They are generated in Blender through MPFB and exported as GLBs with seven embedded pose clips. The loader builds Side profile and Over the shoulder from the same skeletons, giving each model nine poses. They are constructed characters, not photogrammetric scans. [MakeHuman's licensing overview](https://static.makehumancommunity.org/about/license.html) and [MPFB's license](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) distinguish the core assets' CC0 terms from the build tool's GPL source license. The complete selection and provenance are recorded in [ASSET_LICENSES.md](ASSET_LICENSES.md) and `dist/assets/characters/`.
+The two clothed study characters use MakeHuman's base mesh, targets, GameEngine rig, and selected core body-part, hair, and clothing assets. They are generated in Blender through MPFB and exported as GLBs with seven embedded pose clips. The loader builds Side profile, Over the shoulder and Hand near temple from the same skeletons, giving each model ten poses. They are constructed characters, not photogrammetric scans. [MakeHuman's licensing overview](https://static.makehumancommunity.org/about/license.html) and [MPFB's license](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) distinguish the core assets' CC0 terms from the build tool's GPL source license. The complete selection and provenance are recorded in [ASSET_LICENSES.md](ASSET_LICENSES.md) and `dist/assets/characters/`.
 
 GLBs use metres, Y up, and a +Z front direction. The shared loader maps them to the studio convention and scales each character's eye anchor to the lesson's 1.25 m aim height. This preserves existing presets; the rendered figures' height is not an anthropometric measurement. Adapt stand heights and aim to a real subject's eye position. Skin, eyes, hair, clothing, and joint deformation remain approximations. Hair uses textured surfaces with fractional coverage rather than physically simulated strands. Brows and lashes use the same coverage treatment; the imported GLB masks are converted by the shared runtime loader.
 

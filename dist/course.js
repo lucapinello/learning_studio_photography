@@ -1,7 +1,12 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.0';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.1';
+import { studioArtPractice } from './studio-art-practice.js';
+import { minimalistPractice } from './minimalist-practice.js';
+import { decodedPractice } from './decoded-practice.js';
+import { moodPractice } from './mood-practice.js';
+import { reflectionPractice } from './reflection-practice.js';
 import { normalizeRoom, normalizeWindow } from './room.js';
 
 const face = [0, 0, 1.25];
@@ -459,6 +464,7 @@ const pathway = [
     { label: 'Neil van Niekerk: Key position and nose shadows in loop and butterfly lighting', url: 'https://neilvn.com/tangents/portrait-lighting-patterns-loop-lighting-butterfly-lighting/' },
     { label: 'Christopher Grey: Nose-shadow control (printed pp. 74–75)', url: 'https://www.greensville.net/brian/photography/studiolighting.pdf#page=76' }
   ]],
+  ['rebuild-key-from-two-views', 1, [{ label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 15–16', url: 'https://www.johnfickphotography.com/studio-lighting-decoded' }]],
   ['relative-size', 1, references.size],
   ['softbox-distance-study', 1, [
     { label: 'David Tejada / Nikon: Diffusing a light source to make it larger', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/diffusing-a-light-source-to-make-it-larger' },
@@ -473,11 +479,15 @@ const pathway = [
   ]],
   ['camera-perspective', 1, references.perspective],
   ['feathering', 1, references.feathering],
+  ['portrait-prop-reflection', 1, reflectionPractice[0].references],
   ['distance-falloff', 1, references.distance],
+  ['two-seat-falloff', 1, minimalistPractice[1].references],
   ['exposure-control', 1, references.two],
   ['window-flash-balance', 1, references.window],
   ['classic-shaping', 1, references.classic],
+  ['passive-card-fill', 1, [{ label: 'Kirk Tuck, Minimalist Lighting · printed pp. 68–71', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }]],
   ['two-light-fill', 2, references.two],
+  ['fill-shadow-direction', 2, studioArtPractice[0].references],
   ['clamshell-beauty', 2, references.clamshell],
   ['third-light', 3, [...references.roles, bookReference('Hair-light placement and spill', '50–55')]],
   ['four-light-separation', 4, references.roles],
@@ -487,6 +497,8 @@ const pathway = [
   ['color-spill', 4, references.color],
   ['ambient-hss', 1, references.sync],
   ['motion-duration', 1, references.duration],
+  ['movement-endpoint', 1, studioArtPractice[1].references],
+  ['mood-brief', 2, [{ label: 'Lara Jade, The Light Guide · guide pp. 7–9', url: 'https://www.larajadeeducation.com/pdf-guides/light-guide' }]],
   ['creative-capstone', 4, references.creative]
 ];
 
@@ -609,20 +621,24 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {
     ...lesson,
     lightCount,
     studyBrief: lesson.studyBrief || studyBriefs[id],
-    comparison: lessonComparisons[id],
+    comparison: lessonComparisons[id] || lesson.comparison,
     references: sources
   };
 });
 
 export function createReferenceScene(preset, lesson) {
   const scene = structuredClone(preset);
+  for (const { id, ...settings } of lesson?.labLights || []) {
+    const light = scene.lights.find(source => source.id === id);
+    if (light) Object.assign(light, structuredClone(settings));
+  }
   if (lesson?.labWindows) {
     scene.room = normalizeRoom(scene.room);
     scene.windows = [normalizeWindow({ id: 'window-1' }, scene.room)];

@@ -102,7 +102,7 @@ const handShadow = {
   title: 'Trace the hand’s shadow down the cheek',
   caption: 'The female model faces the camera in both portraits. Raising the hand beside the image-left temple adds a dark strip down the outside of the lit cheek toward the jaw. The nose keeps its original shadow on image right. Look at visible skin below the eye, clear of the fingers.',
   images: [
-    image('key-height-165.webp', 'Hand down · straight-on reference', 'The image-left cheek is lit from below the outer eye down to the jaw. The nose casts a shadow to image right.'),
+    image('hand-down.webp', 'Hand down · straight-on reference', 'The image-left cheek is lit from below the outer eye down to the jaw. The nose casts a shadow to image right.'),
     image('hand-temple.webp', 'Hand near temple · same key', 'Fingers sit beside the image-left hairline. The outer cheek beneath them turns darker, with a strip of shadow continuing toward the jaw. The nose shadow stays on the same side.')
   ]
 };
@@ -116,6 +116,7 @@ export const lessonComparisons = {
   'posing-and-light': frontAndProfile,
   'hand-shadow-study': handShadow,
   'broad-short-study': broadShort,
+  'mood-brief': keyAndFill,
   'two-light-fill': keyAndFill,
   'clamshell-beauty': clamshellFill,
   'third-light': hairAccent,

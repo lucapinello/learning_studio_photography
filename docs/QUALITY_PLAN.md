@@ -4,11 +4,11 @@ Build a useful learning experience around visible, controlled experiments. A mor
 
 ## Release checkpoint
 
-The current upgrade replaces the primary ellipsoid mannequin with two rigged MakeHuman/MPFB characters. The female character has fuller proportions, fitted clothing and a long ponytail. Both bodies have one subdivision level, seven embedded poses, two additional poses built from the rig, a common eye-height anchor and optional hair. Assets and rebuild inputs are recorded in `ASSET_LICENSES.md` and the character manifest.
+The current upgrade replaces the primary ellipsoid mannequin with two rigged MakeHuman/MPFB characters. The female character has fuller proportions, fitted clothing and a long ponytail. Both bodies have one subdivision level, seven embedded poses, three additional poses built from the rig, a common eye-height anchor and optional hair. Assets and rebuild inputs are recorded in `ASSET_LICENSES.md` and the character manifest.
 
 The GPU path tracer supports sampled area shadows and approximate room reflections. Browsers without suitable WebGL use the same posed meshes in a progressive software renderer with direct light. Neither path is a calibrated flash meter or a photographic skin model. Keep these distinctions clear in lessons and UI.
 
-CPU and shader-mapping regressions cover near-skin hair traversal, fractional coverage, exposure relationships, area-source semantics, finite window energy, real GLB imports and pose restoration. The actual software portrait has been visually checked. The available review browser cannot create a WebGL context, so GPU image quality still needs validation on a supported device.
+CPU and shader-mapping regressions cover near-skin hair traversal, fractional coverage, exposure relationships, area-source semantics, finite window energy, real GLB imports and pose restoration. Reviewers inspected the actual direct-light software image and the WebGL2 shader output under Chromium with ANGLE/SwiftShader. Physical GPU appearance and performance still need a device check.
 
 ## Review journeys
 
@@ -19,11 +19,11 @@ CPU and shader-mapping regressions cover near-skin hair traversal, fractional co
 
 ## Priorities for subsequent passes
 
-- Validate the GPU portrait on a browser with actual WebGL support. Check all-off darkness, one-light shadows, softbox size, continuous-light shutter behavior, hair edges, all poses and repeated navigation. Do not present shader unit tests as GPU visual evidence.
+- Validate the GPU portrait on a physical device with WebGL2 support. Check all-off darkness, one-light shadows, softbox size, continuous-light shutter behavior, hair edges, all poses and repeated navigation. Do not present shader unit tests as GPU visual evidence.
 - Investigate remaining neck/shoulder faceting in the software preview. One body subdivision level is already applied. Large ray offsets or hidden fill are not acceptable substitutes for understanding geometry, normals and visibility.
 - Test the redesigned panel layout with concrete beginner tasks. Prefer fewer context switches and clearer experiment instructions over extra visual decoration.
 - Continue reviewing progressive lesson baselines. Fill, accent and background lessons now offer a separate additive path; validate further adaptations against the learner's current kit and scene.
-- Preserve reading-room filters when returning from a lesson, and make exported setups easy to restore.
+- Recheck filter, focus and scroll restoration after changing Reading room navigation, and preserve setup import and notebook recovery.
 - Continue the tutorial map by filling specific educational gaps. Keep reviewed written pages, indexed/unwatched videos, course references and book reading pointers distinct. Use original summaries, practical kit adaptations and links; do not copy copyrighted photographs or articles.
 - Check long hair and fuller body contours from camera directions as well as different light directions. Preserve the distinction between moving the camera and orbiting the planning diagram.
 
@@ -107,3 +107,15 @@ The virtual novice found a mismatch in Meet one light. Its illustrations now sho
 At the room boundary, radial light movement now stops along the selected ray. In desktop and 390 px Chromium views, moving the −45° source out to its stop preserved −45° and stopped at 3.39 m. The centimeter stepping, Resume and Reset passed on the published predecessor.
 
 Two render defects were evaluated independently. On the textured software portrait, selective final refinement reduced mean 8-bit RGB error in the chin/neck/shoulder crop from 0.896 to 0.594 against 64 uniform samples. The first preview was identical (63–64 ms after mesh preparation); full final shading took about 4.8 s versus 3.5 s previously and 24.4 s for the reference. Small residual bands remain. On the real WebGL shader running through ANGLE/SwiftShader in Chromium, increasing the same trace from 32 to 64 to 128 samples reduced backdrop grain. The fresh Balanced preset targets 64. Refine grain continues the current trace to the target shown; an existing 32-sample preference is respected. At 64/64, keyboard activation continued from 64/128, retained focus, and reached 128/128. Software mode hides the GPU action. These timings and images are from CPU emulation, so physical GPU/phone performance and physical touch still need separate checks. See the two measured comparison strips linked in SOURCES.md.
+
+### Book assignments and controlled portrait comparisons · Release 0.7.1
+
+The Reading room has a book-only view at `#reading/books`. It adds 28 assignments across Hough (7), Tuck (7), Jade (6) and Fick (8) to the previous 13 Grey assignments. All assignments link to a workshop lesson. Each gives the locator appropriate to the edition, a practical exercise and an equipment note. The Jade preview provides selected text through guide p. 45, with gaps. Its later diagram collection was outside the review. The four new maps link to book details with the author, publisher or distributor. Source images and downloadable copies are not bundled.
+
+The new assignments include a two-view key reconstruction, isolating an off-axis fill, controlling a cheek shadow with real cards, matching illumination across two seats, prelighting a movement endpoint, placing a reflection on a prop beside a sitter, and testing an editorial brief. The two-seat plans show the exact source and seat distances. The Hough solo-fill comparison and Fick reconstruction use original portraits. The Fick exercise also has original floor and elevation diagrams. The close hand-shadow pair was rerendered uniformly at 64 samples. The no-card/white/black, group and movement experiments specify which comparisons require the actual room, camera or sitter.
+
+Virtual novice and returning learners tested search, book/author and page filtering, selecting a study, Back and the explicit return link at 1280 and 390 px. Both return paths restored the original filters and keyboard focus. A virtual photographer traced exercises from all four sources into the lab, inspected the original images, and checked that the subject, source, settings and captions match. Hough’s fill starts at +65°, Fick’s exercise reproduces −60° at 1.40 m and 1.80 m centre height, and Jade’s comparison starts with B at −2 EV. The Tuck card experiment opens a one-key baseline.
+
+The preceding 0.7.0 release passed both GitHub Actions jobs. The published headshot reached a stable 256-sample image in headless Chromium with WebGL2 via SwiftShader, including the eyelids, irises and brows. Physical GPU timings, physical touchscreen placement and evaluation against real portraits remain open.
+
+The full-size comparison viewer lets the learner alternate matched images in the same position. In a 390 px mobile-width view, the clamshell portrait increased from 172 to 350 px wide. Keyboard, Escape, Close, original focus restoration, two/three/four-frame navigation and 844 × 390 landscape layout passed in Chromium. Printed lessons retain the static figures. The book view search also retains the first click on a study when the text field loses focus.

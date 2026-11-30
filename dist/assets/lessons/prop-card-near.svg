@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="278" viewBox="0 0 320 278" role="img" aria-labelledby="title desc">
+  <title id="title">White card near the camera direction</title>
+  <desc id="desc">An original horizontal section through a smooth cylindrical bottle. The directions toward card and camera differ by 30 degrees at the reflection point. The surface normal lies halfway between them.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L6 3L0 6Z" fill="#186852"/></marker>
+  </defs>
+  <rect width="320" height="278" rx="8" fill="#f4f2eb"/>
+  <g font-family="Arial,sans-serif" fill="#203d35">
+    <circle cx="96" cy="74" r="45" fill="#d2dbd5" stroke="#334d42" stroke-width="2"/>
+    <text x="96" y="69" font-size="16" text-anchor="middle">Bottle</text>
+    <path d="M96 74L123.95 178.32" stroke="#876533" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+    <path d="M157.15 203.2L132.4 160.33L107.65 117.47" marker-mid="url(#arrow)" fill="none" stroke="#186852" stroke-width="2.4"/>
+    <path d="M107.65 117.47V230" marker-end="url(#arrow)" fill="none" stroke="#186852" stroke-width="2.4"/>
+    <path d="M138.09 214.2L176.2 192.2" stroke="#334d42" stroke-width="7"/>
+    <path d="M138.09 214.2L176.2 192.2" stroke="white" stroke-width="4"/>
+    <circle cx="107.65" cy="117.47" r="4.4" fill="#b46628" stroke="#fff" stroke-width="1"/>
+    <text x="184" y="209" font-size="16">Lit card</text>
+    <text x="107.65" y="252" font-size="16" text-anchor="middle">To camera</text>
+  </g>
+</svg>

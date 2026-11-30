@@ -7,6 +7,7 @@ import { loadStudyCharacter, renderStudyPixels } from './software-study.mjs';
 import { applyCharacterPose, disposeCharacter } from '../dist/character-model.js';
 import { createCpuScene } from '../dist/mesh-cpu-renderer.js';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
+import { comparisonScene } from '../dist/study-state.js';
 
 const width = 400;
 const height = 500;
@@ -15,15 +16,25 @@ mkdirSync(output, { recursive: true });
 
 const character = await loadStudyCharacter();
 
-function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter } = {}) {
-  const setup = createReferenceScene(presets.find(item => item.id === preset), lessons.find(item => item.id === openingLesson));
+function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle } = {}) {
+  const lesson = lessons.find(item => item.id === openingLesson);
+  if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
+  let setup = createReferenceScene(presets.find(item => item.id === preset), lesson);
   setup.view = view;
   setup.subject = { form: 'feminine', pose, hair: 'sculpted', hairTone: 'chestnut' };
   Object.assign(setup.lights.find(light => light.id === 'A'), keyChange);
   if (shutter) setup.camera.shutter = shutter;
+  if (soloFillAngle !== undefined) {
+    const fill = setup.lights.find(light => light.id === 'B');
+    const radius = Math.hypot(fill.x, fill.y);
+    const radians = soloFillAngle * Math.PI / 180;
+    fill.x = radius * Math.sin(radians);
+    fill.y = -radius * Math.cos(radians);
+    setup = comparisonScene(setup, 'solo', 'B');
+  }
   applyCharacterPose(character, setup.subject);
 
-  const scene = createCpuScene(character.group, setup, { samples: 16 });
+  const scene = createCpuScene(character.group, setup, { samples });
   const pixels = renderStudyPixels(scene, setup, width, height, crop);
   scene.dispose();
   const encode = "import sys;from PIL import Image;Image.frombytes('RGB',(int(sys.argv[1]),int(sys.argv[2])),sys.stdin.buffer.read()).save(sys.argv[3],quality=90,method=6)";
@@ -37,6 +48,10 @@ const keyDistance = Math.hypot(referenceKey.x, referenceKey.y);
 const sideAngle = -75 * Math.PI / 180;
 // Two identical 400 × 500 crops from the reference head-and-shoulders camera.
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
+const fillDirectionCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 225 };
+// The two-view exercise rebuilds the same floor position at two heights.
+const rebuildAngle = -60 * Math.PI / 180;
+const rebuildFootprint = { x: 1.40 * Math.sin(rebuildAngle), y: -1.40 * Math.cos(rebuildAngle) };
 const frames = [
   ['key-height-165.webp', 'neutral', {}],
   ['key-direction-minus75.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }],
@@ -45,6 +60,8 @@ const frames = [
   ['cheek-plus45.webp', 'three-quarter', { x: 0.8 }],
   ['fill-off.webp', 'neutral', {}, 'portrait'],
   ['fill-on.webp', 'neutral', {}, 'portrait', 'soft-loop'],
+  ['fill-side-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 65, crop: fillDirectionCrop }],
+  ['fill-front-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 0, crop: fillDirectionCrop }],
   ['clamshell-upper.webp', 'neutral', {}, 'portrait', 'clamshell', { openingLesson: 'clamshell-beauty', crop: clamshellCrop }],
   ['clamshell-lower-fill.webp', 'neutral', {}, 'portrait', 'clamshell', { crop: clamshellCrop }],
   ['hair-accent-on.webp', 'neutral', {}, 'portrait', 'three-light'],
@@ -54,7 +71,10 @@ const frames = [
   ['window-flash-160.webp', 'neutral', { on: true }, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['pose-front.webp', 'neutral', {}, 'body'],
   ['pose-profile.webp', 'side-profile', {}, 'body'],
-  ['hand-temple.webp', 'hair-tuck', {}],
+  ['rebuild-180.webp', 'neutral', { ...rebuildFootprint, z: 1.80 }, 'detail', 'single-light', { samples: 64 }],
+  ['rebuild-150.webp', 'neutral', { ...rebuildFootprint, z: 1.50 }, 'detail', 'single-light', { samples: 64 }],
+  ['hand-down.webp', 'neutral', {}, 'detail', 'single-light', { samples: 64 }],
+  ['hand-temple.webp', 'hair-tuck', {}, 'detail', 'single-light', { samples: 64 }],
   ['softbox-113.webp', 'head-tilt', {}],
   ['softbox-225.webp', 'head-tilt', { x: -2.25 / Math.sqrt(2), y: -2.25 / Math.sqrt(2), z: 2.05, ev: 2 }]
 ];

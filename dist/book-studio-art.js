@@ -1,0 +1,60 @@
+const publisherUrl = 'https://www.crowood.com/book/studio-photography-and-lighting/';
+
+export const studioArtBook = {
+  id: 'hough-studio-art',
+  author: 'Christian Hough',
+  title: 'Studio Photography and Lighting: Art and Techniques',
+  url: publisherUrl,
+  coverage: 'The Crowood Press, 2013 ebook, ISBN 9781847975638. Selected readings from all six chapters. The supplied PDF has 300 viewer pages and no running print folios. Use the chapter and figure in another edition. The publisher link opens the title listing.',
+  readings: [
+    {
+      id: 'hough-softbox-grid', title: 'Separate beam coverage from shadow softness',
+      pages: 'PDF viewer pp. 69–71 · chapter 1, figs. 1.46–1.48', lessonId: 'narrow-beams',
+      takeaway: 'A fabric grid can narrow the area illuminated by a softbox while the diffuser still acts as a broad source for a subject inside its beam.',
+      exercise: 'Set a person or stand-in beside a wall. Compare grid off and on at matched cheek brightness. Judge the patch on the wall separately from the edge of the nose shadow.',
+      fit: 'Current kit', kitNote: 'Use the S65T and its fitted grid with the AD300. Check the fit before positioning the light.'
+    },
+    {
+      id: 'hough-fill-direction', title: 'Find the light making a second shadow',
+      pages: 'PDF viewer pp. 104–108 · chapter 2, fig. 2.12', lessonId: 'fill-shadow-direction',
+      takeaway: 'A small fill far from the lens axis can cast its own visible shadow. Moving it toward the viewing direction can hide much of that shadow behind the feature casting it.',
+      exercise: 'Look for one nose-shadow edge from each flash. Switch B off to identify its edge, then restore B and move it around the sitter toward the lens axis at fixed distance.',
+      fit: 'Current kit', kitNote: 'Use the AD300 as the key and the V100 as B. Set both to manual in the studio.'
+    },
+    {
+      id: 'hough-movement-zone', title: 'Light the place a gesture will finish',
+      pages: 'PDF viewer pp. 128–130 · chapter 2, fig. 2.18', lessonId: 'movement-endpoint',
+      takeaway: 'A correctly timed exposure can still miss the lit area or the focal plane. Rehearsing the endpoint separates those problems from motion blur.',
+      exercise: 'Mark two standing positions. Photograph a stationary stand-in on each mark, then a sitter moving between them. At the finish, compare cheek brightness and eyelash detail with the stationary test.',
+      fit: 'Current kit', kitNote: 'Use the Nikon and one softbox. Focus and motion need real photographs.'
+    },
+    {
+      id: 'hough-colour-ground', title: 'Choose the wall tone under a gel',
+      pages: 'PDF viewer pp. 138–141 · chapter 3, fig. 3.2', lessonId: 'color-spill',
+      takeaway: 'The tone of the receiving background affects the appearance of a gelled light.',
+      exercise: 'Place light and dark neutral paper side by side against the wall. With a single gel on B, compare the two colors at one exposure. Then add the neutral key and check which sample changes most.',
+      fit: 'Adaptable', kitNote: 'Use the gel holder on the V100. Two neutral paper samples provide a low-cost comparison.'
+    },
+    {
+      id: 'hough-opposing-gradients', title: 'Separate the shoulders with a background gradient',
+      pages: 'PDF viewer pp. 200–203 · chapter 4, fig. 4.5', lessonId: 'four-light-separation',
+      takeaway: 'A dark part of a figure can separate against a lighter part of the wall without outlining the entire subject with a rim light.',
+      exercise: 'Photograph a sitter wearing a dark shirt on gray. Keep the face light fixed. Aim the background patch below one shoulder, then higher behind the head. Compare where the outline becomes readable.',
+      fit: 'Current kit', kitNote: 'Use the AD300 key and a second flash aimed only at the wall. A clothed portrait works for this exercise.'
+    },
+    {
+      id: 'hough-glossy-surfaces', title: 'Trace the modifier in a glossy surface',
+      pages: 'PDF viewer pp. 239–242 · chapter 5, fig. 5.14', lessonId: 'portrait-prop-reflection',
+      takeaway: 'A curved, shiny object can show the outline of its light source as a reflection.',
+      exercise: 'Set a metal flask on a table. From the same camera position, rotate the softbox and watch the bright reflected stripe. Compare with the diffuse shadow on a matte card beside the flask.',
+      fit: 'Adaptable', kitNote: 'One softbox and a reflective household object are enough. Inspect the reflection in-camera.'
+    },
+    {
+      id: 'hough-neutral-reference', title: 'Keep skin color consistent across a series',
+      pages: 'PDF viewer pp. 261–265 · chapter 6, figs. 6.1–6.4', lessonId: 'exposure-control',
+      takeaway: 'A neutral reference photographed in the subject light gives a set of RAW files a repeatable white-balance starting point.',
+      exercise: 'Include a neutral card beside the face for one frame. Photograph the same setup again with colorful clothing entering the frame. Apply the first frame’s white balance to both and compare it with each frame’s automatic setting.',
+      fit: 'Adaptable', kitNote: 'Use a neutral white-balance target, the Nikon’s RAW capture and your usual RAW converter.'
+    }
+  ]
+};

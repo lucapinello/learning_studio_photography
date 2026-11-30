@@ -1,10 +1,11 @@
-import { lessons } from './course.js?v=0.7.0';
+import { lessons } from './course.js?v=0.7.1';
 import { readingList, readingReviewedOn } from './reading.js';
 import { nikonExtraReadingList } from './nikon-extra-reading.js';
 import { godoxReadingList } from './godox-reading.js';
 import { educatorReadingList } from './educator-reading.js';
 import { portraitReadingList } from './portrait-reading.js';
 import { bookStudies, bookCoverage } from './book-reading.js';
+import { studioBooks } from './studio-book-map.js';
 
 // Keep meaningful video queries and PDF page anchors; remove URL presentation differences.
 export function canonicalResourceUrl(value) {
@@ -34,7 +35,8 @@ function add(item, defaults = {}) {
   resource.lessonIds = [...new Set(resource.lessonIds || [resource.lessonId])];
   resource.exercise ||= lesson?.exercise?.steps?.slice(0, 2).join(' ') || 'Make one controlled comparison and record the visible change.';
   resource.kitNote ||= 'Use the original four-flash example kit for the linked exercise; compare its modifiers and trigger requirements with your own inventory.';
-  const key = canonicalResourceUrl(resource.url);
+  // A title page can serve many distinct assignments in the same book.
+  const key = resource.bookId ? resource.id : canonicalResourceUrl(resource.url);
   const existing = resources.get(key);
   if (existing) existing.lessonIds = [...new Set([...existing.lessonIds, ...resource.lessonIds])];
   else resources.set(key, resource);
@@ -44,18 +46,33 @@ nikonExtraReadingList.forEach(item => add(item, { provider: 'Nikon' }));
 godoxReadingList.forEach(item => add(item, { provider: 'Godox' }));
 educatorReadingList.forEach(item => add(item));
 portraitReadingList.forEach(item => add(item));
+for (const book of studioBooks) {
+  for (const reading of book.readings) {
+    add({
+      ...reading, id: `book-${book.id}-${reading.id}`, bookId: book.id, bookTitle: book.title,
+      provider: `${book.author} · book`, author: book.author, url: book.url,
+      status: 'book', format: 'Book assignment', topic: lessonMap.get(reading.lessonId)?.title,
+      pageLocator: reading.pages
+    });
+  }
+}
 bookStudies.forEach(item => add({
   ...item, id: `book-${item.id}`, title: item.topic,
   url: `${bookCoverage.sourceUrl}#page=${item.pageStart + 2}`,
   provider: 'Christopher Grey · book', author: 'Christopher Grey', status: 'book',
+  bookTitle: bookCoverage.title,
+  pageLocator: `Printed pp. ${item.pageRange} · PDF pages ${item.pageStart + 2}–${item.pageEnd + 2}`,
   checkedOn: bookCoverage.checkedOn, format: 'Book reading pointer', level: 'Study',
   takeaway: 'A focused reading assignment with an original practice prompt.',
   fit: item.id === 'meter-placement' ? 'Extra equipment' : 'Adaptable',
   kitNote: item.realStudioOnly ? 'Make this comparison in the real studio; consult the chapter for the equipment it uses.' : 'Use the linked lesson to adapt the principle to your own lights.'
 }));
 // These remain honest pointers: no newly reviewed article or video claim is inferred.
+const bookTitleUrls = new Set(studioBooks.map(book => canonicalResourceUrl(book.url)));
 for (const lesson of lessons) for (const reference of lesson.references || []) {
+  if (reference.url.startsWith('https://lucapinello.github.io/learning_studio_photography/#lesson/')) continue;
   const key = canonicalResourceUrl(reference.url);
+  if (bookTitleUrls.has(key)) continue;
   if (resources.has(key)) {
     const existing = resources.get(key);
     existing.lessonIds = [...new Set([...existing.lessonIds, lesson.id])];
@@ -71,14 +88,16 @@ for (const lesson of lessons) for (const reference of lesson.references || []) {
 }
 export const allResources = [...resources.values()];
 
+const searchable = value => value.toLocaleLowerCase().replace(/[–—−]/g, '-');
+
 export function filterResources(items = allResources, filters = {}) {
-  const words = (filters.query || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchable(filters.query || '').trim().split(/\s+/).filter(Boolean);
   return items.filter(item => {
     if (filters.provider && item.provider !== filters.provider) return false;
     if (filters.lessonId && !item.lessonIds.includes(filters.lessonId)) return false;
     if (filters.status && item.status !== filters.status) return false;
     if (filters.fit && item.fit !== filters.fit) return false;
-    const haystack = [item.title, item.provider, item.author, item.topic, item.takeaway, item.exercise, item.kitNote, ...item.lessonIds.map(id => lessonMap.get(id)?.title)].join(' ').toLocaleLowerCase();
+    const haystack = searchable([item.title, item.bookTitle, item.pageLocator, item.provider, item.author, item.topic, item.takeaway, item.exercise, item.kitNote, ...item.lessonIds.map(id => lessonMap.get(id)?.title)].join(' '));
     return words.every(word => haystack.includes(word));
   });
 }

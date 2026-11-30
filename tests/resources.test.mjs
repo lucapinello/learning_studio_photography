@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { allResources, canonicalResourceUrl, filterResources } from '../dist/resources.js';
 import { lessons } from '../dist/course.js';
 import { bookStudies } from '../dist/book-reading.js';
+import { studioBooks } from '../dist/studio-book-map.js';
 import { godoxReadingList } from '../dist/godox-reading.js';
 import { nikonExtraReadingList } from '../dist/nikon-extra-reading.js';
 import { educatorReadingList } from '../dist/educator-reading.js';
 
 test('reading map includes mapped collections with valid unique identities and lesson links', () => {
   assert.equal(new Set(allResources.map(resource => resource.id)).size, allResources.length);
-  assert.equal(new Set(allResources.map(resource => canonicalResourceUrl(resource.url))).size, allResources.length);
+  const web = allResources.filter(resource => resource.status !== 'book');
+  assert.equal(new Set(web.map(resource => canonicalResourceUrl(resource.url))).size, web.length);
   const lessonIds = new Set(lessons.map(lesson => lesson.id));
   for (const resource of allResources) {
     assert.ok(resource.title && resource.provider && resource.author && resource.topic && resource.exercise && resource.kitNote, resource.id);
@@ -37,14 +39,33 @@ test('canonical URL merging keeps meaningful YouTube queries and book chapters d
 });
 
 test('book pointers use printed-page offset without adding duplicate whole-book references', () => {
-  const books = allResources.filter(resource => resource.status === 'book');
+  const books = allResources.filter(resource => resource.status === 'book' && !resource.bookId);
   assert.equal(books.length, bookStudies.length);
   for (const resource of books) {
     assert.equal(new URL(resource.url).hash, `#page=${resource.pageStart + 2}`);
     assert.ok(resource.pageRange);
   }
   assert.equal(allResources.filter(resource => resource.url.includes('studiolighting.pdf')).length, books.length);
-  assert.ok(!allResources.some(resource => /product-|onlinemanual\.|specifications|Broch_/i.test(resource.url)));
+  assert.ok(!allResources.some(resource => resource.status !== 'book' && /product-|onlinemanual\.|specifications|Broch_/i.test(resource.url)));
+});
+
+test('page assignments are searchable by book, author and locator even when they share a title URL', () => {
+  for (const book of studioBooks) {
+    const assignments = allResources.filter(resource => resource.bookId === book.id);
+    assert.equal(assignments.length, book.readings.length);
+    assert.ok(!allResources.some(resource => resource.status !== 'book'
+      && canonicalResourceUrl(resource.url) === canonicalResourceUrl(book.url)),
+      'A book title page should only appear through its assignments');
+    for (const reading of book.readings) {
+      const entry = assignments.find(resource => resource.title === reading.title && resource.pageLocator === reading.pages);
+      assert.ok(entry, reading.id);
+      assert.equal(entry.status, 'book');
+      assert.equal(entry.url, book.url);
+      assert.ok(entry.lessonIds.includes(reading.lessonId));
+      const query = [book.title, book.author, reading.pages.replace(/[–—]/g, '-')].join(' ');
+      assert.ok(filterResources(allResources, { query, status: 'book' }).includes(entry));
+    }
+  }
 });
 
 test('search combines words and filters including secondary lesson mappings', () => {
@@ -53,7 +74,8 @@ test('search combines words and filters including secondary lesson mappings', ()
   const shown = filterResources(allResources, { provider: 'Nikon', lessonId: 'exposure-control', status: 'reviewed', fit: 'Current kit', query: '  TWO speedlights  ' });
   assert.ok(shown.some(resource => resource.url.endsWith('/lighting-with-two-speedlights')));
   assert.ok(shown.every(resource => resource.provider === 'Nikon' && resource.status === 'reviewed' && resource.fit === 'Current kit'));
-  assert.equal(filterResources(allResources, { status: 'book' }).length, bookStudies.length);
+  assert.equal(filterResources(allResources, { status: 'book' }).length,
+    bookStudies.length + studioBooks.reduce((total, book) => total + book.readings.length, 0));
   const byAuthor = filterResources(allResources, { query: 'Joe McNally' });
   assert.ok(byAuthor.length >= 2);
 });

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="350" viewBox="0 0 320 350" role="img" aria-labelledby="title description">
+  <title id="title">Distances to the two seat marks with the softbox 1.20 metres from the nearer seat</title>
+  <desc id="description">Plan view on a common scale of 90 drawing units per metre. The card is moved between the two marks, 0.60 metres apart. The softbox points along the marks.</desc>
+  <rect width="320" height="350" rx="8" fill="#f4f2eb"/>
+  <g font-family="Arial, sans-serif" fill="#213b33">
+  <path d="M83 202V40" fill="none" stroke="#477664" stroke-width="2" stroke-dasharray="4 5"/>
+  <path d="M79 55l4 -7 4 7" fill="none" stroke="#477664" stroke-width="2"/>
+  <circle cx="83" cy="40" r="5" fill="#254d40"/>
+  <circle cx="83" cy="94" r="5" fill="#254d40"/>
+  <text x="99" y="46" font-size="17">Far seat</text>
+  <text x="99" y="100" font-size="17">Near seat</text>
+  <path d="M54 202l13 15h32l13 -15z" fill="#6e7b70" stroke="#344a40" stroke-width="1.5"/>
+  <path d="M54 202h58" stroke="#b57828" stroke-width="3"/>
+  <text x="122" y="210" font-size="17">Softbox</text>
+  <path d="M249 40h8m-4 0V94m-4 0h8" fill="none" stroke="#596660" stroke-width="1.5"/>
+  <text x="246" y="72" text-anchor="end" fill="#30443f" font-size="15">0.60 m</text>
+  <path d="M249 94h8m-4 0V202m-4 0h8" fill="none" stroke="#596660" stroke-width="1.5"/>
+  <text x="246" y="153" text-anchor="end" fill="#30443f" font-size="15">1.20 m</text>
+  </g>
+</svg>

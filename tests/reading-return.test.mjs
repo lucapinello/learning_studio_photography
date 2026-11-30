@@ -1,84 +1,131 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderReadingRoom, enterReadingRoute, readingReturnHref, requestReadingReturn } from '../dist/reading-room.js';
+import { allResources } from '../dist/resources.js';
 
-test('return restores the chosen study within its source card, with the link visible after a resize', t => {
-  // Exercise the reading view through its normal link activation and route transitions.
-  const route = '#reading/first-observation';
-  const destination = '#lesson/shadow-direction';
-  const resourceId = 'nikon-tejada-easy-flash';
-  const events = new Map();
-  let entryState = { otherApplicationKey: 'untouched' };
-  let viewportHeight = 800;
-  let linkTop = 620;
-  let lastScroll;
-  let focused = null;
+const firstAssignment = allResources.find(item => item.bookId);
+const returnCases = [
+  ['lesson results', 'first-observation', 'shadow-direction', 'nikon-tejada-easy-flash'],
+  ['book assignments', 'books', firstAssignment.lessonId, firstAssignment.id]
+];
+for (const [label, scope, lessonId, resourceId] of returnCases) {
+  test(`return restores the chosen study in ${label}, with the link visible after a resize`, t => {
+    const route = '#reading/' + scope;
+    const destination = '#lesson/' + lessonId;
+    const events = new Map();
+    let entryState = { otherApplicationKey: 'untouched' };
+    let viewportHeight = 800;
+    let linkTop = 620;
+    let lastScroll;
+    let focused = null;
 
-  const globals = {
-    location: { hash: route },
-    history: {
-      get state() { return entryState; },
-      replaceState(next) { entryState = next; }
-    },
-    FormData: class { *[Symbol.iterator]() {} },
-    CSS: { escape: String },
-    document: { documentElement: { get clientHeight() { return viewportHeight; } } },
-    window: { scrollBy(scroll) { lastScroll = scroll; } }
-  };
-  for (const [key, value] of Object.entries(globals)) {
-    const original = Object.getOwnPropertyDescriptor(globalThis, key);
-    Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
-    t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
-  }
-
-  const makeLink = hash => ({
-    hash, closest: selector => ({ 'a.lesson-link': link, '[data-resource-id]': card })[selector] || null,
-    getBoundingClientRect: () => ({ top: linkTop, height: 30 }),
-    focus(options) { assert.equal(options.preventScroll, true); focused = this; }
-  });
-  const otherLink = makeLink('#lesson/first-observation');
-  const link = makeLink(destination);
-  const card = { dataset: { resourceId }, querySelectorAll: () => [otherLink, link] };
-  const results = {
-    addEventListener(name, listener) { events.set(name, listener); },
-    querySelector(selector) { assert.equal(selector, '[data-resource-id="' + resourceId + '"]'); return card; }
-  };
-  const fields = { elements: [], addEventListener() {} };
-  const container = {
-    querySelector(selector) {
-      if (selector === '.reading-controls') return fields;
-      if (selector === '[data-reading-cards]') return results;
-      return {};
+    const globals = {
+      location: { hash: route },
+      history: {
+        get state() { return entryState; },
+        replaceState(next) { entryState = next; }
+      },
+      FormData: class { *[Symbol.iterator]() {} },
+      CSS: { escape: String },
+      document: { documentElement: { get clientHeight() { return viewportHeight; } } },
+      window: { scrollBy(scroll) { lastScroll = scroll; } }
+    };
+    for (const [key, value] of Object.entries(globals)) {
+      const original = Object.getOwnPropertyDescriptor(globalThis, key);
+      Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+      t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
     }
-  };
 
-  function openLesson() {
-    location.hash = route;
-    renderReadingRoom(container, {lessonId: 'first-observation'});
-    events.get('click')({ target: link, button: 0, ctrlKey: true });
-    assert.equal(readingReturnHref('shadow-direction'), null, 'opening in a separate tab leaves no origin');
-    events.get('click')({ target: link, button: 0 });
-    assert.equal(entryState.otherApplicationKey, 'untouched');
-    assert.equal(enterReadingRoute(route, destination, null), null);
-    assert.equal(readingReturnHref('shadow-direction'), route);
-    assert.equal(readingReturnHref('other-lesson'), null);
+    const makeLink = hash => ({
+      hash, closest: selector => ({ 'a.lesson-link': link, '[data-resource-id]': card })[selector] || null,
+      getBoundingClientRect: () => ({ top: linkTop, height: 30 }),
+      focus(options) { assert.equal(options.preventScroll, true); focused = this; }
+    });
+    const otherLink = makeLink('#lesson/' + (lessonId === 'first-observation' ? 'shadow-direction' : 'first-observation'));
+    const link = makeLink(destination);
+    const card = { dataset: { resourceId }, querySelectorAll: () => [otherLink, link] };
+    const results = {
+      addEventListener(name, listener) { events.set(name, listener); },
+      querySelector(selector) { assert.equal(selector, '[data-resource-id="' + resourceId + '"]'); return card; }
+    };
+    const fields = { elements: [], addEventListener() {} };
+    const container = {
+      querySelector(selector) {
+        if (selector === '.reading-controls') return fields;
+        if (selector === '[data-reading-cards]') return results;
+        return {};
+      }
+    };
+
+    function openLesson() {
+      location.hash = route;
+      renderReadingRoom(container, {lessonId: scope});
+      events.get('click')({ target: link, button: 0, ctrlKey: true });
+      assert.equal(readingReturnHref(lessonId), null, 'opening in a separate tab leaves no origin');
+      events.get('click')({ target: link, button: 0 });
+      assert.equal(entryState.otherApplicationKey, 'untouched');
+      assert.equal(enterReadingRoute(route, destination, null), null);
+      assert.equal(readingReturnHref(lessonId), route);
+      assert.equal(readingReturnHref('other-lesson'), null);
+    }
+
+    openLesson();
+    const back = enterReadingRoute(destination, route, entryState);
+    viewportHeight = 300;
+    linkTop = 2000;
+    assert.equal(renderReadingRoom(container, {lessonId: scope, restore:back}), true);
+    assert.equal(focused, link);
+    assert.equal(lastScroll.top, 2000 - (300 - 30));
+    assert.equal(readingReturnHref(lessonId), null);
+
+    openLesson();
+    requestReadingReturn();
+    assert.equal(enterReadingRoute(destination, route, null).resourceId, resourceId, 'explicit return opens a fresh history entry');
+    openLesson();
+    assert.equal(enterReadingRoute(destination, route, null), null, 'ordinary reading navigation starts at the top');
+    openLesson();
+    enterReadingRoute(destination, '#equipment', null);
+    assert.equal(enterReadingRoute('#equipment', route, entryState), null, 'an unrelated trip cannot restore stale focus');
+  });
+}
+
+test('books have a direct filtered view and clearing it keeps web entries out', t => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'FormData');
+  class FormValues {
+    constructor(form) { this.fields = form.elements; }
+    *[Symbol.iterator]() { for (const field of this.fields) yield [field.name, field.value]; }
   }
-
-  openLesson();
-  const back = enterReadingRoute(destination, route, entryState);
-  viewportHeight = 300;
-  linkTop = 2000;
-  assert.equal(renderReadingRoom(container, {lessonId: 'first-observation', restore:back}), true);
-  assert.equal(focused, link);
-  assert.equal(lastScroll.top, 2000 - (300 - 30));
-  assert.equal(readingReturnHref('shadow-direction'), null);
-
-  openLesson();
-  requestReadingReturn();
-  assert.equal(enterReadingRoute(destination, route, null).resourceId, resourceId, 'explicit return opens a fresh history entry');
-  openLesson();
-  assert.equal(enterReadingRoute(destination, route, null), null, 'ordinary reading navigation starts at the top');
-  openLesson();
-  enterReadingRoute(destination, '#equipment', null);
-  assert.equal(enterReadingRoute('#equipment', route, entryState), null, 'an unrelated trip cannot restore stale focus');
+  Object.defineProperty(globalThis, 'FormData', { configurable: true, value: FormValues });
+  t.after(() => Object.defineProperty(globalThis, 'FormData', original));
+  const events = new Map();
+  const query = { name: 'query', value: '' };
+  const form = { elements: [query], addEventListener(name, fn) { events.set(name, fn); } };
+  let cardsWritten = 0;
+  let cards = '';
+  const results = {
+    addEventListener() {},
+    get innerHTML() { return cards; },
+    set innerHTML(value) { cards = value; cardsWritten++; }
+  };
+  const count = {};
+  const nodes = { '.reading-controls': form, '[data-reading-cards]': results, '[data-reading-count]': count };
+  const container = { querySelector: selector => nodes[selector] };
+  const books = allResources.filter(item => item.status === 'book');
+  renderReadingRoom(container);
+  assert.ok(container.innerHTML.includes('href="#reading/books"'));
+  renderReadingRoom(container, { lessonId: 'books' });
+  assert.equal(count.textContent, `${books.length} of ${books.length} book assignments`);
+  assert.ok(!results.innerHTML.includes('data-resource-id="nikon-tejada-easy-flash"'));
+  const example = books.find(book => book.bookId);
+  assert.ok(results.innerHTML.includes(`data-resource-id="${example.id}"`));
+  assert.ok(results.innerHTML.includes(example.pageLocator));
+  assert.ok(results.innerHTML.includes(`href="#lesson/${example.lessonId}"`));
+  query.value = 'not-a-book-title-9283';
+  events.get('input')();
+  assert.equal(count.textContent, `0 of ${books.length} book assignments`);
+  const beforeBlur = cardsWritten;
+  events.get('change')();
+  assert.equal(cardsWritten, beforeBlur, 'blurring a search must preserve the clicked result node');
+  events.get('reset')({ preventDefault() {} });
+  assert.equal(count.textContent, `${books.length} of ${books.length} book assignments`);
 });

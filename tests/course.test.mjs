@@ -9,6 +9,24 @@ const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
 
+test('the fill-direction reference adjusts B independently of the underlying two-light preset', () => {
+  const lesson = lessons.find(item => item.id === 'fill-shadow-direction');
+  const preset = presetById.get(lesson.presetId);
+  const original = structuredClone(preset);
+  const reference = createReferenceScene(preset, lesson);
+  const fill = reference.lights.find(light => light.id === 'B');
+  assert.equal(lesson.labFocus, 'B');
+  assert.deepEqual(reference.lights.filter(light => light.on).map(light => light.id), ['A', 'B']);
+  assert.deepEqual(reference.lights.filter(light => light.id !== 'B'), original.lights.filter(light => light.id !== 'B'));
+  assert.equal(Math.round(Math.atan2(fill.x, -fill.y) * 180 / Math.PI), 65);
+  assert.equal(Math.hypot(fill.x, fill.y).toFixed(2), '1.26');
+  assert.deepEqual([fill.z, fill.ev, fill.modifier, fill.size], [1.65, 0, 'bare', 0.08]);
+  fill.ev = -4;
+  assert.equal(createReferenceScene(preset, lesson).lights.find(light => light.id === 'B').ev, 0);
+  assert.deepEqual(createReferenceScene(preset), original);
+  assert.deepEqual(preset, original);
+});
+
 test('every lesson opens an existing study with a valid quiz', () => {
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length, 'Lesson IDs must be unique');
   for (const lesson of lessons) {
@@ -84,7 +102,7 @@ test('the illustrated distance exercise opens at the near frame and includes its
 test('the hand-shadow comparison opens at its hand-down reference',()=>{
   const lesson=lessons.find(item=>item.id==='hand-shadow-study');
   assert.deepEqual([lesson.presetId,lesson.labForm,lesson.labPose,lesson.labView],['single-light','feminine','neutral','detail']);
-  assert.deepEqual(lesson.comparison.images.map(item=>item.src),['./assets/lessons/key-height-165.webp','./assets/lessons/hand-temple.webp']);
+  assert.deepEqual(lesson.comparison.images.map(item=>item.src),['./assets/lessons/hand-down.webp','./assets/lessons/hand-temple.webp']);
   assert.ok(filterResources(allResources,{lessonId:lesson.id}).length);
 });
 test('the posing study follows contours with the same one-light reference', () => {
@@ -114,7 +132,7 @@ test('camera and window foundations keep one flash before the second-flash stage
   assert.equal(windowLesson.labWindows, true, 'The window exercise needs its diffuse daylight source on entry');
 });
 
-test('daylight and clamshell lessons open at their first comparison frame', () => {
+test('daylight and clamshell lessons open with window alone or upper key alone', () => {
   for (const [lessonId, active, focus] of [
     ['window-flash-balance', [], 'A'],
     ['clamshell-beauty', ['A'], 'B'],
@@ -126,6 +144,22 @@ test('daylight and clamshell lessons open at their first comparison frame', () =
     assert.equal(lesson.labFocus, focus);
     assert.equal(scene.lights.find(light => light.id === focus).on, false);
     assert.equal(preset.lights.find(light => light.id === focus).on, true);
+  }
+});
+
+test('the window shutter sequence reproduces its middle frame on launch', () => {
+  const lesson = lessons.find(item => item.id === 'window-flash-balance');
+  const opening = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  assert.deepEqual(opening.camera, { iso: 100, aperture: 5.6, shutter: 160 });
+  assert.deepEqual(opening.windows.map(w => [w.wall, w.enabled, w.ev, w.width, w.windowHeight]), [
+    ['left', true, 0, 1.2, 1.4]
+  ]);
+  assert.equal(opening.lights[0].ev, 0);
+  assert.match(lesson.comparison.images[1].label, /Window only.*1\/160/);
+  assert.equal(lesson.comparison.images.length, 3);
+  for (const image of lesson.comparison.images) {
+    const file = readFileSync(new URL('../dist/' + image.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
   }
 });
 
