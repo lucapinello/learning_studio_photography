@@ -12,7 +12,7 @@ The course home uses a small rendered still; the interactive renderer loads only
 
 Shadow BVHs build in a bundled worker, while same-lab preset changes reuse the renderer. Model source buffers are cached during the page session; pose changes still need geometry preparation. GPU shader compilation uses the browser's asynchronous support where available. Initial asset decoding and driver work can still take time.
 
-If a software portrait shows a dotted line in the hair, let Balanced or High finish the **Refining hair detail** step. It samples selected pixels again while the portrait stays visible. On the GPU path, **Refine grain** adds samples to the current trace. [See the matched software crops](SOURCES.md#dotted-strands-in-a-software-portrait).
+If a software portrait shows a dotted line in the hair, let Balanced or High finish the **Refining hair detail** step. It samples selected pixels again while the portrait stays visible. On the GPU path, **Refine grain** adds samples to the current trace. See the [dotted hair-shadow comparison](SOURCES.md#dotted-strands-in-a-software-portrait) and the [brow and temple crops](SOURCES.md#isolated-dark-points-beside-a-brow-or-hairline).
 
 The Reading room loads on first visit. Opening a study from a reading entry and returning via the lesson link or browser Back restores keyboard focus to that study in the original entry.
 

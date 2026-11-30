@@ -15,9 +15,9 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const toThree=v=>[v[0],v[2],-v[1]],toStudio=v=>[v.x,-v.z,v.y];
 const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
 const texturePixels=new WeakMap();
-// Hair cards can sit less than 0.1mm above skin: a larger continuation
-// step skips that skin and exposes the opposite interior of the head.
-const CONTINUATION_EPSILON=1e-6;
+// Studio coordinates are metres. Advance 1 nm along a ray after a transparent
+// hit so the next query clears that face and retains skin less than 1 µm behind it.
+const CONTINUATION_EPSILON=1e-9;
 const DISPLAY_SCALE=2.2;
 export const cpuDisplayChannel=v=>{
   const x=Math.max(0,v)/(1+Math.max(0,v));

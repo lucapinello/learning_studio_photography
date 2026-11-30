@@ -152,3 +152,11 @@ These original crops show the **Soft loop** setup, **Over the shoulder** pose an
 ![The same scalp crop with one camera ray per pixel, four rays at selected hair pixels, and sixteen rays throughout the comparison crop.](docs/images/software-hair-camera-sampling.png)
 
 The comparison uses the same mesh, exposure, lighting and frame coordinates. The crop starts at (170, 67) and measures 52 × 63 pixels. The selective test samples a hair pixel again if the two neighbouring pixels along either image axis are both at least 16 display-luminance levels brighter. At the 47 originally identified dark pixels, mean absolute channel error against the sixteen-ray reference fell from 15.84 to 2.68 on a 0–255 scale. The algorithm averages light in linear RGB before converting the result for display. Fine strands and silhouettes can still look stepped, and this test describes direct-light software rendering.
+
+## Isolated dark points beside a brow or hairline
+
+These original PNG exports show the two rigged studio models under the same mirrored softboxes in the cheek-balance lesson. The left column locates each crop. Compare the single dark point beside the female eyebrow and the point on the male temple. The corrected photographs retain the eyebrow and neighboring skin texture.
+
+![The lab portraits and magnified crops of the female eyebrow and male temple, before and after preserving the skin immediately beneath a transparent hair surface.](docs/images/skin-behind-transparent-hair.png)
+
+In the direct-light software renderer, a nearly transparent hair surface sometimes sat closer to the skin than the distance the ray advanced to look beyond it. The original sample then shaded the inside of the head. Preserving the next surface changed the marked female pixel from RGB 61/53/47 to 175/154/138 and the male pixel from 24/21/18 to 180/155/135. Both captures used Balanced. The labels give the resolution setting for each export; the crop enlargements use nearest-neighbor sampling. This case differs from the repeated undersampled shadows on the hair above. Progressive WebGL grain has its own sample control.

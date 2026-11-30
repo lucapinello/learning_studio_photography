@@ -65,9 +65,9 @@ const cheekBalance = {
   caption: 'Use the solo frames to find the area below each outer eye. In the two Full setup frames, raising B brings up the cheek on image right. The cheek on image left stays nearly the same brightness. Both softboxes stay at their marked positions for all four pictures.',
   images: [
     image('cheek-balance-a-only.webp', 'A only · A at 0 EV', 'The 65 cm softbox lights the image-left cheek. The nose casts a shadow toward the image-right cheek.'),
-    image('cheek-balance-b-only.webp', 'B only · B at +0.1 EV', 'The 80 cm softbox lights the image-right cheek and the nose shadow falls toward image left.'),
-    image('cheek-balance-weak-b.webp', 'Full setup · B at −2 EV', 'Both cheeks are visible. The cheek below the eye on image right is noticeably darker than the one on image left.'),
-    image('cheek-balance-matched-b.webp', 'Full setup · B at +0.1 EV', 'The two cheeks are now close in brightness. The skin below the eye on image right is lighter than in the previous frame.')
+    image('cheek-balance-b-only.webp?v=0.7.26', 'B only · B at +0.1 EV', 'The 80 cm softbox lights the image-right cheek and the nose shadow falls toward image left.'),
+    image('cheek-balance-weak-b.webp?v=0.7.26', 'Full setup · B at −2 EV', 'Both cheeks are visible. The cheek below the eye on image right is noticeably darker than the one on image left.'),
+    image('cheek-balance-matched-b.webp?v=0.7.26', 'Full setup · B at +0.1 EV', 'The two cheeks are now close in brightness. The skin below the eye on image right is lighter than in the previous frame.')
   ]
 };
 
@@ -183,7 +183,7 @@ const leanFromHips = {
   title: 'Read the ear and collar against the hip',
   caption: 'Start at the top of the trousers, then look up to the near shoulder and ear. In the forward lean, both move toward image left and the chin stays level. In the third frame the torso is upright again and the chin tips toward the collar. The +45° camera, crop and single softbox stay fixed.',
   images: [
-    image('hip-lean-reference.webp', 'Straight-on reference', 'The female sitter stands upright in a teal shirt. Her chin sits above the collar and the waistband and upper thighs are visible.'),
+    image('hip-lean-reference.webp?v=0.7.26', 'Straight-on reference', 'The female sitter stands upright in a teal shirt. Her chin sits above the collar and the waistband and upper thighs are visible.'),
     image('hip-lean-forward.webp', 'Lean slightly forward', 'The head and collar move toward image left over the hips. The chin stays level and the torso slopes forward above the trousers.'),
     image('hip-lean-chin-down.webp', 'Chin forward and down', 'The torso returns upright above the thighs. The face tips down and the gap between the chin and the collar becomes smaller.')
   ]

@@ -8,6 +8,15 @@ const material=options=>new THREE.MeshStandardMaterial({color:0xffffff,roughness
 function plane({x=0,y=1,z=0,size=1,mat=material()}={}){
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size,size),mat);mesh.position.set(x,y,z);return mesh;
 }
+function skinnedPlane(mat){
+  const geometry=new THREE.PlaneGeometry(.5,.5),count=geometry.attributes.position.count;
+  geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(new Uint16Array(count*4),4));
+  const weights=new Float32Array(count*4);for(let i=0;i<count;i++)weights[i*4]=1;
+  geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
+  const bone=new THREE.Bone(),mesh=new THREE.SkinnedMesh(geometry,mat);
+  mesh.add(bone);mesh.bind(new THREE.Skeleton([bone]));
+  return {bone,mesh};
+}
 const daylight={ambient:0,lights:[],windows:[{id:'front',enabled:true,wall:'front',width:2,windowHeight:2,height:1,ev:0,color:'#ffffff'}],camera:{iso:100,aperture:5.6,shutter:160},room:{width:4,depth:4,height:3,backdropY:2}};
 
 test('software rays hit transformed mesh triangles in studio coordinates',()=>{
@@ -23,11 +32,7 @@ test('merged BVH retains each original material after triangle sorting',()=>{
 });
 
 test('software mesh flattening includes current skeletal deformation',()=>{
-  const geometry=new THREE.PlaneGeometry(.5,.5),count=geometry.attributes.position.count;
-  geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(new Uint16Array(count*4),4));
-  const weights=new Float32Array(count*4);for(let i=0;i<count;i++)weights[i*4]=1;
-  geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
-  const bone=new THREE.Bone(),mesh=new THREE.SkinnedMesh(geometry,material());mesh.add(bone);mesh.bind(new THREE.Skeleton([bone]));
+  const {bone,mesh}=skinnedPlane(material());
   const root=new THREE.Group();root.add(mesh);bone.position.set(.8,1,0);root.updateMatrixWorld(true);mesh.skeleton.update();
   const baked=createCpuMesh(root);assert.ok(baked.hit([.8,-2,1],[0,1,0]));assert.equal(baked.hit([0,-2,1],[0,1,0]),null);baked.dispose();
 });
@@ -66,18 +71,34 @@ test('coverage hair transmits fractional light through bounded layers without ch
   const opaque=new THREE.Group();opaque.add(plane({mat:material({opacity:.5,alphaTest:.4})}));const mask=createCpuMesh(opaque);assert.equal(mask.transmission([0,-1,1],[0,1,0],2),0);mask.dispose();
 });
 
+test('shadow rays transmit through both half-covered layers half a micrometre apart',()=>{
+  const root=new THREE.Group(),hair=material({transparent:true,opacity:.5});
+  hair.userData.coverageHair=true;
+  root.add(plane({z:.1,mat:hair}),plane({z:.1 + .5e-6,mat:hair}));
+  const mesh=createCpuMesh(root);
+  near(mesh.transmission([0,-1,1],[0,1,0],.9 - .25e-6),.5);
+  near(mesh.transmission([0,-1,1],[0,1,0],2),.25);
+  near(mesh.transmission([-.6,-1,1],[.6,.8,0],2),.25);
+  mesh.dispose();
+});
+
 test('primary rays composite partial hair coverage and include its transmission in the underlying illumination',()=>{
   const root=new THREE.Group();root.add(plane({size:10}));const reference=createCpuScene(root,daylight).trace([0,-1,1],[0,1,0])[0];
   const mat=material({color:0x000000,transparent:true,opacity:.5});mat.userData.coverageHair=true;root.add(plane({z:.2,size:10,mat}));
   const scene=createCpuScene(root,daylight),color=scene.trace([0,-1,1],[0,1,0]);near(color[0]/reference,.25);near(color[1],color[0]);scene.dispose();
 });
 
-test('transparent hair traversal does not jump across skin only fifty micrometers behind it',()=>{
-  const frontSkin=material({color:0xff0000}),backSkin=material({color:0x0000ff}),hole=material({opacity:0,alphaTest:.4}),root=new THREE.Group();
-  root.add(plane({z:.00005,mat:hole}),plane({mat:frontSkin}),plane({z:-.15,mat:backSkin}));
-  const mesh=createCpuMesh(root),hit=mesh.hit([0,-1,1],[0,1,0]);assert.equal(hit.info.material,frontSkin);near(hit.point.z,0);mesh.dispose();
-  hole.color.setRGB(0,0,0);hole.opacity=.5;hole.alphaTest=0;hole.transparent=true;hole.userData.coverageHair=true;
-  const scene=createCpuScene(root,daylight),rgb=scene.trace([0,-1,1],[0,1,0]);assert.ok(rgb[0]>0);near(rgb[2],0);scene.dispose();
+test('cutout and partial hair retain the nearest skinned surface down to a half-micrometre gap',()=>{
+  for(const gap of [50e-6,.5e-6]){
+    const root=new THREE.Group(),skin=material({color:0xff0000}),card=material({opacity:0,alphaTest:.4});
+    const {mesh:face,bone}=skinnedPlane(skin);bone.position.y=1;
+    root.add(plane({z:gap,mat:card}),face,plane({z:-.15,mat:material({color:0x0000ff})}));
+    const mesh=createCpuMesh(root),hit=mesh.hit([0,-1,1],[0,1,0]);
+    assert.equal(hit.info.material,skin);near(hit.point.z,0);mesh.dispose();
+    card.color.setRGB(0,0,0);card.opacity=.5;card.alphaTest=0;card.transparent=true;card.userData.coverageHair=true;
+    const scene=createCpuScene(root,daylight),rgb=scene.trace([0,-1,1],[0,1,0]);
+    assert.ok(rgb[0]>0);near(rgb[2],0);scene.dispose();
+  }
 });
 
 test('pixel-footprint filtering averages fine cutout coverage while exact shadow rays keep real holes',()=>{
