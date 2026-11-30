@@ -7,11 +7,32 @@ import { editStudioCamera, resizeStudioRoom } from '../dist/studio-controls.js';
 import { normalizeRoom } from '../dist/room.js';
 import { getCameraPose, makeCameraRay } from '../dist/camera.js';
 import { comparisonScene } from '../dist/study-state.js';
+import { evToFactor, flashExposure } from '../dist/light-math.js';
 import { allResources, filterResources } from '../dist/resources.js';
 
 const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
+
+test('the aperture triplet starts with manual key alone and restores its level to within a thirtieth of a stop', () => {
+  const lesson = lessons.find(item => item.id === 'exposure-control');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  const active = scene.lights.filter(light => light.on);
+  assert.deepEqual(active.map(light => [light.id, light.ev, light.size]), [['A', 0, 0.65]]);
+  assert.deepEqual(scene.camera, { iso: 100, shutter: 160, aperture: 5.6 });
+  assert.equal(scene.ambient, 0);
+  assert.equal(scene.windows?.length || 0, 0);
+  assert.deepEqual([lesson.labFocus, lesson.labForm, lesson.labPose, lesson.labView], ['A', 'feminine', 'neutral', 'detail']);
+  const stoppedDown = flashExposure({ ...scene.camera, aperture: 8 }) / flashExposure(scene.camera);
+  assert.ok(Math.abs(Math.log2(stoppedDown) + 1) < 1 / 30);
+  assert.ok(Math.abs(Math.log2(stoppedDown * evToFactor(1))) < 1 / 30);
+  const frames = lesson.comparison.images;
+  assert.deepEqual(frames.map(frame => frame.label), ['f/5.6 · A at 0 EV', 'f/8 · A at 0 EV', 'f/8 · A at +1 EV']);
+  for (const frame of frames) {
+    const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
 
 test('the apparent-size diagrams use the same scale for diameter and distance as the single-light reference', () => {
   const lesson = lessons.find(item => item.id === 'relative-size');

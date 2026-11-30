@@ -13,6 +13,16 @@ const keyDirection = {
   ]
 };
 
+const apertureAndFlash = {
+  title: 'Stop down, then bring the lit cheek back',
+  caption: 'Look below the image-left eye. At f/8 the cheek and wall darken together. Doubling A’s manual output brings both close to their starting tones. Follow the edge of the nose shadow across all three frames. It stays in the same place. ISO 100, 1/160 s, the 65 cm key, the pose and the camera position stay fixed. The preview models the exposure change. In your photographs, focus on the same eye and check how stopping down changes depth of field.',
+  images: [
+    image('key-height-165.webp', 'f/5.6 · A at 0 EV', 'A soft key lights the image-left cheek of a front-facing portrait. The nose casts a short shadow toward image right.'),
+    image('exposure-f8-zero.webp', 'f/8 · A at 0 EV', 'The face, shirt and wall are darker. The nose shadow still falls toward image right.'),
+    image('exposure-f8-plus-one.webp', 'f/8 · A at +1 EV', 'The cheek, shirt and wall return close to their first-frame brightness with the nose shadow in the same position.')
+  ]
+};
+
 const keyHeight = {
   title: 'Follow the shadow from brow to eye',
   caption: 'The 65 cm softbox stays over the same spot on the floor. Raising it steepens the light angle and increases its distance from the face. Compare the shadow above each eye, then look under the nose and chin.',
@@ -173,6 +183,7 @@ const beamCoverage = {
 };
 
 export const lessonComparisons = {
+  'exposure-control': apertureAndFlash,
   'relative-size': apparentSize,
   'low-key': lowKeyWall,
   'narrow-beams': beamCoverage,

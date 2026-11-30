@@ -17,7 +17,7 @@ mkdirSync(output, { recursive: true });
 
 const character = await loadStudyCharacter();
 
-function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
+function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, aperture, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
   let setup = createReferenceScene(presets.find(item => item.id === preset), lesson);
@@ -26,6 +26,7 @@ function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'singl
   Object.assign(setup.lights.find(light => light.id === 'A'), keyChange);
   for (const { id, ...change } of lightChanges) Object.assign(setup.lights.find(light => light.id === id), change);
   if (shutter) setup.camera.shutter = shutter;
+  if (aperture) setup.camera.aperture = aperture;
   if (soloFillAngle !== undefined) {
     const fill = setup.lights.find(light => light.id === 'B');
     const radius = Math.hypot(fill.x, fill.y);
@@ -63,6 +64,8 @@ const rebuildAngle = -60 * Math.PI / 180;
 const rebuildFootprint = { x: 1.40 * Math.sin(rebuildAngle), y: -1.40 * Math.cos(rebuildAngle) };
 const frames = [
   ['key-height-165.webp', 'neutral', {}],
+  ['exposure-f8-zero.webp', 'neutral', {}, 'detail', 'single-light', { openingLesson: 'exposure-control', aperture: 8 }],
+  ['exposure-f8-plus-one.webp', 'neutral', { ev: 1 }, 'detail', 'single-light', { openingLesson: 'exposure-control', aperture: 8 }],
   ['key-direction-minus75.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }],
   ['key-height-230.webp', 'neutral', { z: 2.30 }],
   ['cheek-minus45.webp', 'three-quarter', {}],

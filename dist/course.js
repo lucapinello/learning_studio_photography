@@ -1,13 +1,14 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.8';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.10';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.6';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.6';
 import { moodPractice } from './mood-practice.js';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { normalizeRoom, normalizeWindow } from './room.js';
+import { skinColorPractice } from './skin-color-practice.js?v=0.7.10';
 import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.5';
 
 const face = [0, 0, 1.25];
@@ -173,15 +174,15 @@ const coreLessons = [
   },
   {
     id: 'exposure-control', title: 'Make exposure repeatable', eyebrow: 'Power and synchronization', duration: '25 min',
-    summary: 'Separate ambient exposure from flash exposure, and separate transmitter settings from flash settings.',
+    summary: 'Stop down from f/5.6 to f/8, then bring the cheek back to its original brightness with one manual flash.',
     sections: [
       { heading: 'Begin below normal sync', text: 'For a seated studio exercise on the Nikon Zf, start at 1/160 s, ISO 100, f/5.6, with Auto ISO off. Take a frame without flash. If the room is still prominent, reduce ambient light or adjust exposure. At normal sync, shutter speed mainly changes the continuous ambient contribution; aperture and ISO change both flash and ambient. HSS allows faster shutter speeds with a compatible chain, but reduces usable flash output and is unnecessary for this starting exercise.' },
-      { heading: 'Use manual output to learn', text: 'A fixed studio scene is easier to diagnose with fixed flash output. Moving from 1/4 to 1/8 power reduces one flash by one stop. Moving f/5.6 to f/8 reduces exposure by one stop for every light. TTL can be excellent when distance changes, but changing framing or reflective clothing can also change the automatic result. A TTL compensation of −2 is not a guarantee that fill measures two stops below key.' },
+      { heading: 'Use manual output to learn', text: 'A fixed studio scene is easier to diagnose with fixed flash output. Moving from 1/4 to 1/8 power reduces one flash by one stop. Stopping down from f/5.6 to f/8 reduces exposure from every light by about one stop. The f-numbers are rounded. Using the displayed numbers, the preview gives about 98% of the starting flash exposure when you double A at f/8. TTL can be excellent when distance changes, but changing framing or reflective clothing can also change the automatic result. A TTL compensation of −2 is not a guarantee that fill measures two stops below key.' },
       { heading: 'Check the whole trigger chain', text: 'The AD300 and V100 have Godox X receivers. The SB-5000 uses your XR; keep the Nikon in the receiver-required normal TTL mode even when commanding manual output from the transmitter. The Sigma fires successfully in your setup, but that alone does not establish remote TTL or HSS. If you are using its simple optical slave, avoid TTL preflashes in the triggering lights so it fires during the exposure. Keep its optical sensor visible to a triggering flash.' }
     ],
-    exercise: { title: 'Prove each exposure control', steps: ['Make an ambient-only frame at the starting exposure.', 'With one flash in manual, compare 1/160 s and 1/80 s: look for an ambient change.', 'Return to 1/160 s and change f/5.6 to f/8.', 'Restore the original aperture, halve flash output, and compare the effect.'], success: 'You can choose whether to change one light, all flash exposure, or just the ambient contribution.' },
-    quiz: { question: 'At normal sync, which adjustment primarily changes ambient while keeping a fixed short flash exposure similar?', options: ['Changing ISO', 'Changing aperture', 'Changing shutter speed within the sync range'], answer: 2, explanation: 'The short flash pulse usually fits inside either exposure. Ambient light accumulates throughout the shutter interval.' },
-    presetId: 'single-light'
+    exercise: { title: 'Recover the cheek exposure at f/8', steps: ['Open the reference at ISO 100, 1/160 s and f/5.6. Only A is on, at 0 EV. Pick a patch of cheek under the image-left eye and trace the nose shadow beside it.', 'Under the portrait, change Aperture to f/8. Leave A at 0 EV. Compare the cheek and the wall with the first frame.', 'Keep f/8. In Lights, select A and raise Relative output to +1.0 EV. Compare the cheek with the starting frame, then check whether the nose shadow moved.', 'Repeat with a sitter. First check that a frame without flash is dark at the starting settings. Make your three photographs with manual flash and fixed ISO. Double your starting flash power for the last frame, for example from 1/8 to 1/4, and compare the cheek exposure and depth of field.'], success: 'You can restore the flash-lit cheek at a smaller aperture while keeping the direction and position of its shadow.' },
+    quiz: { question: 'You have stopped down from f/5.6 to f/8. Keeping f/8, ISO and the stand position fixed, how can you recover the original flash-lit cheek exposure?', options: ['Double the manual flash output', 'Halve the manual flash output', 'Change the shutter from 1/160 s to 1/80 s'], answer: 0, explanation: 'One stop more manual flash output compensates for the approximately one-stop aperture change. At normal sync with negligible ambient, a longer shutter interval adds little light to this portrait.' },
+    presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'neutral', labForm: 'feminine', relatedLessonIds: ['window-flash-balance']
   },
   {
     id: 'window-flash-balance', title: 'Balance a window with one flash', eyebrow: 'Continuous light and flash', duration: '25 min',
@@ -525,6 +526,7 @@ const pathway = [
   ['low-key', 2, references.distance],
   ['high-key', 4, references.highkey],
   ['color-spill', 4, references.color],
+  [skinColorPractice.id, 2, skinColorPractice.references],
   ['ambient-hss', 1, references.sync],
   ['motion-duration', 1, references.duration],
   ['movement-endpoint', 1, studioArtPractice[1].references],
@@ -580,9 +582,9 @@ const studyBriefs = {
     keepFixed: 'Keep subject and backdrop positions, camera exposure, modifier, and source direction steady; note that apparent softness also changes with distance.'
   },
   'exposure-control': {
-    lookFor: 'Distinguish the ambient-only frame from the flash-lit frame; identify which contribution changes when you adjust each exposure control.',
-    change: 'Change shutter speed within normal sync first, then restore it and test aperture, ISO, or flash output separately.',
-    keepFixed: 'Keep the subject, lights, framing, and room illumination stable; change one control at a time and record its starting value.'
+    lookFor: 'Watch the lit cheek below the image-left eye darken and recover. Trace the edge of the nose shadow in all three frames.',
+    change: 'Under the portrait, change Aperture from f/5.6 to f/8. Then in Lights raise only A’s Relative output from 0 to +1.0 EV.',
+    keepFixed: 'Use ISO 100 and 1/160 s. Keep the 65 cm key, camera and subject in place. Leave other flashes, room ambient and windows off.'
   },
   'window-flash-balance': {
     lookFor: 'Watch every surface receiving daylight, including the face; distinguish its changing brightness from the fixed flash contribution at normal sync.',
@@ -651,7 +653,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice, flashMeterPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {

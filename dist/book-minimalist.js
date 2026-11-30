@@ -16,7 +16,7 @@ export const minimalistBook = {
       id: 'tuck-mixed-color',
       title: 'Check each source against the same neutral target',
       pages: 'Printed pp. 26–27',
-      lessonId: 'color-spill',
+      lessonId: 'skin-color-series', lessonIds: ['skin-color-series', 'color-spill'],
       takeaway: 'A face and backdrop lit by differently colored sources can require different white-balance corrections.',
       exercise: 'Photograph a neutral card at the sitter’s mark with the AD300 alone, then with the SB-5000 alone. Use the same modifier, camera white balance and roughly matched exposure. Compare the cards before deciding whether the two lights need correction for this portrait.',
       fit: 'Adaptable',
