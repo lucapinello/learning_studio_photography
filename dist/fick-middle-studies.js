@@ -9,6 +9,15 @@ export const fickMiddleLessons = [{
   id: cardId, title: 'Find what each reflector adds', eyebrow: 'One flash, two reflectors', duration: '20 min',
   summary: 'A white board beside the sitter and a silver reflector below can both return the same flash. Make four portraits to find out which one earns its place.',
   lightCount: 1, presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'neutral', labForm: 'feminine',
+  fieldPhotos: {
+    slots: ['1 · Neither reflector', '2 · Upright white board alone', '3 · Low silver reflector alone', '4 · Both reflectors'],
+    prompt: 'Use the same crop and processing. Start with the lit cheek on image left. If it shifts, check the head position, exposure and whether the reflector also reaches that cheek. Then compare the shadow cheek on image right and the strip of neck under the chin.',
+    pairs: [
+      {label: '1 vs 2 · What does white add?', slots: [0, 1]},
+      {label: '1 vs 3 · What does silver add?', slots: [0, 2]},
+      {label: '2 vs 4 · What does silver add to white?', slots: [1, 3]}
+    ]
+  },
   labLights: [{id: 'A', x: -1.13, y: 0, z: 1.65}],
   labPreparation: 'Inspect the unfilled cheek and chin in the lab. Set up the white and silver reflectors with a real sitter or stand-in for the four-frame test.',
   references: reference('65–66', '66–67'), relatedLessonIds: ['passive-card-fill', 'clamshell-beauty'],
@@ -38,6 +47,16 @@ export const fickMiddleLessons = [{
       'Make frame 1 with both reflectors away. For frame 2, place only the upright white board on its mark. Remove it. For frame 3, use only the low silver reflector. Leave it in place and return the white board to its mark for frame 4. Label the four frames before moving the kit.',
       'Compare frames 1–2 and 1–3 at the same two patches. For each reflector, note which patch lifts most, or record no visible change. Compare 4 with 2 to see what silver adds with white already in place. Check that the lit cheek stayed similar. Choose the simplest arrangement that gives the expression and chin shadow you wanted.'
     ],
+    fieldRecord: {
+      caption: 'Use the lit cheek on image left as your exposure check. Describe the two shadow areas in each file.',
+      columns: ['Frame and reflectors', 'File ID', 'Shadow cheek · image right', 'Under the chin'],
+      rows: [
+        ['1 · Neither reflector', '', '', ''],
+        ['2 · Upright white board alone', '', '', ''],
+        ['3 · Low silver reflector alone', '', '', ''],
+        ['4 · Both reflectors', '', '', '']
+      ]
+    },
     success: 'You can name what each reflector changed in your room and show whether adding the second one improved the portrait.'
   },
   quiz: {

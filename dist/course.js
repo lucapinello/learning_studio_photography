@@ -6,7 +6,7 @@ import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.42';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.41';
-import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.41';
+import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.43';
 import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23';
