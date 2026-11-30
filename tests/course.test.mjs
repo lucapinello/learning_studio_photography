@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { lessons, presets, createReferenceScene } from '../dist/course.js';
 import { equipment } from '../dist/equipment.js';
+import { allResources, filterResources } from '../dist/resources.js';
 
 const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
@@ -43,6 +45,26 @@ test('the contour study opens one light in body framing after direction and soft
   assert.equal(lesson.labView, 'body');
   assert.equal(lesson.labForm, 'feminine');
   assert.deepEqual(study.lights.filter(light => light.on).map(light => light.id), [lesson.labFocus]);
+});
+
+test('the illustrated distance exercise opens at the near frame and includes its reference images and readings', () => {
+  const lesson = lessons.find(item => item.id === 'softbox-distance-study');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  const active = scene.lights.filter(light => light.on);
+  assert.deepEqual(active.map(light => light.id), ['A']);
+  const [key] = active;
+  assert.equal(key.modifier, 'softbox');
+  assert.equal(key.size, 0.65);
+  assert.equal(Math.hypot(key.x, key.y).toFixed(2), '1.13');
+  assert.equal(Math.round(Math.atan2(key.x, -key.y) * 180 / Math.PI), -45);
+  assert.deepEqual([key.z, key.ev, key.target], [1.65, 0, [0, 0, 1.25]]);
+  assert.deepEqual([lesson.labView, lesson.labPose, lesson.labForm], ['detail', 'head-tilt', 'feminine']);
+  const files = lesson.comparison.images.map(item => readFileSync(new URL('../dist/' + item.src, import.meta.url)));
+  assert.equal(files.length, 2);
+  for (const file of files) assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  assert.ok(!files[0].equals(files[1]), 'The distance comparison needs two distinct renders');
+  const readings = filterResources(allResources, { lessonId: lesson.id });
+  assert.deepEqual(new Set(readings.map(item => item.status)), new Set(['book', 'reviewed']));
 });
 
 test('the posing study follows contours with the same one-light reference', () => {

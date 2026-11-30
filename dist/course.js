@@ -1,7 +1,7 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.6.0';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.6.1';
 
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
@@ -445,6 +445,10 @@ const pathway = [
     { label: 'Christopher Grey: Nose-shadow control (printed pp. 74–75)', url: 'https://www.greensville.net/brian/photography/studiolighting.pdf#page=76' }
   ]],
   ['relative-size', 1, references.size],
+  ['softbox-distance-study', 1, [
+    { label: 'David Tejada / Nikon: Diffusing a light source to make it larger', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/diffusing-a-light-source-to-make-it-larger' },
+    { label: 'Christopher Grey: Softbox distance (printed pp. 26–33)', url: 'https://www.greensville.net/brian/photography/studiolighting.pdf#page=28' }
+  ]],
   ['face-body-contours', 1, [...references.roles, ...references.size]],
   ['posing-and-light', 1, references.posing],
   ['broad-short-study', 1, [

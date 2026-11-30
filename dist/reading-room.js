@@ -1,5 +1,5 @@
-import { lessons } from './course.js?v=0.6.0';
-import { allResources, filterResources } from './resources.js?v=0.6.0';
+import { lessons } from './course.js?v=0.6.1';
+import { allResources, filterResources } from './resources.js?v=0.6.1';
 import { godoxCoverage } from './godox-reading.js';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js';
@@ -9,6 +9,63 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&
 // Tab-local catalogue state is separate from exported notes and kit data.
 const readingViews = new Map();
 let lastReadingView = '';
+let studyOrigin = null;
+let explicitReturn = false;
+const historyMarker = 'portraitWorkshopReadingEntry';
+
+// A history entry gets an opaque marker only when the reader opens a study.
+// Position, text, and filters stay in this page and are discarded on reload.
+function rememberStudy(link, resourceId, viewKey) {
+  const marker = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
+  studyOrigin = {
+    marker,
+    route: location.hash,
+    lessonRoute: link.hash,
+    resourceId,
+    viewKey,
+    top: link.getBoundingClientRect().top
+  };
+  explicitReturn = false;
+  try {
+    history.replaceState({ ...history.state, [historyMarker]: marker }, '');
+  } catch {
+    // An embedded browser can restrict history updates. The return link still works.
+  }
+}
+
+export function readingReturnHref(id) {
+  return studyOrigin?.lessonRoute === '#lesson/' + id ? studyOrigin.route : null;
+}
+
+export function requestReadingReturn() {
+  explicitReturn = true;
+}
+
+export function enterReadingRoute(from, to, historyState) {
+  const origin = studyOrigin;
+  if (!origin) return null;
+  if (from === origin.route && to === origin.lessonRoute) return null;
+  const returning = from === origin.lessonRoute && to === origin.route
+    && (explicitReturn || historyState?.[historyMarker] === origin.marker);
+  studyOrigin = null;
+  explicitReturn = false;
+  return returning ? origin : null;
+}
+
+function restoreStudy(results, origin) {
+  const card = results.querySelector('[data-resource-id="' + CSS.escape(origin.resourceId) + '"]');
+  const link = Array.from(card?.querySelectorAll('.lesson-link') || [])
+    .find(candidate => candidate.hash === origin.lessonRoute);
+  if (!link) return false;
+
+  link.focus({ preventScroll: true });
+  const bounds = link.getBoundingClientRect();
+  const lastVisibleTop = Math.max(0, document.documentElement.clientHeight - bounds.height);
+  const targetTop = Math.min(lastVisibleTop, Math.max(0, origin.top));
+  window.scrollBy({ top: bounds.top - targetTop, behavior: 'instant' });
+  return true;
+}
+
 export const hasReadingVisit = () => readingViews.size > 0;
 const lessonMap = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const statuses = {reviewed: 'Written article reviewed', indexed: 'Index verified · video not watched', reference: 'Course reference · review pending', book: 'Book reading pointer'};
@@ -21,9 +78,9 @@ function coverage() {
   return `<section class="reading-coverage" aria-labelledby="coverage-heading"><div class="eyebrow">What was checked</div><h2 id="coverage-heading">A transparent reading map.</h2><p>Written review means the accessible article or written companion was read. Index verification covers the public listing and destination; embedded videos are not claimed as watched. Exercises are original course adaptations.</p><details><summary>Godox · Academy and Photography Solutions coverage</summary><p>${escape(godoxCoverage.note)}</p><p>${escape(godoxCoverage.scope)}</p><p>${external(godoxCoverage.indexUrl, 'Open Photography Lighting Academy')} · ${external('https://www.godox.com/solutions-photography/', 'Open Photography Solutions')}</p><details><summary>Excluded listings and reasons (${godoxCoverage.excluded.length})</summary><ul>${godoxCoverage.excluded.map(item => `<li>${external(item.url, item.title)} <span class="small">(${escape(item.collection)})</span><p>${escape(item.reason)}</p></li>`).join('')}</ul></details></details><details><summary>Nikon · focused portrait and flash survey</summary><p>${escape(nikonCoverage.scope)}</p><p>${escape(nikonCoverage.method)}</p><p>${escape(nikonCoverage.exclusions)}</p><ul>${nikonCoverage.series.map(item => `<li>${external(item.url, item.title)} — ${escape(item.note)}</li>`).join('')}</ul></details><details><summary>Other educators · ${educatorCoverage.selected} selected resources from ${educatorCoverage.providerCount} publishers</summary><p>${escape(educatorCoverage.note)}</p><p class="small">${escape(educatorCoverage.providers.join(' · '))}</p></details><details><summary>The supplied book · 13 reading pointers</summary><p>${escape(bookCoverage.title)} (${bookCoverage.publicationYear}). ${escape(bookCoverage.editionContext)} ${escape(bookCoverage.caveat)} ${escape(bookCoverage.pageNumbering)} ${escape(bookCoverage.note)}</p><p>${external(bookCoverage.sourceUrl, 'Open supplied PDF')}</p></details><p class="small">“Current kit” means the original four-flash example and its modifiers. “Adaptable” uses a transferable principle with different equipment. “Extra equipment” identifies practical requirements beyond that example. Check each kit note against your own inventory.</p></section>`;
 }
 
-export function renderReadingRoom(container, { lessonId = '' } = {}) {
+export function renderReadingRoom(container, { lessonId = '', restore = null } = {}) {
   const initialLesson = lessonMap.has(lessonId) ? lessonId : '';
-  const viewKey = initialLesson || lastReadingView;
+  const viewKey = restore?.viewKey ?? (initialLesson || lastReadingView);
   const remembered = readingViews.get(viewKey) || { lessonId: initialLesson };
   lastReadingView = viewKey;
   const sources = allResources.filter(item => item.status !== 'book').length;
@@ -46,6 +103,17 @@ export function renderReadingRoom(container, { lessonId = '' } = {}) {
   form.addEventListener('change', update);
   const clear = () => { for (const field of form.elements) if (field.name) field.value = ''; update(); };
   form.addEventListener('reset', event => { event.preventDefault(); clear(); });
-  results.addEventListener('click', event => { if (event.target.closest('[data-clear-reading]')) { clear(); form.querySelector('input').focus(); } });
+  results.addEventListener('click', event => {
+    if (event.target.closest('[data-clear-reading]')) {
+      clear();
+      form.querySelector('input').focus();
+      return;
+    }
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest('a.lesson-link');
+    if (link) rememberStudy(link, link.closest('[data-resource-id]').dataset.resourceId, viewKey);
+  });
   update();
+  return !!restore && restoreStudy(results, restore);
 }

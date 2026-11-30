@@ -12,9 +12,11 @@ The course home uses a small rendered still; the interactive renderer loads only
 
 Shadow BVHs build in a bundled worker, while same-lab preset changes reuse the renderer. Model source buffers are cached during the page session; pose changes still need geometry preparation. GPU shader compilation uses the browser's asynchronous support where available. Initial asset decoding and driver work can still take time.
 
+The Reading room loads on first visit. Opening a study from a reading entry and returning via the lesson link or browser Back restores keyboard focus to that study in the original entry.
+
 ## What is included
 
-- Twenty-five searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Six lessons include paired portraits rendered in the lab. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
+- Twenty-six searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Seven lessons include paired portraits rendered in the lab, including a two-distance experiment with the 65 cm S65T softbox. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.
 - A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.

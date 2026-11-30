@@ -65,7 +65,9 @@ const frames = [
   ['fill-off.webp', 'neutral', {}, 'portrait'],
   ['fill-on.webp', 'neutral', {}, 'portrait', 'soft-loop'],
   ['pose-front.webp', 'neutral', {}, 'body'],
-  ['pose-profile.webp', 'side-profile', {}, 'body']
+  ['pose-profile.webp', 'side-profile', {}, 'body'],
+  ['softbox-113.webp', 'head-tilt', {}],
+  ['softbox-225.webp', 'head-tilt', { x: -2.25 / Math.sqrt(2), y: -2.25 / Math.sqrt(2), z: 2.05, ev: 2 }]
 ];
 const requested = new Set(process.argv.slice(2));
 for (const frame of frames) {

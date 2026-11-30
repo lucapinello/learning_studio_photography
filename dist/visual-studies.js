@@ -40,16 +40,59 @@ const frontAndProfile = {
   ]
 };
 
+const softboxDistance = {
+  title: 'Match the cheek, then compare the wall',
+  caption: 'In both portraits the lit cheek on image left is about equally bright. Compare the lower edge of the nose shadow and the wall just left of the head. The farther softbox gives a slightly crisper shadow edge and a visibly lighter wall.',
+  images: [
+    image('softbox-113.webp', 'Near · 1.13 m on floor · 0 EV', 'Tilted head with a bright image-left cheek. The nose shadow has a soft lower edge, and the wall beside the head is dark gray.'),
+    image('softbox-225.webp', 'Far · 2.25 m on floor · +2 EV', 'The same cheek stays bright. The bottom of the nose shadow has a narrower transition, and the wall is lighter gray.')
+  ]
+};
+
 export const lessonComparisons = {
   'first-observation': keyHeight,
   'shadow-direction': keyHeight,
   'key-height-study': keyHeight,
+  'softbox-distance-study': softboxDistance,
   'posing-and-light': frontAndProfile,
   'broad-short-study': broadShort,
   'two-light-fill': keyAndFill
 };
 
 export const visualStudies = [
+  {
+    id: 'softbox-distance-study',
+    title: 'Move the 65 cm softbox back',
+    eyebrow: 'One-light field study',
+    duration: '12 min',
+    summary: 'Match the lit cheek at two distances, then see what happens to the nose shadow and the wall behind the sitter.',
+    presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'head-tilt',
+    studyBrief: {
+      lookFor: 'Follow the lower edge of the nose shadow into the lit skin. Compare its width and the brightness of the wall beside the head.',
+      change: 'Move A back from 1.13 m to 2.25 m on the floor. Raise its centre from 1.65 m to 2.05 m to preserve the angle, then increase Relative output to +2.0 EV.',
+      keepFixed: 'Keep the 65 cm softbox at −45°, aimed at Face. Use the same subject, Gentle head tilt, camera, wall and exposure in both frames.'
+    },
+    sections: [
+      { heading: 'Keep the light on the same line', text: 'Distance on floor measures across the floor from the subject. The starting softbox centre sits 40 cm above the Face aim point. When you almost double the floor distance, raising the centre to 80 cm above that point keeps the angle of the arriving light nearly the same. The sitter now sees a smaller bright surface, even though it is still the same 65 cm box.' },
+      { heading: 'Match one patch of skin', text: 'Moving the box back reduces the light reaching the face at the original output. Before comparing shadow edges, bring the brightness of the lit cheek back to its starting value. About two stops of extra flash output works for this pair. In a studio, meter or compare a patch of skin clear of highlights and adjust for the actual distance and modifier.' },
+      { heading: 'Read two different effects', text: 'Look immediately beneath the nose. The transition from shadow to lit skin is a little wider with the closer box. Now look at the wall left of the head. As seen from the more distant box, the wall is only proportionally a little farther away than the subject, so its brightness comes up relative to the matched cheek.' }
+    ],
+    exercise: {
+      title: 'Make two portraits with the same cheek brightness',
+      steps: [
+        'Open the reference setup. It uses Gentle head tilt and Hair and face detail framing. The pictures use Hair on and Chestnut. Only A is on, with a 65 cm softbox, Aim at set to Face, Direction around subject at −45° and Relative output at 0.0 EV.',
+        'At the starting 1.13 m Distance on floor and 1.65 m Light centre height, note the cheek brightness, the shadow under the nose and the tone of the wall. In Lights, set Distance on floor to 2.25 m and Light centre height to 2.05 m. Observe the dimmer face at the original output.',
+        'Set Relative output to +2.0 EV. Compare the two illustrated frames at the lit cheek, the lower edge of the nose shadow and the wall. Which change is easiest to see?',
+        'In the studio, mark two stand positions along the same line from the sitter. Raise the farther softbox to keep it at the same angle from their face. Match the lit cheek with the flash power, then choose a distance for the wall tone and shadow edge you want.'
+      ],
+      success: 'You can match the lit cheek at two softbox distances and identify which frame has the lighter wall and which has the wider shadow transition.'
+    },
+    quiz: {
+      question: 'With the lit cheek matched, which pair of changes can you see when this softbox moves farther away?',
+      options: ['A wider nose-shadow transition and a darker wall.', 'A narrower nose-shadow transition and a lighter wall.', 'The nose shadow switches sides and the wall stays the same.'],
+      answer: 1, explanation: 'The farther box appears smaller to the sitter, which narrows the shadow transition. Less light falls off between sitter and wall relative to the light reaching the sitter.'
+    }
+  },
   {
     id: 'key-height-study',
     title: 'Read the shadow under the brow',
