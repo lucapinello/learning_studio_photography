@@ -1,4 +1,4 @@
-import { lessons } from './course.js?v=0.7.5';
+import { lessons } from './course.js?v=0.7.6';
 import { readingList, readingReviewedOn } from './reading.js';
 import { nikonExtraReadingList } from './nikon-extra-reading.js';
 import { godoxReadingList } from './godox-reading.js';

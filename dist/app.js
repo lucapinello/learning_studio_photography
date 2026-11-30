@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.5';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.6';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
 import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.0';
@@ -13,7 +13,7 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from '
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.0';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.5';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.6';
 
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.1';
 
@@ -159,7 +159,11 @@ function lessonStudy(id){const l=lessons.find(x=>x.id===id);return l?{lessonId:l
 function labLessonGuide(){
   const lesson=lessons.find(l=>l.id===activeLessonId);if(!lesson)return '';
   const continuation=experimentStart?.addition?`<p class="small">Built on your setup by adding source ${esc(experimentStart.focus)}. Reset restores this starting setup. Select ${esc(experimentStart.focus)} and compare Full setup with Without ${esc(experimentStart.focus)}.</p>`:'';
-  return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Your experiment</span><strong>${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a></div>${continuation}${studyBrief(lesson)}</section>`;
+  const source = esc(experimentStart?.focus || lesson.labFocus || 'A');
+  const shortcutLabels = {solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, modifier: `Find ${source}’s modifier`};
+  const shortcut = shortcutLabels[lesson.labShortcut]
+    ? `<button type="button" class="quiet lab-control-shortcut" data-action="find-lab-control" data-target="${lesson.labShortcut}" data-source="${source}">${shortcutLabels[lesson.labShortcut]}</button>` : '';
+  return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Your experiment</span><strong>${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a></div>${continuation}${studyBrief(lesson)}${shortcut}</section>`;
 }
 function subjectControls(subject){return `<section class="subject-bar" aria-label="Model, pose and framing">
   <label for="subject-form">Model<select id="subject-form" data-subject="form">${option('feminine','Female · curves & long hair',subject.form)}${option('masculine','Male model',subject.form)}</select></label>
@@ -177,8 +181,8 @@ function labPage(){
   ${labLessonGuide()}${subjectControls(subject)}
   <div class="workspace-view-switch" role="group" aria-label="Workspace view"><button data-action="workspace-view" data-view="portrait" aria-pressed="${mobileView==='portrait'}">Portrait</button><button data-action="workspace-view" data-view="studio" aria-pressed="${mobileView==='studio'}">Studio placement</button></div>
   <div class="lab-workspace" data-mobile-view="${mobileView}"><div class="lab-visuals"><div class="lab-stage">
-    <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div><details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p></details>
-    <div class="camera-controls" aria-label="Exposure settings"><label>Aperture<select data-camera="aperture">${[1.8,2.8,4,5.6,8,11].map(v=>option(v,`f/${v}`,scene.camera.aperture)).join('')}</select></label><label>ISO<select data-camera="iso">${[100,200,400,800].map(v=>option(v,v,scene.camera.iso)).join('')}</select></label><label>Shutter<select data-camera="shutter">${[30,60,80,125,160,200].map(v=>option(v,`1/${v} s`,scene.camera.shutter)).join('')}</select></label></div><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div></section>
+    <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div><details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p></details>
+    <div class="camera-controls" aria-label="Exposure settings"><label>Aperture<select data-camera="aperture">${[1.8,2.8,4,5.6,8,11].map(v=>option(v,`f/${v}`,scene.camera.aperture)).join('')}</select></label><label>ISO<select data-camera="iso">${[100,200,400,800].map(v=>option(v,v,scene.camera.iso)).join('')}</select></label><label>Shutter<select data-camera="shutter">${[30,60,80,125,160,200].map(v=>option(v,`1/${v} s`,scene.camera.shutter)).join('')}</select></label></div></section>
     <section class="plan-pane"><div class="pane-head"><span>Studio placement</span><span id="plan-mode-label">Top view</span></div><div class="plan-tools"><div class="plan-view-tabs" role="group" aria-label="Studio view"><button data-action="plan-view" data-mode="top">Top view</button><button data-action="plan-view" data-mode="3d">3D view</button></div><button class="quiet" data-action="camera-settings">Move camera</button><div id="orbit-controls" class="orbit-controls" hidden><label for="plan-yaw">Rotation <output id="plan-yaw-value" aria-hidden="true"></output><input id="plan-yaw" aria-label="Studio rotation" type="range" min="-180" max="180" step="1" data-plan="yaw" value="${planView.yaw}"></label><label for="plan-pitch">Elevation <output id="plan-pitch-value" aria-hidden="true"></output><input id="plan-pitch" aria-label="Studio elevation" type="range" min="10" max="80" step="1" data-plan="pitch" value="${planView.pitch}"></label><button class="quiet" data-action="reset-view">Reset view</button></div></div><canvas id="plan" class="plan-canvas" width="480" height="600" aria-label="Studio placement plan"></canvas><div id="plan-help" class="pane-foot"></div></section>
   </div><div id="source-summary" class="source-summary"></div><details class="posing-guide"><summary>Pose &amp; framing guidance</summary><p class="pose-note"><span id="pose-note">${esc((poseStudies[subject.pose]||poseStudies.neutral).cue)}</span> <a href="#lesson/posing-and-light">Study posing and light</a>.</p><p class="small">Framing presets reset the camera position and lens. Two rigged MakeHuman study characters; individual faces and bodies vary. Check hair highlights and body contours in a test photograph.</p></details></div>
   <aside class="lab-inspector" aria-label="Studio controls"><div class="inspector-tabs" role="tablist" aria-label="Edit your setup">${[['lights','Lights'],['camera','Camera'],['room','Room & windows'],['backdrop','Backdrop']].map(([id,label])=>`<button id="tab-${id}" role="tab" data-action="inspector-tab" data-tab="${id}" aria-selected="${inspectorTab===id}" aria-controls="inspector-panel" tabindex="${inspectorTab===id?'0':'-1'}">${label}</button>`).join('')}</div><div id="inspector-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-${inspectorTab}"><section id="light-controls" class="lab-controls" aria-label="Light controls">${lightControls()}</section><section id="studio-controls" class="studio-controls-panel"></section><section id="ambient-controls" class="ambient-controls"><label class="control-field">Room ambient fill<input type="range" min="0" max=".25" step=".005" value="${scene.ambient||0}" data-scene="ambient" aria-label="Room ambient fill"></label><p class="small">Broad continuous fill. Shutter speed changes it along with daylight.</p></section><section id="backdrop-controls" class="backdrop-controls"><h3>Your backdrop</h3><div class="control-pair"><label class="control-field">Material<select id="backdrop-select" data-backdrop="preset">${option('custom','Preset / custom tone',scene.backdropPreset||'custom')}${Object.entries(BACKDROPS).map(([id,b])=>option(id,b.label,scene.backdropPreset||'custom')).join('')}</select></label><label class="control-field">Reflectance <output id="background-value" aria-hidden="true">${Math.round(Number(scene.background??.18)*100)}%</output><input type="range" min=".01" max=".9" step=".005" value="${scene.background??.18}" data-scene="background" aria-label="Backdrop reflectance"></label></div><p class="small">Light controls how bright a backdrop appears. Texture is an illustrative material, not a photograph or a calibrated fabric sample.</p></section></div></aside></div>
@@ -205,7 +209,43 @@ function updatePlanUI(){
   $('#plan-help').textContent=is3d?'Drag a light or camera to move it across the floor. Drag its Height handle up or down to raise or lower it. Shift-drag also changes height. Drag empty space to orbit the room.':'Drag a light or camera on the floor. Select a source to edit it. Camera controls change the photograph; Room & windows edits the space.';
   plan?.redraw();
 }
-function refreshControls(){if($('#light-controls'))$('#light-controls').innerHTML=lightControls();if($('#comparison-bar'))$('#comparison-bar').innerHTML=comparisonControls();plan?.redraw();}
+function refreshControls(){
+  if($('#light-controls'))$('#light-controls').innerHTML=lightControls();
+  const bar = $('#comparison-bar');
+  if(bar){
+    const focusedMode = bar.contains(document.activeElement) ? document.activeElement.dataset.mode : undefined;
+    bar.innerHTML = comparisonControls();
+    if(focusedMode !== undefined){
+      const button = bar.querySelector(`[data-mode="${focusedMode}"]:enabled`) || bar.querySelector('[data-mode=""]');
+      button.focus({preventScroll:true});
+    }
+  }
+  plan?.redraw();
+}
+function selectLight(id){
+  cameraSelected = false;
+  selected = id;
+  comparisonMode = '';
+  refreshControls();
+  requestDraw();
+}
+function findLabControl(target, source){
+  if(selected !== source) selectLight(source);
+  if(target === 'solo' || target === 'without'){
+    if (mobileView !== 'portrait') selectWorkspace('portrait');
+    const button = document.querySelector(`#comparison-bar [data-mode="${target}"]:enabled`) || $('#comparison-bar [data-mode=""]');
+    $('.preview-pane').scrollIntoView({block:'start'});
+    button.focus({preventScroll:true});
+    button.scrollIntoView({block:'nearest'});
+    return;
+  }
+  selectInspector('lights');
+  const field = document.querySelector(`#light-controls [data-control="${target}"]`);
+  if(field){
+    field.focus({preventScroll:true});
+    field.scrollIntoView({block:'center'});
+  }
+}
 function updateRefineGrainButton() {
   const button = $('[data-action="refine-grain"]');
   const current = renderSettings.targetSamples;
@@ -297,7 +337,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.5').then(module => {
+  import('./reading-room.js?v=0.7.6').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -338,7 +378,8 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
   else if(action==='extend-study')extendStudy(b.dataset.lesson);
   else if(action==='lesson-reference'){const lesson=lessons.find(l=>l.id===b.dataset.lesson);if(lesson)loadPreset(lesson.presetId,progressiveLessonPlan(scene,lesson.id)?.slot||lesson.labFocus||'A',lessonStudy(lesson.id));}
   else if(action==='print')printCourse();
-  else if(action==='select-light'){cameraSelected=false;selected=id;comparisonMode='';refreshControls();requestDraw();}
+  else if(action==='select-light')selectLight(id);
+  else if(action==='find-lab-control')findLabControl(b.dataset.target,b.dataset.source);
   else if(action==='compare-mode'){comparisonMode=b.dataset.mode;refreshControls();requestDraw();}
   else if(action==='inspector-tab')selectInspector(b.dataset.tab);
   else if(action==='workspace-view')selectWorkspace(b.dataset.view);

@@ -9,7 +9,7 @@ export const decodedPractice = [
     eyebrow: 'Studio setup practice',
     duration: '12 min',
     summary: 'Make a record another photographer could use to put the softbox back. Use the brow and nose shadows to check the reconstruction.',
-    presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'neutral',
+    presetId: 'single-light', labFocus: 'A', labShortcut: 'azimuth', labView: 'detail', labForm: 'feminine', labPose: 'neutral',
     labLights: [{
       id: 'A', x: referenceFloorDistance * Math.sin(referenceDirection),
       y: -referenceFloorDistance * Math.cos(referenceDirection), z: 1.80

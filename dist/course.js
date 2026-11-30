@@ -2,9 +2,9 @@
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
 import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.5';
-import { studioArtPractice } from './studio-art-practice.js?v=0.7.2';
+import { studioArtPractice } from './studio-art-practice.js?v=0.7.6';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.2';
-import { decodedPractice } from './decoded-practice.js?v=0.7.5';
+import { decodedPractice } from './decoded-practice.js?v=0.7.6';
 import { moodPractice } from './mood-practice.js';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { normalizeRoom, normalizeWindow } from './room.js';
@@ -209,7 +209,7 @@ const coreLessons = [
     ],
     exercise: { title: 'Make a two-look portrait pair', steps: ['Photograph loop lighting with only the key.', 'Predict what turning the face slightly away from that light will change.', 'Turn the face, then separately move the key toward a Rembrandt pattern while maintaining exposure.', 'Compare nose-shadow shape, far-eye visibility, and the background edge; keep the other flashes off.'], success: 'Both portraits have intentional facial shape and controlled catchlights using the same single source.' },
     quiz: { question: 'Which change can alter a classic lighting pattern without moving the stand?', options: ['Turning the subject’s face', 'Raising ISO while leaving the scene unchanged', 'Halving flash output while leaving the scene unchanged'], answer: 0, explanation: 'Head angle changes which surfaces face the light and how the nose and cheek shadows meet. ISO and power primarily change exposure.' },
-    presetId: 'single-rembrandt', labFocus: 'A', labForm: 'feminine', labPose: 'neutral', labView: 'detail',
+    presetId: 'single-rembrandt', labFocus: 'A', labShortcut: 'azimuth', labForm: 'feminine', labPose: 'neutral', labView: 'detail',
     // Start at −45° while preserving the Rembrandt recipe's original floor distance.
     labLights: [{ id: 'A', x: -Math.hypot(1, 0.5) / Math.SQRT2, y: -Math.hypot(1, 0.5) / Math.SQRT2 }]
   },
@@ -352,7 +352,7 @@ const additionalLessons = [
       success: 'You can choose a beam for the area it covers and use a separate cast-shadow comparison to assess softness.'
     },
     quiz: { question: 'Which accessory best preserves a large soft source while reducing its spill?', options: ['A fabric grid on the softbox', 'A small snoot on a bare flash', 'A narrower zoom setting alone'], answer: 0, explanation: 'The softbox remains the apparent source; the fabric grid limits the directions in which it sends light.' },
-    presetId: 'rembrandt', labFocus: 'C', labView: 'body', labPose: 'neutral', labStartingFlashes: ['C'],
+    presetId: 'rembrandt', labFocus: 'C', labShortcut: 'modifier', labView: 'body', labPose: 'neutral', labStartingFlashes: ['C'],
     labCamera: { position: [0, -2.1, 1.25], target: [0.55, 1.8, 1.25], focalLength: 65 },
     labLights: [{ id: 'C', role: 'Background patch', modifier: 'grid', beam: 40, size: 0.08, target: [0.8, 1.8, 1.25] }]
   },
@@ -378,7 +378,7 @@ const additionalLessons = [
     ],
     exercise: { title: 'Find the minimum useful background exposure', steps: ['Save a correctly exposed face with the background lights off.', 'Predict how the first background source will affect the wall, then add it.', 'Add the second source only to improve the remaining coverage.', 'Raise only background output in small increments and stop before contrast and edges become washed out.'], success: 'The backdrop is as bright and even as intended while the face retains shape and clear edges.' },
     quiz: { question: 'Why can excessive background flash hurt a high-key portrait?', options: ['It always makes the flash recycle faster', 'Spill and flare can reduce subject contrast', 'White backdrops cannot be lit with speedlights'], answer: 1, explanation: 'Light bouncing from a bright backdrop or entering the lens can wash out contrast and edges.' },
-    presetId: 'high-key', labFocus: 'D', labView: 'portrait'
+    presetId: 'high-key', labFocus: 'D', labShortcut: 'without', labView: 'portrait'
   }
 ];
 

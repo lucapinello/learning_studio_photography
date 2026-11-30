@@ -7,7 +7,7 @@ export const studioArtPractice = [{
   title: 'Find the shadow made by the fill',
   eyebrow: 'Two-light diagnostic study', duration: '8 min',
   summary: 'Isolate the second flash, follow its nose shadow, then bring the key back and decide where the fill belongs.',
-  presetId: 'soft-loop', labFocus: 'B', labView: 'detail', labForm: 'feminine', labPose: 'neutral', lightCount: 2,
+  presetId: 'soft-loop', labFocus: 'B', labShortcut: 'solo', labView: 'detail', labForm: 'feminine', labPose: 'neutral', lightCount: 2,
   labLights: [{ id: 'B', x: fillRadius * Math.sin(fillAngle), y: -fillRadius * Math.cos(fillAngle), z: 1.65, modifier: 'bare', size: 0.08, beam: 70, ev: 0 }],
   references: [{ label: 'Christian Hough, chapter 2, figure 2.12 · The Crowood Press', url: publisherUrl }],
   studyBrief: {
