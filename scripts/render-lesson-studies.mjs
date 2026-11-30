@@ -17,13 +17,14 @@ mkdirSync(output, { recursive: true });
 
 const character = await loadStudyCharacter();
 
-function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle, comparison, cameraEdits } = {}) {
+function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, lightChanges = [] } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
   let setup = createReferenceScene(presets.find(item => item.id === preset), lesson);
   setup.view = view;
   setup.subject = { form: 'feminine', pose, hair: 'sculpted', hairTone: 'chestnut' };
   Object.assign(setup.lights.find(light => light.id === 'A'), keyChange);
+  for (const { id, ...change } of lightChanges) Object.assign(setup.lights.find(light => light.id === id), change);
   if (shutter) setup.camera.shutter = shutter;
   if (soloFillAngle !== undefined) {
     const fill = setup.lights.find(light => light.id === 'B');
@@ -80,6 +81,8 @@ const frames = [
   ['gel-full.webp', 'neutral', {}, 'portrait', 'color-four'],
   ['high-key-one-wall-light.webp', 'neutral', {}, 'portrait', 'high-key', { comparison: { mode: 'without', source: 'D' } }],
   ['high-key-two-wall-lights.webp', 'neutral', {}, 'portrait', 'high-key'],
+  ['wall-grid.webp', 'neutral', {}, 'body', 'rembrandt', { openingLesson: 'narrow-beams' }],
+  ['wall-snoot.webp', 'neutral', {}, 'body', 'rembrandt', { openingLesson: 'narrow-beams', lightChanges: [{ id: 'C', modifier: 'snoot', beam: 14, size: 0.08 }] }],
   ['window-only-80.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance', shutter: 80 }],
   ['window-only-160.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['window-flash-160.webp', 'neutral', { on: true }, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],

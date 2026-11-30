@@ -36,6 +36,13 @@ export const studioArtBook = {
       fit: 'Adaptable', kitNote: 'Use the gel holder on the V100. Two neutral paper samples provide a low-cost comparison.'
     },
     {
+      id: 'hough-separate-meter-readings', title: 'Turn two individual readings into a prediction',
+      pages: 'PDF viewer pp. 198–199 · chapter 4, fig. 4.4', lessonId: 'combined-flash-reading',
+      takeaway: 'Hough meters key and fill individually in a three-light setup and adjusts the fill after judging the result.',
+      exercise: 'Use two softboxes at a fixed meter position. Record A and B separately. Predict their combined reading, then check it by firing both.',
+      fit: 'Extra equipment', kitNote: 'Use a flash meter for the f-number comparison. The lesson also includes a linear RAW alternative with a matte neutral target.'
+    },
+    {
       id: 'hough-opposing-gradients', title: 'Separate the shoulders with a background gradient',
       pages: 'PDF viewer pp. 200–203 · chapter 4, fig. 4.5', lessonId: 'four-light-separation',
       takeaway: 'A dark part of a figure can separate against a lighter part of the wall without outlining the entire subject with a rim light.',

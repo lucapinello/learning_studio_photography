@@ -145,7 +145,17 @@ const classicShadows = {
   ]
 };
 
+const beamCoverage = {
+  title: 'Watch the edge of the pool move inward',
+  caption: 'The centre of each pool is about equally bright, but the grid lights a patch almost three times as wide as the snoot at mid-frame. Both use the same Nikon flash position, wall aim and output. The angles shown are the workshop’s beam settings. Measure your own accessories on a wall. For softness, look separately at the transition across a shadow cast by an object.',
+  images: [
+    image('wall-grid.webp', 'Grid · 40° beam', 'An isolated broad gray pool covers much of the wall on image right and fades into darkness at the edge.'),
+    image('wall-snoot.webp', 'Snoot · 14° beam', 'A much smaller gray pool falls at the same aim point. Its centre remains about as bright as the gridded pool.')
+  ]
+};
+
 export const lessonComparisons = {
+  'narrow-beams': beamCoverage,
   'classic-shaping': classicShadows,
   'high-key': wallBalance,
   'camera-perspective': viewpointAndCrop,

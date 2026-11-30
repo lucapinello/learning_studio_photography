@@ -10,6 +10,7 @@ small,.small,.sources,.lesson-aside a,.pane-head,.pane-foot,.model-note,
 .lesson-card p,.exercise ol,.lesson-section p,.lab-info p,.lab-info ol,
 .gear-card dl,.gear-card ul,.note-block p,.journal-entry p{font-size:1rem}
 .lesson-article{min-width:0}
+.lesson-reading-return{display:inline-block;padding:.3rem 0;text-decoration:underline;text-underline-offset:.15em}
 .lesson-article .lede{max-width:max(65ch,32.5em)}
 .lesson-section p{max-width:max(70ch,35em)}
 .lesson-aside{align-self:start;position:sticky;top:1.5rem;max-height:calc(100vh - 3rem);overflow-y:auto;scrollbar-width:thin}

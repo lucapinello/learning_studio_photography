@@ -86,6 +86,18 @@ for (const [label, scope, lessonId, resourceId] of returnCases) {
     openLesson();
     assert.equal(enterReadingRoute(destination, route, null), null, 'ordinary reading navigation starts at the top');
     openLesson();
+    for (let visit = 0; visit < 2; visit++) {
+      enterReadingRoute(destination, '#lab', null, lessonId);
+      enterReadingRoute('#lab', destination, null, lessonId);
+      assert.equal(readingReturnHref(lessonId), route, 'experiment and resume retain the selected assignment');
+    }
+    requestReadingReturn();
+    assert.equal(enterReadingRoute(destination, route, null).resourceId, resourceId);
+    openLesson();
+    enterReadingRoute(destination, '#lab', null, lessonId);
+    enterReadingRoute('#lab', destination, null, '');
+    assert.equal(readingReturnHref(lessonId), null, 'opening a different setup in the lab ends the assignment trip');
+    openLesson();
     enterReadingRoute(destination, '#equipment', null);
     assert.equal(enterReadingRoute('#equipment', route, entryState), null, 'an unrelated trip cannot restore stale focus');
   });

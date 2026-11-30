@@ -7,6 +7,13 @@ export const decodedBook = {
   coverage: 'Selected text, diagrams and paired portraits checked in the 136-page 2012 Juicekitchen publication. The cover counts as PDF page 1. Printed page numbers are one lower. The link opens the author’s book page.',
   readings: [
     {
+      id: 'fick-isolate-meter', title: 'Verify which flashes the meter saw', pages: 'Printed pp. 13–14 · PDF pp. 14–15',
+      lessonId: 'combined-flash-reading', fit: 'Extra equipment',
+      takeaway: 'Fick’s four-light example takes separate key and fill readings. Later readings involve optical triggering, so the diagram also identifies which heads fire together.',
+      exercise: 'Turn off every unused head. Take two solo readings at the same mark, then fire the active pair. If the result surprises you, check each firing group before changing output.',
+      kitNote: 'Use the AD300Pro II and V100N with their established manual triggering arrangement and a flash meter. Leave the other two flashes off.'
+    },
+    {
       id: 'fick-two-views', title: 'Read one stand from two views', pages: 'Printed pp. 15–16 · PDF pp. 16–17',
       lessonId: 'rebuild-key-from-two-views', fit: 'Current kit',
       takeaway: 'The overhead diagram locates a source around the sitter. Fick’s perspective view adds information about elevation and aim.',

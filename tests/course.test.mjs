@@ -12,6 +12,22 @@ const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
 
+test('the narrow-beam study opens with only the selected Nikon flash aimed at the wall', () => {
+  const lesson = lessons.find(item => item.id === 'narrow-beams');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  const active = scene.lights.filter(light => light.on);
+  assert.deepEqual(active.map(light => light.id), [lesson.labFocus]);
+  const [light] = active;
+  assert.deepEqual([light.id, light.unit, light.modifier, light.beam, light.size], ['C', 'nikon', 'grid', 40, 0.08]);
+  assert.deepEqual(light.target, [0.8, 1.8, 1.25]);
+  assert.equal(scene.camera.target[1], light.target[1]);
+  assert.equal(lesson.comparison.images.length, 2);
+  for (const image of lesson.comparison.images) {
+    const file = readFileSync(new URL('../dist/' + image.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
 test('the classic pattern comparison opens at its illustrated loop angle with one gridded key', () => {
   const lesson = lessons.find(item => item.id === 'classic-shaping');
   const preset = presetById.get(lesson.presetId);

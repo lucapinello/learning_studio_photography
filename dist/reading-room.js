@@ -1,10 +1,10 @@
-import { lessons } from './course.js?v=0.7.4';
-import { allResources, filterResources } from './resources.js?v=0.7.4';
+import { lessons } from './course.js?v=0.7.5';
+import { allResources, filterResources } from './resources.js?v=0.7.5';
 import { godoxCoverage } from './godox-reading.js';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js';
 import { bookCoverage, bookStudies } from './book-reading.js';
-import { studioBooks } from './studio-book-map.js';
+import { studioBooks } from './studio-book-map.js?v=0.7.5';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 // Tab-local catalogue state is separate from exported notes and kit data.
@@ -42,10 +42,13 @@ export function requestReadingReturn() {
   explicitReturn = true;
 }
 
-export function enterReadingRoute(from, to, historyState) {
+export function enterReadingRoute(from, to, historyState, labLessonId) {
   const origin = studyOrigin;
   if (!origin) return null;
   if (from === origin.route && to === origin.lessonRoute) return null;
+  const sameExperiment = origin.lessonRoute === '#lesson/' + labLessonId;
+  if (sameExperiment && ((from === origin.lessonRoute && to === '#lab') ||
+    (from === '#lab' && to === origin.lessonRoute))) return null;
   const returning = from === origin.lessonRoute && to === origin.route
     && (explicitReturn || historyState?.[historyMarker] === origin.marker);
   studyOrigin = null;

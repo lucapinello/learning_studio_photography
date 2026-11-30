@@ -1,13 +1,14 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.4';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.5';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.2';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.2';
-import { decodedPractice } from './decoded-practice.js';
+import { decodedPractice } from './decoded-practice.js?v=0.7.5';
 import { moodPractice } from './mood-practice.js';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { normalizeRoom, normalizeWindow } from './room.js';
+import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.5';
 
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
@@ -340,9 +341,20 @@ const additionalLessons = [
       { heading: 'Use the accessory that fits the job', text: 'Use the S65T fabric grid when you want a broad soft source with reduced spill. Use the AK-R1 grid for a controlled small-source patch. Use its snoot for a smaller localized accent, such as a hair highlight or a pool on the background. The grid and snoot do not project sharply focused patterns; a projection attachment would be a different tool. Do not expect the snoot to draw a perfectly crisp theatrical spotlight circle.' },
       { heading: 'Share the kit deliberately', text: 'Your V100 accepts the magnetic accessories directly. Your SR adapter makes the same kit usable on either the Nikon or Sigma, based on your fit tests. With one adapter, only one of those rectangular heads uses that adapter at a time. Different pieces can work simultaneously: for example, the gel holder/grid on V100 and the separate snoot on Sigma. Move the accessory to the role rather than giving one flash a permanent identity.' }
     ],
-    exercise: { title: 'Control a background patch', steps: ['In the lab, select C, switch A off, and change Aim at to Backdrop. Predict the patch before changing modifiers.', 'Compare C bare, gridded, and snooted at the same position and aim. Then repeat with one actual flash aimed at a wall.', 'Adjust only output to make the patch centres similarly bright; real accessories may lose different amounts of light.', 'Compare patch width, edge transition, and spill separately. Restore the portrait key only after the isolated beam test.', 'Keep the face illumination fixed. Aim the background patch behind the lit cheek, then behind the shaded cheek; compare edge separation and which part of the face draws attention.'], success: 'You choose a modifier because of the area it controls, without confusing narrow with soft.' },
+    exercise: {
+      title: 'Control a background patch',
+      steps: [
+        'Open the lab. Only C is on, with the Nikon aimed at the backdrop and Grid selected. The camera frames the wall to the right of the sitter. Find the centre of the lit patch and its outer edge.',
+        'In Lights, change C’s Modifier from Grid to Snoot. Leave position, aim, exposure and Relative output unchanged. Compare the centre and the outer margin. Try Bare as a third view, then return to Grid.',
+        'In your room, aim one flash at a neutral wall. Mark the stand and camera positions and fix white balance. Photograph each attachment in turn. Adjust output if necessary to match the patch centres before comparing widths; the physical accessories can transmit different amounts of light.',
+        'Restore the portrait key as a separate test. Aim the accent beside the lit cheek and then beside the shadow cheek. Decide where the illuminated wall best separates the sitter. To judge shadow softness, put a hand a fixed distance in front of the wall and compare the edge of its cast shadow.'
+      ],
+      success: 'You can choose a beam for the area it covers and use a separate cast-shadow comparison to assess softness.'
+    },
     quiz: { question: 'Which accessory best preserves a large soft source while reducing its spill?', options: ['A fabric grid on the softbox', 'A small snoot on a bare flash', 'A narrower zoom setting alone'], answer: 0, explanation: 'The softbox remains the apparent source; the fabric grid limits the directions in which it sends light.' },
-    presetId: 'rembrandt'
+    presetId: 'rembrandt', labFocus: 'C', labView: 'body', labPose: 'neutral', labStartingFlashes: ['C'],
+    labCamera: { position: [0, -2.1, 1.25], target: [0.55, 1.8, 1.25], focalLength: 65 },
+    labLights: [{ id: 'C', role: 'Background patch', modifier: 'grid', beam: 40, size: 0.08, target: [0.8, 1.8, 1.25] }]
   },
   {
     id: 'low-key', title: 'Make darkness intentional', eyebrow: 'Low-key portraiture', duration: '25 min', lightCount: 2,
@@ -497,6 +509,7 @@ const pathway = [
   ['classic-shaping', 1, references.classic],
   ['passive-card-fill', 1, [{ label: 'Kirk Tuck, Minimalist Lighting · printed pp. 68–71', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }]],
   ['two-light-fill', 2, references.two],
+  [flashMeterPractice.id, 2, flashMeterPractice.references],
   ['fill-shadow-direction', 2, studioArtPractice[0].references],
   ['clamshell-beauty', 2, references.clamshell],
   ['third-light', 3, [...references.roles, bookReference('Hair-light placement and spill', '50–55')]],
@@ -631,7 +644,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice, flashMeterPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {

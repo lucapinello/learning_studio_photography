@@ -2,7 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {comparisonScene, resumeKitComparison, applyBackdrop} from '../dist/study-state.js';
 import {applyKitToScene,defaultKit} from '../dist/kit.js';
-import {presets} from '../dist/course.js';
+import {createReferenceScene, lessons, presets} from '../dist/course.js';
+
+test('the Fick reconstruction starts with the softbox geometry pictured in the two views', () => {
+  const lesson = lessons.find(item => item.id === 'rebuild-key-from-two-views');
+  const preset = presets.find(item => item.id === lesson.presetId);
+  const reference = createReferenceScene(preset, lesson);
+  assert.deepEqual(reference.lights.filter(source => source.on).map(source => source.id), ['A']);
+  const key = reference.lights.find(source => source.id === lesson.labFocus);
+  assert.ok(Math.abs(Math.atan2(key.x, -key.y) * 180 / Math.PI + 60) < 1e-9);
+  assert.ok(Math.abs(Math.hypot(key.x, key.y) - 1.40) < 1e-9);
+  assert.deepEqual([key.z, key.modifier, key.size, key.target], [1.80, 'softbox', 0.65, [0, 0, 1.25]]);
+  assert.deepEqual([lesson.labView, lesson.labPose, lesson.labForm], ['detail', 'neutral', 'feminine']);
+});
 
 test('resuming a comparison of an unassigned custom flash restores the full available setup',()=>{
   const kit=defaultKit();
