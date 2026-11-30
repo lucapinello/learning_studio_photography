@@ -482,6 +482,19 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 .save-portrait{display:none;padding:.35rem .65rem;font-size:.875rem}
 #portrait[data-capture-ready="true"]:not([data-draw-pending]) ~ .portrait-render-status .save-portrait{display:inline-block}
 
+.portrait-render-status .keep-frame { padding: .35rem .65rem; font-size: .875rem; }
+.keep-frame[hidden], #kept-frames [hidden] { display: none; }
+.kept-frame-actions, .kept-frame-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.kept-frame-list { list-style: none; padding: 0; margin: 0; }
+.kept-frame-row { justify-content: space-between; margin-bottom: .4rem; font-size: .875rem; }
+.kept-frame-row strong { margin-right: .35rem; }
+.kept-frame-actions button, .kept-frame-row button { padding: .35rem .65rem; font-size: .875rem; }
+#kept-frames [data-kept-summary] { padding: .3rem .75rem .65rem; }
+.kept-frame-status { margin: .25rem .75rem; }
+.kept-frame-status:empty { margin: 0; }
+.frame-view-detail { display: block; margin-top: .2rem; font-weight: 400; }
+.keep-frame[aria-disabled="true"], #kept-frames [aria-disabled="true"] { color: var(--muted); cursor: default; }
+
 .lab-lesson-guide .lab-control-shortcut{margin-top:.7rem;min-height:2.75rem;font-size:.8rem}
 
 .lesson-detail-figure{margin:1rem 0;max-width:840px}.lesson-detail-figure img{display:block;width:100%;height:auto;border-radius:.4rem}.lesson-detail-figure figcaption{margin-top:.55rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
