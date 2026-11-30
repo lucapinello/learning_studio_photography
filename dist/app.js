@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.37';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.38';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.36';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -14,7 +14,7 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portrai
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.37';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.38';
 
 import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.35';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.35';
@@ -445,7 +445,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.37').then(module => {
+  import('./reading-room.js?v=0.7.38').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {

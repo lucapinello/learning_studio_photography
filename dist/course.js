@@ -431,14 +431,41 @@ additionalLessons.push(
   },
   {
     id: 'ambient-hss', title: 'Balance flash with the world outside', eyebrow: 'Ambient light and HSS', duration: '30 min', lightCount: 1,
-    summary: 'Choose the ambient exposure first, then decide whether normal sync or high-speed sync best serves the portrait.',
-    labPreparation: 'Compare the shutter’s effect on a window and a 65 cm flash softbox at normal sync. Test Auto FP and available HSS output with your camera and transmitter.',
+    summary: 'Compare a normal-sync portrait with an Auto FP portrait at the same aperture. Two flash-off frames let you judge the ambient change and what the flash adds.',
+    labPreparation: 'Rehearse normal-sync window and flash balance at 1/160 s and 1/80 s. Make the 1/200 s and 1/800 s photographs with your camera.',
     sections: [
-      { heading: 'Make two exposure decisions', text: 'Start near a window or in open shade with a static subject. Switch the flash off and choose the background brightness using camera exposure. Add one soft key to bring the face to the intended level. Below normal sync, a slower shutter admits more ambient without similarly increasing a fixed short flash pulse. Aperture and ISO affect both contributions. Keep track of which part of the picture you are trying to change.' },
-      { heading: 'Use HSS for a specific reason', text: 'The Zf’s normal sync limit is 1/200 s. In Custom Setting e1 (Flash sync speed), selecting 1/200 s (Auto FP) enables high-speed sync above that speed with a compatible flash and trigger chain. With mechanical shutter, the camera supports up to 1/8000 s. Electronic front-curtain shutter limits this to 1/2000 s. HSS can preserve a wide aperture in bright conditions, but it costs usable flash output. A closer light, open shade, or a smaller aperture may be more effective than asking a distant softbox for maximum output.' },
-      { heading: 'Keep simulation and testing distinct', text: 'Your AD300 and V100 support HSS; verify that the selected transmitter mode and camera settings engage it. The Sigma’s successful firing does not establish HSS through its current trigger method, and its simple optical slave is not an HSS control link. Begin this exercise with one verified Godox source. The lab only models normal-sync ambient balance: it does not calculate HSS efficiency, curtain travel, or banding. Complete the faster-shutter comparison with the real camera.' }
+      {heading: 'Make two exposure decisions', text: 'Choose a static subject near a window or in open shade. Set the background brightness without flash, then add light for the face. At normal sync, a slower shutter admits more ambient light while a fixed, short flash pulse gives much the same exposure. Aperture and ISO affect both contributions. In the lab, compare the window and softbox at 1/160 s and 1/80 s. With the camera in the room, make a flash-off reference, slow the shutter one stop below sync, then restore it. Try three manual flash powers at that restored shutter to see three face-to-background balances.'},
+      {heading: 'Cross the sync limit on the Nikon Z f', text: 'A faster shutter can hold a bright background at the wide aperture you want, with less useful flash reach. For the field test, mount the SB-5000 directly on the camera and select manual flash. Set camera mode M, Auto ISO off, Silent mode off and e1 Flash sync speed to 1/200 s (Auto FP). Set the shutter dial to 1/3 STEP and use the main command dial. At exactly 1/200 s the flash uses normal sync. At 1/800 s it uses Auto FP. The X dial position locks the sync speed.'},
+      {heading: 'Compare paired frames at each shutter', text: 'In the flash-off column, read the same distant background patch in frames 1 and 3. At fixed aperture and ISO, a steady daylight exposure falls two stops from 1/200 s to 1/800 s. Across each row, compare the same matte cheek patch with flash off and on. Each pair shows what flash adds at that shutter. The two flash-on frames alone mix changes in ambient and flash.',
+        illustration: {
+          src: './assets/lessons/auto-fp-four-frames.svg', width: 360, height: 210,
+          alt: 'Down the flash-off column, compare frame 1 at 1/200 second with frame 3 at 1/800 second for ambient change. Across each row, compare frame 1 to 2 and frame 3 to 4 for the flash lift on the cheek.',
+          caption: 'Follow the vertical arrow for the background and the horizontal arrows for the cheek. Each frame is a photograph you make in the room.'
+        }
+      },
+      {heading: 'Check the file and the flash', text: 'Record the actual shutter from playback or EXIF. The SB-5000 can show its FP icon whenever Auto FP is selected. The shooting display may brighten for composition. Inspect the recorded pictures for exposure and horizontal bands. Electronic front-curtain shutter supports 1/800 s on the Z f and tops out at 1/2000 s. With a compatible flash and mechanical shutter the limit is 1/8000 s. For an off-camera trial with the AD300 or V100, verify HSS on the complete Godox transmitter and flash combination. Firing the Sigma through a simple optical slave establishes ordinary triggering only. The lab models normal sync. Check actual Auto FP output, curtain travel effects and banding with the camera.'}
     ],
-    exercise: { title: 'Choose a background-to-face balance', steps: ['Photograph a static subject without flash and predict the effect of a one-stop slower shutter below sync.', 'Make that change, then restore the original shutter and add one flash to the face.', 'Change only flash output to make three different face-to-background balances.', 'If bright conditions require a wide aperture, test HSS on one confirmed Godox source and compare the available output against normal sync.'], success: 'You can explain whether each adjustment changes ambient, flash, or both, and identify the reason for using HSS.' },
+    exercise: {
+      title: 'Make four exposures at one manual flash setting',
+      steps: [
+        'Use steady daylight and a still sitter or stand-in. Mark the camera and subject. Choose an unclipped cheek patch and a distant background patch beyond appreciable flash reach. Fix the framing, focus, aperture, ISO and white balance. Aim the on-camera SB-5000 forward and fix the head zoom.',
+        'At 1/200 s, use a trial flash exposure to choose a manual fraction that visibly lifts the cheek without clipping it. Record the fraction and distance. Make frame 1 with the flash off. For frame 2, switch it on at that fraction, wait for its ready light and photograph again.',
+        'Set 1/800 s. Shoot frame 3 with the flash off. For frame 4, use the same manual fraction, head zoom, position and aperture. Wait for the ready light. Record the file number and actual shutter for every frame, then compare the four pictures with identical processing.',
+        'Compare the off frames for the ambient change. At each shutter, judge how much the on frame lifts the cheek. For a numerical comparison, subtract off from on for the same unclipped cheek patch in one linear RAW channel at each shutter. Check the full frames for bands and the distant patch for spill.',
+        'For a separate portrait, keep 1/800 s and the chosen aperture. Adjust the flash power to get the cheek brightness you want. Record the setting, or the available limit if the flash cannot reach it.'
+      ],
+      fieldRecord: {
+        caption: 'Record the actual shutter and observations from each file. Hold the manual flash fraction fixed in frames 2 and 4.',
+        columns: ['Frame / target', 'File / actual shutter', 'Flash fraction', 'Matte cheek', 'Background / bands'],
+        rows: [
+          ['1 · 1/200 s · off', '', '', '', ''],
+          ['2 · 1/200 s · on', '', '', '', ''],
+          ['3 · 1/800 s · off', '', '', '', ''],
+          ['4 · 1/800 s · on', '', '', '', '']
+        ]
+      },
+      success: 'You can show the two-stop ambient change with the flash-off pair and explain how much flash lift the same setting delivered at each shutter.'
+    },
     quiz: { question: 'What is a useful reason to choose HSS for a static portrait?', options: ['To preserve a wide aperture in bright light when shutter speed must exceed sync', 'To obtain more flash output at the subject', 'To make an ordinary optical slave gain radio TTL'], answer: 0, explanation: 'HSS permits faster shutter speeds with a compatible chain, usually at a cost in usable flash output. It does not add radio control.' },
     presetId: 'single-light', labWindows: true, labFocus: 'A', labView: 'portrait', labPose: 'neutral', labShortcut: 'without'
   },
@@ -507,6 +534,8 @@ const references = {
   creative: [{ label: 'Sarah Edmunds / Godox: Creative lighting progression', url: 'https://godox.com/solutions-photography/1682.html' }],
   sync: [
     { label: 'Nikon Z f reference guide · e1 Flash Sync Speed and Auto FP', url: 'https://onlinemanual.nikonimglib.com/zf/en/csme_flash_sync_speed_236.html' },
+    { label: 'Nikon SB-5000 Reference Manual · manual flash, printed C-5–C-7 (PDF pp. 62–64) · Auto FP and indicator, E-31 (PDF p. 159)', url: 'https://download.nikonimglib.com/archive2/93dVb00nmrTX02Bc5E6323LWcP45/SB-5000RM_%28En%2901.pdf#page=159' },
+    { label: 'Nikon Z f Reference Guide · Exposure · M and the 1/3 STEP shutter-dial position', url: 'https://onlinemanual.nikonimglib.com/zf/en/exposure_38.html' },
     { label: 'Godox: Balancing ambient with off-camera flash', url: 'https://www.godox.com/solutions-photography/5009.html' }
   ],
   duration: [

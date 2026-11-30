@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
 import { comparisonScene } from '../dist/study-state.js';
 import { normalizeRoom, normalizeWindow } from '../dist/room.js';
@@ -22,6 +23,22 @@ test('ambient/HSS starts with both real lab contributions available for isolatio
   assert.ok(flashOnly.windows.every(w => !w.enabled));
   assert.deepEqual(flashOnly.lights.filter(light => light.on).map(light => light.id), ['A']);
   assert.equal(flashOnly.lights[0].size, 0.65);
+});
+
+test('the normal-sync and Auto FP paper record pairs flash off and on at both camera shutters', () => {
+  const {lesson} = reference('ambient-hss');
+  const {columns, rows} = lesson.exercise.fieldRecord;
+  assert.deepEqual(columns, ['Frame / target', 'File / actual shutter', 'Flash fraction', 'Matte cheek', 'Background / bands']);
+  assert.deepEqual(rows.map(([frame]) => frame), ['1 · 1/200 s · off', '2 · 1/200 s · on', '3 · 1/800 s · off', '4 · 1/800 s · on']);
+  for (const row of rows) assert.deepEqual(row.slice(1), ['', '', '', '']);
+
+  const figure = lesson.sections.find(section => section.illustration?.src.endsWith('/auto-fp-four-frames.svg')).illustration;
+  const svg = readFileSync(new URL('../dist/' + figure.src, import.meta.url), 'utf8');
+  assert.ok(svg.includes(`viewBox="0 0 ${figure.width} ${figure.height}"`));
+  assert.match(figure.alt, /frame 1 at 1\/200 second with frame 3 at 1\/800 second/);
+  assert.match(figure.alt, /frame 1 to 2 and frame 3 to 4/);
+  assert.ok(lesson.references.some(ref => ref.url.endsWith('/csme_flash_sync_speed_236.html')));
+  assert.ok(lesson.references.some(ref => ref.url.endsWith('.pdf#page=159') && ref.label.includes('E-31')));
 });
 
 test('motion-duration starts with a raised hand and a dark no-flash exposure', () => {

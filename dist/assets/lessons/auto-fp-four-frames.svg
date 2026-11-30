@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="210" viewBox="0 0 360 210" role="img" aria-labelledby="title desc">
+  <title id="title">How to compare four real exposures</title>
+  <desc id="desc">Rows are 1/200 second and 1/800 second. Columns are flash off and flash on. Compare frames 1 and 3 down the off column for ambient light. Compare 1 to 2 and 3 to 4 across each row for the light the flash adds to the cheek.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 9 9" refX="7" refY="4.5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0 .7 7.5 4.5 0 8.3Z" fill="#235f62"/>
+    </marker>
+  </defs>
+  <rect width="360" height="210" rx="7" fill="#f4f5f0"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1d282b">
+    <g font-size="17" font-weight="bold" text-anchor="middle">
+      <text x="140" y="30">Flash off</text>
+      <text x="296" y="30">Flash on</text>
+    </g>
+    <g fill="#fff" stroke="#687877" stroke-width="1.2">
+      <rect x="98" y="48" width="84" height="42" rx="4"/>
+      <rect x="254" y="48" width="84" height="42" rx="4"/>
+      <rect x="98" y="148" width="84" height="42" rx="4"/>
+      <rect x="254" y="148" width="84" height="42" rx="4"/>
+    </g>
+    <g font-size="19" font-weight="bold" text-anchor="middle">
+      <text x="140" y="75">Frame 1</text>
+      <text x="296" y="75">Frame 2</text>
+      <text x="140" y="175">Frame 3</text>
+      <text x="296" y="175">Frame 4</text>
+    </g>
+    <g font-size="17" font-weight="bold">
+      <text x="12" y="75">1/200 s</text>
+      <text x="12" y="175">1/800 s</text>
+    </g>
+    <g fill="none" stroke="#235f62" stroke-width="2.3" marker-end="url(#arrow)">
+      <path d="M186 75h61"/>
+      <path d="M186 175h61"/>
+      <path d="M140 95v45"/>
+    </g>
+    <g fill="#235f62" font-size="14" font-weight="bold">
+      <text x="217" y="65" text-anchor="middle">Flash lift</text>
+      <text x="217" y="165" text-anchor="middle">Flash lift</text>
+      <text x="151" y="122">Ambient change</text>
+    </g>
+  </g>
+</svg>
