@@ -6,6 +6,13 @@ export const studioArtBook = {
   title: 'Studio Photography and Lighting: Art and Techniques',
   url: publisherUrl,
   coverage: 'The Crowood Press, 2013 ebook, ISBN 9781847975638. Selected readings from all six chapters. The supplied PDF has 300 viewer pages and no running print folios. Use the chapter and figure in another edition. The publisher link opens the title listing.',
+  topicMap: [
+    { topic: "Choose a source and modifier", pages: "PDF pp. 11–75 · ch. 1", note: "Use the modifier examples on pp. 69–74 to distinguish a narrow beam from a small light source." },
+    { topic: "Build the face before adding lights", pages: "PDF pp. 76–183 · chs. 2–3", note: "Start with the facial shadow patterns on p. 76. From p. 133, look for what a third source contributes to the subject or background." },
+    { topic: "Separate a figure from its background", pages: "PDF pp. 184–208 · ch. 4", note: "These figure studies include artistic nudity. The lighting decisions around pp. 198–203 also apply to a clothed sitter against a bright or graduated wall." },
+    { topic: "Control the reflection seen from the camera", pages: "PDF pp. 209–259 · ch. 5", note: "The product examples show why a change in camera angle, background or modifier can change the shape reflected in a surface." },
+    { topic: "Keep the result consistent across a series", pages: "PDF pp. 260–283 · ch. 6", note: "The RAW examples separate capture choices from later changes to exposure, highlights and skin color. Compare the original frames before adjusting a series." }
+  ],
   readings: [
     {
       id: 'hough-softbox-grid', title: 'Separate beam coverage from shadow softness',

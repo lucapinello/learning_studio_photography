@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="350" viewBox="0 0 400 350" role="img" aria-labelledby="title desc">
+  <title id="title">Same angle</title>
+  <desc id="desc">Two top views share the sitter’s point at left. The flat 65 cm face is 0.8125 m away and subtends 43.6 degrees. The 80 cm face is 1.00 m away and subtends 43.6 degrees. Each face is perpendicular to the dashed centreline.</desc>
+  <rect width="400" height="350" rx="8" fill="#17262d"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" fill="#f3f5f2">
+    <text x="19" y="29" font-size="21" font-weight="bold">Same angle</text>
+    <path d="M 48,138 L 283,44 V 232 Z" fill="#28454c"/>
+    <path d="M 283,44 L 48,138 283,232" fill="none" stroke="#83e0da" stroke-width="2.5"/>
+    <path d="M 238.9375,61.625 L 48,138 238.9375,214.375" fill="none" stroke="#ffca81" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <path d="M 48,138 H 283" stroke="#abc2c7" stroke-width="1.5" stroke-dasharray="2 5"/>
+    <line id="face-80" x1="283" y1="44" x2="283" y2="232" stroke="#83e0da" stroke-width="7"/>
+    <line id="face-65" x1="238.9375" y1="61.625" x2="238.9375" y2="214.375" stroke="#ffca81" stroke-width="3"/>
+    <g fill="#83e0da">
+      <circle cx="283" cy="44" r="5"/><circle cx="283" cy="232" r="5"/>
+    </g>
+    <g fill="#ffca81">
+      <path d="M 238.9375,55.625 l 6,6 -6,6 -6,-6 Z"/><path d="M 238.9375,208.375 l 6,6 -6,6 -6,-6 Z"/>
+    </g>
+    <circle id="sitter" cx="48" cy="138" r="5" fill="#f3f5f2"/>
+    <text x="20" y="119" font-size="18">Sitter</text>
+    <path d="M 22,205 v 9 M 22,210 h 94 M 116,205 v 9" fill="none" stroke="#b8cbcd" stroke-width="2"/>
+    <text x="69" y="236" text-anchor="middle" fill="#ccdadc" font-size="17">40 cm</text>
+    <path d="M 18,249 H 382" stroke="#50626a"/>
+    <g fill="#c3d2d3" font-size="16">
+      <text x="38" y="271">Diffuser</text><text x="158" y="271">Distance</text><text x="375" y="271" text-anchor="end">Angle</text>
+    </g>
+    <path d="M 22,287 l 6,6 -6,6 -6,-6 Z" fill="#ffca81"/><circle cx="22" cy="325" r="5" fill="#83e0da"/>
+    <g font-size="20">
+      <text x="38" y="300">65 cm</text><text x="158" y="300">0.8125 m</text><text x="375" y="300" text-anchor="end">43.6°</text>
+      <text x="38" y="332">80 cm</text><text x="158" y="332">1.00 m</text><text x="375" y="332" text-anchor="end">43.6°</text>
+    </g>
+  </g>
+</svg>

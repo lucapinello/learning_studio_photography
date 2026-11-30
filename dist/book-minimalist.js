@@ -5,6 +5,12 @@ export const minimalistBook = {
   title: 'Minimalist Lighting: Professional Techniques for Studio Photography',
   url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ',
   coverage: 'Amherst Media, 2009. Print ISBN 978-1-58428-250-1. Selected passages and illustrated examples reviewed in the 128-page PDF. Its one-based viewer pages match the printed numbers. Other ebook layouts may differ.',
+  topicMap: [
+    { topic: "Make space for the camera and sitter", pages: "Printed pp. 13–24 and 116–120", note: "Use the first group for working distances and the later pages for organizing a small room." },
+    { topic: "Choose and shape a source", pages: "Printed pp. 25–84", note: "Read for light direction around p. 29, power-source choices around p. 49, modifiers around p. 74 and incident metering around p. 83. The gear examples date to 2009." },
+    { topic: "Give the backdrop a job in a portrait", pages: "Printed pp. 85–93 and 109–115", note: "Compare what an extra portrait light adds on p. 88, then inspect the edge of a subject against white on pp. 112–113." },
+    { topic: "Plan reflections on a tabletop", pages: "Printed pp. 94–108", note: "Establish the camera angle before placing lights. The physical examples include translucent acrylic and plated food." }
+  ],
   readings: [
     {
       id: 'tuck-mixed-color',

@@ -11,6 +11,18 @@ export const minimalistPractice = [{
   labView: 'detail',
   labPose: 'neutral',
   summary: 'See how much fill your room already provides. Compare three photographs made with the same key and a white or black surface beside the sitter.',
+  comparison: {
+    title: 'Where should the card stand?',
+    caption: 'Look down on the sitter with the camera at the bottom. The longer arrow shows where the softbox points. The short arrow beside each card points out of its working face, toward the shadow cheek. Put tape at both ends of the board so you can keep its position and angle when you change the surface. Make the three photographs in your room.',
+    images: [
+      { src: './assets/lessons/passive-card-empty.svg', width: 320, height: 285, label: 'No card · room fill',
+        alt: 'Overhead plan. The sitter faces the camera. One softbox in front and to camera left aims at the sitter. The space between the shadow cheek on camera right and a pale wall is open.' },
+      { src: './assets/lessons/passive-card-white.svg', width: 320, height: 285, label: 'White card · same key',
+        alt: 'The white board stands at the two floor marks on camera right, slightly forward of the sitter and between cheek and wall. Its white face points back toward the shadow cheek and can receive light from the key.' },
+      { src: './assets/lessons/passive-card-black.svg', width: 320, height: 285, label: 'Black card · same marks',
+        alt: 'The same camera, sitter, light and two floor marks. The matte black face now points toward the shadow cheek, with the pale wall behind the card.' }
+    ]
+  },
   studyBrief: {
     lookFor: 'Compare the brightness of the cheek below the far eye. Check that the nose shadow still points in the same direction.',
     change: 'In the room, photograph the face with no card, then with the white and black sides in the same marked position.',
@@ -34,7 +46,7 @@ export const minimalistPractice = [{
     title: 'Make a three-frame contact sheet',
     steps: [
       'Set A on the camera-left side and switch off the other flashes. Choose one exposure and white balance on the Zf. Mark the sitter and stand positions. Make the no-card frame.',
-      'Put the white board on the shadow side about 40 cm from the cheek as a starting point. Keep its front edge clear of the camera and the key’s direct path to the face. Mark the board’s position and make the white-card frame.',
+      'Put the white board on the shadow side about 40 cm from the cheek as a starting point. Keep it outside the picture and clear of the key’s direct path to the face. Check that the white side can see both the softbox and the cheek. Mark both ends on the floor and make the white-card frame.',
       'Use the black face at the same angle and distance. Keep the sitter looking at the same mark. Make the black-card frame before changing any settings.',
       'Lay the frames side by side. Rank the cheek below the far eye from lightest to darkest, allowing a tie. Check the lit cheek as a control. If both cheeks shifted together, repeat with the subject and manual exposure locked.'
     ],

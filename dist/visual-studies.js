@@ -1,5 +1,5 @@
-// Each illustration is a direct render of the workshop character. The build
-// script records the full lighting setups and camera used for these frames.
+// Portrait frames use the workshop renderer. The apparent-size diagrams use
+// measured diffuser diameters and distances on a common scale.
 function image(file, label, alt) {
   return { src: './assets/lessons/' + file, label, alt, width: 400, height: 500 };
 }
@@ -19,6 +19,15 @@ const keyHeight = {
   images: [
     image('key-height-165.webp', 'Light centre at 1.65 m', 'Front-facing portrait. Both eyes are visible, with a small nose shadow and a narrow shadow under the chin.'),
     image('key-height-230.webp', 'Light centre at 2.30 m', 'Same portrait with darker eye sockets and a larger shadow spreading from the chin across the neck.')
+  ]
+};
+
+const apparentSize = {
+  title: 'Which diffuser face looks wider from the sitter’s position?',
+  caption: 'Both drawings use one scale. Imagine looking straight at the centre of each flat diffuser from the point marked Sitter. The outer rays reach its two edges. At 1.20 m the 80 cm face spans a wider angle. In the second drawing, both edges of the nearer 65 cm face lie on the rays to the 80 cm face. The indicated angles are rounded to one decimal place.',
+  images: [
+    { src: './assets/lessons/apparent-size-distance.svg', width: 400, height: 350, label: 'Keep both diffuser centres 1.20 m away', alt: 'Scale drawing. The 65 cm face spans 30.3 degrees and the 80 cm face spans 36.9 degrees from the same point 1.20 m away. The smaller face ends inside the outer rays.' },
+    { src: './assets/lessons/apparent-size-angle.svg', width: 400, height: 350, label: 'Move the 65 cm diffuser closer to match the angle', alt: 'On the same scale, the 65 cm face at 0.8125 m and the 80 cm face at 1.00 m both span 43.6 degrees. Their corresponding edges lie along the same two rays.' }
   ]
 };
 
@@ -164,6 +173,7 @@ const beamCoverage = {
 };
 
 export const lessonComparisons = {
+  'relative-size': apparentSize,
   'low-key': lowKeyWall,
   'narrow-beams': beamCoverage,
   'classic-shaping': classicShadows,

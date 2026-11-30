@@ -13,6 +13,33 @@ const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
 
+test('the apparent-size diagrams use the same scale for diameter and distance as the single-light reference', () => {
+  const lesson = lessons.find(item => item.id === 'relative-size');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  const [key] = scene.lights.filter(light => light.on);
+  assert.deepEqual([key.id, key.modifier, key.size], ['A', 'softbox', 0.65]);
+  const [x, y, z] = key.target;
+  assert.ok(Math.abs(Math.hypot(key.x - x, key.y - y, key.z - z) - 1.20) < 1e-10);
+
+  const distances = [[1.20, 1.20], [0.8125, 1.00]];
+  const scales = [];
+  assert.equal(lesson.comparison.images.length, distances.length);
+  for (const [i, frame] of lesson.comparison.images.entries()) {
+    const svg = readFileSync(new URL('../dist/' + frame.src, import.meta.url), 'utf8');
+    const [, eyeX, eyeY] = svg.match(/<circle id="sitter" cx="([\d.]+)" cy="([\d.]+)"/);
+    for (const [j, diameter] of [65, 80].entries()) {
+      const line = svg.match(new RegExp('<line id="face-' + diameter + '"[^>]+>'))[0];
+      const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map(attr => Number(line.match(new RegExp(attr + '="([^"]+)"'))[1]));
+      assert.equal(x1, x2);
+      assert.equal((y1 + y2) / 2, Number(eyeY));
+      scales.push((y2 - y1) / (diameter / 100), (x1 - Number(eyeX)) / distances[i][j]);
+      const angle = (2 * Math.atan2(y2 - y1, 2 * (x1 - Number(eyeX))) * 180 / Math.PI).toFixed(1);
+      assert.ok(svg.includes('>' + angle + '°</text>'));
+    }
+  }
+  assert.ok(scales.every(scale => Math.abs(scale - scales[0]) < 1e-8));
+});
+
 test('the narrow-beam study opens with only the selected Nikon flash aimed at the wall', () => {
   const lesson = lessons.find(item => item.id === 'narrow-beams');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);

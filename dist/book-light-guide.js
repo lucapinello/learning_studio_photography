@@ -4,6 +4,11 @@ export const lightGuideBook = {
   title: 'The Light Guide',
   url: 'https://www.larajadeeducation.com/pdf-guides/light-guide',
   coverage: 'The author identifies this as her studio handbook. Locators refer to the visible page numbers in the supplied Scribd preview. Selected text was accessible through guide p. 45, with gaps. The individual setups in the later diagram collection were outside the reviewed material.',
+  topicMap: [
+    { topic: "Translate a brief into a lighting choice", pages: "Guide pp. 7–9 and 22", note: "Read for how an intended mood changes the first setup, then use the prelighting passage to plan a test before the sitter arrives." },
+    { topic: "Read source size, fill and aim", pages: "Guide pp. 15–16 and 29", note: "The visible passages discuss the source as the subject sees it, what fill contributes, and how angling a modifier changes its effect." },
+    { topic: "Approach a lighting diagram", pages: "Guide p. 45", note: "The visible introduction gives a way to question a setup before trying it. The assignments here cover that introduction; the individual diagrams that follow were outside the preview review." }
+  ],
   readings: [
     {id:'mood-criteria',title:'Give a mood brief a visible test',pages:'Guide pp. 7–9',lessonId:'mood-brief',fit:'Current kit',
       takeaway:'Start with the intended impression and decide how you will recognize it in a photograph.',

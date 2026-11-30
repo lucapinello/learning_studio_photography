@@ -54,7 +54,7 @@ The deduplicated catalogue in `dist/resources.js` contains **173 entries** cover
 
 ## Books added November 30, 2026
 
-The book view connects 30 new reading assignments to workshop exercises. The original 13 Christopher Grey assignments are also available. Click the study link to try a topic, or open the title page to find the book. The lesson illustrations were rendered with this workshop’s own models.
+The book view connects 30 new reading assignments to workshop exercises. The original 13 Christopher Grey assignments are also available. Each of the four book pages offers a topic map with its own page locators. The broader routes were checked against the contents and selected passages. The Jade map covers only the available preview extracts. Click a study link to try an assignment. The lesson illustrations were rendered with this workshop’s own models.
 
 | Book | Selection and locator | Original workshop application |
 | --- | --- | --- |

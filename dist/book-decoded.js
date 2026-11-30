@@ -5,6 +5,12 @@ export const decodedBook = {
   title: 'Lighting for Studio Photography DECODED',
   url: 'https://www.johnfickphotography.com/studio-lighting-decoded',
   coverage: 'Selected text, diagrams and paired portraits checked in the 136-page 2012 Juicekitchen publication. The cover counts as PDF page 1. Printed page numbers are one lower. The link opens the author’s book page.',
+  topicMap: [
+    { topic: "Build a repeatable test portrait", pages: "Printed pp. 7–26 · PDF pp. 8–27", note: "Read how the camera, meter and diagram symbols fit together, then use a facial shadow to assess the setup." },
+    { topic: "Infer a setup from the face", pages: "Printed pp. 29–52 · PDF pp. 30–53", note: "These pages alternate headshots and labeled plans. Cover the plan and use the nose shadow, hairline or backdrop to predict the lights." },
+    { topic: "Choose which lighting jobs to keep", pages: "Printed pp. 55–118 · PDF pp. 56–119", note: "This part is mainly editorial photographs and diagrams. Try the one-light study on pp. 55–56 before comparing the two-flash plan on p. 70 or the beauty setup on pp. 117–118." },
+    { topic: "Turn a commission into a test shot", pages: "Printed pp. 121–132 · PDF pp. 122–133", note: "Compare the planning notes and finished photographs. Write a different brief and decide what the first frame must demonstrate." }
+  ],
   readings: [
     {
       id: 'fick-isolate-meter', title: 'Verify which flashes the meter saw', pages: 'Printed pp. 13–14 · PDF pp. 14–15',

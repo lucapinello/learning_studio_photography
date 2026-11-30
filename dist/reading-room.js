@@ -1,10 +1,10 @@
-import { lessons } from './course.js?v=0.7.7';
-import { allResources, filterResources } from './resources.js?v=0.7.7';
+import { lessons } from './course.js?v=0.7.8';
+import { allResources, filterResources } from './resources.js?v=0.7.8';
 import { godoxCoverage } from './godox-reading.js';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js';
 import { bookCoverage, bookStudies } from './book-reading.js';
-import { studioBooks } from './studio-book-map.js?v=0.7.5';
+import { studioBooks } from './studio-book-map.js?v=0.7.8';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 // Tab-local catalogue state is separate from exported notes and kit data.
@@ -81,6 +81,13 @@ const editions = [...studioBooks, {
 const bookRoute = id => '#reading/books/' + id;
 const external = (url, text) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(text)} ↗</a>`;
 const options = (values, selected = '') => `<option value="">All</option>${values.map(([value, label]) => `<option value="${escape(value)}" ${value === selected ? 'selected' : ''}>${escape(label)}</option>`).join('')}`;
+function bookTopicMap(book) {
+  if (!book?.topicMap?.length) return '';
+  const rows = book.topicMap.map(row => `
+    <div><dt>${escape(row.topic)} <span>${escape(row.pages)}</span></dt>
+    <dd>${escape(row.note)}</dd></div>`).join('');
+  return `<details class="book-topic-map"><summary>Find a topic in your copy</summary><dl>${rows}</dl></details>`;
+}
 function card(resource, currentBook) {
   const isBook = resource.status === 'book';
   const title = resource.bookId ? escape(resource.title) : external(resource.url, resource.title);
@@ -137,6 +144,7 @@ export function renderReadingRoom(container, { lessonId = '', restore = null } =
   const reviewControl = booksOnly ? '' : `<label class="control-field">Review state<select name="status">${options(Object.entries(statuses))}</select></label>`;
   container.innerHTML = `<section class="reading-room"><div class="page-intro"><div>
     <h1>${heading}</h1><p>${description}</p>${book ? `<p class="small">${escape(book.coverage)}</p>` : ''}${catalogueLink}</div></div>
+    ${bookTopicMap(book)}
     <form class="reading-controls" role="search" aria-label="Filter the reading map">
       <label class="control-field reading-search">${booksOnly ? 'Search titles, authors, topics or pages' : 'Search topics, authors, titles or pages'}<input type="search" name="query" autocomplete="off"></label>
       <label class="control-field">Source<select name="provider">${options(providers.map(value => [value, value]))}</select></label>
