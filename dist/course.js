@@ -1,3 +1,4 @@
+import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
@@ -313,7 +314,8 @@ const coreLessons = [
     ],
     exercise: { title: 'Make a three-portrait mini series', steps: ['Create one classic portrait with controlled soft shadows.', 'Create one portrait with a colored background or edge.', 'Create one hard-light portrait using a different flash as key.', 'For each, record an intention, lighting plan, actual settings, and one revision that improved it.'], success: 'You can explain why each light, modifier, and position belongs in the final portrait, then reproduce the result.' },
     quiz: { question: 'Which practice builds the most transferable lighting skill?', options: ['Copying power fractions without matching distance or modifiers', 'Changing every setting between frames', 'Predicting one change, testing it, and recording the result'], answer: 2, explanation: 'A controlled experiment connects cause and effect. That understanding transfers to different rooms, subjects, and equipment.' },
-    presetId: 'hard-editorial'
+    presetId: 'hard-editorial',
+    ...creativeCapstoneStudy
   }
 ];
 
