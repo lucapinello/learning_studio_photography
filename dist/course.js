@@ -9,7 +9,7 @@ import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23'
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { crossedArmPractice } from './crossed-arm-practice.js?v=0.7.30';
 import { normalizeRoom, normalizeWindow } from './room.js';
-import { skinColorPractice } from './skin-color-practice.js?v=0.7.10';
+import { skinColorPractice } from './skin-color-practice.js?v=0.7.32';
 import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.5';
 
 const face = [0, 0, 1.25];

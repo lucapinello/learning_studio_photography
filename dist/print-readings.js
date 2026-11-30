@@ -1,5 +1,5 @@
 // The focused handout follows the same edition and page labels as the Reading room.
-import {studioBooks} from './studio-book-map.js?v=0.7.27';
+import {studioBooks} from './studio-book-map.js?v=0.7.32';
 import {bookStudies, bookCoverage} from './book-reading.js';
 
 export function handoutReferences(lesson) {

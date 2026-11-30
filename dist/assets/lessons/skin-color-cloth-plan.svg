@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="312" viewBox="0 0 340 312" role="img" aria-labelledby="title description">
+  <title id="title">Overhead plan for the physical cloth test</title>
+  <desc id="description">The camera faces the sitter from below. A is the key on camera left and B is the fill on camera right. Both stay on. The matte neutral card stays beside the key-lit cheek, inside the dashed camera frame. For the middle photograph, bring a colored cloth beside the opposite cheek, outside the frame. Remove it for the final photograph. The face and camera field are enlarged to show the card placement.</desc>
+  <rect width="340" height="312" rx="9" fill="#17272e"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" fill="#edf4f2">
+    <text x="14" y="30" font-size="20" font-weight="bold">Both flashes on</text>
+
+    <g transform="translate(0 14)">
+      <!-- Leave gaps in the frame guides behind the two placement labels. -->
+      <path d="M72 53 H254 L163 206 Z" fill="#20333b"/>
+      <path d="M72 53 L80.3 67 M100.6 101 L163 206 L225.4 101 M245.7 67 L254 53" fill="none" stroke="#9bb2bb" stroke-width="1.7" stroke-dasharray="6 5"/>
+
+      <!-- Soft Loop in plan. At 90 diagram units per metre the 65 cm key
+           sits (-0.8, -0.8) m and the 80 cm fill sits (+0.4, -1.2) m. -->
+      <g fill="none" stroke="#7d9e9e" stroke-width="1.5">
+        <path d="M91 191 L148 134"/>
+        <path d="M199 227 L169 137"/>
+      </g>
+      <g fill="#99cfca" stroke="#d0e4e0" stroke-width="1.5">
+        <rect x="61.75" y="187" width="58.5" height="8" rx="3" transform="rotate(45 91 191)"/>
+        <rect x="163" y="223" width="72" height="8" rx="3" transform="rotate(-18.435 199 227)"/>
+      </g>
+      <g font-size="17">
+        <text x="19" y="222">A · key</text>
+        <text x="244" y="232">B · fill</text>
+      </g>
+
+      <text x="163" y="73" font-size="16" text-anchor="middle">Sitter</text>
+      <g fill="#dac9b2">
+        <ellipse cx="163" cy="112" rx="23" ry="27"/>
+        <path d="M155 136 L163 146 L171 136 Z"/>
+      </g>
+
+      <g id="neutral-card">
+        <rect x="130" y="131" width="16" height="7" rx="1" fill="#a5aaa8" stroke="#f0f2ed" stroke-width="1.5"/>
+        <path d="M82 111 L92 111 L127 132" fill="none" stroke="#d0dddb" stroke-width="1.5"/>
+        <text x="10" y="86" font-size="16">Neutral card</text>
+        <text x="10" y="105" font-size="14" fill="#d0dddb">inside frame</text>
+      </g>
+      <g id="colored-cloth" fill="#a8e2bb">
+        <path d="M229 116 Q233 121 237 119 L224 155 Q220 157 216 153 Z" fill="#74b88e" stroke="#b8eaca" stroke-width="1.5"/>
+        <path d="M246 111 L237 117" fill="none" stroke="#b8eaca" stroke-width="1.5"/>
+        <text x="330" y="86" font-size="16" text-anchor="end">Colored cloth</text>
+        <text x="330" y="105" font-size="14" text-anchor="end">outside frame</text>
+        <path d="M239 140 H280 M244 135 L239 140 L244 145 M275 135 L280 140 L275 145" fill="none" stroke="#a8e2bb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <path d="M151 210 H175 V223 H151 Z M158 205 H168 V211 H158 Z" fill="#d5e5e5"/>
+      <text x="163" y="263" font-size="17" text-anchor="middle">Camera</text>
+    </g>
+  </g>
+</svg>

@@ -17,8 +17,8 @@ export const minimalistBook = {
       title: 'Check each source against the same neutral target',
       pages: 'Printed pp. 26–27',
       lessonId: 'skin-color-series', lessonIds: ['skin-color-series', 'color-spill'],
-      takeaway: 'A face and backdrop lit by differently colored sources can require different white-balance corrections.',
-      exercise: 'Photograph a neutral card at the sitter’s mark with the AD300 alone, then with the SB-5000 alone. Use the same modifier, camera white balance and roughly matched exposure. Compare the cards before deciding whether the two lights need correction for this portrait.',
+      takeaway: 'Tuck’s mixed-light examples show why correcting the face can leave the background tinted when different sources light each area.',
+      exercise: 'Adapt the mixed-light check to the two softboxes in this workshop. With the cloth away, photograph the same matte card patch beside the key-lit cheek with the AD300Pro II alone, the V100N alone and both together. Use one reference white balance to compare color separately from brightness. Then try the workshop’s three-frame cloth test with both lights on.',
       fit: 'Adaptable',
       kitNote: 'Use a neutral reference and a triggering method already tested with each flash. The lab cannot measure the color of your units.'
     },

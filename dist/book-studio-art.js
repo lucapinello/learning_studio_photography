@@ -81,8 +81,8 @@ export const studioArtBook = {
     {
       id: 'hough-neutral-reference', title: 'Keep skin color consistent across a series',
       pages: 'PDF viewer pp. 261–265 · chapter 6, figs. 6.1–6.4', lessonId: 'skin-color-series', lessonIds: ['skin-color-series', 'exposure-control'],
-      takeaway: 'A neutral reference photographed in the subject light gives a set of RAW files a repeatable white-balance starting point.',
-      exercise: 'Include a neutral card beside the face for one frame. Photograph the same setup again with colorful clothing entering the frame. Apply the first frame’s white balance to both and compare it with each frame’s automatic setting.',
+      takeaway: 'Hough explains how Auto white balance can vary across a series and how one photographed neutral card supplies a repeatable RAW setting.',
+      exercise: 'Use the workshop’s cloth test to practice Hough’s reference method. Leave both flashes on. Record the cloth away, beside the shadow cheek outside the frame, then away again. Sample the matte card in the first frame and apply its white balance to all three. Compare the same patch and both cheeks. To explore Auto separately, try it on copies of the files.',
       fit: 'Adaptable', kitNote: 'Use a neutral white-balance target, the Nikon’s RAW capture and your usual RAW converter.'
     }
   ]
