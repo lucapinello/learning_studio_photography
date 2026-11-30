@@ -1,7 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DEFAULT_ROOM,normalizeRoom,normalizeWindow,normalizeWindows,windowFrame} from '../dist/room.js';
+import {lightFloorDistanceLimit} from '../dist/studio-controls.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+test('the light distance limit follows the selected direction to the nearest wall',()=>{
+  const angle=-45;
+  const limit=lightFloorDistanceLimit(DEFAULT_ROOM,angle);
+  const radians=angle*Math.PI/180;
+  near(limit*Math.sin(radians),-2.4);
+  near(-limit*Math.cos(radians),-2.4);
+
+  const room={width:4,depth:7,backdropY:1};
+  for(const [direction,expected] of [[0,5.9],[90,1.9],[-90,1.9],[180,.9],[-180,.9],[135,.9*Math.SQRT2]]){
+    near(lightFloorDistanceLimit(room,direction),expected);
+  }
+});
 test('room bounds stay finite and retain space on both sides of the subject',()=>{
   assert.deepEqual(normalizeRoom(),DEFAULT_ROOM);
   assert.deepEqual(normalizeRoom({width:99,depth:-5,height:Infinity,backdropY:99}),{width:10,depth:2.5,height:2.8,backdropY:1.9});

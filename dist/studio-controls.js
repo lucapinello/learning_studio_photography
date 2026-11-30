@@ -15,6 +15,11 @@ function orbitLimit(target,azimuth,b){
   return Math.max(.1,Math.min(...limits.filter(n=>n>=0)));
 }
 
+/** Farthest legal light position along a floor ray starting at the subject. */
+export function lightFloorDistanceLimit(room, azimuth) {
+  return orbitLimit([0, 0], azimuth, bounds(normalizeRoom(room)));
+}
+
 /** Resize without allowing camera, flashes or window openings to leave the room. */
 export function resizeStudioRoom(state,patch){
   const next=clone(state),old=normalizeRoom(state.room),room=normalizeRoom({...old,...patch}),b=bounds(room),adjusted=[];

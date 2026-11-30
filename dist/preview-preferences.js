@@ -1,4 +1,4 @@
-import {normalizeRenderSettings} from './render-quality.js?v=0.5.0';
+import {normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 
 const choose=(value,choices,fallback)=>choices.includes(value)?value:fallback;
 export function normalizePreviewPreferences(input={}){

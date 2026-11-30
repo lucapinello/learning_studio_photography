@@ -4,6 +4,15 @@ function image(file, label, alt) {
   return { src: './assets/lessons/' + file, label, alt, width: 400, height: 500 };
 }
 
+const keyDirection = {
+  title: 'What happens to the cheek farthest from the softbox?',
+  caption: 'Follow the cheek on image right, from the nose toward the ear. At −45° you can see the skin below the eye. At −75° that patch falls into deep shadow while the opposite cheek still catches light. Both frames use the female model, Straight-on reference pose and Hair and face detail framing.',
+  images: [
+    image('key-height-165.webp', 'Starting position · A at −45°', 'Front-facing portrait with a lit image-left cheek. The image-right eye and the cheek below it are still visible.'),
+    image('key-direction-minus75.webp', 'Farther to the side · A at −75°', 'The same face with most of the image-right cheek and eye in deep shadow. The image-left cheek and ear are still lit.')
+  ]
+};
+
 const keyHeight = {
   title: 'Follow the shadow from brow to eye',
   caption: 'The 65 cm softbox stays over the same spot on the floor. Raising it steepens the light angle and increases its distance from the face. Compare the shadow above each eye, then look under the nose and chin.',
@@ -24,7 +33,7 @@ const broadShort = {
 
 const keyAndFill = {
   title: 'Watch the shadow cheek as fill comes on',
-  caption: 'These renders use the Soft loop reference, a straight-on subject and Head and shoulders framing. Compare Without B with Full setup in the reference lab. Both use the same key position and camera exposure.',
+  caption: 'These renders use the Soft loop reference with the female model, Straight-on reference pose and Head and shoulders framing. In the lab, compare Without B with Full setup while keeping the key and camera fixed. For a closer look, compare the same patch of cheek below the eye on image right.',
   images: [
     image('fill-off.webp', 'Key alone · Without B', 'A single softbox lights the image-left cheek. The opposite cheek and side of the neck fall into deep shadow.'),
     image('fill-on.webp', 'Key plus fill · B at −2 EV', 'The same portrait with more detail visible in the shadow cheek and neck. The nose still casts a shadow to image right.')
@@ -40,6 +49,36 @@ const frontAndProfile = {
   ]
 };
 
+const clamshellFill = {
+  title: 'Find the lower fill under the chin',
+  caption: 'Start just below the point of the chin. With A alone, a dark band separates the jaw from the neck. Switch B on at −2 EV and that band becomes much lighter. Next compare the smaller shadow below the nose. These are matching crops of the female model in Straight-on reference and Head and shoulders framing.',
+  images: [
+    image('clamshell-upper.webp', 'Upper key A alone', 'Front-facing portrait with shadows below the nose and lower lip, and a dark band across the upper neck.'),
+    image('clamshell-lower-fill.webp', 'Upper key A and lower fill B at −2 EV', 'The same face with a brighter upper neck and a shallower shadow below the nose. The jawline is still visible.')
+  ]
+};
+
+const hairAccentFrame = image('hair-accent-on.webp', 'A + B + D · Sigma hair accent on',
+  'A lighter brown patch crosses the hair above the image-right temple. The wall behind the head is dark gray.');
+
+const hairAccent = {
+  title: 'Find the small change at the hairline',
+  caption: 'Look at the hair above the temple on image right. The snooted Sigma lights that small patch while the wall stays dark. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select D and compare Without D with Full setup. Add accent to my setup uses your own portrait as the starting frame.',
+  images: [
+    image('fill-on.webp', 'A + B · Without D', 'The soft key and fill light the face. The dark hair above the image-right ear meets the gray wall with little separation.'),
+    hairAccentFrame
+  ]
+};
+
+const backgroundFlash = {
+  title: 'Follow the light onto the wall',
+  caption: 'The bare Nikon brightens the gray wall, most visibly on image right. Compare the cheek and the edge of the hair against that brighter background. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select C and compare Without C with Full setup. Add background light to my setup keeps your own starting portrait.',
+  images: [
+    { ...hairAccentFrame, label: 'A + B + D · Without C' },
+    image('background-flash-on.webp', 'A + B + D + C · Nikon background flash on', 'The wall behind the head and image-right shoulder is lighter. The central cheek and highlighted patch of hair keep their earlier brightness.')
+  ]
+};
+
 const softboxDistance = {
   title: 'Match the cheek, then compare the wall',
   caption: 'In both portraits the lit cheek on image left is about equally bright. Compare the lower edge of the nose shadow and the wall just left of the head. The farther softbox gives a slightly crisper shadow edge and a visibly lighter wall.',
@@ -49,17 +88,73 @@ const softboxDistance = {
   ]
 };
 
+const windowAndFlash = {
+  title: 'Separate the shutter change from the flash change',
+  caption: 'Follow the cheek on image left and the wall beside it across the two window-only frames. Both darken at 1/160 s. At that same shutter speed, adding A makes the eye on image right visible and brightens the wall too. All three frames use the same left-wall window, female model with Chestnut hair on, Straight-on reference and Head and shoulders framing.',
+  images: [
+    image('window-only-80.webp', 'Window only · 1/80 s', 'Daylight lights the image-left side of the face and shirt. The image-right eye is in deep shadow.'),
+    image('window-only-160.webp', 'Window only · 1/160 s', 'The lit cheek, shirt and gray wall grow darker. The nose shadow stays on the same side.'),
+    image('window-flash-160.webp', 'Window + A · 1/160 s', 'The softbox adds light to the face and shirt. Both eyes can now be seen, and the wall behind the sitter is lighter.')
+  ]
+};
+
+const handShadow = {
+  title: 'Trace the hand’s shadow down the cheek',
+  caption: 'The female model faces the camera in both portraits. Raising the hand beside the image-left temple adds a dark strip down the outside of the lit cheek toward the jaw. The nose keeps its original shadow on image right. Look at visible skin below the eye, clear of the fingers.',
+  images: [
+    image('key-height-165.webp', 'Hand down · straight-on reference', 'The image-left cheek is lit from below the outer eye down to the jaw. The nose casts a shadow to image right.'),
+    image('hand-temple.webp', 'Hand near temple · same key', 'Fingers sit beside the image-left hairline. The outer cheek beneath them turns darker, with a strip of shadow continuing toward the jaw. The nose shadow stays on the same side.')
+  ]
+};
+
 export const lessonComparisons = {
-  'first-observation': keyHeight,
+  'window-flash-balance': windowAndFlash,
+  'first-observation': keyDirection,
   'shadow-direction': keyHeight,
   'key-height-study': keyHeight,
   'softbox-distance-study': softboxDistance,
   'posing-and-light': frontAndProfile,
+  'hand-shadow-study': handShadow,
   'broad-short-study': broadShort,
-  'two-light-fill': keyAndFill
+  'two-light-fill': keyAndFill,
+  'clamshell-beauty': clamshellFill,
+  'third-light': hairAccent,
+  'four-light-separation': backgroundFlash
 };
 
 export const visualStudies = [
+  {
+    id: 'hand-shadow-study',
+    title: 'Place a hand near the temple',
+    eyebrow: 'One-light posing study',
+    duration: '8 min',
+    summary: 'Raise one hand and follow its cast shadow across the cheek while the head, key and camera hold still.',
+    presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'neutral',
+    studyBrief: {
+      lookFor: 'Trace the lit outer cheek from below the image-left eye toward the jaw. Watch the same patch of skin as the hand comes up.',
+      change: 'Switch Pose from Straight-on reference to Hand near temple.',
+      keepFixed: 'Keep Hair and face detail framing, the face direction, A’s 65 cm softbox, its height and position, and the camera exposure fixed.'
+    },
+    sections: [
+      { heading: 'Separate the hand from its shadow', text: 'The fingers enter the outline of the portrait beside the hairline. Farther down, you can still see the surface of the cheek. Less of the softbox reaches that skin with the hand raised. Trace the shadow down toward the jaw, then check the nose to see which part of the lighting pattern stayed in place.' },
+      { heading: 'Direct a small gesture', text: 'With a sitter, ask them to brush back a strand of hair, pause comfortably, then relax the fingers. Look through the camera for fingertips covering the eye and for the shadow beside the eye. Have them move the hand a few centimetres while leaving the head still. Choose the gesture that keeps the expression readable.' }
+    ],
+    exercise: {
+      title: 'Keep the key still and change the hand',
+      steps: [
+        'Open the reference. The comparison uses the female model with Chestnut hair on, Hair and face detail framing and a single softbox on image left.',
+        'Compare Straight-on reference with Hand near temple using Pose in the lab. Watch the outer cheek beneath the image-left eye, then check the nose shadow. Return to Straight-on reference to verify which shadow disappears.',
+        'Choose the male model and repeat the same two poses. Describe the change using a facial landmark you can find on both sitters.',
+        'In the studio, take a frame with the hand lowered, then one with relaxed fingers near the temple. Hold head angle, key and camera fixed. Move the hand if its shadow distracts from the eye.'
+      ],
+      success: 'You can point to a patch of visible cheek shaded by the raised hand and a separate nose shadow that persists in both frames.'
+    },
+    quiz: {
+      question: 'The outer cheek darkens when the hand comes up. Which check best isolates the cause?',
+      options: ['Increase the flash output and compare the wall.', 'Lower the hand with the face, camera and key fixed, then compare the same cheek.', 'Turn the head and measure the width of the cheek.'],
+      answer: 1, explanation: 'Changing just the arm pose reveals which cheek shadow follows the gesture. The unchanged nose shadow provides a second landmark.'
+    }
+  },
   {
     id: 'softbox-distance-study',
     title: 'Move the 65 cm softbox back',

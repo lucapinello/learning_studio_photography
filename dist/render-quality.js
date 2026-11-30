@@ -3,13 +3,13 @@
 export const RENDER_LIMITS=Object.freeze({targetSamples:[8,512],lightBounces:[1,6],renderScale:[.5,1]});
 export const RENDER_PRESETS=Object.freeze({
   fast:Object.freeze({preset:'fast',targetSamples:16,lightBounces:2,renderScale:.5,lightQuality:'draft'}),
-  balanced:Object.freeze({preset:'balanced',targetSamples:32,lightBounces:3,renderScale:.75,lightQuality:'balanced'}),
+  balanced:Object.freeze({preset:'balanced',targetSamples:64,lightBounces:3,renderScale:.75,lightQuality:'balanced'}),
   high:Object.freeze({preset:'high',targetSamples:128,lightBounces:5,renderScale:1,lightQuality:'high'})
 });
 export const RENDER_DETAIL=Object.freeze({
-  draft:Object.freeze({textureSize:512,shadowSamples:3}),
-  balanced:Object.freeze({textureSize:1024,shadowSamples:8}),
-  high:Object.freeze({textureSize:2048,shadowSamples:16})
+  draft:Object.freeze({textureSize:512,shadowSamples:3,extraShadowSamples:0}),
+  balanced:Object.freeze({textureSize:1024,shadowSamples:8,extraShadowSamples:16}),
+  high:Object.freeze({textureSize:2048,shadowSamples:16,extraShadowSamples:32})
 });
 const number=(value,fallback,min,max,integer=false)=>{
   const n=value===null||value===''||typeof value==='boolean'?NaN:Number(value);
@@ -29,6 +29,12 @@ export function normalizeRenderSettings(input={}){
   return {preset,...settings};
 }
 
+// Increasing only the target lets the GPU path tracer keep its accumulated image.
+export function nextGpuSampleTarget(current) {
+  const maximum = RENDER_LIMITS.targetSamples[1];
+  return Math.min(maximum, Math.max(RENDER_PRESETS.balanced.targetSamples, current * 2));
+}
+
 /** Setting only a sample target must resume the existing GPU estimate. Scene
  * rebuilding is never required by a rendering preference change. */
 export function renderSettingsChanges(previous,next){
@@ -46,6 +52,6 @@ export function softwareRenderPasses(input={},aspect=.8){
   return [
     {height:96,samples:2},
     {height:Math.min(224,targetHeight),samples:Math.min(4,detail.shadowSamples)},
-    {height:targetHeight,samples:detail.shadowSamples}
+    {height:targetHeight,samples:detail.shadowSamples,extraShadowSamples:detail.extraShadowSamples}
   ].map(pass=>({...pass,width:Math.max(1,Math.round(pass.height*ratio))}));
 }

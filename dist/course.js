@@ -1,7 +1,8 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.6.1';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.0';
+import { normalizeRoom, normalizeWindow } from './room.js';
 
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
@@ -171,7 +172,16 @@ const coreLessons = [
       { heading: 'Use shutter speed within normal sync', text: 'With aperture, ISO, and manual flash output fixed, a longer exposure records more continuous window light. Changing from 1/160 s to 1/80 s records twice that contribution, including daylight falling on the face. A short flash pulse fully captured within normal sync contributes approximately the same exposure at both settings. Aperture and ISO change both contributions. This separation does not apply unchanged in HSS; keep the exercise below normal sync and judge real motion blur in actual photographs.' },
       { heading: 'Add a specific contribution', text: 'After choosing the window-only exposure, switch A on and use its position and output to add the face illumination you want. Compare window-only and combined views before adding another flash. If the window already gives the intended shape, the flash may only need a quiet supporting role. The app models a uniform diffuse window with relative strength; it does not predict actual daylight, direct sun, weather, glass transmission, or room reflections. Settle the final balance with a test photograph.' }
     ],
-    exercise: { title: 'Make a daylight-and-flash comparison', steps: ['Open the window-only starting frame. Look for the direction of the nose shadow before changing the window.', 'Choose the window wall, size, and daylight strength; hold them fixed and save a window-only reference at ISO 100, f/5.6, and 1/160 s.', 'Compare 1/160 s with 1/80 s at unchanged aperture and ISO, then choose the window exposure that supports your intended portrait.', 'Switch only A on. Adjust its aim and manual output in separate steps until its added contribution is useful; leave B, C, and D off.', 'Keep the flash output fixed and repeat the shutter comparison. Notice changes wherever daylight falls, then reproduce the balance beside a real window.'], success: 'You can identify the continuous-light and flash contributions separately and choose which control changes their balance at normal sync.' },
+    exercise: {
+      title: 'Make a daylight-and-flash comparison',
+      steps: [
+        'Open the lab. Room & windows shows the enabled left-wall window. Keep its size, strength and position fixed. All flashes start off. The exposure starts at ISO 100, f/5.6 and 1/160 s.',
+        'In the Shutter control beneath the portrait, choose 1/80 s for the first illustrated frame. Look at the cheek on image left and the wall beside it. Return to 1/160 s for the second frame. Keep aperture and ISO fixed.',
+        'Stay at 1/160 s. Open Lights, select A and switch it on at the reference output of 0.0 EV. Leave B, C and D off. Compare Without A with Full setup and look at the eye on image right, the shirt and the wall.',
+        'For your own portrait, choose a window exposure first. Adjust flash output until the shadow side reads the way you want. Keep flash output fixed and repeat the shutter comparison, then try the sequence beside a real window and record your settings.'
+      ],
+      success: 'You can identify the continuous-light and flash contributions separately and choose which control changes their balance at normal sync.'
+    },
     quiz: { question: 'At normal sync, with aperture, ISO, and manual flash output fixed, a slower shutter mainly increases…', options: ['Only the background, never the face', 'The continuous daylight contribution wherever it reaches the scene', 'The fixed short flash pulse’s energy'], answer: 1, explanation: 'Window light accumulates throughout the exposure and can illuminate the face as well as the background. A fully captured short flash pulse is approximately unchanged.' },
     presetId: 'single-light', labFocus: 'A', labView: 'portrait', labPose: 'neutral', labWindows: true, labStartingFlashes: []
   },
@@ -209,7 +219,7 @@ const coreLessons = [
     ],
     exercise: { title: 'Create a five-frame lighting record', steps: ['Make one frame for key alone, fill alone, background alone, and accent alone.', 'Make a fifth frame with the complete setup.', 'Name the intended surface for each light and identify spill elsewhere.', 'Remove one light and decide exactly what is lost or improved.'], success: 'Every active light has a visible purpose, and the complete setup preserves the facial shape of the key.' },
     quiz: { question: 'What is the best reason to activate a fourth light?', options: ['Four is always more professional than three', 'It solves a visible problem or creates an intended effect', 'Every flash should use the same power fraction'], answer: 1, explanation: 'The number of lights serves the picture. An additional source is useful only when its contribution helps.' },
-    presetId: 'classic-four'
+    presetId: 'classic-four', labFocus: 'C'
   },
   {
     id: 'color-spill', title: 'Place color where you want it', eyebrow: 'Creative gels', duration: '35 min',
@@ -274,9 +284,14 @@ const additionalLessons = [
       { heading: 'Keep a useful baseline', text: 'Choose a neutral background and leave room between it and the subject. Keep camera position, framing, white balance, and exposure fixed during the comparison. Make a reference picture before every experiment. If available, use the AD300’s modeling lamp to help aim, but judge flash exposure from a test frame. Modeling-lamp brightness does not indicate the final flash contribution.' },
       { heading: 'Use the lab, then the room', text: 'Open the one-light lab and move the active source. Notice the nose shadow, shaded cheek, and background. Repeat the same movement with your actual light. The study character uses approximate anatomy and materials; your face, room bounce, modifier beam, and skin will produce differences. Treat a mismatch as an observation to investigate rather than evidence that one picture is wrong.' }
     ],
-    exercise: { title: 'Make three intentional frames', steps: ['Make a reference frame with only the key active.', 'Write a prediction, then move the key farther to one side without changing anything else.', 'Return to the reference and raise the key instead.', 'Compare the nose shadow and far cheek; record one effect you expected and one you did not.'], success: 'You can point to a visible change and name the single movement that caused it.' },
+    exercise: { title: 'Make three intentional frames', steps: [
+      'Open the lab. In Lights, A starts at −45° and only the 65 cm softbox is on. Look beneath the eye on image right and predict how bright that cheek will stay.',
+      'Set Direction around subject to −75°. Keep the light height, distance and output fixed. Compare the same cheek with the starting frame.',
+      'Choose Reset starting setup to bring A back to −45°. Now raise Light centre height from 1.65 m to 2.30 m. Look under the brow and chin.',
+      'Repeat with a sitter. Start at the same place for each move and record one shadow that helped you tell the sideways and upward movements apart.'
+    ], success: 'You can point to a visible change and name the single movement that caused it.' },
     quiz: { question: 'Why begin with just one flash?', options: ['One flash is always better', 'It makes cause and effect easier to see', 'Four flashes cannot be synchronized'], answer: 1, explanation: 'With one source, a changed shadow has fewer possible causes. Add complexity after the relationship is clear.' },
-    presetId: 'single-light'
+    presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'neutral'
   },
   {
     id: 'two-light-fill', title: 'Add light to the shadows', eyebrow: 'Your second light', duration: '25 min', lightCount: 2,
@@ -451,6 +466,7 @@ const pathway = [
   ]],
   ['face-body-contours', 1, [...references.roles, ...references.size]],
   ['posing-and-light', 1, references.posing],
+  ['hand-shadow-study', 1, references.posing],
   ['broad-short-study', 1, [
     { label: 'Hannah Couzens / Profoto: Broad lighting', url: 'https://www.profoto.com/gb/en/still-photography/tips-tricks/how-to-create-broad-lighting/ImportedBlogPage' },
     { label: 'Hannah Couzens / Profoto: Short lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-short-lighting' }
@@ -477,8 +493,8 @@ const pathway = [
 // Each brief turns a lesson into one controlled visual experiment.
 const studyBriefs = {
   'first-observation': {
-    lookFor: 'Watch the nose shadow, shaded cheek, and wall; name which visible change followed each single movement of the key.',
-    change: 'Move only the key farther to one side, return to the reference, then test a change in height.',
+    lookFor: 'Watch the cheek below the eye on image right as the light moves sideways. After resetting, watch the shadow beneath the brow as the light moves up.',
+    change: 'In Lights, move A’s Direction around subject from −45° to −75°. Reset starting setup, then raise Light centre height from 1.65 m to 2.30 m.',
     keepFixed: 'Keep the subject, camera, exposure, white balance, modifier, and other flashes unchanged while comparing one movement at a time.'
   },
   'know-your-lights': {
@@ -542,8 +558,8 @@ const studyBriefs = {
     keepFixed: 'Keep the key’s position and output, subject, camera exposure, and framing unchanged; leave accent and background flashes switched off.'
   },
   'clamshell-beauty': {
-    lookFor: 'Compare chin and nose shadows as lower fill increases; notice when upward illumination begins competing with the upper key.',
-    change: 'Inspect the upper key alone, enable lower fill B, then raise only its output in small steps. Return to the last balance you liked.',
+    lookFor: 'Follow the dark band immediately below the jaw, then inspect the smaller shadow under the nose. Which still shows the direction of the key with fill on?',
+    change: 'In Lights, B starts selected and off. Switch it on at −2 EV and toggle it to compare with the upper key alone. Then try smaller changes to Relative output.',
     keepFixed: 'Keep the upper key, camera, head position, and both softboxes stationary; judge each comparison at the same camera exposure.'
   },
   'third-light': {
@@ -607,6 +623,10 @@ export const lessons = pathway.map(([id, lightCount, sources]) => {
 
 export function createReferenceScene(preset, lesson) {
   const scene = structuredClone(preset);
+  if (lesson?.labWindows) {
+    scene.room = normalizeRoom(scene.room);
+    scene.windows = [normalizeWindow({ id: 'window-1' }, scene.room)];
+  }
   if (lesson?.labStartingFlashes) {
     for (const light of scene.lights) light.on = lesson.labStartingFlashes.includes(light.id);
   }

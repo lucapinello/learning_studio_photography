@@ -211,6 +211,16 @@ test('hand-chin schematic hand shares the rendered landmark and stays below the 
   assert.ok(arm[3][2]>1.1&&arm[3][2]<1.15);assert.ok(arm[3][2]<g.nose[2]);
   assert.deepEqual(g.arms[0],subjectPlanGeometry().arms[0]);
 });
+test('the near-temple pose raises the image-left hand in the schematic and compatibility portrait',()=>{
+  for(const form of ['feminine','masculine']){
+    const subject={pose:'hair-tuck',form}, plan=subjectPlanGeometry(subject), [arm]=plan.arms;
+    const hand=createMannequin(subject).filter(shape=>shape.z===0&&shape.material===0)[0];
+    const center=transformPoint([0,0,0],hand.transform);
+    center.forEach((value,index)=>near(value,(arm[2][index]+arm[3][index])/2));
+    assert.ok(arm[3][0]<0 && arm[3][2]>plan.head[2] && arm[2][2]<plan.head[2]);
+    assert.deepEqual(plan.arms[1],subjectPlanGeometry({form}).arms[1]);
+  }
+});
 test('female and male plan forms share eye height with distinct torso contours',()=>{
   const a=subjectPlanGeometry({form:'masculine'}),b=subjectPlanGeometry({form:'feminine'});
   assert.deepEqual(a.head,b.head);assert.ok(Math.abs(b.outline[1][0])<Math.abs(a.outline[1][0]));

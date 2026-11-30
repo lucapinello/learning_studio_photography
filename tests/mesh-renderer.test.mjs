@@ -221,7 +221,7 @@ function sampledVertices(asset){
   return vertices;
 }
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and nine distinct skinned poses`,async()=>{
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and ten distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
@@ -231,12 +231,21 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   const rotation = name => asset.source.getObjectByName(name).getWorldQuaternion(new THREE.Quaternion());
   const neutralBody = rotation('Root'), neutralHead = rotation('head');
   const facingAngles = {'side-profile': [-65,-88], 'over-shoulder': [106,43]};
-  for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder']){
+  for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);
     const changed=posed.filter((value,index)=>Math.abs(value-neutral[index])>.001).length;
     assert.ok(changed>30,`${pose} must move actual mesh vertices, found ${changed}`);
+    if (pose === 'hair-tuck') {
+      const position = name => asset.source.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+      const wrist = position('hand_r'), fingertip = position('index_03_r'), elbow = position('lowerarm_r');
+      assert.ok(wrist.x < -0.07 && wrist.y > 1.16 && wrist.y < 1.20 && wrist.z > 0.13, 'Right wrist comes in front of the cheek');
+      assert.ok(fingertip.x > wrist.x && fingertip.x < -0.035 && fingertip.y > 1.26 && fingertip.z < wrist.z, 'Index finger angles back toward the temple without crossing the face');
+      assert.ok(elbow.y < wrist.y && elbow.x < wrist.x, 'Elbow stays below and outside the raised hand');
+      assert.ok(position('hand_l').y < 0.80, 'Opposite arm remains down');
+      assert.ok(rotation('head').normalize().angleTo(neutralHead.clone().normalize()) < 1e-5, 'Head direction stays fixed');
+    }
     if (Object.hasOwn(facingAngles, pose)) {
       const [bodyYaw, headYaw] = facingAngles[pose];
       for (const [bone, baseRotation, yaw] of [['Root',neutralBody,bodyYaw], ['head',neutralHead,headYaw]]) {

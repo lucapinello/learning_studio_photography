@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {facingStudies} from './pose-directions.js?v=0.6.0';
+import {facingStudies} from './pose-directions.js?v=0.7.0';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -43,7 +43,7 @@ export function prepareCharacter(gltf){
   });
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
-  asset.animations = [...asset.animations, ...createFacingClips(asset)];
+  asset.animations = [...asset.animations, ...createFacingClips(asset), ...createTempleClip(asset)];
   return asset;
 }
 
@@ -76,6 +76,54 @@ function createFacingClips(asset) {
     });
     return new THREE.AnimationClip(name, neutral.duration, tracks);
   });
+}
+
+// Pose the right arm on each rig's own skeleton. The normalized studio places
+// both sitters' eyes at 1.25 m. Solve the elbow from the actual limb lengths
+// so the wrist reaches the same point beside the cheek on either figure.
+function createTempleClip(asset) {
+  const neutral = asset.animations.find(clip => clip.name === 'neutral');
+  const [upper, lower, hand] = ['upperarm_r', 'lowerarm_r', 'hand_r'].map(name => asset.source.getObjectByName(name));
+  if (!neutral || !upper?.isBone || !lower?.isBone || !hand?.isBone) return [];
+  const position = bone => bone.getWorldPosition(new THREE.Vector3());
+  const shoulder = position(upper), elbow = position(lower), wrist = position(hand);
+  const wristTarget = new THREE.Vector3(-0.084, 1.181, 0.148);
+  const axis = wristTarget.clone().sub(shoulder);
+  const distance = axis.length(), upperLength = elbow.distanceTo(shoulder), lowerLength = wrist.distanceTo(elbow);
+  axis.normalize();
+  const along = (distance ** 2 + upperLength ** 2 - lowerLength ** 2) / (2 * distance);
+  const elbowDirection = new THREE.Vector3(-0.27, 0.99, 0.15).sub(shoulder);
+  elbowDirection.addScaledVector(axis, -elbowDirection.dot(axis)).normalize();
+  const elbowTarget = shoulder.clone().addScaledVector(axis, along)
+    .addScaledVector(elbowDirection, Math.sqrt(Math.max(0, upperLength ** 2 - along ** 2)));
+
+  const original = [upper, lower, hand].map(bone => bone.quaternion.clone());
+  const worldRotation = bone => bone.getWorldQuaternion(new THREE.Quaternion());
+  const applyWorldRotation = (bone, rotation) => {
+    bone.quaternion.copy(worldRotation(bone.parent).invert().multiply(rotation));
+    bone.updateWorldMatrix(false, true);
+  };
+  const pointBone = (bone, child, target) => {
+    const pivot = position(bone);
+    const turn = new THREE.Quaternion().setFromUnitVectors(position(child).sub(pivot).normalize(), target.clone().sub(pivot).normalize());
+    applyWorldRotation(bone, turn.multiply(worldRotation(bone)));
+  };
+  const raisedHand = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.38)
+    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI - 0.38)).multiply(worldRotation(hand));
+  pointBone(upper, lower, elbowTarget);
+  pointBone(lower, hand, wristTarget);
+  applyWorldRotation(hand, raisedHand);
+  const rotations = new Map([upper, lower, hand].map(bone => [bone.name + '.quaternion', bone.quaternion.clone()]));
+  [upper, lower, hand].forEach((bone, index) => bone.quaternion.copy(original[index]));
+  asset.group.updateMatrixWorld(true);
+  const tracks = neutral.tracks.map(track => {
+    const rotation = rotations.get(track.name);
+    if (!rotation) return track;
+    const adjusted = track.clone();
+    for (let offset = 0; offset < adjusted.values.length; offset += 4) rotation.toArray(adjusted.values, offset);
+    return adjusted;
+  });
+  return [new THREE.AnimationClip('hair-tuck', neutral.duration, tracks)];
 }
 
 export function applyCharacterPose(asset,subject={}){

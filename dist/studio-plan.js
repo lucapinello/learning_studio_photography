@@ -1,5 +1,5 @@
-import {poseFacing} from './pose-directions.js?v=0.6.0';
-import {LIGHT_COLORS} from './simulator.js?v=0.6.0';
+import {poseFacing,templeArm} from './pose-directions.js?v=0.7.0';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.0';
 import {getCameraPose} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
@@ -69,6 +69,7 @@ export function subjectPlanGeometry(subject={}) {
     const a=[side*shoulder,.035,.90];let b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18];
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];}
     if(pose==='arms-crossed'){b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];}
+    if(pose==='hair-tuck'&&side===-1)return [a,...templeArm].map(bodyPoint);
     if(pose==='hand-chin'&&side===1)return [a,[.28,-.04,.70],[.07,-.16,1.14],[.04,-.18,1.18]].map(bodyPoint);
     return [a,b,c].map(bodyPoint);
   });
@@ -168,7 +169,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         }else{
           // Body and face can turn by different amounts; the nose marks face direction.
           line(...subject.shoulders,'#827c73',7);
-          if(subject.pose==='hand-chin'){const arm=subject.arms[1];for(let i=1;i<arm.length;i++)line(arm[i-1],arm[i],'#b7a792',3);}
+          if(subject.pose==='hand-chin'||subject.pose==='hair-tuck'){const arm=subject.arms[subject.pose==='hair-tuck'?0:1];for(let i=1;i<arm.length;i++)line(arm[i-1],arm[i],'#b7a792',3);}
           const q=P(subject.head);c.fillStyle='#d1c0ad';c.beginPath();c.ellipse(q.x,q.y,subject.feminine?9:10,12,-subject.headYaw,0,Math.PI*2);c.fill();
           fillPoly(subject.noseTriangle,'#d1c0ad');
         }

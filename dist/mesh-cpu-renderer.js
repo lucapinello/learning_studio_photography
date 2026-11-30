@@ -3,8 +3,8 @@ import {getCameraPose,makeCameraRay} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} from './light-math.js';
 import {rectangleIrradiance} from './daylight-math.js';
-import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.6.0';
-import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.5.0';
+import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.0';
+import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.7.0';
 import {yieldForPortraitPaint} from './mesh-bvh-worker.js';
 
 // Direct-light software renderer for browsers without WebGL. The same rigged
@@ -132,17 +132,21 @@ export function createCpuMesh(root){
   }
   return {geometry,materials,hit,transmission,dispose(){geometry.dispose();}};
 }
-function prepareLights(state,sampleCount){
+function prepareLights(state,sampleCount,extraShadowSamples){
   const exp=flashExposure(state.camera);
   return (state.lights||[]).filter(l=>l.on!==false).map(l=>{
-    const position=[Number.isFinite(Number(l.x))?Number(l.x):0,Number.isFinite(Number(l.y))?Number(l.y):-1,Number.isFinite(Number(l.z))?Number(l.z):1.5],direction=norm((l.target||[0,0,1.25]).map((v,i)=>v-position[i])),u=norm(cross(direction,Math.abs(direction[2])>.95?[0,1,0]:[0,0,1])),v=cross(direction,u),samples=[];
+    const position=[Number.isFinite(Number(l.x))?Number(l.x):0,Number.isFinite(Number(l.y))?Number(l.y):-1,Number.isFinite(Number(l.z))?Number(l.z):1.5],direction=norm((l.target||[0,0,1.25]).map((v,i)=>v-position[i])),u=norm(cross(direction,Math.abs(direction[2])>.95?[0,1,0]:[0,0,1])),v=cross(direction,u);
     const radius=l.modifier==='softbox'?Math.max(.03,(Number.isFinite(Number(l.size))?Number(l.size):.65)/2):0;
-    const count=radius?sampleCount:1;
-    for(let i=0;i<count;i++){
-      const a=i*2.3999632297,r=radius*Math.sqrt((i+.5)/count);
-      samples.push(position.map((n,j)=>n+r*(Math.cos(a)*u[j]+Math.sin(a)*v[j])));
+    function diskSamples(count,rotation){
+      return Array.from({length:count},(_,i)=>{
+        const a=i*2.3999632297+rotation,r=radius*Math.sqrt((i+.5)/count);
+        return position.map((n,j)=>n+r*(Math.cos(a)*u[j]+Math.sin(a)*v[j]));
+      });
     }
-    return {...l,position,direction,samples,strength:evToFactor(l.ev)*exp,color:hexToLinear(l.gel),beam:clamp(Number(l.beam)||(l.modifier==='snoot'?14:70),8,175)};
+    const samples=radius?diskSamples(sampleCount,0):[position];
+    const baseCount=samples.length;
+    if(radius&&extraShadowSamples)samples.push(...diskSamples(extraShadowSamples,Math.PI));
+    return {...l,position,direction,samples,baseCount,strength:evToFactor(l.ev)*exp,color:hexToLinear(l.gel),beam:clamp(Number(l.beam)||(l.modifier==='snoot'?14:70),8,175)};
   });
 }
 function roomIntersection(origin,direction,room,windows){
@@ -166,11 +170,12 @@ function ceilingFill(state,room,sampleCount){
   const samples=areaSamples(corners,sampleCount);
   return {corners,samples,normal:[0,0,-1],radiance:Math.max(0,state.ambient||0),color:[1,1,1],width,height,ceiling:true};
 }
-export function createCpuScene(character,state,{samples=6,mesh:existingMesh}={}){
-  samples=Math.max(1,Math.min(16,Math.round(Number(samples)||6)));
+export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,mesh:existingMesh}={}){
+  samples=Math.max(1,Math.min(64,Math.round(Number(samples)||6)));
+  extraShadowSamples=Math.max(0,Math.min(64,Math.round(Number(extraShadowSamples)||0)));
   const mesh=existingMesh||createCpuMesh(character),room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room).map(w=>{
     const frame=windowFrame(w,room);return {...w,...frame,samples:areaSamples(frame.corners,samples),radiance:evToFactor(w.ev),color:hexToLinear(w.color)};
-  }),lights=prepareLights(state,samples),daylight=windows.filter(w=>w.enabled);
+  }),lights=prepareLights(state,samples,extraShadowSamples),daylight=windows.filter(w=>w.enabled);
   if(state.ambient>0)daylight.push(ceilingFill(state,room,samples));
   const continuous=ambientExposure(state.camera);
   function visible(point,normal,source){
@@ -189,14 +194,26 @@ export function createCpuScene(character,state,{samples=6,mesh:existingMesh}={})
     }else return [0,0,0];
     const rgb=[0,0,0],view=norm(origin.map((v,i)=>v-point[i]));
     for(const light of lights){
-      let diffuse=0,specular=0;
-      for(const source of light.samples){
-        const vector=source.map((v,i)=>v-point[i]),distance=Math.hypot(...vector),wi=norm(vector),incidence=dot(normal,wi);if(incidence<=0)continue;
-        const beam=beamFactor(-dot(wi,light.direction),light.beam,light.modifier,Boolean(light.grid));if(beam<=0)continue;const transmission=visible(point,normal,source);if(transmission<=0)continue;
-        const value=light.strength*beam*transmission/Math.max(.0064,distance*distance)/light.samples.length;diffuse+=value*incidence;
+      let diffuse=0,specular=0,minVisibility=1,maxVisibility=0;
+      let count=light.baseCount;
+      for(let i=0;i<count;i++){
+        const source=light.samples[i];
+        const vector=source.map((v,i)=>v-point[i]),distance=Math.hypot(...vector),wi=norm(vector),incidence=dot(normal,wi);
+        if(incidence<=0)continue;
+        const beam=beamFactor(-dot(wi,light.direction),light.beam,light.modifier,Boolean(light.grid));
+        if(beam<=0)continue;
+        const transmission=visible(point,normal,source);
+        if(count<light.samples.length){
+          minVisibility=Math.min(minVisibility,transmission);
+          maxVisibility=Math.max(maxVisibility,transmission);
+          // Only resolve penumbrae where the first probes see different occlusion.
+          if(maxVisibility-minVisibility>.05)count=light.samples.length;
+        }
+        if(transmission<=0)continue;
+        const value=light.strength*beam*transmission/Math.max(.0064,distance*distance);diffuse+=value*incidence;
         if(meshHit){const half=norm(wi.map((v,i)=>v+view[i]));specular+=value*Math.max(0,dot(normal,half))**Math.max(8,2/(roughness*roughness+.015))*.035;}
       }
-      for(let c=0;c<3;c++)rgb[c]+=(diffuse*color[c]*DISPLAY_SCALE+specular)*light.color[c];
+      for(let c=0;c<3;c++)rgb[c]+=(diffuse*color[c]*DISPLAY_SCALE+specular)*light.color[c]/count;
     }
     for(const window of daylight){
       const exact=window.radiance*rectangleIrradiance(point,normal,window.corners,window.normal);if(exact<=0)continue;
@@ -220,7 +237,7 @@ export function createCpuScene(character,state,{samples=6,mesh:existingMesh}={})
   return {mesh,trace,sample(u,v,aspect=.8){const pose=getCameraPose({...state,room},aspect),ray=makeCameraRay(pose,u,v,aspect);return trace(ray.origin,ray.direction);},dispose(){if(!existingMesh)mesh.dispose();}};
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.6.0')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.0')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;
@@ -267,7 +284,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
     const canvasWidth=Math.round(cssWidth*dpr),canvasHeight=Math.round(cssHeight*dpr);if(canvas.width!==canvasWidth)canvas.width=canvasWidth;if(canvas.height!==canvasHeight)canvas.height=canvasHeight;context.imageSmoothingEnabled=true;
     function pass(index){
       if(disposed||version!==revision){resolveFirst({cancelled:true});return;}
-      const {width,height,samples}=passes[index],world=createCpuScene(asset.group,state,{samples,mesh});
+      const {width,height,samples,extraShadowSamples=0}=passes[index],world=createCpuScene(asset.group,state,{samples,extraShadowSamples,mesh});
       backing.width=width;backing.height=height;const image=ctx.createImageData(width,height);let pixel=0,lastProgress=-1;
       const stage=index?'Refining detailed model':'Rendering detailed model';
       reportStatus(`${stage} · ${width} × ${height} · software, direct light`);
@@ -292,7 +309,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
           canvas.setAttribute('aria-label',`Detailed ${selected==='feminine'?'female':'male'} MakeHuman model, ${subject.pose||'neutral'} pose. Software rendering with direct light.`);
           if(index===0)resolveFirst({cancelled:false,milliseconds:performance.now()-started,width,height});
           if(index<passes.length-1)jobTimer=setTimeout(()=>pass(index+1),80);
-          else reportStatus(`Detailed model ready · ${width} × ${height} · ${samples} softbox samples · software, direct light`);
+          else reportStatus(`Detailed model ready · ${width} × ${height} · ${samples}${extraShadowSamples?`–${samples+extraShadowSamples}`:''} softbox samples · software, direct light`);
         }catch(error){if(version===revision){lastRenderKey='';lastRenderJob=null;}resolveFirst({cancelled:true});onError(error);}
       }chunk();
     }pass(0);return firstImage;

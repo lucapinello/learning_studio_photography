@@ -1,4 +1,4 @@
-import {poseFacing} from './pose-directions.js?v=0.6.0';
+import {poseFacing,templeArm} from './pose-directions.js?v=0.7.0';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
@@ -104,6 +104,7 @@ export function createMannequin(subject={}){
   for(const side of [-1,1]){
     let a=[side*shoulder,.035,.90],b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18],tip=[side*(shoulder+.005),-.055,.065];
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];tip=[.23,-.15,.40];}
+    if(pose==='hair-tuck'&&side===-1)[b,c,tip]=templeArm;
     if(pose==='hand-chin'&&side===1){b=[.28,-.04,.70];c=[.07,-.16,1.14];tip=[.04,-.18,1.18];}
     if(pose==='arms-crossed'){
       b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];

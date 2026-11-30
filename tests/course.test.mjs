@@ -47,6 +47,20 @@ test('the contour study opens one light in body framing after direction and soft
   assert.deepEqual(study.lights.filter(light => light.on).map(light => light.id), [lesson.labFocus]);
 });
 
+test('the first lesson illustrates its direction change with the same reference frame as the height study', () => {
+  const lesson = lessons.find(item => item.id === 'first-observation');
+  const heightStudy = lessons.find(item => item.id === 'key-height-study');
+  const [key] = presetById.get(lesson.presetId).lights.filter(light => light.on);
+  assert.equal(Math.round(Math.atan2(key.x, -key.y) * 180 / Math.PI), -45);
+  assert.equal(lesson.presetId, heightStudy.presetId);
+  assert.deepEqual([lesson.labFocus, lesson.labView, lesson.labPose], ['A', 'detail', 'neutral']);
+  const [reference, side] = lesson.comparison.images;
+  assert.equal(reference.src, heightStudy.comparison.images[0].src);
+  assert.match(side.label, /−75°/);
+  assert.equal(readFileSync(new URL('../dist/' + side.src, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
+  assert.match(lesson.studyBrief.change, /Direction around subject.*−45°.*−75°/);
+});
+
 test('the illustrated distance exercise opens at the near frame and includes its reference images and readings', () => {
   const lesson = lessons.find(item => item.id === 'softbox-distance-study');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
@@ -67,6 +81,12 @@ test('the illustrated distance exercise opens at the near frame and includes its
   assert.deepEqual(new Set(readings.map(item => item.status)), new Set(['book', 'reviewed']));
 });
 
+test('the hand-shadow comparison opens at its hand-down reference',()=>{
+  const lesson=lessons.find(item=>item.id==='hand-shadow-study');
+  assert.deepEqual([lesson.presetId,lesson.labForm,lesson.labPose,lesson.labView],['single-light','feminine','neutral','detail']);
+  assert.deepEqual(lesson.comparison.images.map(item=>item.src),['./assets/lessons/key-height-165.webp','./assets/lessons/hand-temple.webp']);
+  assert.ok(filterResources(allResources,{lessonId:lesson.id}).length);
+});
 test('the posing study follows contours with the same one-light reference', () => {
   const contourPosition = lessons.findIndex(lesson => lesson.id === 'face-body-contours');
   const lesson = lessons[contourPosition + 1];
@@ -161,4 +181,19 @@ test('the hair lesson focuses on the newly added source without changing its ref
   assert.deepEqual(additions.map(light => light.id), [lesson.labFocus]);
   assert.equal(additions[0].modifier, 'snoot');
   assert.ok(additions[0].target[2] > 1.35, 'The opening accent should aim at upper hair rather than the face');
+});
+
+test('successive fill, accent and backdrop illustrations share the preceding full setup', () => {
+  const sequence = ['two-light-fill', 'third-light', 'four-light-separation'].map(id => lessons.find(lesson => lesson.id === id));
+  for (const [index, addedSlot] of ['D', 'C'].entries()) {
+    const previous = sequence[index], next = sequence[index + 1];
+    assert.equal(next.comparison.images[0].src, previous.comparison.images[1].src);
+    assert.equal(next.labFocus, addedSlot);
+    const before = presetById.get(previous.presetId), after = presetById.get(next.presetId);
+    assert.deepEqual(before.camera, after.camera);
+    const activeWithout = (preset, slot) => preset.lights.filter(light => light.on && light.id !== slot);
+    assert.deepEqual(activeWithout(after, addedSlot), activeWithout(before, addedSlot));
+    const file = readFileSync(new URL('../dist/' + next.comparison.images[1].src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
 });
