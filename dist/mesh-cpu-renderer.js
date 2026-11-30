@@ -259,7 +259,7 @@ function writeDisplayPixel(data,pixel,rgb){
   data[i+3]=255;
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.21')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.30')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;

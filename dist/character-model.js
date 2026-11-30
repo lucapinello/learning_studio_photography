@@ -44,7 +44,12 @@ export function prepareCharacter(gltf){
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
   const extraClips = [...createOrientationClips(asset), ...createTempleClip(asset), ...createForwardLeanClip(asset)];
-  asset.animations = [...asset.animations.map(clip => clip.name === 'hand-hip' ? fitHandToHip(asset, clip) : clip), ...extraClips];
+  const fittedClips = asset.animations.map(clip => {
+    if (clip.name === 'hand-hip') return fitHandToHip(asset, clip);
+    if (clip.name === 'arms-crossed') return fitCrossedArms(asset, clip);
+    return clip;
+  });
+  asset.animations = [...fittedClips, ...extraClips];
   return asset;
 }
 
@@ -122,6 +127,10 @@ function placeArm(upper, lower, hand, wristTarget, elbowHint) {
 function fixedPoseClip(base, name, rotatedBones, movedBones = []) {
   const values = new Map(rotatedBones.map(bone => [bone.name + '.quaternion', bone.quaternion]));
   for (const bone of movedBones) values.set(bone.name + '.position', bone.position);
+  return replacePoseTracks(base, name, values);
+}
+
+function replacePoseTracks(base, name, values) {
   const tracks = base.tracks.map(track => {
     const value = values.get(track.name);
     if (!value) return track;
@@ -131,6 +140,36 @@ function fixedPoseClip(base, name, rotatedBones, movedBones = []) {
     return adjusted;
   });
   return new THREE.AnimationClip(name, base.duration, tracks);
+}
+
+// Static, parent-local quaternions fitted on the two dressed rigs. The left
+// forearm crosses in front, with its curled fingertips over the opposite
+// forearm. The right hand tucks behind the left elbow and clears the shirt.
+const crossedArmRotations = {
+  Portrait_female_rig: {
+    upperarm_l: [-0.385861546, 0.213364929, 0.592773080, -0.673948348],
+    lowerarm_l: [0.232231066, -0.0259554330, -0.493770331, 0.837607324],
+    hand_l: [-0.230833218, -0.521200776, 0.451869786, -0.686206520],
+    upperarm_r: [0.238994077, 0.156345859, 0.533340931, 0.796231925],
+    lowerarm_r: [-0.269917309, 0.0691571981, -0.688374579, -0.669703245],
+    hand_r: [-0.00834937580, 0.372987270, -0.115027279, -0.920640767]
+  },
+  Portrait_male_rig: {
+    upperarm_l: [-0.363008797, 0.181345344, 0.599484026, -0.689896643],
+    lowerarm_l: [0.236649752, 0.0275688916, -0.492337078, 0.837162495],
+    hand_l: [-0.304045022, -0.568848252, 0.348586410, -0.680041015],
+    upperarm_r: [0.230350792, 0.126046136, 0.529308140, 0.806773663],
+    lowerarm_r: [-0.277165771, 0.101695493, -0.681338131, -0.669787705],
+    hand_r: [-0.000918983016, 0.450649381, -0.112299196, -0.885609031]
+  }
+};
+
+function fitCrossedArms(asset, base) {
+  const rig = Object.keys(crossedArmRotations).find(name => asset.source.getObjectByName(name));
+  if (!rig) return base;
+  const values = new Map(Object.entries(crossedArmRotations[rig]).map(([bone, rotation]) =>
+    [bone + '.quaternion', new THREE.Quaternion(...rotation)]));
+  return replacePoseTracks(base, base.name, values);
 }
 
 function createForwardLeanClip(asset) {

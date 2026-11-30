@@ -106,6 +106,8 @@ The seven clips are `neutral`, `three-quarter`, `chin-down`, `hand-hip`,
 not animated human motion or a cloth simulation. For Hand on hip the app fits
 the left arm and wrist to each rig so the fingers rest along the front of the
 clothing. The source clip provides the torso, head and opposite arm.
+For Arms crossed, each rig has a fitted pair of upper arms, forearms and wrists.
+The source clip supplies its finger curl and the rest of the pose.
 Six additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
 head. Hand near temple lifts the right arm while holding the head still. Slight
 chin lift rotates the neck and head while keeping the shoulders fixed. Three-quarter,

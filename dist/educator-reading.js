@@ -5,6 +5,17 @@ const checkedOn = '2026-11-29';
 
 export const educatorReadingList = [
   {
+    id: 'canon-laura-tillinghast-canon-posing-tips-for-successful-portraits',
+    title: 'Posing Tips for Successful Portraits',
+    url: 'https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits',
+    provider: 'Canon', author: 'Laura Tillinghast', topic: 'Direct a comfortable standing pose', level: 'Beginner',
+    takeaway: 'In “How to Direct Your Subject,” Tillinghast suggests a loose arm fold as one comfortable option for a standing portrait.',
+    exercise: 'Let the sitter choose a comfortable fold. Leave the sitter and key on their marks and photograph the hands from two points on the same arc. Follow each forearm into its wrist before deciding which view to keep.',
+    lessonId: 'crossed-arm-view', lessonIds: ['crossed-arm-view', 'posing-and-light', 'hand-shadow-study'], fit: 'Current kit',
+    kitNote: 'One softbox and a lens you can keep at a fixed focal length are enough. The two camera marks and the hand comparison are the workshop’s own experiment.',
+    format: 'Written posing article', verified: 'reviewed', checkedOn: '2026-11-30'
+  },
+  {
     id: 'vflat-hurley-forward-lean',
     title: 'Pro Tips from Master Headshot Photographer Peter Hurley',
     url: 'https://vflatworld.com/blogs/behind-the-scenes/pro-tips-from-master-headshot-photographer-peter-hurley',

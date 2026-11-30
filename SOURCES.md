@@ -36,9 +36,9 @@ The deduplicated catalogue in `dist/resources.js` contains **179 entries** cover
 
 | Review state | Entries | Meaning |
 | --- | ---: | --- |
-| Written article reviewed | 103 | Accessible article or written video companion inspected |
+| Written article reviewed | 104 | Accessible article or written video companion inspected |
 | Index verified | 16 | Public video listing or introduction checked; video not claimed as watched |
-| Course reference · review pending | 12 | Linked by a lesson, without expanded-catalogue review |
+| Course reference · review pending | 11 | Linked by a lesson, without expanded-catalogue review |
 | Book reading pointer | 48 | Selected reading with its edition-specific locator and an original practice prompt |
 
 “Current kit” refers to the original four-flash example; “Adaptable” identifies a transferable principle, and “Extra equipment” identifies additional requirements. Each resource links to lessons and a practical comparison. The coverage objects record indexes, exclusions, and review limits.
@@ -51,7 +51,7 @@ The deduplicated catalogue in `dist/resources.js` contains **179 entries** cover
 
 `dist/godox-reading.js` records all **43 visible Academy listings** and **48 Photography Solutions listings** across their checked indexes. The course selects **53 distinct resources**, including 28 Academy selections: 39 written companions reviewed and 14 indexed videos. [Photography Lighting Academy](https://www.godox.com/lighting-academy-photography/) and [Photography Solutions](https://www.godox.com/solutions-photography/) define that coverage; it does not extend to all Godox pages, channels, languages, or historical archives. Excluded listings have recorded reasons. `officialgodox.com` was inaccessible.
 
-`dist/educator-reading.js` adds 21 selected resources across 12 publishers and photographers, including 20 written reviews and one indexed video. Additional lesson references remain explicitly pending where no expanded-map review was recorded. Source photographs, diagrams, article text, and videos remain with their publishers.
+`dist/educator-reading.js` adds 22 selected resources across 12 publishers and photographers, including 21 written reviews and one indexed video. Additional lesson references remain explicitly pending where no expanded-map review was recorded. Source photographs, diagrams, article text, and videos remain with their publishers.
 
 The posing lesson draws on the practical cue in “Don’t Lean Back” and “Don’t Overdo It” in V-Flat World’s written recap of Peter Hurley’s session. These sections recommend a slight forward lean the sitter can hold comfortably. The embedded video was not watched. The fixed +45° camera, three-pose comparison, rendered portraits and hip-and-shoulder checks are original workshop material. [Pro Tips from Master Headshot Photographer Peter Hurley](https://vflatworld.com/blogs/behind-the-scenes/pro-tips-from-master-headshot-photographer-peter-hurley).
 
@@ -80,6 +80,8 @@ The cheek-balance exercise draws on the written Symmetry passage on guide p. 18 
 Fick’s printed pp. 61–62 (PDF pp. 62–63) show one portrait and its lighting plan. A bent arm casts a shadow across a bright circular field. The plan identifies a spotlight head on the camera axis. The workshop’s two rendered portraits use a bare flash on a stand and a plain wall. Moving the taking camera from −15° to +10° reveals a different part of the same cast shadow. The circle in Fick’s photograph would require a suitable optical spotlight. [Author’s book page](https://www.johnfickphotography.com/studio-lighting-decoded).
 
 ## Posing and book-based studies
+
+In the folded-arm lesson, Laura Tillinghast’s “How to Direct Your Subject” passage supplies the relaxed pose cue. The workshop’s original portraits hold the sitter and softbox fixed and move the camera from −32° to +32°. Trace each elbow to its wrist to see which hand the camera reveals. [Canon article](https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits).
 
 The original posing exercises draw on [Laura Tillinghast for Canon](https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits), [Gary Small for Nikon](https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/take-better-portraits), [Lindsay Adler for Profoto](https://www.profoto.com/us/en/still-photography/tips-tricks/lighting-artistic-portraits-Profoto-D2/ImportedBlogPage), and [Ana Mireles’s Shotkit guide](https://shotkit.com/portrait-poses/) (updated December 12, 2025). The seven original geometric poses include gentle head tilt and hand near chin. They are starting points for observing light, comfort, contour, and negative space; source photographs and body-ideal rules are not reproduced.
 

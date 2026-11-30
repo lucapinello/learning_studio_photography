@@ -388,6 +388,35 @@ test('the cheek-balance assignment follows fill direction and keeps its shared p
   assert.deepEqual(preset, baseline);
 });
 
+test('the folded-arm comparison keeps the key, pose and lens fixed as the camera crosses the sitter', () => {
+  const posing = lessons.find(lesson => lesson.id === 'posing-and-light');
+  const folded = lessons[lessons.indexOf(posing) + 1];
+  assert.equal(folded.id, 'crossed-arm-view');
+  assert.ok(posing.relatedLessonIds.includes(folded.id));
+  assert.ok(folded.relatedLessonIds.includes(posing.id));
+  assert.deepEqual(folded.references, [posing.references.find(source => source.url.includes('canon.com'))]);
+  assert.deepEqual([folded.labPose, folded.labForm, folded.labView, folded.labFocus, folded.labShortcut],
+    ['arms-crossed', 'feminine', 'body', 'A', 'cameraDirection']);
+  assert.deepEqual(folded.comparison.images.map(({src}) => src),
+    ['./assets/lessons/crossed-arm-left.webp', './assets/lessons/crossed-arm-right.webp']);
+  const preset = presetById.get(folded.presetId);
+  const before = structuredClone(preset);
+  const start = createReferenceScene(preset, folded);
+  const finish = editStudioCamera(start, 'azimuth', 32);
+  for (const [scene, direction] of [[start, -32], [finish, 32]]) {
+    const {position: [x, y, height], target, focalLength} = getCameraPose(scene);
+    assert.ok(Math.abs(Math.atan2(x, -y) * 180 / Math.PI - direction) < 1e-8);
+    assert.ok(Math.abs(Math.hypot(x, y) - 25 / 12) < 1e-8);
+    assert.deepEqual([height, target, focalLength], [.89, [0, 0, .89], 50]);
+  }
+  const [key] = start.lights;
+  assert.deepEqual(start.lights.filter(light => light.on).map(light => light.id), ['A']);
+  assert.deepEqual([key.x, key.y, key.z, key.modifier, key.size, key.grid, key.ev, key.target],
+    [-.8, -.8, 1.65, 'softbox', .65, false, 0, [0, 0, 1.25]]);
+  assert.deepEqual({...finish, camera:{...finish.camera, position:start.camera.position}}, start);
+  assert.deepEqual(preset, before);
+});
+
 test('the hip-lean gallery opens with the upright subject at its oblique camera and front softbox', () => {
   const lesson = lessons.find(item => item.id === 'lean-from-hips');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
