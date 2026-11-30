@@ -6,6 +6,12 @@ The course is tailored to an AD300Pro II, V100N, Nikon SB-5000, and Sigma EF-530
 
 Open the live workshop: [Learning Studio Photography](https://lucapinello.github.io/learning_studio_photography/).
 
+## Startup and renderer status
+
+The course home uses a small rendered still; the interactive renderer loads only in the lab. A loading overlay names the current preparation stage, and the status beneath the portrait explicitly identifies GPU or Software. **Rendering options** lets you choose the direct-light software preview. Automatic mode uses WebGL 2 when supported and falls back if initialization fails.
+
+Shadow BVHs build in a bundled worker, while same-lab preset changes reuse the renderer. Model source buffers are cached during the page session; pose changes still need geometry preparation. GPU shader compilation uses the browser's asynchronous support where available. Initial asset decoding and driver work can still take time.
+
 ## What is included
 
 - Twenty-three progressive lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Foundation studies cover contours, posing, camera perspective, and balancing a window with flash.

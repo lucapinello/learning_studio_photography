@@ -5,6 +5,7 @@ import {getCameraPose} from './camera.js';
 import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {flashExposure,ambientExposure,evToFactor} from './light-math.js';
+import {MeshBvhWorker,createLatestUpdateQueue,yieldForPortraitPaint} from './mesh-bvh-worker.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -12,6 +13,18 @@ const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
 const DISPLAY_EXPOSURE=2.2*Math.PI;
 
 export const toMeshCoordinates=point=>[point[0],point[2],-point[1]];
+
+// Tint and reflectance change surface response, not triangles or visibility.
+// Keep them out of the keys that trigger scene flattening and BVH updates.
+export function meshAppearanceKeys(state={}){
+  const subject={form:'masculine',pose:'neutral',...state.subject},room=normalizeRoom(state.room);
+  return {
+    subjectGeometry:JSON.stringify([subject.form,subject.pose,subject.hair]),
+    subjectMaterial:JSON.stringify(subject.hairTone),
+    roomGeometry:JSON.stringify([room,normalizeWindows(state.windows,room).map(w=>[w.id,w.wall,w.enabled,w.offset,w.height,w.width,w.windowHeight]),state.backdrop?.style]),
+    roomMaterial:JSON.stringify([state.background,state.backdrop?.tint])
+  };
+}
 
 /** Pure descriptors: area intensity is emitted radiance on a relative scale.
  * A flash keeps its on-axis strength when its source size changes. A window
@@ -96,6 +109,7 @@ function createRoom(state){
   const room=normalizeRoom(state.room),group=new THREE.Group(),backColor=new THREE.Color(state.backdrop?.tint||'#ffffff');
   backColor.multiplyScalar(clamp(finite(state.background,.18),0,.9));
   const backdrop=new THREE.MeshStandardMaterial({color:backColor,roughness:.95,metalness:0,side:THREE.DoubleSide,map:backdropTexture(state.backdrop?.style)});
+  group.userData.backdropMaterial=backdrop;
   const wallMaterial=new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(.42,.42,.42),roughness:.95,metalness:0,side:THREE.DoubleSide});
   const floorMaterial=new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(.19,.20,.21),roughness:.85,metalness:0,side:THREE.DoubleSide});
   const rear=room.backdropY,front=rear-room.depth,mid=(rear+front)/2,half=room.width/2;
@@ -138,14 +152,18 @@ export function disposeMeshPathTracer(tracer){
 /** Pinned 0.0.23 advances past a discarded hair card by roughly 0.225 mm at
  * face height, enough to jump over skin immediately underneath. Keep its
  * robust normal offset for ordinary reflected rays, but advance alpha
- * continuations only a few floating-point steps along the original ray. */
+ * continuations only a few floating-point steps along the original ray.
+ * The BVH edge epsilon also admits triangle hits up to 10 micrometres behind
+ * the ray. Reject those negative distances so a discarded angled card cannot
+ * be hit repeatedly until the transparency budget is exhausted. */
 export function patchMeshCoverageTraversal(material){
   if(material.userData.portraitCoverageTraversal)return;
   const definition=/vec3 stepRayOrigin\( vec3 rayOrigin, vec3 rayDirection, vec3 offset, float dist \) \{[\s\S]*?\n\t\}/;
   const discard=/(\/\/ only allow a limited number of transparency discards[\s\S]*?ray\.origin = )stepRayOrigin\( ray\.origin, ray\.direction, - surfaceHit.faceNormal, surfaceHit.dist \);/;
   const shadow=/(\/\/ adjust the ray to the new surface[\s\S]*?ray\.origin = )stepRayOrigin\( ray\.origin, ray\.direction, - surfaceHit.faceNormal, surfaceHit.dist \);/;
+  const triangleDistance=/(uvt \+= vec4\( TRI_INTERSECT_EPSILON \);\s*return )all\( greaterThanEqual\( uvt, vec4\( 0\.0 \) \) \);/;
   let shader=material.fragmentShader;
-  if(!definition.test(shader)||!discard.test(shader)||!shadow.test(shader))throw new Error('Detailed lighting shader version does not match its coverage adapter.');
+  if(!definition.test(shader)||!discard.test(shader)||!shadow.test(shader)||!triangleDistance.test(shader))throw new Error('Detailed lighting shader version does not match its coverage adapter.');
   shader=shader.replace(definition,match=>match+`
 
   vec3 stepCoverageRayOrigin( vec3 rayOrigin, vec3 rayDirection, float dist ) {
@@ -154,6 +172,9 @@ export function patchMeshCoverageTraversal(material){
     float maxPoint = max( absPoint.x, max( absPoint.y, absPoint.z ) );
     return point + rayDirection * ( maxPoint + 1.0 ) * 1e-6;
   }`);
+  // Keep the barycentric edge tolerance; only reject behind-origin hits.
+  // This applies to both primary coverage traversal and light shadow rays.
+  shader=shader.replace(triangleDistance,'$1dist >= 0.0 && all( greaterThanEqual( uvt, vec4( 0.0 ) ) );');
   shader=shader.replace(discard,'$1stepCoverageRayOrigin( ray.origin, ray.direction, surfaceHit.dist );');
   shader=shader.replace(shadow,'$1(material.transparent || material.alphaTest > 0.0) ? stepCoverageRayOrigin( ray.origin, ray.direction, surfaceHit.dist ) : stepRayOrigin( ray.origin, ray.direction, - surfaceHit.faceNormal, surfaceHit.dist );');
   material.fragmentShader=shader;material.userData.portraitCoverageTraversal=true;material.needsUpdate=true;
@@ -173,6 +194,9 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
   renderer.toneMapping=THREE.ReinhardToneMapping;renderer.toneMappingExposure=DISPLAY_EXPOSURE;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#080b10');scene.environment=null;scene.environmentIntensity=0;
   const camera=new THREE.PerspectiveCamera(30,.8,.01,40),tracer=new WebGLPathTracer(renderer);
+  let bvhWorker;
+  try{bvhWorker=new MeshBvhWorker();tracer.setBVHWorker(bvhWorker);}
+  catch(error){disposeMeshPathTracer(tracer);renderer.dispose();renderer.forceContextLoss();throw error;}
   patchMeshCoverageTraversal(tracer._pathTracer.material);patchMeshCoverageTraversal(tracer._lowResPathTracer.material);
   // Transparent strand cards may overlap. Their coverage discards get a
   // separate bounded traversal budget, without consuming the three lighting
@@ -183,8 +207,8 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
   // While the shader compiles, retain an empty canvas instead of showing an
   // unshadowed raster preview whose light patterns would contradict the lesson.
   tracer.rasterizeSceneCallback=()=>renderer.clear();
-  let disposed=false,animation=0,generation=0,roomObject=null,modelObject=null,lights=[],latestState=null;
-  let lastSubject='',lastRoom='',lastLights='',lastCamera='',lastSize='',ready=false,lastStatus=-1;
+  let disposed=false,animation=0,generation=0,roomObject=null,modelObject=null,modelAsset=null,lights=[],latestState=null;
+  let lastSubject='',lastSubjectMaterial='',lastRoom='',lastRoomMaterial='',lastLights='',lastCamera='',lastSize='',ready=false,lastStatus=-1;
   const assets=new Map();
   const setStatus=message=>{if(!disposed)onStatus(message);};
   const fail=error=>{if(!disposed){ready=false;cancelAnimationFrame(animation);onError(error);}};
@@ -220,35 +244,56 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
     }catch(error){fail(error);}
   }
   function start(){cancelAnimationFrame(animation);lastStatus=-1;animation=requestAnimationFrame(frame);}
-  async function update(state){
-    if(disposed)return {cancelled:true};
-    const token=++generation;latestState=state;cancelAnimationFrame(animation);
-    const subject={form:'masculine',pose:'neutral',...state.subject},subjectKey=JSON.stringify(subject);
-    const roomKey=JSON.stringify([normalizeRoom(state.room),normalizeWindows(state.windows,normalizeRoom(state.room)).map(w=>[w.id,w.wall,w.enabled,w.offset,w.height,w.width,w.windowHeight]),state.background,state.backdrop]);
+  async function updateNow({state,token}){
+    if(disposed||token!==generation)return {cancelled:true};
+    latestState=state;
+    const subject={form:'masculine',pose:'neutral',...state.subject},keys=meshAppearanceKeys(state),subjectKey=keys.subjectGeometry,roomKey=keys.roomGeometry;
     const descriptors=meshLightDescriptors(state),lightsKey=JSON.stringify(descriptors),cameraKey=JSON.stringify([state.camera,state.view]);
-    let geometryChanged=false,materialChanged=false;
+    let geometryChanged=false,materialsChanged=false,lightsChanged=false;
     if(!modelObject||lastSubject!==subjectKey){
       setStatus('Loading detailed model…');let asset;
       try{asset=await loadModel(subject.form);}catch(error){if(disposed||token!==generation)return {cancelled:true};throw error;}
       if(disposed||token!==generation)return {cancelled:true};
-      if(modelObject)scene.remove(modelObject);modelObject=asset.group;applyCharacterPose(asset,subject);scene.add(modelObject);lastSubject=subjectKey;geometryChanged=true;
+      if(modelObject)scene.remove(modelObject);modelAsset=asset;modelObject=asset.group;applyCharacterPose(asset,subject);scene.add(modelObject);lastSubject=subjectKey;geometryChanged=true;
+    }else if(lastSubjectMaterial!==keys.subjectMaterial){
+      // Pose and visibility are unchanged; only the existing hair materials
+      // need new colors. The retained flattened geometry remains valid.
+      applyCharacterPose(modelAsset,subject);materialsChanged=true;
     }
+    lastSubjectMaterial=keys.subjectMaterial;
     if(lastRoom!==roomKey){
       if(roomObject){scene.remove(roomObject);disposeObject(roomObject);}roomObject=createRoom(state);scene.add(roomObject);lastRoom=roomKey;geometryChanged=true;
+    }else if(lastRoomMaterial!==keys.roomMaterial){
+      roomObject.userData.backdropMaterial.color.set(state.backdrop?.tint||'#ffffff').multiplyScalar(clamp(finite(state.background,.18),0,.9));materialsChanged=true;
     }
+    lastRoomMaterial=keys.roomMaterial;
     if(lastLights!==lightsKey){
-      for(const light of lights){scene.remove(light);if(light.target)scene.remove(light.target);light.dispose?.();}lights=descriptors.map(d=>addLight(scene,d));lastLights=lightsKey;materialChanged=true;
+      for(const light of lights){scene.remove(light);if(light.target)scene.remove(light.target);light.dispose?.();}lights=descriptors.map(d=>addLight(scene,d));lastLights=lightsKey;lightsChanged=true;
     }
     const sizeChanged=resize(),cameraChanged=lastCamera!==cameraKey||sizeChanged;cameraUpdate(state);lastCamera=cameraKey;
-    if(geometryChanged){setStatus('Preparing detailed shadows…');tracer.setScene(scene,camera);}
-    else{if(materialChanged){scene.updateMatrixWorld(true);tracer.updateLights();}if(cameraChanged)tracer.updateCamera();}
+    if(geometryChanged){
+      setStatus('Preparing detailed shadows…');await yieldForPortraitPaint();
+      if(disposed||token!==generation){
+        // These keys describe scene objects, but no GPU scene was uploaded.
+        // Force the next queued snapshot to include a scene update.
+        lastSubject='';lastRoom='';return {cancelled:true};
+      }
+      await tracer.setSceneAsync(scene,camera,{onProgress:progress=>setStatus(`Preparing detailed shadows · ${Math.round(progress*100)}%`)});
+    }
+    else{if(materialsChanged)tracer.updateMaterials();if(lightsChanged){scene.updateMatrixWorld(true);tracer.updateLights();}if(cameraChanged)tracer.updateCamera();}
     if(disposed||token!==generation)return {cancelled:true};ready=true;
     canvas.setAttribute('aria-label',`Detailed ${subject.form==='feminine'?'female':'male'} portrait, ${subject.pose}. Progressive path traced lighting; relative exposure model.`);
     start();return {cancelled:false};
   }
+  const updates=createLatestUpdateQueue(updateNow);
+  function update(state){
+    if(disposed)return Promise.resolve({cancelled:true});
+    const token=++generation;ready=false;cancelAnimationFrame(animation);
+    return updates.update({state:JSON.parse(JSON.stringify(state)),token});
+  }
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{if(ready&&!disposed)start();}):null;observer?.observe(canvas);
   return {update,dispose(){
-    if(disposed)return;disposed=true;generation++;ready=false;cancelAnimationFrame(animation);observer?.disconnect();canvas.removeEventListener('webglcontextlost',contextLost);
+    if(disposed)return;disposed=true;generation++;ready=false;updates.dispose();bvhWorker.dispose();cancelAnimationFrame(animation);observer?.disconnect();canvas.removeEventListener('webglcontextlost',contextLost);
     if(roomObject)disposeObject(roomObject);
     for(const promise of assets.values())promise.then(disposeCharacter).catch(()=>{});
     disposeMeshPathTracer(tracer);renderer.dispose();renderer.forceContextLoss();assets.clear();

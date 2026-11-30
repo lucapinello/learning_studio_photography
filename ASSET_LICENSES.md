@@ -107,3 +107,7 @@ not animated human motion or a cloth simulation. Skin is a portable textured
 PBR approximation; it does not simulate measured skin subsurface transport.
 Hair, eyebrows, eyelashes, and the eye shell use alpha masks. Fine strands,
 contact shadows, cloth deformation, and hand contact remain approximate.
+
+## Landing-page preview
+
+`dist/assets/portrait-preview.webp` is a rendered still of this project's CC0 male character using the one-light starting recipe and the software renderer. It is an original simulation output, not a third-party photograph. The still keeps course navigation lightweight; the interactive renderer starts only in the lab.

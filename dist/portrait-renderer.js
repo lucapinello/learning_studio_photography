@@ -2,24 +2,40 @@ import {renderPortrait as renderCompatibilityPortrait} from './simulator.js';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js'),loadCpu=()=>import('./mesh-cpu-renderer.js'),renderCompatibility=renderCompatibilityPortrait}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
 function status(record,message){
   if(record.disposed)return;
+  const prefix=record.mode==='gpu'?'GPU · ':record.mode==='cpu'?'Software · ':'';
+  message=prefix+message.replace(' · software, direct light',' · direct light').replace(' for software rendering','');
   record.canvas.dataset.renderStatus=message;
+  record.canvas.dataset.renderer=record.mode;
   const output=record.canvas.parentElement?.querySelector('[data-portrait-status]');
   if(output)output.textContent=message;
+  const loading=/Loading|Preparing|Rendering detailed/.test(message)||record.mode==='gpu'&&/Refining light · 0 samples/.test(message);
+  if(!loading)record.hasImage=true;
+  record.canvas.setAttribute('aria-busy',String(loading));
+  const overlay=record.canvas.parentElement?.querySelector('[data-portrait-loader]');
+  if(overlay){
+    overlay.hidden=!loading||Boolean(record.hasImage);
+    overlay.style.top=record.canvas.offsetTop+'px';
+    overlay.style.height=record.canvas.clientHeight+'px';
+    const stage=overlay.querySelector('[data-loading-stage]');if(stage)stage.textContent=message;
+  }
+  const reason=record.canvas.parentElement?.querySelector('[data-renderer-reason]');
+  if(reason){reason.hidden=!record.fallbackReason;reason.textContent=record.fallbackReason||'';}
 }
 function freshCanvas(record){
   const previous=record.canvas,replacement=previous.cloneNode(false);
-  previous.replaceWith(replacement);record.canvas=replacement;records.set(replacement,record);
+  previous.replaceWith(replacement);record.canvas=replacement;record.hasImage=false;records.set(replacement,record);
 }
 async function initialize(record,mode){
   record.mode=mode;if(record.disposed)return;
   if(mode==='basic'){status(record,'Compatibility preview · simplified mannequin');return;}
   status(record,mode==='gpu'?'Loading detailed portrait…':'Loading software portrait…');
   try{
-    const module=await (mode==='gpu'?(gpuModule ||= import('./mesh-renderer.js')):(cpuModule ||= import('./mesh-cpu-renderer.js')));
+    const module=await (mode==='gpu'?(gpuModule ||= loadGpu()):(cpuModule ||= loadCpu()));
     if(record.disposed)return;
     const factory=mode==='gpu'?module.createMeshPortraitRenderer:module.createMeshCpuPortraitRenderer;
     const controller=await factory(record.canvas,{
@@ -33,6 +49,7 @@ async function initialize(record,mode){
 async function recover(record,error){
   if(record.disposed)return;
   const failedMode=record.mode;
+  if(failedMode==='gpu')record.fallbackReason='GPU preview unavailable in this browser. Using software with direct light.';
   if(failedMode==='gpu'&&/WebGL|graphics device|context/i.test(error?.message||''))gpuUnavailable=true;
   record.controller?.dispose();record.controller=null;freshCanvas(record);
   const next=failedMode==='gpu'?'cpu':'basic';
@@ -43,23 +60,32 @@ async function draw(record,revision){
   if(record.disposed||revision!==record.revision)return {cancelled:true};
   const mode=record.mode;
   try{
-    if(record.mode==='basic')return renderCompatibilityPortrait(record.canvas,record.state);
+    if(record.mode==='basic')return renderCompatibility(record.canvas,record.state);
     return await record.controller?.update(record.state);
   }catch(error){
     if(record.mode===mode)record.ready=recover(record,error);
-    await record.ready;return draw(record,revision);
+    await record.ready;return draw(record,record.revision);
   }
 }
-export async function renderPortrait(canvas,state){
+function disposeRecord(record){
+  record.disposed=true;record.revision++;record.controller?.dispose();active.delete(record);
+}
+async function renderPortrait(canvas,state,{engine='auto'}={}){
   if(!canvas)return {cancelled:true};
+  const preference=engine==='software'?'software':'auto';
   let record=records.get(canvas);
+  if(record&&(record.disposed||record.preference!==preference)){
+    disposeRecord(record);freshCanvas(record);canvas=record.canvas;record=null;
+  }
   if(!record){
-    record={canvas,disposed:false,controller:null,revision:0,mode:null};
-    records.set(canvas,record);active.add(record);record.ready=initialize(record,gpuUnavailable?'cpu':'gpu');
+    record={canvas,disposed:false,controller:null,revision:0,mode:null,preference,fallbackReason:preference==='auto'&&gpuUnavailable?'GPU preview unavailable in this browser. Using software with direct light.':''};
+    records.set(canvas,record);active.add(record);record.ready=initialize(record,preference==='software'||gpuUnavailable?'cpu':'gpu');
   }
   record.state=state;const revision=++record.revision;await record.ready;return draw(record,revision);
 }
-export function disposePortraits(){
-  for(const record of active){record.disposed=true;record.revision++;record.controller?.dispose();}
-  active.clear();
+function disposePortraits({except}={}){
+  for(const record of active)if(record.canvas!==except)disposeRecord(record);
 }
+return {renderPortrait,disposePortraits};
+}
+export const {renderPortrait,disposePortraits}=createPortraitRenderer();

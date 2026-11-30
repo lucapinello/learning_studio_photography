@@ -130,6 +130,71 @@ test('GPU coverage adapter preserves close skin behind hair while retaining ordi
   skin.geometry.dispose();skin.material.dispose();material.dispose();
 });
 
+// Float32 port of the pinned BVH GLSL triangle predicate. Three.Raycaster
+// rejects negative distances already, so it cannot catch this GPU-only defect.
+function gpuTriangleHit(shader,origin,direction,triangle){
+  const source=shader.match(/bool intersectsTriangle\([\s\S]*?\n\}/)[0];
+  assert.match(source,/dist = uvt\.z;/);
+  assert.match(source,/uvt \+= vec4\( TRI_INTERSECT_EPSILON \);/);
+  const epsilon=Number(shader.match(/#define TRI_INTERSECT_EPSILON (\S+)/)[1]);
+  const f=Math.fround,sub=(a,b)=>a.map((v,i)=>f(v-b[i]));
+  const cross=(a,b)=>[f(f(a[1]*b[2])-f(a[2]*b[1])),f(f(a[2]*b[0])-f(a[0]*b[2])),f(f(a[0]*b[1])-f(a[1]*b[0]))];
+  const dot=(a,b)=>f(f(f(a[0]*b[0])+f(a[1]*b[1]))+f(a[2]*b[2]));
+  const [a,b,c]=triangle.map(v=>v.map(f)),edge1=sub(b,a),edge2=sub(c,a),normal=cross(edge1,edge2);
+  const invdet=f(1/f(-dot(direction,normal))),AO=sub(origin,a),DAO=cross(AO,direction);
+  const u=f(dot(edge2,DAO)*invdet),v=f(-dot(edge1,DAO)*invdet),dist=f(dot(AO,normal)*invdet),w=f(f(1-u)-v);
+  const acceptsBehindOrigin=!/return dist >= 0\.0 &&/.test(source);
+  return {hit:(acceptsBehindOrigin||dist>=0)&&[u,v,dist,w].every(v=>f(v+epsilon)>=0),dist};
+}
+
+function gpuCoverageStep(origin,direction,dist){
+  const f=Math.fround,point=origin.map((v,i)=>f(v+f(direction[i]*dist)));
+  const step=f(f(Math.max(...point.map(Math.abs))+1)*1e-6);
+  return point.map((v,i)=>f(v+f(direction[i]*step)));
+}
+
+test('GPU transparent card traversal rejects negative-distance self hits and reaches a nearby eye or skin',()=>{
+  const material=new PhysicalPathTracingMaterial(),before=material.fragmentShader;
+  patchMeshCoverageTraversal(material);const after=material.fragmentShader;
+  // This angled card has a volumetric AABB. The continuation remains inside
+  // that box, so BVH bounds cannot cull its behind-origin triangle for us.
+  const card=[[-.1,1.15,.05],[.1,1.15,.15],[0,1.35,.1]];
+  const skin=card.map(v=>[v[0],v[1],v[2]-.00005]);
+  const direction=[0,0,-1],start=[0,1.25,.3];
+  const first=gpuTriangleHit(before,start,direction,card);assert.ok(first.hit);
+  const advanced=gpuCoverageStep(start,direction,first.dist);
+  const repeated=gpuTriangleHit(before,advanced,direction,card);
+  assert.ok(repeated.hit&&repeated.dist<0,'Pinned shader accepts a discarded card behind the origin');
+  assert.equal(gpuTriangleHit(after,advanced,direction,card).hit,false,'Patched shader rejects the same card');
+  assert.ok(gpuTriangleHit(after,advanced,direction,skin).hit,'Nearby eye/skin is not skipped');
+  const trace=shader=>{
+    let origin=start;
+    for(let count=0;count<24;count++){
+      const hits=[card,skin].map((triangle,index)=>({...gpuTriangleHit(shader,origin,direction,triangle),index})).filter(h=>h.hit).sort((a,b)=>a.dist-b.dist);
+      if(!hits.length)return 'miss';
+      if(hits[0].index===1)return 'skin';
+      origin=gpuCoverageStep(origin,direction,hits[0].dist);
+    }
+    return 'budget exhausted';
+  };
+  assert.equal(trace(before),'budget exhausted');
+  assert.equal(trace(after),'skin');
+  material.dispose();
+});
+
+test('GPU distance correction keeps triangle-edge coverage tolerance and both ray traversal paths',()=>{
+  const material=new PhysicalPathTracingMaterial();patchMeshCoverageTraversal(material);
+  const shader=material.fragmentShader;
+  const triangle=[[0,0,0],[1,0,0],[0,1,0]];
+  assert.ok(gpuTriangleHit(shader,[-.000005,.5,1],[0,0,-1],triangle).hit,'Barycentric tolerance still closes shared-edge gaps');
+  assert.equal(gpuTriangleHit(shader,[-.00002,.5,1],[0,0,-1],triangle).hit,false);
+  assert.equal(gpuTriangleHit(shader,[.25,.25,-.000005],[0,0,-1],triangle).hit,false,'Negative distance is rejected even inside the tolerance');
+  assert.match(shader,/only allow a limited number of transparency discards[\s\S]*?stepCoverageRayOrigin/);
+  assert.match(shader,/adjust the ray to the new surface[\s\S]*?material\.transparent \|\| material\.alphaTest > 0\.0\) \? stepCoverageRayOrigin/);
+  assert.match(shader,/vec3 hitPoint = stepRayOrigin\(/,'Ordinary scattering retains the robust normal offset');
+  material.dispose();
+});
+
 test('GPU coverage adapter rejects an unexpected vendor shader instead of silently leaving the defect',()=>{
   assert.throws(()=>patchMeshCoverageTraversal({fragmentShader:'different shader',userData:{}}),/version does not match/);
 });
