@@ -1,8 +1,8 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn } from './visual-studies.js?v=0.7.12';
-import { studioArtPractice } from './studio-art-practice.js?v=0.7.6';
+import { visualStudies, lessonComparisons, fixedShoulderTurn } from './visual-studies.js?v=0.7.15';
+import { studioArtPractice } from './studio-art-practice.js?v=0.7.15';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.6';
 import { moodPractice } from './mood-practice.js';
@@ -533,6 +533,7 @@ const pathway = [
   ['fill-shadow-direction', 2, studioArtPractice[0].references],
   ['clamshell-beauty', 2, references.clamshell],
   ['third-light', 3, [...references.roles, bookReference('Hair-light placement and spill', '50–55')]],
+  ['rim-flare-test', 2, studioArtPractice[2].references],
   ['four-light-separation', 4, references.roles],
   ['narrow-beams', 2, references.beam],
   ['low-key', 2, references.distance],

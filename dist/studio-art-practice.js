@@ -79,4 +79,51 @@ export const studioArtPractice = [{
     options: ['Whether focus landed behind the near eye', 'Whether the key should be brighter', 'Whether the sitter needs to begin farther away'],
     answer: 0, explanation: 'A sharp feature at a different depth is evidence about the plane of focus. Repeat with the same light and cue while watching which eye or focus point the camera tracks.'
   }
+}, {
+  id: 'rim-flare-test',
+  title: 'Keep the rim, remove the haze',
+  eyebrow: 'Two-light field study', duration: '15 min',
+  summary: 'Keep the bright edge on a shoulder while testing whether stray light from the rear flash is washing out dark fabric in the photograph.',
+  presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labView: 'portrait', labForm: 'feminine', labPose: 'neutral', lightCount: 2,
+  labStartingFlashes: ['A', 'D'], labLights: [{ id: 'D', role: 'Shoulder rim', target: [0.19, 0, 0.99] }],
+  labPreparation: 'Use Without D to find the shoulder light in the preview. Test lens flare and the effect of a matte card with your camera.',
+  relatedLessonIds: ['third-light', 'narrow-beams'],
+  references: [
+    { label: 'Christian Hough, chapter 3, figs. 3.1 and 3.8 · PDF viewer pp. 134–137, 163–166 · The Crowood Press', url: publisherUrl },
+    { label: 'David Tejada / Nikon · Simple Two-Flash Set-up', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/simple-two-flash-set-up' }
+  ],
+  studyBrief: {
+    lookFor: 'Follow the bright curve along the outer shoulder on image right. In your photographs, also watch the texture in one dark fold away from the rim.',
+    change: 'In the lab, choose Without D, then Full setup. At the camera, compare the same rim light with a matte black card in place and removed.',
+    keepFixed: 'Keep the key, rim position and manual output, sitter, camera settings and processing fixed during the card test.'
+  },
+  sections: [
+    { heading: 'Trace two paths from the rear flash',
+      text: 'A flash behind the sitter can skim a shoulder and still send light into the lens from outside the picture. That second path can reduce contrast across the image. Put a matte black card near the camera where it shades the lens and leaves the flash a clear view of the shoulder.',
+      illustration: {
+        src: './assets/lessons/rim-flag.svg', width: 400, height: 454,
+        alt: 'Overhead plan. A rear flash outside the frame sends one ray to the image-right shoulder and another toward the lens. A near-camera card outside the frame cuts only the lens ray. A dashed alternative near the flash would cut the shoulder ray.',
+        caption: 'Follow the two arrows from the flash. The near-lens flag intercepts the amber path. The teal path to the shoulder stays open. The dashed pink outline marks a different card position that would cut the rim.'
+      }
+    },
+    { heading: 'Choose a dark fold you can find again',
+      text: 'A dark, textured garment gives you a patch to compare away from the shoulder edge. An increase in brightness when D comes on could be light actually reaching the garment. To test for veiling flare, change only the light reaching the lens and check whether contrast in that same fold returns. A grid on the rear flash is another way to limit spill. In Nikon’s two-flash example, David Tejada uses a honeycomb grid on his rim light. Keep any grid fixed throughout this card test.' }
+  ],
+  exercise: {
+    title: 'Make four frames with one rim position',
+    steps: [
+      'Plan the light in the lab. Choose Without D and find the top of the sleeve on image right. Choose Full setup and follow the bright edge that D adds there. A still lights the face. Use the studio plan to locate the rear flash relative to the sitter.',
+      'Set up a soft key and a rear flash behind the sitter on camera right. Aim the rear flash across the outer shoulder. Keep the flash itself outside the composition. On a tripod, fix framing, focus, white balance, ISO, aperture and shutter speed at normal sync. Use manual flash power and the same processing for all four photographs.',
+      'Frame 1 · Rim off, card out. Photograph the key alone. Pick a dark fold away from the shoulder rim and note the separation between its light and dark threads.',
+      'Frame 2 · Rim on, card out. Switch on the rear flash and leave the key on. Find the bright shoulder edge, then check the chosen fold for washed-out texture.',
+      'Frame 3 · Rim on, card in. With the flashes idle, position a matte black card near the lens on the flash side. Seen from the front of the lens, the card should hide the entire emitting surface. Check the frame edges for the card and holder, then make the photograph. Compare the same shoulder edge and dark fold with frame 2.',
+      'Frame 4 · Rim on, card out. Remove just the card and make one more photograph. If the dark fold regained contrast in frame 3 and loses it again here while the rim holds, the sequence supports veiling flare. If the rim faded in frame 3, move the card clear of the shoulder path and repeat. If the fold never changes, record that this setup showed no detectable flare from that path.'
+    ],
+    success: 'You can point to the same lit shoulder in frames 2–4 and use the dark fold to show whether the near-lens card made a repeatable difference.'
+  },
+  quiz: {
+    question: 'With the card in place the shoulder rim disappears. What should you change before judging the dark fabric?',
+    options: ['Increase the rear flash power', 'Move the card clear of the path to the shoulder while keeping the lens shaded', 'Open the aperture until the shoulder brightens again'],
+    answer: 1, explanation: 'The shoulder is a control for light reaching the sitter. Restore that edge with the card outside the picture, then compare the same dark fold with and without the card.'
+  }
 }];

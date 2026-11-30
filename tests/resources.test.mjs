@@ -80,6 +80,15 @@ test('search combines words and filters including secondary lesson mappings', ()
   assert.ok(byAuthor.length >= 2);
 });
 
+test('the rim flare exercise links its Hough assignment and shares the reviewed Nikon rim article', () => {
+  const book = filterResources(allResources, { lessonId: 'rim-flare-test', status: 'book', query: 'Hough 3.1 3.8' });
+  assert.deepEqual(book.map(entry => entry.id), ['book-hough-studio-art-hough-rim-flare']);
+  assert.match(book[0].pageLocator, /134–137 and 163–166/);
+  const nikon = filterResources(allResources, { lessonId: 'rim-flare-test', status: 'reviewed', query: 'Simple Two-Flash Set-up' });
+  assert.deepEqual(nikon.map(entry => entry.id), ['nikon-tejada-two-flash-rim']);
+  assert.ok(nikon[0].lessonIds.includes('third-light'));
+});
+
 test('pending references do not silently become reviewed material', () => {
   const pending = allResources.filter(resource => resource.status === 'reference');
   assert.ok(pending.length > 0);

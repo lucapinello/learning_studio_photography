@@ -56,6 +56,7 @@ const keyDistance = Math.hypot(referenceKey.x, referenceKey.y);
 const sideAngle = -75 * Math.PI / 180;
 // Two identical 400 × 500 crops from the reference head-and-shoulders camera.
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
+const rimSleeveCrop = { fullWidth: 1100, fullHeight: 1375, left: 600, top: 570 };
 const fillDirectionCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 225 };
 const classicCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 245 };
 const classicKey = presets.find(preset => preset.id === 'single-rembrandt').lights[0];
@@ -86,6 +87,8 @@ const frames = [
   ['clamshell-upper.webp', 'neutral', {}, 'portrait', 'clamshell', { openingLesson: 'clamshell-beauty', crop: clamshellCrop }],
   ['clamshell-lower-fill.webp', 'neutral', {}, 'portrait', 'clamshell', { crop: clamshellCrop }],
   ['hair-accent-on.webp', 'neutral', {}, 'portrait', 'three-light'],
+  ['rim-sleeve-without-d.webp', 'neutral', {}, 'portrait', 'three-light', { openingLesson: 'rim-flare-test', crop: rimSleeveCrop, comparison: { mode: 'without', source: 'D' }, samples: 32 }],
+  ['rim-sleeve-with-d.webp', 'neutral', {}, 'portrait', 'three-light', { openingLesson: 'rim-flare-test', crop: rimSleeveCrop, samples: 32 }],
   ['background-flash-on.webp', 'neutral', {}, 'portrait', 'classic-four'],
   ['gel-without-b.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'without', source: 'B' } }],
   ['gel-b-only.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'solo', source: 'B' } }],

@@ -102,6 +102,15 @@ const clamshellFill = {
 const hairAccentFrame = image('hair-accent-on.webp', 'A + B + D · Sigma hair accent on',
   'A lighter brown patch crosses the hair above the image-right temple. The wall behind the head is dark gray.');
 
+const shoulderRim = {
+  title: 'What does D add to the shoulder?',
+  caption: 'These matched lab crops enlarge the outer sleeve on image right in the Head and shoulders portrait. A alone leaves a dark outline. Adding D draws a light band around the shoulder while the gray wall stays steady. Use that band as your reference when you test the near-lens card in real photographs.',
+  images: [
+    image('rim-sleeve-without-d.webp', 'Without D · A alone', 'The outer edge of the teal sleeve is dark against the gray wall.'),
+    image('rim-sleeve-with-d.webp', 'Full setup · A + D', 'A pale teal highlight follows the curve at the top of the shoulder and down the outer sleeve. The wall keeps its tone.')
+  ]
+};
+
 const hairAccent = {
   title: 'Find the small change at the hairline',
   caption: 'Look at the hair above the temple on image right. The snooted Sigma lights that small patch while the wall stays dark. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select D and compare Without D with Full setup. Add accent to my setup uses your own portrait as the starting frame.',
@@ -226,6 +235,7 @@ export const lessonComparisons = {
   'two-light-fill': keyAndFill,
   'clamshell-beauty': clamshellFill,
   'third-light': hairAccent,
+  'rim-flare-test': shoulderRim,
   'four-light-separation': backgroundFlash
 };
 

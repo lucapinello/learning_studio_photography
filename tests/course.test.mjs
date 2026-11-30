@@ -226,10 +226,16 @@ test('every lesson opens an existing study with a valid quiz', () => {
   }
 });
 
-test('lesson light counts agree with their opening configurations', () => {
+test('lesson light counts include flashes introduced after the opening comparison', () => {
+  const laterFlashes = {
+    'window-flash-balance': ['A'], 'clamshell-beauty': ['B'],
+    'narrow-beams': ['A'], 'low-key': ['D']
+  };
   for (const lesson of lessons) {
-    const active = presetById.get(lesson.presetId).lights.filter(light => light.on).length;
-    assert.equal(lesson.lightCount, active, `${lesson.id}: light-count label disagrees with initial lab state`);
+    const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+    const opening = scene.lights.filter(light => light.on).map(light => light.id);
+    const used = new Set([...opening, ...(laterFlashes[lesson.id] || [])]);
+    assert.equal(lesson.lightCount, used.size, `${lesson.id}: light-count label disagrees with the exercise`);
   }
 });
 

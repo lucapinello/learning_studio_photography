@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="454" viewBox="0 0 400 454" role="img" aria-labelledby="t d">
+<title id="t">Flag the lens and keep the shoulder rim</title>
+<desc id="d">Overhead view. A rear flash on camera right is outside the portrait. One teal ray reaches the shoulder on image right. A separate amber ray aimed at the lens meets a solid black flag near the camera, completely outside the image boundaries. The dotted continuation shows where light would reach the lens without that flag. A dashed outline near the flash marks an alternative card position that would block the shoulder rim.</desc>
+<!-- Floor plan: 132 units per metre, lens at (112,381), horizontal field of view 22 degrees. -->
+<rect width="400" height="454" rx="9" fill="#19272f"/>
+<defs>
+<marker id="rim-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#89e3db"/></marker>
+<marker id="stray-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ffca83"/></marker>
+</defs>
+<path d="M 112.000 381.000 L 42.979 25.920 181.021 25.920 Z" fill="#29404b"/>
+<path d="M 42.979 25.920 L 112.000 381.000 181.021 25.920" fill="none" stroke="#9fb4bc" stroke-width="1.8"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="16" y="25" fill="#d3e0e3" font-size="17">Overhead view</text>
+<!-- Showing the centre ray of each light path keeps the two destinations visible. -->
+<ellipse cx="112" cy="117.0" rx="27.72" ry="11" fill="#637d87" stroke="#b3c6cc" stroke-width="1.2"/>
+<circle cx="112" cy="118.0" r="10" fill="#b8c6c6"/>
+<path d="M 238.720 51.000 L 139.720 117.000" stroke="#89e3db" stroke-width="3.2" marker-end="url(#rim-arrow)"/>
+<path d="M 238.720 51.000 L 147.390 288.838" stroke="#ffca83" stroke-width="3" marker-end="url(#stray-arrow)"/>
+<path d="M 146.468 291.240 L 112.000 381.000" stroke="#ffca83" opacity=".73" stroke-width="2.2" stroke-dasharray="3 5"/>
+<circle cx="139.72" cy="117.0" r="3.8" fill="#89e3db"/>
+<path d="M 228.160 51.000 L 249.280 51.000" stroke="#f9f3de" stroke-width="7" stroke-linecap="round"/>
+<text x="262" y="57" font-size="20" font-weight="bold" fill="#f4f4ec">Rim flash</text>
+<!-- Dashed alternative is deliberately not a second installed card. -->
+<rect x="199.12" y="67.60" width="19.80" height="6.4" rx="1" fill="#19272f" stroke="#f2a9b1" stroke-width="1.7" stroke-dasharray="3 2"/>
+<path d="M 222.92,70.80 L 238,87 H 250" stroke="#c9858e" fill="none" stroke-width="1.5"/>
+<text x="257" y="94" font-size="16" fill="#f5c5cb"><tspan x="257">A flag here</tspan><tspan x="257" dy="21">would cut</tspan><tspan x="257" dy="21">the rim.</tspan></text>
+<path d="M 19,142 H 56 L 135.72,122.00" stroke="#86b8bd" fill="none" stroke-width="1.2"/>
+<text x="17" y="165" font-size="17" fill="#b2eee7">Shoulder rim</text>
+<text x="112" y="201" text-anchor="middle" font-size="16" fill="#d1e0e3">In frame</text>
+<rect x="138.40" y="287.94" width="17.16" height="6.6" fill="#101416" stroke="#f1f2ec" stroke-width="2"/>
+<path d="M 159.56,291.24 h 29 l 12,-12 h 10" fill="none" stroke="#d3e0e3" stroke-width="1.3"/>
+<text x="214" y="281.24" font-size="19" font-weight="bold" fill="#f4f4ec">Near-lens flag</text>
+<text x="214" y="303.24" font-size="16" fill="#ccdadd">Outside the frame</text>
+<path d="M 98,384 h 28 v 14 h -28 Z" fill="#66818c" stroke="#b6c8cc" stroke-width="1.5"/>
+<circle cx="112" cy="381" r="4" fill="#f4f4ec"/>
+<text x="141" y="393" font-size="18" fill="#f4f4ec">Lens</text>
+<path d="M 17,411 H 383" stroke="#455a63"/>
+<path d="M 18,432 h 24" stroke="#ffca83" stroke-width="2.5" stroke-dasharray="3 5"/>
+<text x="49" y="438" fill="#d4dfe0" font-size="15">Path to lens with the near-lens flag removed</text>
+</g></svg>

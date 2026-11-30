@@ -36,6 +36,13 @@ export const studioArtBook = {
       fit: 'Current kit', kitNote: 'Use the Nikon and one softbox. Focus and motion need real photographs.'
     },
     {
+      id: 'hough-rim-flare', title: 'Shade the lens while keeping the rim on the shoulder',
+      pages: 'PDF viewer pp. 134–137 and 163–166 · chapter 3, figs. 3.1 and 3.8', lessonId: 'rim-flare-test',
+      takeaway: 'Read the troubleshooting text on p. 137 for flare from a hair or rim light, then p. 166 for using flags to keep stray light from reaching the camera.',
+      exercise: 'Photograph the shoulder with the rim off, then on. Leave it on for two more frames. In the first, use a matte black card beside the lens to shield it from the rim source. In the second, remove the card. Check the same dark patch for haze and the shoulder for its bright edge.',
+      fit: 'Adaptable', kitNote: 'Use your key and one rear accent. Keep the card outside the picture and clear of the light falling on the shoulder. Check flare in the camera files.'
+    },
+    {
       id: 'hough-colour-ground', title: 'Choose the wall tone under a gel',
       pages: 'PDF viewer pp. 138–141 · chapter 3, fig. 3.2', lessonId: 'color-spill',
       takeaway: 'The tone of the receiving background affects the appearance of a gelled light.',
