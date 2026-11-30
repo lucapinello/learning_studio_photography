@@ -1,4 +1,6 @@
 import {LIGHT_COLORS} from './simulator.js';
+import {getCameraPose} from './camera.js';
+import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const rad=v=>v*Math.PI/180;
@@ -16,14 +18,19 @@ export function projectWorld(point,view={}) {
   const [x,y,z]=point,side=x*Math.cos(yaw)-y*Math.sin(yaw),away=x*Math.sin(yaw)+y*Math.cos(yaw);
   return {x:side,y:-away*Math.sin(pitch)-z*Math.cos(pitch),depth:away*Math.cos(pitch)-z*Math.sin(pitch)};
 }
-export function createProjection(width,height,view={}) {
+export function createProjection(width,height,view={},room={}) {
+  room=normalizeRoom(room);
   const corners=[];
-  for(const x of [-2.65,2.65])for(const y of [-2.5,2.05])for(const z of [0,2.25])corners.push(projectWorld([x,y,z],view));
+  for(const x of [-room.width/2-.12,room.width/2+.12])for(const y of [room.backdropY-room.depth-.12,room.backdropY+.12])for(const z of [0,room.height])corners.push(projectWorld([x,y,z],view));
   const loX=Math.min(...corners.map(p=>p.x)),hiX=Math.max(...corners.map(p=>p.x));
   const loY=Math.min(...corners.map(p=>p.y)),hiY=Math.max(...corners.map(p=>p.y));
   const s=Math.min((width-52)/(hiX-loX),(height-64)/(hiY-loY));
   const ox=width/2-(loX+hiX)/2*s,oy=height/2-(loY+hiY)/2*s;
   return {scale:s,ox,oy,point(p){const q=projectWorld(p,view);return{x:ox+q.x*s,y:oy+q.y*s,depth:q.depth};},floorPoint(x,y){return{x:(x-ox)/s,y:(oy-y)/s};}};
+}
+export function clampFloorPosition(point,room={}) {
+  room=normalizeRoom(room);
+  return {x:Math.round(clamp(point.x,-room.width/2+.1,room.width/2-.1)*100)/100,y:Math.round(clamp(point.y,room.backdropY-room.depth+.1,room.backdropY-.1)*100)/100};
 }
 /** A true 3D aiming basis, also used to orient the softbox disc. */
 export function aimFrame(light) {
@@ -37,12 +44,14 @@ export function subjectPlanGeometry(subject={}) {
   subject=subject||{};
   const feminine=subject.form==='feminine',pose=subject.pose||'neutral';
   // Keep these pose values aligned with createMannequin; tests verify the head transform.
-  const bodyYaw=pose==='three-quarter'?.4363:0,headYaw=pose==='three-quarter'?.2618:0;
+  const bodyYaw=pose==='three-quarter'?.4363:0,headYaw=pose==='three-quarter'?.2618:0,headRoll=pose==='head-tilt'?.174533:0;
   const pitch=pose==='chin-down'?.09:0,pivot=[0,0,1.08],shift=pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
-  const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),z];
+  const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),.985+(z-.985)*.663];
   const headPoint=([x,y,z])=>{
+    x*=.72;y*=.72;z=1.25+(z-1.25)*.72;
     const dy=y-pivot[1],dz=z-pivot[2],yy=dy*Math.cos(pitch)-dz*Math.sin(pitch),zz=dy*Math.sin(pitch)+dz*Math.cos(pitch);
-    return [x*Math.cos(headYaw)-yy*Math.sin(headYaw)+shift[0],x*Math.sin(headYaw)+yy*Math.cos(headYaw)+shift[1],pivot[2]+zz+shift[2]];
+    const xx=x*Math.cos(headRoll)+zz*Math.sin(headRoll),rolledZ=-x*Math.sin(headRoll)+zz*Math.cos(headRoll);
+    return [xx*Math.cos(headYaw)-yy*Math.sin(headYaw)+shift[0],xx*Math.sin(headYaw)+yy*Math.cos(headYaw)+shift[1],pivot[2]+rolledZ+shift[2]];
   };
   const shoulder=feminine?.275:.32,waist=feminine?.185:.225,hip=feminine?.285:.245;
   const outline=[[-hip,.04,.25],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,.25]].map(bodyPoint);
@@ -50,20 +59,22 @@ export function subjectPlanGeometry(subject={}) {
     const a=[side*shoulder,.035,.90];let b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18];
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];}
     if(pose==='arms-crossed'){b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];}
+    if(pose==='hand-chin'&&side===1)return [a,[.28,-.04,.70],[.07,-.16,1.14],[.04,-.18,1.18]].map(bodyPoint);
     return [a,b,c].map(bodyPoint);
   });
-  return {feminine,pose,bodyYaw,headYaw,outline,arms,head:headPoint([0,0,1.25]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(bodyPoint)};
+  return {feminine,pose,bodyYaw,headYaw,headRoll,outline,arms,head:headPoint([0,0,1.25]),headTop:headPoint([0,0,1.44]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(bodyPoint)};
 }
 
 /** Top view drags positions; 3D view orbits without changing the lighting. */
-export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=()=>{},getView=()=>({mode:'top'}),onViewChange=()=>{}}) {
+export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=()=>{},getView=()=>({mode:'top'}),onViewChange=()=>{},onMoveCamera=()=>{},onSelectCamera=()=>{},getCameraSelected=()=>false}) {
   let projection,handles=[],gesture=null,disposed=false;
   function redraw(){
     if(disposed)return;
-    const state=getState(),view=normalizeView(getView()),is3d=view.mode==='3d';
+    const state=getState(),view=normalizeView(getView()),is3d=view.mode==='3d',room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room),camera=getCameraPose(state);
+    const left=-room.width/2,right=room.width/2,rear=room.backdropY,front=rear-room.depth;
     const rect=canvas.getBoundingClientRect(),w=Math.max(200,rect.width||420),h=Math.max(240,rect.height||420),dpr=Math.min(2,globalThis.devicePixelRatio||1);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    const c=canvas.getContext('2d');c.scale(dpr,dpr);projection=createProjection(w,h,view);handles=[];
+    const c=canvas.getContext('2d');c.scale(dpr,dpr);projection=createProjection(w,h,view,room);handles=[];
     const P=p=>projection.point(p);
     const path=(points,close=false)=>{c.beginPath();points.forEach((p,i)=>{const q=P(p);i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);});if(close)c.closePath();};
     const line=(a,b,color='#334352',width=1,dash=[])=>{c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);path([a,b]);c.stroke();c.setLineDash([]);};
@@ -71,14 +82,33 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     const fillPoly=(points,fill,stroke)=>{path(points,true);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}};
     const circle=(p,r,fill,stroke)=>{const q=P(p);c.beginPath();c.arc(q.x,q.y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}};
     const gradient=c.createLinearGradient(0,0,0,h);gradient.addColorStop(0,'#101824');gradient.addColorStop(1,'#0b121a');c.fillStyle=gradient;c.fillRect(0,0,w,h);
-    fillPoly([[-2.5,-2.4,0],[2.5,-2.4,0],[2.5,2,0],[-2.5,2,0]],'#14202b','#314151');
-    for(let x=-2.5;x<=2.51;x+=.5)line([x,-2.4,0],[x,2,0],x===0?'#3c4c5b':'#263747');
-    for(let y=-2;y<=2.01;y+=.5)line([-2.5,y,0],[2.5,y,0],y===0?'#3c4c5b':'#263747');
+    fillPoly([[left,front,0],[right,front,0],[right,rear,0],[left,rear,0]],'#14202b','#506071');
+    for(let x=Math.ceil(left*2)/2;x<=right;x+=.5)line([x,front,0],[x,rear,0],x===0?'#3c4c5b':'#263747');
+    for(let y=Math.ceil(front*2)/2;y<=rear;y+=.5)line([left,y,0],[right,y,0],y===0?'#3c4c5b':'#263747');
     if(is3d){
-      fillPoly([[-2,1.8,0],[2,1.8,0],[2,1.8,2.1],[-2,1.8,2.1]],'#26324188','#677484');
-      line([-2,1.8,0],[-2,1.8,2.15],'#708091',2);line([2,1.8,0],[2,1.8,2.15],'#708091',2);
-      label('BACKDROP',[0,1.8,2.15],'#aab7c6',-10);
-    }else{line([-2,1.8,0],[2,1.8,0],'#8998aa',3);label('BACKDROP',[0,1.8,0],'#aab7c6',-14);}
+      fillPoly([[left,rear,0],[right,rear,0],[right,rear,room.height],[left,rear,room.height]],'#26324165','#677484');
+      for(const x of [left,right]){
+        fillPoly([[x,front,0],[x,rear,0],[x,rear,room.height],[x,front,room.height]],'#2632411c','#45556466');
+        line([x,front,0],[x,front,room.height],'#455564',1,[3,4]);
+      }
+      line([left,front,room.height],[right,front,room.height],'#45556466',1,[3,4]);
+      label(`REAR / BACKDROP · ${room.height.toFixed(1)} m high`,[0,rear,room.height],'#aab7c6',-11);
+    }else{line([left,rear,0],[right,rear,0],'#8998aa',3);label('REAR / BACKDROP',[0,rear,0],'#aab7c6',-14);}
+    // Cutaway walls preserve a clear view into the room. Openings stay on their real wall.
+    for(const window of windows){
+      const f=windowFrame(window,room),color=window.enabled?window.color:'#66717c';c.globalAlpha=window.enabled?1:.45;
+      if(is3d){
+        fillPoly(f.corners,color+'34',color);
+        for(const amount of [-.25,.25])line(add(f.center,add(scale(f.tangent,amount*f.width),scale(f.bitangent,-f.height/2))),add(f.center,add(scale(f.tangent,amount*f.width),scale(f.bitangent,f.height/2))),color+'88');
+        line(add(f.center,scale(f.tangent,-f.width/2)),add(f.center,scale(f.tangent,f.width/2)),color+'88');
+      }else{
+        const floor=f.center.map((n,i)=>i===2?0:n);line(add(floor,scale(f.tangent,-f.width/2)),add(floor,scale(f.tangent,f.width/2)),color,5);
+      }
+      const origin=is3d?f.center:[f.center[0],f.center[1],0],tip=add(origin,scale(f.normal,.4));
+      line(origin,tip,color,1.5);const back=add(tip,scale(f.normal,-.12));
+      line(tip,add(back,scale(f.tangent,.07)),color,1.5);line(tip,add(back,scale(f.tangent,-.07)),color,1.5);
+      label(`${window.id}${window.enabled?'':' off'}`,add(origin,scale(f.normal,.65)),color,0);c.globalAlpha=1;
+    }
     const selected=state.lights.find(l=>l.id===getSelected());
     // The guide shows the selected source's direction, not a measured beam footprint.
     if(selected){
@@ -104,30 +134,38 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
       c.globalAlpha=1;
     }
     // Subject and equipment are depth-sorted, so orbiting changes overlap coherently.
-    const items=[{type:'subject',position:[0,0,.8]},{type:'camera',position:[0,-2.25,1.25]},...state.lights.map(l=>({type:'light',light:l,position:[l.x,l.y,l.z]}))];
+    const cameraBase=[camera.position[0],camera.position[1],0],cameraAim=is3d?camera.target:[camera.target[0],camera.target[1],0];
+    line(is3d?camera.position:cameraBase,cameraAim,getCameraSelected()?'#dbe7f5':'#8b9cad77',1,[3,4]);
+    circle(cameraAim,3,'#14202b','#afbed0');
+    const items=[{type:'subject',position:[0,0,.8]},{type:'camera',position:camera.position},...state.lights.map(l=>({type:'light',light:l,position:[l.x,l.y,l.z]}))];
     items.sort((a,b)=>P(b.position).depth-P(a.position).depth);
     for(const item of items){
       if(item.type==='subject'){
         const subject=subjectPlanGeometry(state.subject);
         if(is3d){
           fillPoly(subject.outline,'#8c8276','#cfbeaa55');
-          for(const arm of subject.arms){line(arm[0],arm[1],'#b7a792',Math.max(3,projection.scale*.085));line(arm[1],arm[2],'#b7a792',Math.max(3,projection.scale*.07));}
+          for(const arm of subject.arms){line(arm[0],arm[1],'#b7a792',Math.max(3,projection.scale*.085));line(arm[1],arm[2],'#b7a792',Math.max(3,projection.scale*.07));if(arm[3])line(arm[2],arm[3],'#d1c0ad',Math.max(3,projection.scale*.06));}
           line([0,.02,.94],subject.head,'#c4b19a',Math.max(3,projection.scale*.09));
-          const q=P(subject.head);c.save();c.translate(q.x,q.y);c.fillStyle='#cdbca5';c.beginPath();c.ellipse(0,0,projection.scale*(subject.feminine?.13:.14),projection.scale*.19,0,0,Math.PI*2);c.fill();c.restore();
-          if(state.subject?.hair!=='none'){c.fillStyle='#4b3a32';c.beginPath();c.ellipse(q.x,q.y-projection.scale*.11,projection.scale*.145,projection.scale*.09,0,Math.PI,2*Math.PI);c.fill();}
+          const q=P(subject.head),top=P(subject.headTop),headAngle=Math.atan2(top.y-q.y,top.x-q.x)+Math.PI/2;
+          c.save();c.translate(q.x,q.y);c.rotate(headAngle);c.fillStyle='#cdbca5';c.beginPath();c.ellipse(0,0,projection.scale*(subject.feminine?.13:.14)*.72,projection.scale*.19*.72,0,0,Math.PI*2);c.fill();
+          if(state.subject?.hair!=='none'){c.fillStyle='#4b3a32';c.beginPath();c.ellipse(0,-projection.scale*.11*.72,projection.scale*.145*.72,projection.scale*.09*.72,0,Math.PI,2*Math.PI);c.fill();}c.restore();
           line(subject.head,subject.nose,'#e0d0b7',2);circle(subject.nose,2.5,'#e0d0b7');
           label('SUBJECT',[0,0,.10],'#bfc9d4',10);
         }else{
           // Body and face can turn by different amounts; the nose marks face direction.
           line(...subject.shoulders,'#827c73',7);
+          if(subject.pose==='hand-chin'){const arm=subject.arms[1];for(let i=1;i<arm.length;i++)line(arm[i-1],arm[i],'#b7a792',3);}
           const q=P(subject.head);c.fillStyle='#d1c0ad';c.beginPath();c.ellipse(q.x,q.y,subject.feminine?9:10,12,-subject.headYaw,0,Math.PI*2);c.fill();
           fillPoly(subject.noseTriangle,'#d1c0ad');
         }
       }else if(item.type==='camera'){
-        if(is3d){line([0,-2.25,0],[0,-2.25,1.25],'#8291a4',2);for(const dx of [-.16,.16])line([0,-2.25,.28],[dx,-2.25,0],'#8291a4');}
-        const at=is3d?item.position:[0,-2.25,0],q=P(at);
-        c.fillStyle='#aab8ca';c.fillRect(q.x-10,q.y-6,20,13);c.fillRect(q.x-4,q.y-10,8,5);c.strokeStyle='#334050';c.strokeRect(q.x-10,q.y-6,20,13);
-        label('CAMERA',at,'#aab8ca',21);
+        if(is3d){line(cameraBase,camera.position,'#8291a4',2);for(const dx of [-.16,.16])line(add(cameraBase,[0,0,.28]),add(cameraBase,[dx,0,0]),'#8291a4');}
+        const at=is3d?item.position:cameraBase,q=P(at),aim=P(cameraAim),angle=Math.atan2(aim.y-q.y,aim.x-q.x)+Math.PI/2;
+        handles.push({kind:'camera',x:q.x,y:q.y});
+        if(getCameraSelected()){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();}
+        c.save();c.translate(q.x,q.y);c.rotate(angle);c.fillStyle='#aab8ca';c.fillRect(-10,-6,20,13);c.fillRect(-4,-12,8,7);c.strokeStyle='#334050';c.strokeRect(-10,-6,20,13);c.restore();
+        label(`CAMERA · ${Math.round(camera.focalLength)} mm`,at,'#aab8ca',25);
+        if(is3d&&getCameraSelected())label(`${camera.position[2].toFixed(2)} m`,at,'#e0eaf7',-27);
       }else{
         const l=item.light,on=l.on!==false,color=LIGHT_COLORS[l.id]||'#c5f17b',isSelected=l.id===getSelected();
         const origin=[l.x,l.y,l.z],base=[l.x,l.y,0];c.globalAlpha=on?1:.38;
@@ -140,7 +178,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
             fillPoly(ring,'#c7d5dc24',color+'88');
           }
         }
-        const pos=is3d?origin:base,q=P(pos);handles.push({id:l.id,x:q.x,y:q.y});
+        const pos=is3d?origin:base,q=P(pos);handles.push({kind:'light',id:l.id,x:q.x,y:q.y});
         if(isSelected){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();}
         c.fillStyle=color;c.beginPath();c.arc(q.x,q.y,14,0,Math.PI*2);c.fill();
         c.fillStyle='#101722';c.textAlign='center';c.textBaseline='middle';c.font='600 13px system-ui, sans-serif';c.fillText(l.id,q.x,q.y);
@@ -152,22 +190,29 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         c.globalAlpha=1;
       }
     }
-    c.fillStyle='#91a1b3';c.font='12px system-ui, sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText('0.5 m floor grid',12,h-13);
-    if(is3d&&w>320){c.textAlign='right';c.fillText('Orthographic 3D',w-12,h-13);}
+    c.fillStyle='#91a1b3';c.font='12px system-ui, sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText('0.5 m grid',12,h-13);
+    if(w>290){c.textAlign='right';c.fillText(`${room.width.toFixed(1)} × ${room.depth.toFixed(1)} m${is3d?' · 3D':''}`,w-12,h-13);}
     canvas.style.cursor=is3d?'grab':'default';
-    canvas.setAttribute('aria-label',`Subject pose: ${state.subject?.pose||'neutral'}. `+(is3d?'Rotatable 3D studio. Drag empty space to orbit; click a light to select it. Height labels show the light centre above the floor. ':'Overhead studio plan. Drag a light to move it. ')+state.lights.map(l=>`${l.id}: x ${l.x.toFixed(2)}, depth ${l.y.toFixed(2)}, height ${l.z.toFixed(2)} metres`).join('. '));
+    canvas.setAttribute('aria-label',`Room ${room.width} by ${room.depth} metres, height ${room.height} metres. Subject pose: ${state.subject?.pose||'neutral'}. `+(is3d?'Rotatable 3D studio. Drag empty space to orbit; click a light or camera to select it. Height labels show centres above the floor. ':'Overhead studio plan. Drag a light or camera to move it. ')+`Camera at ${camera.position.map(n=>n.toFixed(2)).join(', ')} metres. ${windows.filter(w=>w.enabled).length} enabled windows. `+state.lights.map(l=>`${l.id}: x ${l.x.toFixed(2)}, depth ${l.y.toFixed(2)}, height ${l.z.toFixed(2)} metres`).join('. '));
   }
   const pointer=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
   function down(e){
     if(!projection)return;const p=pointer(e),view=normalizeView(getView());
     const hit=handles.map(h=>({...h,distance:Math.hypot(h.x-p.x,h.y-p.y)})).sort((a,b)=>a.distance-b.distance)[0];
-    if(hit?.distance<25){onSelect(hit.id);gesture=view.mode==='top'?{kind:'move',id:hit.id}:null;redraw();}
+    if(hit?.distance<25){
+      if(hit.kind==='camera'){onSelectCamera();gesture=view.mode==='top'?{kind:'camera'}:null;}
+      else {onSelect(hit.id);gesture=view.mode==='top'?{kind:'move',id:hit.id}:null;}
+      redraw();
+    }
     else if(view.mode==='3d')gesture={kind:'orbit',x:p.x,y:p.y,yaw:view.yaw,pitch:view.pitch};
     if(gesture){canvas.setPointerCapture?.(e.pointerId);e.preventDefault();}
   }
   function move(e){
     if(!gesture||!projection)return;const p=pointer(e);
-    if(gesture.kind==='move'){const q=projection.floorPoint(p.x,p.y);onMove(gesture.id,{x:Math.round(clamp(q.x,-2.5,2.5)*100)/100,y:Math.round(clamp(q.y,-2.4,1.65)*100)/100});}
+    if(gesture.kind==='move'||gesture.kind==='camera'){
+      const q=clampFloorPosition(projection.floorPoint(p.x,p.y),getState().room);
+      if(gesture.kind==='camera')onMoveCamera(q);else onMove(gesture.id,q);
+    }
     else {onViewChange(normalizeView({mode:'3d',yaw:gesture.yaw+(p.x-gesture.x)*.45,pitch:gesture.pitch+(p.y-gesture.y)*.3}));}
     redraw();if(gesture.kind==='orbit')canvas.style.cursor='grabbing';
   }

@@ -2,10 +2,11 @@
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
 import {hexToLinear} from './light-math.js';
+import {makeCameraRay} from './camera.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 
-export const MATERIAL={CLAY:0,EYE:1,LIP:2,BACKGROUND:3,HAIR:4,CLOTH:5};
+export const MATERIAL={CLAY:0,EYE:1,LIP:2,BACKGROUND:3,HAIR:4,CLOTH:5,WALL:6,FLOOR:7,WINDOW:8,IRIS:9};
 export const HAIR_TONES={
   dark:[.014,.010,.008],
   chestnut:[.056,.026,.014],
@@ -19,13 +20,19 @@ function ellipsoid(x,y,z,rx,ry,rz,material=0,angle=0,kind='bust'){
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit=a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);};
-const mv=(m,v)=>[dot(m.slice(0,3),v),dot(m.slice(3,6),v),dot(m.slice(6,9),v)];
+const mv=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
 const mtv=(m,v)=>[m[0]*v[0]+m[3]*v[1]+m[6]*v[2],m[1]*v[0]+m[4]*v[1]+m[7]*v[2],m[2]*v[0]+m[5]*v[1]+m[8]*v[2]];
 const mm=(a,b)=>Array.from({length:9},(_,i)=>a[Math.floor(i/3)*3]*b[i%3]+a[Math.floor(i/3)*3+1]*b[i%3+3]+a[Math.floor(i/3)*3+2]*b[i%3+6]);
-function transformed(s,m,offset){
-  if(s.transform){const old=s.transform;s.transform={m:mm(m,old.m),offset:mv(m,old.offset).map((v,i)=>v+offset[i])};}
-  else s.transform={m,offset};return s;
+function inverse(m){
+  const [a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=c*h-b*i,C=b*f-c*e,D=f*g-d*i,E=a*i-c*g,F=c*d-a*f,G=d*h-e*g,H=b*g-a*h,I=a*e-b*d,det=a*A+b*D+c*G;
+  return [A,B,C,D,E,F,G,H,I].map(v=>v/det);
 }
+function transformed(s,m,offset){
+  const scale=Math.max(Math.hypot(m[0],m[3],m[6]),Math.hypot(m[1],m[4],m[7]),Math.hypot(m[2],m[5],m[8]));
+  if(s.transform){const old=s.transform;s.transform={m:mm(m,old.m),offset:mv(m,old.offset).map((v,i)=>v+offset[i]),scaleBound:scale*(old.scaleBound||1)};}
+  else s.transform={m,offset,scaleBound:scale};s.transform.inverse=inverse(s.transform.m);return s;
+}
+function scaleShape(s,factors,pivot){const m=[factors[0],0,0,0,factors[1],0,0,0,factors[2]];return transformed(s,m,pivot.map((v,i)=>v*(1-factors[i])));}
 function poseTransform(s,yaw=0,pitch=0,pivot=[0,0,0],shift=[0,0,0]){
   if(!yaw&&!pitch&&!shift.some(Boolean))return s;
   const c=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -54,6 +61,12 @@ function profileField(s,x,y,z){
   const ry=Math.max(.001,((cr[0]*t+cr[1])*t+cr[2])*t+cr[3]);
   const cy=((cc[0]*t+cc[1])*t+cc[2])*t+cc[3];
   return (x/rx)**2+((y-cy)/ry)**2-1;
+}
+function setBound(s){
+  const center=s.kind==='profile'?[0,(s.minY+s.maxY)/2,(s.minZ+s.maxZ)/2]:[s.x,s.y,s.z];
+  let radius=s.kind==='profile'?Math.hypot(s.maxX,(s.maxY-s.minY)/2,(s.maxZ-s.minZ)/2):Math.max(1/Math.sqrt(s.ix),1/Math.sqrt(s.iy),1/Math.sqrt(s.iz));
+  if(s.transform){const t=s.transform,m=t.m;radius*=t.scaleBound;s.bound={center:mv(m,center).map((v,i)=>v+t.offset[i]),radius};}
+  else s.bound={center,radius};return s;
 }
 function intersectProfile(s,ox,oy,oz,dx,dy,dz,max){
   if(Math.abs(dz)<1e-8){
@@ -90,6 +103,7 @@ export function createMannequin(subject={}){
   for(const side of [-1,1]){
     let a=[side*shoulder,.035,.90],b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18],tip=[side*(shoulder+.005),-.055,.065];
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];tip=[.23,-.15,.40];}
+    if(pose==='hand-chin'&&side===1){b=[.28,-.04,.70];c=[.07,-.16,1.14];tip=[.04,-.18,1.18];}
     if(pose==='arms-crossed'){
       b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];
       c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];tip=[-side*.20,c[1],c[2]+.012];
@@ -106,8 +120,10 @@ export function createMannequin(subject={}){
     ellipsoid(.15,.005,1.23,.027,.034,.057),
     ellipsoid(0,feminine?-.142:-.145,1.247,feminine?.024:.026,feminine?.040:.046,.072),
     ellipsoid(0,feminine?-.175:-.18,1.206,.032,feminine?.037:.041,.027),
-    ellipsoid(-.057,-.126,1.282,.032,.009,.008,1),
-    ellipsoid(.057,-.126,1.282,.032,.009,.008,1),
+    ellipsoid(-.057,-.124,1.282,.032,.015,.013,1),
+    ellipsoid(.057,-.124,1.282,.032,.015,.013,1),
+    ellipsoid(-.057,-.139,1.282,.011,.0035,.011,9),
+    ellipsoid(.057,-.139,1.282,.011,.0035,.011,9),
     ellipsoid(0,-.132,1.147,.047,.016,.009,2),
   ];
   if(subject.hair!=='none') head.push(
@@ -116,9 +132,17 @@ export function createMannequin(subject={}){
     ellipsoid(.145,.035,1.285,.026,.10,.105,4,.04,'hair')
   );
   const bodyYaw=pose==='three-quarter'?.4363:0,headYaw=pose==='three-quarter'?.2618:0;
+  // A partial clothed study figure ending at the upper thighs, above the room
+  // floor. The face keeps its familiar eye height while its proportions improve.
+  body.forEach(s=>scaleShape(s,[1,1,.663],[0,0,.985]));
+  head.forEach((s,i)=>{if(i!==0)scaleShape(s,[.72,.72,.72],[0,0,1.25]);});
+  if(pose==='head-tilt'){
+    const a=.174533,c=Math.cos(a),sn=Math.sin(a),m=[c,0,sn,0,1,0,-sn,0,c],pivot=[0,0,1.08],offset=mv(m,pivot).map((v,i)=>pivot[i]-v);
+    head.forEach(s=>transformed(s,m,offset));
+  }
   body.forEach(s=>poseTransform(s,bodyYaw,0,[0,0,.55]));
   head.forEach(s=>poseTransform(s,headYaw,pose==='chin-down'?.09:0,[0,0,1.08],pose==='chin-down'?[0,-.018,-.006]:[0,0,0]));
-  return [...body,...head];
+  return [...body,...head].map(setBound);
 }
 export function hairline(x,y){
   const back=smooth(-.105,.12,y),temple=smooth(.075,.147,Math.abs(x));
@@ -126,9 +150,15 @@ export function hairline(x,y){
   return 1.365-.098*temple-.145*back-sweptFront;
 }
 export function intersectShape(s,ox,oy,oz,dx,dy,dz,max=Infinity){
+  if(s.bound){
+    const c=s.bound.center,x=ox-c[0],y=oy-c[1],z=oz-c[2],a=dx*dx+dy*dy+dz*dz,b=x*dx+y*dy+z*dz,q=x*x+y*y+z*z-s.bound.radius*s.bound.radius;
+    if(q>0&&b>=0)return Infinity;const discriminant=b*b-a*q;if(discriminant<0)return Infinity;
+    if((-b-Math.sqrt(discriminant))/a>=max)return Infinity;
+  }
   if(s.transform){
-    const {m,offset}=s.transform,origin=mtv(m,[ox-offset[0],oy-offset[1],oz-offset[2]]),direction=mtv(m,[dx,dy,dz]);
-    [ox,oy,oz]=origin;[dx,dy,dz]=direction;
+    const {inverse:m,offset}=s.transform,x=ox-offset[0],y=oy-offset[1],z=oz-offset[2],vx=dx,vy=dy,vz=dz;
+    ox=m[0]*x+m[1]*y+m[2]*z;oy=m[3]*x+m[4]*y+m[5]*z;oz=m[6]*x+m[7]*y+m[8]*z;
+    dx=m[0]*vx+m[1]*vy+m[2]*vz;dy=m[3]*vx+m[4]*vy+m[5]*vz;dz=m[6]*vx+m[7]*vy+m[8]*vz;
   }
   if(s.kind==='profile')return intersectProfile(s,ox,oy,oz,dx,dy,dz,max);
   const wx=ox-s.x,wy=oy-s.y,wz=oz-s.z;
@@ -147,7 +177,7 @@ export function intersectShape(s,ox,oy,oz,dx,dy,dz,max=Infinity){
   return Infinity;
 }
 export function surfaceNormal(s,x,y,z){
-  if(s.transform){const t=s.transform;[x,y,z]=mtv(t.m,[x-t.offset[0],y-t.offset[1],z-t.offset[2]]);}
+  if(s.transform){const t=s.transform;[x,y,z]=mv(t.inverse,[x-t.offset[0],y-t.offset[1],z-t.offset[2]]);}
   let nx,ny,nz;
   if(s.kind==='profile'){
     const [rx,ry,cy,drx,dry,dcy]=profileValues(s,z),dy=y-cy;
@@ -161,14 +191,14 @@ export function surfaceNormal(s,x,y,z){
     const strand=Math.sin((x-.025*Math.sin((z-1.32)*12))*235+y*65);
     nx+=strand*.18;nz+=strand*.03;
   }
-  const n=Math.hypot(nx,ny,nz)||1,normal=[nx/n,ny/n,nz/n];return s.transform?mv(s.transform.m,normal):normal;
+  const n=Math.hypot(nx,ny,nz)||1,normal=[nx/n,ny/n,nz/n];return s.transform?unit(mtv(s.transform.inverse,normal)):normal;
 }
 export function isShadowed(shapes,x,y,z,dx,dy,dz,distance,own){
   for(let j=0;j<shapes.length;j++)if((j!==own||(shapes[j].selfShadow&&z>.38&&z<.72))&&intersectShape(shapes[j],x,y,z,dx,dy,dz,distance-.003)<distance-.003)return true;
   return false;
 }
 export function hairReflectance(tone,x,y,z,shape){
-  if(shape?.transform){const t=shape.transform;[x,y,z]=mtv(t.m,[x-t.offset[0],y-t.offset[1],z-t.offset[2]]);}
+  if(shape?.transform){const t=shape.transform;[x,y,z]=mv(t.inverse,[x-t.offset[0],y-t.offset[1],z-t.offset[2]]);}
   const base=HAIR_TONES[tone]||HAIR_TONES.chestnut;
   const phase=(x-.025*Math.sin((z-1.32)*12))*235+y*65;
   const strand=.96+.04*Math.sin(phase)+.018*Math.sin(phase*2.1+z*18);
@@ -192,26 +222,55 @@ export function backdropReflectance(background=.13,backdrop={},x=0,z=0){
 }
 
 const cache=new Map();
-export function createSurface(width,height,subject={},view='portrait'){
+function roomHit(origin,direction,room,windows){
+  const rear=room.backdropY,front=rear-room.depth,half=room.width/2;
+  const planes=[['back',1,rear,[0,-1,0]],['front',1,front,[0,1,0]],['left',0,-half,[1,0,0]],['right',0,half,[-1,0,0]],['floor',2,0,[0,0,1]],['ceiling',2,room.height,[0,0,-1]]];
+  let best=null;
+  for(const [wall,axis,value,normal] of planes){
+    if(Math.abs(direction[axis])<1e-8)continue;
+    const t=(value-origin[axis])/direction[axis];if(t<=.001||best&&t>=best.t)continue;
+    const p=origin.map((v,i)=>v+t*direction[i]);
+    if(p[0]<-half-.001||p[0]>half+.001||p[1]<front-.001||p[1]>rear+.001||p[2]<-.001||p[2]>room.height+.001)continue;
+    let window=-1;
+    for(let i=0;i<windows.length;i++){
+      const w=windows[i];if(!w.enabled||w.wall!==wall)continue;
+      const delta=p.map((v,k)=>v-w.center[k]);
+      if(Math.abs(dot(delta,w.tangent))<=w.width/2&&Math.abs(dot(delta,w.bitangent))<=w.height/2){window=i;break;}
+    }
+    best={t,p,normal,window,material:window>=0?MATERIAL.WINDOW:wall==='back'?MATERIAL.BACKGROUND:wall==='floor'?MATERIAL.FLOOR:MATERIAL.WALL};
+  }
+  return best;
+}
+export function roomOccludes(origin,direction,distance,room,windows=[]){
+  const hit=roomHit(origin,direction,room,windows);
+  return Boolean(hit&&hit.t<distance-.01&&hit.window<0);
+}
+export function createSurface(width,height,subject={},view='portrait',camera=null,room=null,windows=[]){
   subject=subject||{};
   const hair=subject.hair==='none'?'none':'sculpted';
-  const key=[width,height,hair,subject.form||'masculine',subject.pose||'neutral',view].join(':');if(cache.has(key))return cache.get(key);
-  const shapes=createMannequin(subject),pixels=new Float32Array(width*height*8),objects=new Int8Array(width*height),materials=new Uint8Array(width*height);
+  const key=JSON.stringify([width,height,hair,subject.form||'masculine',subject.pose||'neutral',view,camera&&[camera.position,camera.target,camera.focalLength],room,windows.map(w=>[w.wall,w.enabled,w.center,w.width,w.height])]);if(cache.has(key))return cache.get(key);
+  const shapes=createMannequin(subject),pixels=new Float32Array(width*height*8),objects=new Int8Array(width*height),materials=new Uint8Array(width*height),windowHits=new Int8Array(width*height).fill(-1);
   const spanZ=view==='detail'?.565:view==='body'?1.80:.90,top=view==='detail'?1.55:1.565,spanX=spanZ*width/height;
   for(let py=0;py<height;py++)for(let px=0;px<width;px++){
     const index=py*width+px,k=index*8,x=((px+.5)/width-.5)*spanX,z=top-(py+.5)/height*spanZ;
+    const ray=camera?makeCameraRay(camera,(px+.5)/width,(py+.5)/height,width/height):{origin:[x,-5,z],direction:[0,1,0]};
+    const wall=room?roomHit(ray.origin,ray.direction,room,windows):null;
     let nearest=Infinity,object=-1;
+    if(wall)nearest=wall.t;
     for(let j=0;j<shapes.length;j++){
-      const t=intersectShape(shapes[j],x,-5,z,0,1,0,nearest);if(t<nearest){nearest=t;object=j;}
+      const t=intersectShape(shapes[j],...ray.origin,...ray.direction,nearest);if(t<nearest){nearest=t;object=j;}
     }
-    pixels[k]=x;pixels[k+2]=z;objects[index]=object;
+    objects[index]=object;
     if(object>=0){
-      const s=shapes[object],y=-5+nearest,n=surfaceNormal(s,x,y,z);
-      pixels[k+1]=y;pixels[k+3]=n[0];pixels[k+4]=n[1];pixels[k+5]=n[2];pixels[k+6]=s.material;materials[index]=s.material;
+      const s=shapes[object],p=ray.origin.map((v,i)=>v+nearest*ray.direction[i]),n=surfaceNormal(s,...p);
+      pixels[k]=p[0];pixels[k+1]=p[1];pixels[k+2]=p[2];pixels[k+3]=n[0];pixels[k+4]=n[1];pixels[k+5]=n[2];pixels[k+6]=s.material;materials[index]=s.material;
+    }else if(wall){
+      pixels[k]=wall.p[0];pixels[k+1]=wall.p[1];pixels[k+2]=wall.p[2];pixels[k+3]=wall.normal[0];pixels[k+4]=wall.normal[1];pixels[k+5]=wall.normal[2];pixels[k+6]=wall.material;materials[index]=wall.material;windowHits[index]=wall.window;
     }else{
-      pixels[k+1]=1.8;pixels[k+4]=-1;pixels[k+6]=MATERIAL.BACKGROUND;materials[index]=MATERIAL.BACKGROUND;
+      const t=(1.8-ray.origin[1])/ray.direction[1],p=t>0?ray.origin.map((v,i)=>v+t*ray.direction[i]):[x,1.8,z];
+      pixels[k]=p[0];pixels[k+1]=p[1];pixels[k+2]=p[2];pixels[k+4]=-1;pixels[k+6]=MATERIAL.BACKGROUND;materials[index]=MATERIAL.BACKGROUND;
     }
   }
-  const result={width,height,pixels,objects,materials,shapes};cache.set(key,result);
+  const result={width,height,pixels,objects,materials,shapes,windowHits};cache.set(key,result);
   if(cache.size>6)cache.delete(cache.keys().next().value);return result;
 }

@@ -131,3 +131,6 @@ nav.kit-inventory{display:flex;flex-direction:column;align-items:stretch;justify
 .comparison-bar .actions{margin:0;width:100%;gap:.4rem}.comparison-bar .small{margin:0;line-height:1.5}.backdrop-controls{width:100%}
 
 .pose-note a{display:inline-block;margin-top:.3rem}
+
+/* A consistent portrait crop prevents camera changes across screen sizes. */
+#portrait.portrait-canvas{height:auto;aspect-ratio:4/5}

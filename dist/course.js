@@ -3,12 +3,12 @@
 
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
-const hair = [0, 0.04, 1.4];
+const hair = [0.04, 0.02, 1.37];
 const baseLights = () => [
   { id: 'A', unit: 'ad300', name: 'AD300Pro II', role: 'Key', on: true, x: -0.8, y: -0.8, z: 1.65, ev: 0, modifier: 'softbox', size: 0.65, gel: '#ffffff', target: [...face], beam: 100 },
   { id: 'B', unit: 'v100', name: 'V100', role: 'Fill', on: false, x: 0.4, y: -1.2, z: 1.3, ev: -2, modifier: 'softbox', size: 0.8, gel: '#ffffff', target: [...face], beam: 100 },
   { id: 'C', unit: 'nikon', name: 'SB-5000', role: 'Background', on: false, x: 0.6, y: 0.8, z: 1.05, ev: -1, modifier: 'bare', size: 0.07, gel: '#ffffff', target: [...backgroundTarget], beam: 70 },
-  { id: 'D', unit: 'sigma', name: 'Sigma EF-530', role: 'Hair accent', on: false, x: -0.8, y: 0.65, z: 1.65, ev: -1.5, modifier: 'snoot', size: 0.06, gel: '#ffffff', target: [...hair], beam: 20 }
+  { id: 'D', unit: 'sigma', name: 'Sigma EF-530', role: 'Hair accent', on: false, x: 0.6, y: 0.3, z: 1.55, ev: 0, modifier: 'snoot', size: 0.06, gel: '#ffffff', target: [...hair], beam: 24 }
 ];
 function recipe(id, name, category, description, why, steps, changes) {
   return {
@@ -45,7 +45,7 @@ export const presets = [
     'Separate control of facial shape, shadow brightness, hair accent, and background tone.',
     'AD300 and V100 handle diffusion. The Nikon lights a broader background area, while the Sigma uses the SR adapter and snoot for a small accent.',
     ['Keep AD300 + S65T key, V100 + Lapgood 80 cm fill, and Sigma + SR adapter + snoot exactly as in the three-light preset.', 'Add only the bare SB-5000, aimed at the background.', 'Adjust that new background source to set the backdrop tone without changing the face.'],
-    [{}, { on: true, ev: -2 }, { on: true, ev: -1.2 }, { on: true, ev: -1.5 }]),
+    [{}, { on: true, ev: -2 }, { on: true, ev: -1.2 }, { on: true }]),
   recipe('color-four', 'Neutral face, colored background', 'Creative',
     'The V100 supplies a controlled blue background patch while the other flashes preserve neutral facial lighting.',
     'The native magnetic head makes the V100 convenient for the gel holder and grid. Nikon moves into the 80 cm fill softbox; the separate snoot goes on the Sigma’s SR adapter.',
@@ -115,15 +115,27 @@ const coreLessons = [
   },
   {
     id: 'posing-and-light', title: 'Let the pose change the light', eyebrow: 'Pose and illumination', duration: '25 min',
-    summary: 'Explore five familiar portrait poses with one fixed light, watching face angles, arm spacing, and the shadows each creates.',
+    summary: 'Explore familiar portrait poses with one fixed light, watching face angles, arm spacing, and the shadows each creates.',
     sections: [
       { heading: 'Turn the subject before moving the stand', text: 'Begin with Neutral in Upper body framing, only A active, and Aim at set to Upper body. Keep this reference. Select Three-quarter without moving the light or its aim point. Turning the torso and face changes which surfaces receive light and which cheek the camera sees. Compare the nose shadow, far cheek, and shoulder. A pose can change the lighting pattern even when the equipment stays still. First observe that change; adjust aim separately afterward if the intended area leaves the beam.' },
       { heading: 'Give the arms a deliberate shape', text: 'Compare Neutral with Hand on hip, then return to Neutral before trying Arms crossed. Look for the open gap between arm and torso: this negative space makes the outline easier to distinguish. Crossed forearms can cover part of the torso and cast their own shadows. In a real session, let the hand rest lightly and keep the shoulders and arms comfortable. These are choices about line, overlap, and mood, available to either mannequin form; no pose is a requirement for a particular body.' },
       { heading: 'Check the eyes when the chin changes', text: 'Compare Chin down with Neutral while keeping the key fixed. Inspect the brow, eye area, nose shadow, and space below the jaw. With a person, ask for a small chin adjustment without pressing it into the chest or tensing the neck; check comfort and eye visibility. A slight lift toward a high key can help the eyes receive light, so choose the direction that serves the picture. The app changes simplified geometry but does not reproduce individual mobility, expression, gaze, or catchlight reflections. Refine those details with the person in front of you.' }
     ],
-    exercise: { title: 'Make a five-pose lighting comparison', steps: ['Choose one model and Upper body framing. Use only A, set Aim at to Upper body, select Neutral, and save the reference.', 'Compare Three-quarter, Chin down, Hand on hip, and Arms crossed with Neutral, returning to the reference between each comparison; leave the light and exposure unchanged.', 'For each pose, name one changed shadow and one changed outline or gap. Check the face before deciding whether to adjust the light.', 'In the room, demonstrate one comfortable starting pose and invite small adjustments; check eyes, jaw space, hands, and shoulders together with your subject.', 'Choose one pose, then make a separate light-aim adjustment if needed. Record what the pose changed and what the light adjustment changed.'], success: 'You can explain how pose alone changes visible shape and illumination, then adjust the light deliberately instead of changing everything at once.' },
+    exercise: { title: 'Make a pose-and-light contact sheet', steps: ['Choose one model and Upper body framing. Use only A, set Aim at to Upper body, select Neutral, and save the reference.', 'Compare Three-quarter, Chin down, Hand on hip, and Arms crossed with Neutral, returning to the reference between each comparison; leave the light and exposure unchanged.', 'Optional: after those five foundations, try Gentle head tilt and Hand near chin separately with light fixed. Compare eye line, jaw outline, and any hand shadow; keep the neck and fingers comfortable.', 'For each pose, name one changed shadow and one changed outline or gap. Check the face before deciding whether to adjust the light.', 'In the room, demonstrate one comfortable starting pose and invite small adjustments; check eyes, jaw space, hands, and shoulders together with your subject.', 'Choose one pose, then make a separate light-aim adjustment if needed. Record what the pose changed and what the light adjustment changed.'], success: 'You can explain how pose alone changes visible shape and illumination, then adjust the light deliberately instead of changing everything at once.' },
     quiz: { question: 'The far cheek darkens after a subject turns, while the light stays fixed. What should you consider first?', options: ['The flash must have lost power', 'The face now meets the light at a different angle', 'Every pose needs an extra fill light'], answer: 1, explanation: 'Illumination depends on the orientation of the face toward the source. Read the new pattern before deciding whether any light needs changing.' },
     presetId: 'single-light', labFocus: 'A', labView: 'body', labForm: 'feminine', labPose: 'neutral'
+  },
+  {
+    id: 'camera-perspective', title: 'Choose the viewpoint, then the framing', eyebrow: 'Camera position and lens', duration: '25 min',
+    summary: 'Separate camera distance from focal length, then see how moving around a fixed subject changes the face you show.',
+    sections: [
+      { heading: 'Distance sets near-to-far proportions', text: 'Move the camera closer and nearer features occupy more of the picture relative to farther features. Step back and those relative size differences become smaller. Changing Lens focal length from the same position changes the field of view and image scale, without creating a new viewpoint. Compare those two operations separately before pairing them. The lab uses a simplified perspective camera; lens distortion, focus effects, and depth of field are not simulated.' },
+      { heading: 'Move the camera without moving the key', text: 'Camera direction moves your viewpoint around the subject; Camera distance moves it nearer or farther away. Camera height changes the viewing level, while Look at height changes where the camera points. With pose and lights fixed, compare views from either side of the face. The light still reaches the same surfaces, but you see different amounts of the lit and shaded cheeks. A broad or short lighting appearance therefore depends on the camera’s view as well as the key’s position.' },
+      { heading: 'Compare at similar framing', text: 'Make an upper-body reference, increase Camera distance, then increase Lens focal length until the subject occupies a similar height in the frame. Compare the nose, near shoulder, hands, and background scale. The changed perspective comes from the new position; the longer lens lets you restore framing. Choose distance for the proportions and working space you want, then choose focal length for composition. Keep exposure and lighting unchanged so brightness does not distract from the geometry.' }
+    ],
+    exercise: { title: 'Make a viewpoint comparison', steps: ['Use one fixed key, one model, Neutral pose, and Upper body framing. Record the camera position and focal length.', 'Change only Lens focal length, then restore it; notice the tighter or wider view from the same position.', 'Increase Camera distance, then adjust focal length for similar subject size. Compare near-to-far proportions at matching framing.', 'Return to the reference and change only Camera direction. Compare visible cheek widths and the nose shadow without moving the key.', 'Make a separate Camera height comparison, using Look at height to aim; repeat the most useful pair with your real camera.'], success: 'You can distinguish a new viewpoint from a tighter crop and explain why the same light looks different from another camera position.' },
+    quiz: { question: 'You step back and use a longer lens to keep similar framing. What primarily changes the near-to-far proportions?', options: ['The new camera position', 'The longer focal length by itself', 'The flash brand'], answer: 0, explanation: 'Camera position determines geometrical perspective. Focal length selects the field of view from that position.' },
+    presetId: 'single-light', labFocus: 'A', labView: 'body', labPose: 'neutral'
   },
   {
     id: 'distance-falloff', title: 'Use distance to control falloff', eyebrow: 'Light in space', duration: '20 min',
@@ -148,6 +160,18 @@ const coreLessons = [
     exercise: { title: 'Prove each exposure control', steps: ['Make an ambient-only frame at the starting exposure.', 'With one flash in manual, compare 1/160 s and 1/80 s: look for an ambient change.', 'Return to 1/160 s and change f/5.6 to f/8.', 'Restore the original aperture, halve flash output, and compare the effect.'], success: 'You can choose whether to change one light, all flash exposure, or just the ambient contribution.' },
     quiz: { question: 'At normal sync, which adjustment primarily changes ambient while keeping a fixed short flash exposure similar?', options: ['Changing ISO', 'Changing aperture', 'Changing shutter speed within the sync range'], answer: 2, explanation: 'The short flash pulse usually fits inside either exposure. Ambient light accumulates throughout the shutter interval.' },
     presetId: 'single-light'
+  },
+  {
+    id: 'window-flash-balance', title: 'Balance a window with one flash', eyebrow: 'Continuous light and flash', duration: '25 min',
+    summary: 'Begin with diffuse daylight alone, then add one flash only for the contribution the portrait needs.',
+    sections: [
+      { heading: 'Read the window before adding flash', text: 'This study uses one flash plus a diffuse window; the lesson’s light count counts flashes. Switch A off first. A window can light the front, side, or back of a subject depending on its position relative to the subject and camera. Compare window walls before changing exposure, then choose one direction. Hold window size, warmth, and daylight strength steady while learning the balance. A larger window can change both softness and contribution, so test its size separately.' },
+      { heading: 'Use shutter speed within normal sync', text: 'With aperture, ISO, and manual flash output fixed, a longer exposure records more continuous window light. Changing from 1/160 s to 1/80 s records twice that contribution, including daylight falling on the face. A short flash pulse fully captured within normal sync contributes approximately the same exposure at both settings. Aperture and ISO change both contributions. This separation does not apply unchanged in HSS; keep the exercise below normal sync and judge real motion blur in actual photographs.' },
+      { heading: 'Add a specific contribution', text: 'After choosing the window-only exposure, switch A on and use its position and output to add the face illumination you want. Compare window-only and combined views before adding another flash. If the window already gives the intended shape, the flash may only need a quiet supporting role. The app models a uniform diffuse window with relative strength; it does not predict actual daylight, direct sun, weather, glass transmission, or room reflections. Settle the final balance with a test photograph.' }
+    ],
+    exercise: { title: 'Make a daylight-and-flash comparison', steps: ['Keep the added window enabled, switch all flashes off, and set uniform ambient to zero so the window’s direction is clear.', 'Choose the window wall, size, and daylight strength; hold them fixed and save a window-only reference at ISO 100, f/5.6, and 1/160 s.', 'Compare 1/160 s with 1/80 s at unchanged aperture and ISO, then choose the window exposure that supports your intended portrait.', 'Switch only A on. Adjust its aim and manual output in separate steps until its added contribution is useful; leave B, C, and D off.', 'Keep the flash output fixed and repeat the shutter comparison. Notice changes wherever daylight falls, then reproduce the balance beside a real window.'], success: 'You can identify the continuous-light and flash contributions separately and choose which control changes their balance at normal sync.' },
+    quiz: { question: 'At normal sync, with aperture, ISO, and manual flash output fixed, a slower shutter mainly increases…', options: ['Only the background, never the face', 'The continuous daylight contribution wherever it reaches the scene', 'The fixed short flash pulse’s energy'], answer: 1, explanation: 'Window light accumulates throughout the exposure and can illuminate the face as well as the background. A fully captured short flash pulse is approximately unchanged.' },
+    presetId: 'single-light', labFocus: 'A', labView: 'portrait', labPose: 'neutral', labWindows: true
   },
   {
     id: 'classic-shaping', title: 'Shape a classic portrait', eyebrow: 'Loop and Rembrandt', duration: '30 min',
@@ -369,7 +393,16 @@ const references = {
   posing: [
     { label: 'Laura Tillinghast / Canon: Posing tips for successful portraits', url: 'https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits' },
     { label: 'Gary Small / Nikon: Take better portraits', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/take-better-portraits' },
-    { label: 'Lindsay Adler / Profoto: Pose, chin angle, and artistic portrait light', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/lighting-artistic-portraits-Profoto-D2/ImportedBlogPage' }
+    { label: 'Lindsay Adler / Profoto: Pose, chin angle, and artistic portrait light', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/lighting-artistic-portraits-Profoto-D2/ImportedBlogPage' },
+    { label: 'Ana Mireles / Shotkit: Portrait pose starting points (27 examples)', url: 'https://shotkit.com/portrait-poses/' }
+  ],
+  perspective: [
+    { label: 'Nikon: Understanding focal length and field of view', url: 'https://www.nikonusa.com/learn-and-explore/c/products-and-innovation/understanding-focal-length' },
+    { label: 'Nikon: Perspective and camera distance (archived lens brochure, final spread)', url: 'https://www.nikonusa.com/fileuploads/pdfs/Nikkor%20lens%20Broch_061017.pdf' }
+  ],
+  window: [
+    { label: 'Nikon School: Shooting with window light', url: 'https://nikonschool.co.uk/hints-and-tips/shooting-with-window-light' },
+    { label: 'David Tejada / Nikon: Ambient first, then flash', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/flash-photography-the-easy-way' }
   ],
   feathering: [
     { label: 'Gavin Hoey / Adorama: What feathering changes', url: 'https://www.adorama.com/alc/what-does-feathering-light-mean/' },
@@ -408,9 +441,11 @@ const pathway = [
   ['relative-size', 1, references.size],
   ['face-body-contours', 1, [...references.roles, ...references.size]],
   ['posing-and-light', 1, references.posing],
+  ['camera-perspective', 1, references.perspective],
   ['feathering', 1, references.feathering],
   ['distance-falloff', 1, references.distance],
   ['exposure-control', 1, references.two],
+  ['window-flash-balance', 1, references.window],
   ['classic-shaping', 1, references.classic],
   ['two-light-fill', 2, references.two],
   ['clamshell-beauty', 2, references.clamshell],
@@ -449,13 +484,18 @@ const studyBriefs = {
   },
   'face-body-contours': {
     lookFor: 'Follow the transition across cheek, shoulder, and torso; distinguish a more visible contour from a softer shadow edge.',
-    change: 'Compare front and side light first, then increase apparent source size; test pose separately and refine camera viewpoint in the room.',
+    change: 'Compare front and side light first, then increase apparent source size; test pose and camera viewpoint in separate comparisons.',
     keepFixed: 'Keep the chosen mannequin, framing, exposure, modifier, and source distance steady during direction comparisons; leave the other three lights off.'
   },
   'posing-and-light': {
     lookFor: 'Compare the nose shadow, shaded cheek, eye area, and arm-to-torso gap; identify which change came from the pose alone.',
     change: 'Select one pose at a time, return to Neutral between comparisons, then refine a comfortable version with your actual subject.',
     keepFixed: 'Keep the same mannequin form, framing, key position, aim point, modifier, output, and camera exposure; leave the other lights off.'
+  },
+  'camera-perspective': {
+    lookFor: 'Compare near shoulder, nose, hands, and background scale at similar framing; then inspect which cheek becomes more visible.',
+    change: 'Test focal length from a fixed position, then step back and reframe; compare camera direction and height separately.',
+    keepFixed: 'Keep the subject, pose, key position, aim, output, modifier, and exposure unchanged; restore a recorded camera reference between experiments.'
   },
   'feathering': {
     lookFor: 'Watch facial brightness, cheek shadow edges, and wall spill together; a useful aim changes where the light is received.',
@@ -471,6 +511,11 @@ const studyBriefs = {
     lookFor: 'Distinguish the ambient-only frame from the flash-lit frame; identify which contribution changes when you adjust each exposure control.',
     change: 'Change shutter speed within normal sync first, then restore it and test aperture, ISO, or flash output separately.',
     keepFixed: 'Keep the subject, lights, framing, and room illumination stable; change one control at a time and record its starting value.'
+  },
+  'window-flash-balance': {
+    lookFor: 'Watch every surface receiving daylight, including the face; distinguish its changing brightness from the fixed flash contribution at normal sync.',
+    change: 'Start with window light alone, compare two normal-sync shutter speeds, then add one flash and adjust only its contribution.',
+    keepFixed: 'Keep window position, size, strength, warmth, pose, framing, aperture, and ISO unchanged during shutter comparisons; leave the other flashes off.'
   },
   'classic-shaping': {
     lookFor: 'Read the nose-to-cheek shadow relationship and the small lit triangle; the pattern depends on the face as well as placement.',

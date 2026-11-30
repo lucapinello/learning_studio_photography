@@ -25,3 +25,14 @@ test('changing a backdrop does not change flash or camera exposure',()=>{
   assert.equal(textured.backdrop.style,'canvas');
   assert.equal(scene.backdrop,undefined);
 });
+
+test('solo isolates one flash from daylight while without preserves daylight',()=>{
+  const scene={...structuredClone(presets[0]),ambient:.2,windows:[{id:'W1',enabled:true,ev:1}]};
+  const before=structuredClone(scene),solo=comparisonScene(scene,'solo','A');
+  assert.equal(solo.ambient,0);
+  assert.equal(solo.windows[0].enabled,false);
+  assert.deepEqual(comparisonScene(scene,'without','A').windows,scene.windows);
+  assert.equal(comparisonScene(scene,'without','A').ambient,.2);
+  assert.deepEqual(scene,before);
+  assert.deepEqual(comparisonScene(scene).windows,before.windows);
+});

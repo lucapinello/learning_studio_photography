@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DEFAULT_ROOM,normalizeRoom,normalizeWindow,normalizeWindows,windowFrame} from '../dist/room.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+test('room bounds stay finite and retain space on both sides of the subject',()=>{
+  assert.deepEqual(normalizeRoom(),DEFAULT_ROOM);
+  assert.deepEqual(normalizeRoom({width:99,depth:-5,height:Infinity,backdropY:99}),{width:10,depth:2.5,height:2.8,backdropY:1.9});
+  assert.deepEqual(normalizeRoom(null),DEFAULT_ROOM);
+});
+test('resizing keeps every opening within its wall and above the floor',()=>{
+  const room=normalizeRoom({width:2,depth:2.5,height:2,backdropY:1});
+  for(const wall of ['left','right','back','front']){
+    const w=normalizeWindow({wall,offset:99,height:99,width:99,windowHeight:99},room),f=windowFrame(w,room);
+    for(const [x,y,z] of f.corners){
+      assert.ok(x>=-room.width/2-1e-9&&x<=room.width/2+1e-9);
+      assert.ok(y>=room.backdropY-room.depth-1e-9&&y<=room.backdropY+1e-9);
+      assert.ok(z>=.05-1e-9&&z<=room.height-.05+1e-9);
+    }
+  }
+});
+test('all window normals point inward and horizontal offsets follow their wall',()=>{
+  const room=normalizeRoom(),inside=[0,room.backdropY-room.depth/2,1.5];
+  for(const wall of ['left','right','back','front']){
+    const a=windowFrame({wall,offset:0},room),b=windowFrame({wall,offset:.2},room);
+    assert.ok(a.normal.reduce((n,v,i)=>n+v*(inside[i]-a.center[i]),0)>0);
+    a.tangent.forEach((n,i)=>near(b.center[i]-a.center[i],n*.2));
+    near(a.normal.reduce((n,v,i)=>n+v*a.tangent[i],0),0);
+    assert.deepEqual(a.bitangent,[0,0,1]);
+  }
+});
+test('nine equal-area samples are symmetric and strictly inside the aperture',()=>{
+  const f=windowFrame({wall:'back',offset:.4,width:1.8,windowHeight:1.2,height:1.4});
+  assert.equal(f.samples.length,9);
+  for(let axis=0;axis<3;axis++)near(f.samples.reduce((sum,p)=>sum+p[axis],0)/9,f.center[axis]);
+  for(const p of f.samples){near(p[1],1.8);assert.ok(Math.abs(p[0]-f.center[0])<f.width/2);assert.ok(Math.abs(p[2]-f.center[2])<f.height/2);}
+  near(f.width*f.height/9,.24);
+});
+test('window lists cap cost, keep IDs unique, and preserve disabled continuous sources',()=>{
+  const windows=normalizeWindows([{id:'a',enabled:false,ev:-3},{id:'a',color:'bad'},null,{},{}]);
+  assert.equal(windows.length,4);assert.equal(new Set(windows.map(w=>w.id)).size,4);
+  assert.equal(windows[0].enabled,false);assert.equal(windows[0].ev,-3);assert.equal(windows[1].color,'#dbe9ff');
+  assert.deepEqual(normalizeWindows(null),[]);
+});

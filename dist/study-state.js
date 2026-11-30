@@ -1,6 +1,6 @@
-// Comparisons change only the displayed lights, never the saved setup.
+// Comparisons change only the displayed contributions, never the saved setup.
 export function comparisonScene(scene, mode = '', selected = 'A') {
-  return {...scene, lights: scene.lights.map(light => ({...light,
+  return {...scene, ...(mode==='solo'?{ambient:0,windows:(scene.windows||[]).map(window=>({...window,enabled:false}))}:{}), lights: scene.lights.map(light => ({...light,
     on: light.on !== false && (mode === 'without' ? light.id !== selected : mode === 'solo' ? light.id === selected : true)
   }))};
 }

@@ -1,11 +1,11 @@
 {
   "name": "learning_studio_photography",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Progressive portrait-lighting lessons and an interactive four-light lab",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check dist/app.js && node --check dist/course.js && node --check dist/simulator.js && node --check dist/mannequin.js && node --check dist/studio-plan.js && node --check dist/study-state.js && node --check dist/kit.js && node --check dist/kit-ui.js"
+    "check": "node scripts/check.mjs"
   }
 }

@@ -56,6 +56,22 @@ test('the posing study follows contours with the same one-light reference', () =
   assert.deepEqual(active.map(light => light.id), [lesson.labFocus]);
 });
 
+test('camera and window foundations keep one flash before the second-flash stage', () => {
+  const twoLightPosition = lessons.findIndex(lesson => lesson.lightCount === 2);
+  for (const id of ['camera-perspective', 'window-flash-balance']) {
+    const position = lessons.findIndex(lesson => lesson.id === id);
+    assert.ok(position >= 0 && position < twoLightPosition, `${id}: must precede the second-flash study`);
+    const lesson = lessons[position];
+    const active = presetById.get(lesson.presetId).lights.filter(light => light.on);
+    assert.deepEqual(active.map(light => light.id), [lesson.labFocus]);
+    assert.equal(lesson.lightCount, 1, `${id}: the lesson count describes flashes`);
+  }
+  assert.equal(lessons.find(lesson => lesson.id === 'camera-perspective').labView, 'body');
+  const windowLesson = lessons.find(lesson => lesson.id === 'window-flash-balance');
+  assert.equal(windowLesson.labView, 'portrait');
+  assert.equal(windowLesson.labWindows, true, 'The window exercise needs its diffuse daylight source on entry');
+});
+
 test('presets use four distinct known flashes and finite geometry', () => {
   assert.equal(presetById.size, presets.length, 'Preset IDs must be unique');
   for (const preset of presets) {

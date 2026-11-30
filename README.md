@@ -8,15 +8,17 @@ Open the live workshop: [Learning Studio Photography](https://lucapinello.github
 
 ## What is included
 
-- Twenty-one progressive lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. One-light contour and posing studies compare direction, softness, and pose across the face and body.
+- Twenty-three progressive lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Foundation studies cover contours, posing, camera perspective, and balancing a window with flash.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Place and aim lights while keeping the portrait camera independent of the plan view.
+- A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.
+- Adjustable room dimensions and up to four diffuse windows, with wall position, size, height, strength, and color controls. Room walls block light from outside; enabled window openings admit it.
 - Two stylized, clothed adult mannequin forms, selectable hair tones, body framing for contour studies, and a detail crop for inspecting hair accents. Compare the full setup, the setup without the selected light, and that light alone, then restore the original lighting state.
-- Five selectable poses for either form: Neutral, Three-quarter, Chin down, Hand on hip, and Arms crossed. Compare their geometry and shadows while the lights stay fixed.
+- Seven selectable poses for either form: Neutral, Three-quarter, Chin down, Hand on hip, Arms crossed, Gentle head tilt, and Hand near chin. Compare their geometry and shadows while the lights stay fixed.
 - Controls for modifiers, size, relative output, color, and camera exposure. Black, gray, white, canvas, and plaster backdrops receive the scene's lighting in the renderer.
 - A browser-local kit editor: add your own flashes, record descriptive ratings and notes, assign up to four lab sources, and export/import a kit profile. Custom softbox diameters use metres; missing assignments stay off.
 - A source-backed equipment comparison that keeps guide numbers, watt-seconds, and triggering capabilities distinct.
-- A reading room mapping Nikon, Godox, Canon, Profoto, and other educator tutorials to lessons, including 28 Godox selections from 43 academy listings. Reviewed articles are distinguished from index-mapped video assignments.
+- A searchable reading room with 132 entries: 91 reviewed written resources, 16 index-verified video resources, 12 course references awaiting expanded-map review, and 13 book reading pointers. It includes all 12 David Tejada workshop studies and 53 Godox selections from the checked Academy and Photography Solutions indexes.
 - Browser-local progress, lesson notes, and saved setups, with notebook and individual setup export and import.
 
 ## Run locally
@@ -55,11 +57,11 @@ GitHub Free supports Pages from public repositories. Other plans can support pri
 
 The simulator is a learning aid, not a flash meter or a prediction of a particular photograph. It demonstrates relative output, distance falloff, surface angle, beam restriction, geometric shadows, area-source softness, and approximate color mixing.
 
-Hair, clothing, and textured backdrops help reveal direction, separation, and spill; their materials and the five preset poses are simplified. Individual mobility, expression, gaze, and catchlight reflections need real photographs. The portrait camera stays fixed, and rotating the studio plan changes only the planning view. The preview's tone mapping is not a camera histogram or a reliable clipping warning.
+Hair, clothing, and textured backdrops help reveal direction, separation, and spill. The seven poses and surface highlights are simplified, with sampled visibility and approximate specular reflection. Individual anatomy, expression, skin and hair optics, and fine hand placement need real photographs. Move the portrait camera to change perspective; orbit the studio plan to inspect placement. These are independent controls. The preview's tone mapping is not a camera histogram or a reliable clipping warning.
 
 Source output is normalized and expressed in relative EV. Two units at the same EV have equal modeled strength; this does not assert equal real output. The software does not convert watt-seconds to guide numbers or claim that an EV slider position corresponds to a flash's power dial. Test actual units through the same modifier when comparing usable output.
 
-The camera controls model ordinary flash synchronization. Shutter speed changes ambient exposure; aperture and ISO change ambient and flash exposure. HSS, depth of field, motion blur, recycling, thermal limits, optical-trigger behavior, room bounce, realistic skin, gel transmission, and measured modifier efficiency are not simulated. Actual support stability and accessory fit must be checked in the real setup. The in-app model explanation gives further detail.
+The camera controls model ordinary flash synchronization. Shutter speed changes continuous window and ambient exposure; aperture and ISO change continuous light and flash. Windows are uniform diffuse emitters with relative strength, not calibrated daylight. The renderer does not model indirect room bounce or global illumination, direct sun, changing sky/weather, glass transmission, HSS, depth of field, motion blur, or measured gel/modifier efficiency. Actual support stability, accessory fit, triggering, recycling, and thermal behavior require a real setup. [SOURCES.md](SOURCES.md) explains the equations, conventions, and limits.
 
 ## Privacy and notebook backups
 
@@ -75,14 +77,19 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 | `dist/app.js` | Navigation, lessons, lab controls, and local notebook |
 | `dist/styles.css` | Responsive presentation |
 | `dist/course.js` | Original lessons, study briefs, exercises, quizzes, and scene presets |
-| `dist/reading.js`, `dist/godox-reading.js` | Mapped external tutorials and review coverage |
+| `dist/reading.js`, `dist/nikon-extra-reading.js`, `dist/godox-reading.js`, `dist/educator-reading.js` | Tutorial mappings and bounded review coverage |
+| `dist/book-reading.js` | Thirteen printed-page reading pointers and original exercises |
+| `dist/resources.js`, `dist/reading-room.js`, `dist/reading-room.css` | Deduplicated resource catalogue, review states, search, and filters |
 | `dist/equipment.js` | Specifications, comparisons, and source links |
 | `dist/kit.js`, `dist/kit-ui.js` | Validated custom inventory, source assignments, and local editor |
 | `dist/simulator.js` | Portrait rendering, lighting, and illuminated backdrops |
 | `dist/mannequin.js` | Subject and pose geometry, hair, and surface materials |
 | `dist/studio-plan.js` | Rotatable orthographic 3D placement view and light interaction |
+| `dist/camera.js` | Perspective rays, sensor crop, and camera positioning |
+| `dist/room.js`, `dist/studio-controls.js`, `dist/studio-controls.css` | Room and window geometry, validation, and controls |
 | `dist/study-state.js` | Reversible full, without-selected, and solo comparison states |
 | `dist/light-math.js` | Shared exposure and lighting calculations |
+| `dist/daylight-math.js` | Analytic unoccluded diffuse-rectangle irradiance |
 | `tests/` | Lighting-math and content integrity checks |
 | `SOURCES.md` | Technical evidence and comparison limitations |
 | `.github/workflows/pages.yml` | Validation and static GitHub Pages deployment |
@@ -91,4 +98,4 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 
 Add a lesson to `dist/course.js` with a unique ID, an existing preset reference, a study brief, an exercise, and a quiz. Add presets with all four uniquely identified sources, including inactive lights. Keep the physical setup and its explanation consistent, and count shared accessories so a recipe does not require duplicates. Run the tests after changing the content.
 
-The lesson text and exercises are original. Linked Nikon, Godox, Canon, Profoto, Fujifilm, and Strobist material provides further reading and attribution. Their photographs and articles are not bundled. Product specifications are manufacturer ratings, not controlled head-to-head measurements. References were reviewed on November 29, 2026.
+The lesson text, exercises, and geometric pose studies are original. Linked manufacturer and educator material, including Ana Mireles’s Shotkit posing guide and Christopher Grey’s book, supplies attributed starting points; their photographs and articles are not bundled. Product specifications are manufacturer ratings, not controlled head-to-head measurements. Review dates and coverage are recorded per resource; catalogues were checked on November 29, 2026.
