@@ -127,7 +127,17 @@ const viewpointAndCrop = {
   ]
 };
 
+const wallBalance = {
+  title: 'Compare the wall on both sides of the face',
+  caption: 'Look halfway down each frame at two patches of wall equally far from the centre, just outside the shoulders. With only the Nikon lighting the wall, the patch on image left is darker. In Lights, select D and compare Without D with Full setup. Bringing in the Sigma makes those patches nearly equal. Check the lit cheek as a control. The pictures use the female model with Chestnut hair, Straight-on reference and Head and shoulders framing. The display shows relative tones; check clipping and lens flare in your own photographs.',
+  images: [
+    image('high-key-one-wall-light.webp', 'Without D · one background flash', 'The face is lit by the soft key and fill. The light-gray wall is darker on the left of the portrait than on the right.'),
+    image('high-key-two-wall-lights.webp', 'Full setup · two background flashes', 'The wall to either side of the shoulders reaches a similar light-gray tone. The lit cheek and shadow side of the face keep their earlier tones.')
+  ]
+};
+
 export const lessonComparisons = {
+  'high-key': wallBalance,
   'camera-perspective': viewpointAndCrop,
   'color-spill': gelSpill,
   'window-flash-balance': windowAndFlash,

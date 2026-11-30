@@ -1,7 +1,7 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.2';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.3';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.2';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.2';
 import { decodedPractice } from './decoded-practice.js';
@@ -364,7 +364,7 @@ const additionalLessons = [
     ],
     exercise: { title: 'Find the minimum useful background exposure', steps: ['Save a correctly exposed face with the background lights off.', 'Predict how the first background source will affect the wall, then add it.', 'Add the second source only to improve the remaining coverage.', 'Raise only background output in small increments and stop before contrast and edges become washed out.'], success: 'The backdrop is as bright and even as intended while the face retains shape and clear edges.' },
     quiz: { question: 'Why can excessive background flash hurt a high-key portrait?', options: ['It always makes the flash recycle faster', 'Spill and flare can reduce subject contrast', 'White backdrops cannot be lit with speedlights'], answer: 1, explanation: 'Light bouncing from a bright backdrop or entering the lens can wash out contrast and edges.' },
-    presetId: 'high-key'
+    presetId: 'high-key', labFocus: 'D', labView: 'portrait'
   }
 ];
 

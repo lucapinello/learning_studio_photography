@@ -16,7 +16,7 @@ The Reading room loads on first visit. Opening a study from a reading entry and 
 
 ## What is included
 
-- Thirty-four searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Nineteen lessons include original workshop portraits or scale diagrams. Compare an 85 mm portrait from two camera positions, isolate a blue background flash, or study how a hand changes the cheek shadow. Use Compare at full size to alternate the images. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
+- Thirty-four searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Twenty lessons include original workshop portraits or scale diagrams. Compare an 85 mm portrait from two camera positions, isolate a blue background flash, or study how a hand changes the cheek shadow. Use Compare at full size to alternate the images. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.
 - A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.

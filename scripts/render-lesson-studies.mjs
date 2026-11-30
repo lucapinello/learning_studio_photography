@@ -72,6 +72,8 @@ const frames = [
   ['gel-without-b.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'without', source: 'B' } }],
   ['gel-b-only.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'solo', source: 'B' } }],
   ['gel-full.webp', 'neutral', {}, 'portrait', 'color-four'],
+  ['high-key-one-wall-light.webp', 'neutral', {}, 'portrait', 'high-key', { comparison: { mode: 'without', source: 'D' } }],
+  ['high-key-two-wall-lights.webp', 'neutral', {}, 'portrait', 'high-key'],
   ['window-only-80.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance', shutter: 80 }],
   ['window-only-160.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['window-flash-160.webp', 'neutral', { on: true }, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],

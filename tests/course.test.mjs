@@ -12,6 +12,22 @@ const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
 
+test('the high-key wall comparison adds the second background light without moving the first', () => {
+  const lesson = lessons.find(item => item.id === 'high-key');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  assert.deepEqual([lesson.labFocus, lesson.labView], ['D', 'portrait']);
+  const firstFrame = comparisonScene(scene, 'without', lesson.labFocus);
+  assert.deepEqual(firstFrame.lights.filter(light => light.on).map(light => light.id), ['A', 'B', 'C']);
+  const wallLights = scene.lights.filter(light => light.id === 'C' || light.id === 'D');
+  assert.ok(wallLights.every(light => light.on && light.modifier === 'bare' && light.target[1] === 1.8));
+  assert.ok(wallLights.every(light => light.x * light.target[0] < 0), 'Both background flashes cross-aim toward the opposite side');
+  assert.deepEqual(firstFrame.lights.slice(0, 3), scene.lights.slice(0, 3));
+  for (const frame of lesson.comparison.images) {
+    const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
 test('the gel lesson isolates the gridded background flash from all three neutral lights', () => {
   const lesson = lessons.find(item => item.id === 'color-spill');
   const reference = createReferenceScene(presetById.get(lesson.presetId), lesson);
