@@ -33,6 +33,29 @@ test('lesson light counts agree with their opening configurations', () => {
   }
 });
 
+test('the contour study opens one light in body framing after direction and softness', () => {
+  const position = lessons.findIndex(lesson => lesson.id === 'face-body-contours');
+  const lesson = lessons[position];
+  const study = presetById.get(lesson.presetId);
+  assert.ok(position > lessons.findIndex(item => item.id === 'shadow-direction'));
+  assert.ok(position > lessons.findIndex(item => item.id === 'relative-size'));
+  assert.ok(position < lessons.findIndex(item => item.lightCount === 2));
+  assert.equal(lesson.labView, 'body');
+  assert.equal(lesson.labForm, 'feminine');
+  assert.deepEqual(study.lights.filter(light => light.on).map(light => light.id), [lesson.labFocus]);
+});
+
+test('the posing study follows contours with the same one-light reference', () => {
+  const contourPosition = lessons.findIndex(lesson => lesson.id === 'face-body-contours');
+  const lesson = lessons[contourPosition + 1];
+  assert.equal(lesson.id, 'posing-and-light');
+  assert.equal(lesson.presetId, lessons[contourPosition].presetId);
+  assert.equal(lesson.labPose, 'neutral');
+  assert.equal(lesson.labView, 'body');
+  const active = presetById.get(lesson.presetId).lights.filter(light => light.on);
+  assert.deepEqual(active.map(light => light.id), [lesson.labFocus]);
+});
+
 test('presets use four distinct known flashes and finite geometry', () => {
   assert.equal(presetById.size, presets.length, 'Preset IDs must be unique');
   for (const preset of presets) {

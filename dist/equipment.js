@@ -131,7 +131,7 @@ export const technicalNotes = [
   },
   {
     title: 'What the diagrams show',
-    text: 'Positions, aiming and modifier choices are schematic. They do not simulate exposure, reflections, precise beam edges or flash duration. Four active sources also require four suitable supports.'
+    text: 'The studio plan shows schematic positions, aiming and modifiers. The portrait renderer demonstrates relative lighting; neither predicts measured exposure, exact reflections, precise beam edges or flash duration. Four active sources also require four suitable supports.'
   },
   {
     title: 'Sources checked',

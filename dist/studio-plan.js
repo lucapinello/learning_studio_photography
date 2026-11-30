@@ -32,6 +32,29 @@ export function aimFrame(light) {
   return {origin,target,direction,u,v,distance:Math.hypot(...target.map((n,i)=>n-origin[i]))};
 }
 
+/** Schematic subject geometry follows the portrait's pose, not the orbit camera. */
+export function subjectPlanGeometry(subject={}) {
+  subject=subject||{};
+  const feminine=subject.form==='feminine',pose=subject.pose||'neutral';
+  // Keep these pose values aligned with createMannequin; tests verify the head transform.
+  const bodyYaw=pose==='three-quarter'?.4363:0,headYaw=pose==='three-quarter'?.2618:0;
+  const pitch=pose==='chin-down'?.09:0,pivot=[0,0,1.08],shift=pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
+  const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),z];
+  const headPoint=([x,y,z])=>{
+    const dy=y-pivot[1],dz=z-pivot[2],yy=dy*Math.cos(pitch)-dz*Math.sin(pitch),zz=dy*Math.sin(pitch)+dz*Math.cos(pitch);
+    return [x*Math.cos(headYaw)-yy*Math.sin(headYaw)+shift[0],x*Math.sin(headYaw)+yy*Math.cos(headYaw)+shift[1],pivot[2]+zz+shift[2]];
+  };
+  const shoulder=feminine?.275:.32,waist=feminine?.185:.225,hip=feminine?.285:.245;
+  const outline=[[-hip,.04,.25],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,.25]].map(bodyPoint);
+  const arms=[-1,1].map(side=>{
+    const a=[side*shoulder,.035,.90];let b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18];
+    if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];}
+    if(pose==='arms-crossed'){b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];}
+    return [a,b,c].map(bodyPoint);
+  });
+  return {feminine,pose,bodyYaw,headYaw,outline,arms,head:headPoint([0,0,1.25]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(bodyPoint)};
+}
+
 /** Top view drags positions; 3D view orbits without changing the lighting. */
 export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=()=>{},getView=()=>({mode:'top'}),onViewChange=()=>{}}) {
   let projection,handles=[],gesture=null,disposed=false;
@@ -85,17 +108,20 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     items.sort((a,b)=>P(b.position).depth-P(a.position).depth);
     for(const item of items){
       if(item.type==='subject'){
+        const subject=subjectPlanGeometry(state.subject);
         if(is3d){
-          const base=[0,.02,.45],neck=[0,.02,1.07],head=[0,0,1.25];
-          fillPoly([[-.27,.03,.48],[.27,.03,.48],[.24,.03,.95],[.09,.03,1.08],[-.09,.03,1.08],[-.24,.03,.95]],'#b7a792','#e1d0b940');
-          line(base,neck,'#c4b19a',Math.max(3,projection.scale*.1));
-          const q=P(head);c.save();c.translate(q.x,q.y);c.fillStyle='#cdbca5';c.beginPath();c.ellipse(0,0,projection.scale*.14,projection.scale*.19,0,0,Math.PI*2);c.fill();c.restore();
+          fillPoly(subject.outline,'#8c8276','#cfbeaa55');
+          for(const arm of subject.arms){line(arm[0],arm[1],'#b7a792',Math.max(3,projection.scale*.085));line(arm[1],arm[2],'#b7a792',Math.max(3,projection.scale*.07));}
+          line([0,.02,.94],subject.head,'#c4b19a',Math.max(3,projection.scale*.09));
+          const q=P(subject.head);c.save();c.translate(q.x,q.y);c.fillStyle='#cdbca5';c.beginPath();c.ellipse(0,0,projection.scale*(subject.feminine?.13:.14),projection.scale*.19,0,0,Math.PI*2);c.fill();c.restore();
           if(state.subject?.hair!=='none'){c.fillStyle='#4b3a32';c.beginPath();c.ellipse(q.x,q.y-projection.scale*.11,projection.scale*.145,projection.scale*.09,0,Math.PI,2*Math.PI);c.fill();}
-          line(head,[0,-.22,1.25],'#e0d0b7',2);circle([0,-.22,1.25],2.5,'#e0d0b7');
-          label('SUBJECT',[0,0,.15],'#bfc9d4',10);
+          line(subject.head,subject.nose,'#e0d0b7',2);circle(subject.nose,2.5,'#e0d0b7');
+          label('SUBJECT',[0,0,.10],'#bfc9d4',10);
         }else{
-          const q=P([0,0,0]);c.fillStyle='#d1c0ad';c.beginPath();c.ellipse(q.x,q.y,10,12,0,0,Math.PI*2);c.fill();
-          fillPoly([[-.055,-.13,0],[0,-.24,0],[.055,-.13,0]],'#d1c0ad');
+          // Body and face can turn by different amounts; the nose marks face direction.
+          line(...subject.shoulders,'#827c73',7);
+          const q=P(subject.head);c.fillStyle='#d1c0ad';c.beginPath();c.ellipse(q.x,q.y,subject.feminine?9:10,12,-subject.headYaw,0,Math.PI*2);c.fill();
+          fillPoly(subject.noseTriangle,'#d1c0ad');
         }
       }else if(item.type==='camera'){
         if(is3d){line([0,-2.25,0],[0,-2.25,1.25],'#8291a4',2);for(const dx of [-.16,.16])line([0,-2.25,.28],[dx,-2.25,0],'#8291a4');}
@@ -120,16 +146,16 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         c.fillStyle='#101722';c.textAlign='center';c.textBaseline='middle';c.font='600 13px system-ui, sans-serif';c.fillText(l.id,q.x,q.y);
         if(l.gel&&l.gel!=='#ffffff'){c.strokeStyle=l.gel;c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,17,0,Math.PI*2);c.stroke();}
         if(is3d&&isSelected){
-          const text=`${Number(l.z).toFixed(2)} m`,tw=c.measureText(text).width+12,x=clamp(q.x+25,8,w-tw-8),y=clamp(q.y,20,h-35);
-          c.fillStyle='#0c121bea';c.fillRect(x,y-12,tw,24);c.fillStyle=color;c.textAlign='left';c.font='13px system-ui, sans-serif';c.fillText(text,x+6,y);
+          c.font='14px system-ui, sans-serif';const text=`${Number(l.z).toFixed(2)} m`,tw=c.measureText(text).width+12,x=clamp(q.x+25,8,w-tw-8),y=clamp(q.y,20,h-35);
+          c.fillStyle='#0c121bea';c.fillRect(x,y-12,tw,24);c.fillStyle=color;c.textAlign='left';c.font='14px system-ui, sans-serif';c.fillText(text,x+6,y);
         }
         c.globalAlpha=1;
       }
     }
     c.fillStyle='#91a1b3';c.font='12px system-ui, sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText('0.5 m floor grid',12,h-13);
-    if(is3d){c.textAlign='right';c.fillText('Orthographic 3D',w-12,h-13);}
+    if(is3d&&w>320){c.textAlign='right';c.fillText('Orthographic 3D',w-12,h-13);}
     canvas.style.cursor=is3d?'grab':'default';
-    canvas.setAttribute('aria-label',(is3d?'Rotatable 3D studio. Drag empty space to orbit; click a light to select it. Height labels show the light centre above the floor. ':'Overhead studio plan. Drag a light to move it. ')+state.lights.map(l=>`${l.id}: x ${l.x.toFixed(2)}, depth ${l.y.toFixed(2)}, height ${l.z.toFixed(2)} metres`).join('. '));
+    canvas.setAttribute('aria-label',`Subject pose: ${state.subject?.pose||'neutral'}. `+(is3d?'Rotatable 3D studio. Drag empty space to orbit; click a light to select it. Height labels show the light centre above the floor. ':'Overhead studio plan. Drag a light to move it. ')+state.lights.map(l=>`${l.id}: x ${l.x.toFixed(2)}, depth ${l.y.toFixed(2)}, height ${l.z.toFixed(2)} metres`).join('. '));
   }
   const pointer=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
   function down(e){

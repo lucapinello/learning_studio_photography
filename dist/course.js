@@ -70,7 +70,7 @@ const coreLessons = [
     sections: [
       { heading: 'Energy and beam are different', text: 'The AD300Pro II is rated at 300 Ws. The V100’s maximum is 100 Ws in manual mode. Watt-seconds describe flash energy; guide numbers describe reach for a particular beam and ISO. A tightly zoomed speedlight can deliver a bright central spot without matching a studio flash’s total energy. Do not convert the Nikon or Sigma guide number into a precise watt-second figure, or predict softbox exposure from it.' },
       { heading: 'Nikon versus Sigma', text: 'At ISO 100 and matched zoom, the SB-5000’s standard FX guide numbers are 34.5, 40.5, and 50 metres at 35, 50, and 105 mm. The Sigma EF-530 DG Super is 31, 40, and 53. Their output is close, and the small advantage changes with zoom. The Nikon’s quoted NiMH recycling is about 1.8 seconds versus about 4 seconds for the Sigma, with different battery test conditions. Faster recycling can matter more than this small output difference.' },
-      { heading: 'Choose by the job', text: 'Use the AD300 when diffusion, distance, or a small aperture demands headroom. The V100 is convenient for frequent changes between a softbox and magnetic accessories. Either older speedlight can fill, light a background, or carry a snoot through your SR adapter. In the lab, EV is an illustrative relative output setting, not a measured output ranking, TTL compensation, or a physical power fraction.' }
+      { heading: 'Choose by the job', text: 'Use the AD300 when diffusion, distance, or a small aperture demands headroom. The V100 is convenient for frequent changes between a softbox and magnetic accessories. Either older speedlight can fill, light a background, or carry a snoot through your SR adapter. These are example assignments: use Your kit to map your own flashes to A–D, preserve each exercise’s light roles, and test your actual modifiers. In the lab, EV is an illustrative relative output setting, not a measured output ranking, TTL compensation, or a physical power fraction.' }
     ],
     exercise: { title: 'Build your own output reference', steps: ['Fix camera exposure, white balance, flash-to-subject distance, and a neutral target.', 'Compare Nikon and Sigma at the same manual fraction and 50 mm zoom, one flash at a time.', 'Repeat through the same softbox without moving its front face; record the setting needed for a similar exposure.', 'Keep your tested triggering method and note battery type and recycling behavior.'], success: 'You can explain which differences come from beam coverage, modifier loss, and recycling instead of a single headline number.' },
     quiz: { question: 'Which comparison is the most meaningful?', options: ['GN 53 versus GN 34.5 without checking zoom', 'The same target, distance, modifier, ISO, and beam setting', '300 Ws versus GN 53 as if they shared units'], answer: 1, explanation: 'A controlled comparison holds the optical setup constant. Watt-seconds and guide numbers measure different things.' },
@@ -100,6 +100,30 @@ const coreLessons = [
     exercise: { title: 'Change one quality at a time', steps: ['Predict how the nose-shadow edge will change, then photograph the 65 cm softbox at about 0.7 m and 1.4 m.', 'Adjust power to keep the lit side similarly exposed.', 'Compare the transition under the nose, not only overall brightness.', 'Then keep key position fixed and change only its power to see brightness change without changing source size.'], success: 'You can distinguish shadow-edge softness from overall exposure.' },
     quiz: { question: 'A snoot’s main job is to…', options: ['Make a tiny flash behave like a large softbox', 'Limit the illuminated area', 'Remove all shadows'], answer: 1, explanation: 'A snoot controls beam spread. The apparent source size still determines shadow-edge softness.' },
     presetId: 'single-light'
+  },
+  {
+    id: 'face-body-contours', title: 'Shape face and body contours', eyebrow: 'One light, different surfaces', duration: '25 min',
+    summary: 'Choose which contours to emphasize and which transitions to soften by separating light direction, source size, and viewpoint.',
+    sections: [
+      { heading: 'Read the transition across a surface', text: 'Start with either mannequin form in Upper body framing and only A active. Set Aim at to Upper body before making your reference. A key near the camera illuminates more of the visible front surfaces; moving it to the side creates a stronger division between lit and shaded areas. Watch a cheek, shoulder, and the side of the torso. Light grazing across a surface can make small changes in relief or fabric texture more visible. Choose whether to emphasize or soften a contour according to the portrait’s intention and the subject’s preference.' },
+      { heading: 'Separate direction from softness', text: 'First move the key around the subject at a steady distance and height. Then keep the chosen direction and increase the softbox’s apparent size for a separate comparison. A larger apparent source broadens shadow transitions; it can still leave a deeply shaded side. Moving the box closer also changes falloff across the body, so match brightness at one chosen area and inspect the other areas separately. More output brightens the result without making the source larger.' },
+      { heading: 'Let pose and viewpoint have their own test', text: 'Keep the light fixed and compare the app’s Neutral and Three-quarter poses; notice which surfaces catch light. In a real shoot, refine the head or torso turn in small, comfortable steps. Return to the reference pose before changing camera viewpoint. The app offers approximate preset poses; rotating the studio plan does not move its portrait camera. Test fabric, skin reflections, and individual proportions with your subject. Describe a clearer edge or a gentler gradient, rather than judging a body against an ideal.' }
+    ],
+    exercise: { title: 'Make a contour contact sheet', steps: ['Choose one mannequin form and Upper body framing. Select A, set Aim at to Upper body, and leave B, C, and D off. Choose a cheek or shoulder to observe and save this reference.', 'Compare A near the camera axis, diagonally to one side, and at the side; keep its distance, height, modifier, output, and aim point steady.', 'Return to one angle, move the same softbox closer along that direction, and adjust only output to match the chosen area’s brightness; inspect transition width and torso falloff.', 'In the room, repeat the chosen setup with a small subject turn; restore the pose before making a separate camera-viewpoint comparison.', 'Record which placement emphasizes the chosen contour and which gives a gentler transition, with one reason for each.'], success: 'You can distinguish a change in contour visibility from a change in shadow softness, and reproduce each with one light.' },
+    quiz: { question: 'You like the side-lit shape but want a gentler transition into shadow. What should you test first?', options: ['Increase the key’s apparent size while keeping its direction', 'Raise flash output without moving anything', 'Add three more lights at once'], answer: 0, explanation: 'Apparent source size controls transition softness. Keep direction steady to preserve the basic shape, and compensate brightness separately.' },
+    presetId: 'single-light', labFocus: 'A', labView: 'body', labForm: 'feminine', labPose: 'neutral'
+  },
+  {
+    id: 'posing-and-light', title: 'Let the pose change the light', eyebrow: 'Pose and illumination', duration: '25 min',
+    summary: 'Explore five familiar portrait poses with one fixed light, watching face angles, arm spacing, and the shadows each creates.',
+    sections: [
+      { heading: 'Turn the subject before moving the stand', text: 'Begin with Neutral in Upper body framing, only A active, and Aim at set to Upper body. Keep this reference. Select Three-quarter without moving the light or its aim point. Turning the torso and face changes which surfaces receive light and which cheek the camera sees. Compare the nose shadow, far cheek, and shoulder. A pose can change the lighting pattern even when the equipment stays still. First observe that change; adjust aim separately afterward if the intended area leaves the beam.' },
+      { heading: 'Give the arms a deliberate shape', text: 'Compare Neutral with Hand on hip, then return to Neutral before trying Arms crossed. Look for the open gap between arm and torso: this negative space makes the outline easier to distinguish. Crossed forearms can cover part of the torso and cast their own shadows. In a real session, let the hand rest lightly and keep the shoulders and arms comfortable. These are choices about line, overlap, and mood, available to either mannequin form; no pose is a requirement for a particular body.' },
+      { heading: 'Check the eyes when the chin changes', text: 'Compare Chin down with Neutral while keeping the key fixed. Inspect the brow, eye area, nose shadow, and space below the jaw. With a person, ask for a small chin adjustment without pressing it into the chest or tensing the neck; check comfort and eye visibility. A slight lift toward a high key can help the eyes receive light, so choose the direction that serves the picture. The app changes simplified geometry but does not reproduce individual mobility, expression, gaze, or catchlight reflections. Refine those details with the person in front of you.' }
+    ],
+    exercise: { title: 'Make a five-pose lighting comparison', steps: ['Choose one model and Upper body framing. Use only A, set Aim at to Upper body, select Neutral, and save the reference.', 'Compare Three-quarter, Chin down, Hand on hip, and Arms crossed with Neutral, returning to the reference between each comparison; leave the light and exposure unchanged.', 'For each pose, name one changed shadow and one changed outline or gap. Check the face before deciding whether to adjust the light.', 'In the room, demonstrate one comfortable starting pose and invite small adjustments; check eyes, jaw space, hands, and shoulders together with your subject.', 'Choose one pose, then make a separate light-aim adjustment if needed. Record what the pose changed and what the light adjustment changed.'], success: 'You can explain how pose alone changes visible shape and illumination, then adjust the light deliberately instead of changing everything at once.' },
+    quiz: { question: 'The far cheek darkens after a subject turns, while the light stays fixed. What should you consider first?', options: ['The flash must have lost power', 'The face now meets the light at a different angle', 'Every pose needs an extra fill light'], answer: 1, explanation: 'Illumination depends on the orientation of the face toward the source. Read the new pattern before deciding whether any light needs changing.' },
+    presetId: 'single-light', labFocus: 'A', labView: 'body', labForm: 'feminine', labPose: 'neutral'
   },
   {
     id: 'distance-falloff', title: 'Use distance to control falloff', eyebrow: 'Light in space', duration: '20 min',
@@ -248,7 +272,7 @@ const additionalLessons = [
       { heading: 'Aim before raising power', text: 'This exercise uses the Sigma with the SR adapter and snoot. Keep the subject, camera, key, and fill fixed. Start with the accent off, identify one missing edge, then aim at the crown. Turn only that source on and off to compare the same portrait. If the highlight misses, correct aim before changing output. Watch the ear, cheek, shoulder, and background as well as the hair. A hair light targets the hair; a broader shoulder rim is a different choice. Keep the beam out of the lens.' },
       { heading: 'Judge the edge, then choose the tool', text: 'Keep enough texture in the lit hair that it reads as hair, not a distracting bright patch. In real photographs, inspect the hair and camera highlight warnings; the simulator’s compressed highlights do not predict sensor clipping or lens flare. A snoot is useful for a small accent, while a zoomed head or gridded softbox can cover a broader area. Any suitable flash can take this role. In this recipe, D is the Sigma accent and C stays off: the letters identify units, not the order of adding them. Leave the accent off if the original edge works better.' }
     ],
-    exercise: { title: 'Find the smallest useful hair accent', steps: ['Keep subject, camera, key, and fill fixed. Switch D off and identify one hair edge that needs separation.', 'Predict where the crown highlight will appear; switch only D on, then adjust aim until it reaches that area.', 'Compare D on and off at unchanged camera exposure. Adjust only its output and stop before the highlight competes with the face.', 'Repeat with the real setup. Inspect hair texture, highlight warnings, and spill; keep the accent off if the simpler portrait is stronger.'], success: 'You can show exactly what the accent adds while the face stays consistent, and explain whether that addition helps.' },
+    exercise: { title: 'Find the smallest useful hair accent', steps: ['Keep subject, camera, key, and fill fixed. Switch D off and identify one hair edge that needs separation.', 'Predict where the crown highlight will appear; switch only D on, then adjust aim until it reaches that area.', 'Compare D on and off at unchanged camera exposure. Adjust only its output and stop before the highlight competes with the face.', 'As a separate test, keep all lights fixed and compare Neutral with Three-quarter. Inspect hair, ear, cheek, and nose; correct accent spill with aim before changing output.', 'Repeat with the real setup. Inspect hair texture, highlight warnings, and spill; keep the accent off if the simpler portrait is stronger.'], success: 'You can show exactly what the accent adds while the face stays consistent, and explain whether that addition helps.' },
     quiz: { question: 'The hair accent misses the hair. What should you change first?', options: ['Increase every flash', 'Correct the accent’s aim', 'Raise ISO'], answer: 1, explanation: 'More power does not fix a beam pointing at the wrong surface. Aim is a separate control.' },
     presetId: 'three-light', labFocus: 'D'
   },
@@ -260,7 +284,7 @@ const additionalLessons = [
       { heading: 'Use the accessory that fits the job', text: 'Use the S65T fabric grid when you want a broad soft source with reduced spill. Use the AK-R1 grid for a controlled small-source patch. Use its snoot for a smaller localized accent, such as a hair highlight or a pool on the background. The grid and snoot do not project sharply focused patterns; a projection attachment would be a different tool. Do not expect the snoot to draw a perfectly crisp theatrical spotlight circle.' },
       { heading: 'Share the kit deliberately', text: 'Your V100 accepts the magnetic accessories directly. Your SR adapter makes the same kit usable on either the Nikon or Sigma, based on your fit tests. With one adapter, only one of those rectangular heads uses that adapter at a time. Different pieces can work simultaneously: for example, the gel holder/grid on V100 and the separate snoot on Sigma. Move the accessory to the role rather than giving one flash a permanent identity.' }
     ],
-    exercise: { title: 'Control a background patch', steps: ['In the lab, select C, switch A off, and change Aim at to Backdrop. Predict the patch before changing modifiers.', 'Compare C bare, gridded, and snooted at the same position and aim. Then repeat with one actual flash aimed at a wall.', 'Adjust only output to make the patch centres similarly bright; real accessories may lose different amounts of light.', 'Compare patch width, edge transition, and spill separately. Restore the portrait key only after the isolated beam test.'], success: 'You choose a modifier because of the area it controls, without confusing narrow with soft.' },
+    exercise: { title: 'Control a background patch', steps: ['In the lab, select C, switch A off, and change Aim at to Backdrop. Predict the patch before changing modifiers.', 'Compare C bare, gridded, and snooted at the same position and aim. Then repeat with one actual flash aimed at a wall.', 'Adjust only output to make the patch centres similarly bright; real accessories may lose different amounts of light.', 'Compare patch width, edge transition, and spill separately. Restore the portrait key only after the isolated beam test.', 'Keep the face illumination fixed. Aim the background patch behind the lit cheek, then behind the shaded cheek; compare edge separation and which part of the face draws attention.'], success: 'You choose a modifier because of the area it controls, without confusing narrow with soft.' },
     quiz: { question: 'Which accessory best preserves a large soft source while reducing its spill?', options: ['A fabric grid on the softbox', 'A small snoot on a bare flash', 'A narrower zoom setting alone'], answer: 0, explanation: 'The softbox remains the apparent source; the fabric grid limits the directions in which it sends light.' },
     presetId: 'rembrandt'
   },
@@ -299,7 +323,7 @@ additionalLessons.push(
       { heading: 'Watch more than the face', text: 'Compare the cheek, shoulder, wall, and any light reaching the lens. A useful aim can preserve the facial illumination while reducing background spill. An extreme turn may lose the face or send light toward another reflective surface in the room. A grid can make the transition more controlled, but first learn how the ungridded box behaves.' },
       { heading: 'Recheck exposure and apparent size', text: 'Rotating the box can reduce face exposure and make its visible surface narrower. Feathering therefore does not guarantee softer shadows. Judge brightness, shadow-edge transition, and unwanted spill separately. After observing the aim change at fixed power, restore a similar face exposure and compare the background again. Keep a reference frame so a darker result does not accidentally become your only evidence that the light improved.' }
     ],
-    exercise: { title: 'Change aim, not position', steps: ['Predict what will happen to the wall when the key aims farther across the face.', 'Keep the stand and output fixed; make direct-aim and feathered frames.', 'Compare face exposure, wall tone, and shadow edges.', 'Then adjust only output to restore face exposure and compare again.'], success: 'You can use aim to control spill without confusing it with moving the source.' },
+    exercise: { title: 'Change aim, not position', steps: ['Predict what will happen to the wall when the key aims farther across the face.', 'Keep the stand and output fixed; make direct-aim and feathered frames.', 'Compare face exposure, wall tone, and shadow edges.', 'Then adjust only output to restore face exposure and compare again.', 'In the room, place two identical neutral targets side by side at the subject plane. Keep stand and output fixed; rotate the box until their brightness is closer, then restore the chosen exposure with output alone.'], success: 'You can use aim to control spill without confusing it with moving the source.' },
     quiz: { question: 'Does feathering automatically make shadows softer?', options: ['Yes, the edge always produces softer light', 'No; apparent source size and orientation still matter', 'Only when all four flashes are active'], answer: 1, explanation: 'Rotation changes the source’s apparent shape and where its light goes. It does not guarantee softer shadow edges.' },
     presetId: 'single-light'
   },
@@ -329,6 +353,10 @@ additionalLessons.push(
   }
 );
 
+const bookReference = (topic, pages) => ({
+  label: `Christopher Grey: ${topic} (printed pp. ${pages})`,
+  url: 'https://www.greensville.net/brian/photography/studiolighting.pdf'
+});
 const references = {
   first: [{ label: 'Strobist: Lighting 101', url: 'https://strobist.blogspot.com/2006/03/lighting-101.html' }],
   gear: [
@@ -338,12 +366,21 @@ const references = {
     { label: 'Sigma EF-530 DG Super guide-number table', url: 'https://www.sigma-global.com/en/support/download/ef-530_dg_super_guidenumber_en.pdf' }
   ],
   size: [{ label: 'Strobist: Apparent light size', url: 'https://strobist.blogspot.com/2016/07/lighting-102-apparent-light-size.html' }],
+  posing: [
+    { label: 'Laura Tillinghast / Canon: Posing tips for successful portraits', url: 'https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits' },
+    { label: 'Gary Small / Nikon: Take better portraits', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/take-better-portraits' },
+    { label: 'Lindsay Adler / Profoto: Pose, chin angle, and artistic portrait light', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/lighting-artistic-portraits-Profoto-D2/ImportedBlogPage' }
+  ],
   feathering: [
     { label: 'Gavin Hoey / Adorama: What feathering changes', url: 'https://www.adorama.com/alc/what-does-feathering-light-mean/' },
-    { label: 'Strobist: Restricting light and controlling spill', url: 'https://strobist.blogspot.com/2007/11/lighting-102-41-restricting-light.html' }
+    { label: 'Strobist: Restricting light and controlling spill', url: 'https://strobist.blogspot.com/2007/11/lighting-102-41-restricting-light.html' },
+    bookReference('Feathering the light', '65–68')
   ],
   distance: [{ label: 'Strobist: Distance', url: 'https://strobist.blogspot.com/2016/07/lighting-102-distance.html' }],
-  beam: [{ label: 'Strobist: Restricting light', url: 'https://strobist.blogspot.com/2007/11/lighting-102-41-restricting-light.html' }],
+  beam: [
+    { label: 'Strobist: Restricting light', url: 'https://strobist.blogspot.com/2007/11/lighting-102-41-restricting-light.html' },
+    bookReference('Background placement and emphasis', '39–45')
+  ],
   classic: [{ label: 'Hannah Couzens / Profoto: Rembrandt lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-rembrandt-light' }],
   clamshell: [{ label: 'Hannah Couzens / Profoto: Clamshell lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-clamshell-lighting' }],
   two: [{ label: 'Nikon: Lighting with two speedlights', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/lighting-with-two-speedlights' }],
@@ -369,13 +406,15 @@ const pathway = [
   ['know-your-lights', 1, references.gear],
   ['shadow-direction', 1, references.roles],
   ['relative-size', 1, references.size],
+  ['face-body-contours', 1, [...references.roles, ...references.size]],
+  ['posing-and-light', 1, references.posing],
   ['feathering', 1, references.feathering],
   ['distance-falloff', 1, references.distance],
   ['exposure-control', 1, references.two],
   ['classic-shaping', 1, references.classic],
   ['two-light-fill', 2, references.two],
   ['clamshell-beauty', 2, references.clamshell],
-  ['third-light', 3, references.roles],
+  ['third-light', 3, [...references.roles, bookReference('Hair-light placement and spill', '50–55')]],
   ['four-light-separation', 4, references.roles],
   ['narrow-beams', 2, references.beam],
   ['low-key', 2, references.distance],
@@ -408,6 +447,16 @@ const studyBriefs = {
     change: 'Move the same softbox closer, inspect the result, then adjust only output to compare shadow edges at similar exposure.',
     keepFixed: 'Keep the subject, camera, modifier size, and lighting direction steady; separate the distance experiment from the exposure correction.'
   },
+  'face-body-contours': {
+    lookFor: 'Follow the transition across cheek, shoulder, and torso; distinguish a more visible contour from a softer shadow edge.',
+    change: 'Compare front and side light first, then increase apparent source size; test pose separately and refine camera viewpoint in the room.',
+    keepFixed: 'Keep the chosen mannequin, framing, exposure, modifier, and source distance steady during direction comparisons; leave the other three lights off.'
+  },
+  'posing-and-light': {
+    lookFor: 'Compare the nose shadow, shaded cheek, eye area, and arm-to-torso gap; identify which change came from the pose alone.',
+    change: 'Select one pose at a time, return to Neutral between comparisons, then refine a comfortable version with your actual subject.',
+    keepFixed: 'Keep the same mannequin form, framing, key position, aim point, modifier, output, and camera exposure; leave the other lights off.'
+  },
   'feathering': {
     lookFor: 'Watch facial brightness, cheek shadow edges, and wall spill together; a useful aim changes where the light is received.',
     change: 'Rotate the softbox with horizontal aim offset, then adjust output separately if you need to restore comparable face exposure.',
@@ -425,8 +474,8 @@ const studyBriefs = {
   },
   'classic-shaping': {
     lookFor: 'Read the nose-to-cheek shadow relationship and the small lit triangle; the pattern depends on the face as well as placement.',
-    change: 'Move the key sideways in the lab; with the real subject, separately try small head turns toward or away from it.',
-    keepFixed: 'Keep camera, exposure, modifier, and key distance steady; the simulator’s frontal pose stays fixed, so head-turn comparisons happen in the room.'
+    change: 'Move the key sideways in the lab, then restore it and compare Neutral with Three-quarter; refine small head turns in the room.',
+    keepFixed: 'Keep camera, exposure, modifier, and key distance steady; compare light movements and pose changes in separate sets of frames.'
   },
   'two-light-fill': {
     lookFor: 'Watch the shaded cheek brighten while the nose shadow remains readable; decide how much depth the portrait should retain.',

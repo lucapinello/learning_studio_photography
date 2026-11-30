@@ -1,0 +1,76 @@
+import {equipment} from './equipment.js';
+
+export const KIT_SLOTS = ['A','B','C','D'];
+export const KIT_LIMITS = {lights:24,bytes:100000,name:100,type:100,output:240,notes:1200};
+const own = (value,key) => Object.prototype.hasOwnProperty.call(value,key);
+const record = value => value!==null && typeof value==='object' && !Array.isArray(value);
+
+/** An editable copy of the example kit. Ownership is never inferred for visitors. */
+export function defaultKit(){
+  return {version:1,useCustom:false,
+    lights:equipment.map(e=>({id:e.id,name:e.name,type:e.type,output:e.output,notes:e.control})),
+    assignments:Object.fromEntries(KIT_SLOTS.map((slot,i)=>[slot,equipment[i]?.id||'']))};
+}
+
+function boundedText(value,key,required=false){
+  if(value===undefined && !required)return '';
+  if(typeof value!=='string')throw new TypeError(`The light ${key} must be text.`);
+  const text=value.trim();
+  if(required&&!text)throw new TypeError('Give each light a name.');
+  if(text.length>KIT_LIMITS[key])throw new TypeError(`The light ${key} is too long.`);
+  return text;
+}
+
+/**
+ * Throws on an invalid inventory; discards unknown fields. Missing, stale, or
+ * repeated assignments become empty. The first A–D assignment wins, so one
+ * physical light never appears in two active slots after importing a kit.
+ */
+export function normalizeKit(input){
+  if(!record(input)||input.version!==1||typeof input.useCustom!=='boolean'||!Array.isArray(input.lights))
+    throw new TypeError('This is not a supported equipment kit.');
+  if(input.lights.length>KIT_LIMITS.lights)throw new TypeError(`Keep at most ${KIT_LIMITS.lights} lights in the inventory.`);
+  if(input.assignments!==undefined&&!record(input.assignments))throw new TypeError('The kit assignments must be an object.');
+  const ids=new Set();
+  const lights=input.lights.map(light=>{
+    if(!record(light)||typeof light.id!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(light.id)||ids.has(light.id))
+      throw new TypeError('Every inventory light needs a unique, valid identifier.');
+    ids.add(light.id);
+    return {id:light.id,name:boundedText(light.name,'name',true),type:boundedText(light.type,'type'),
+      output:boundedText(light.output,'output'),notes:boundedText(light.notes,'notes')};
+  });
+  const assignments={},used=new Set(),source=input.assignments||{};
+  for(const slot of KIT_SLOTS){
+    const id=own(source,slot)&&typeof source[slot]==='string'?source[slot]:'';
+    assignments[slot]=ids.has(id)&&!used.has(id)?id:'';
+    if(assignments[slot])used.add(id);
+  }
+  return {version:1,useCustom:input.useCustom,lights,assignments};
+}
+
+/** Return a presentation scene. Always retain the original scene for editing. */
+export function applyKitToScene(scene,input){
+  const kit=normalizeKit(input);
+  if(!kit.useCustom)return {...scene,lights:scene.lights.map(light=>({...light}))};
+  const byId=new Map(kit.lights.map(light=>[light.id,light]));
+  return {...scene,kitMode:'custom',lights:scene.lights.map(light=>{
+    const item=byId.get(kit.assignments[light.id]);
+    return {...light,unit:item?`custom:${item.id}`:'custom:unassigned',name:item?.name||'No light assigned',
+      on:item?light.on:false,kitMissing:!item,kitLightId:item?.id||'',kitType:item?.type||'',
+      kitOutput:item?.output||'',kitNotes:item?.notes||''};
+  })};
+}
+
+export function serializeKit(input){
+  return JSON.stringify({format:'learning-studio-photography-kit',version:1,kit:normalizeKit(input)},null,2);
+}
+
+export function parseKitJSON(text){
+  if(typeof text!=='string'||new TextEncoder().encode(text).length>KIT_LIMITS.bytes)
+    throw new TypeError('The kit file is too large.');
+  let value;
+  try{value=JSON.parse(text);}catch{throw new TypeError('The kit file is not valid JSON.');}
+  if(!record(value)||value.format!=='learning-studio-photography-kit'||value.version!==1)
+    throw new TypeError('Choose a kit exported from Learning Studio Photography.');
+  return normalizeKit(value.kit);
+}

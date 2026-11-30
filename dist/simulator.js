@@ -3,11 +3,11 @@ import {createSurface, isShadowed, hairReflectance, backdropReflectance, MATERIA
 
 // Simplified clay and hair surfaces, with real geometric occlusion. Hair has a
 // rough reflective lobe and low-amplitude strand variation, not fibre optics.
-const MATERIALS = [[.46,.35,.27],[.20,.145,.11],[.29,.18,.15]];
+const MATERIALS = [[.46,.35,.27],[.20,.145,.11],[.29,.18,.15],null,null,[.22,.25,.28]];
 const jobs = new WeakMap();
 const normalize = a => { const d = Math.hypot(...a) || 1; return a.map(v => v/d); };
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-function prepareLights(lights=[]) {
+function prepareLights(lights=[],denseAreaSamples=false) {
   return lights.filter(l=>l.on!==false).map(l=>{
     const target=l.target||[0,0,1.25];
     const direction=normalize([target[0]-l.x,target[1]-l.y,target[2]-l.z]);
@@ -15,8 +15,10 @@ function prepareLights(lights=[]) {
     const v=cross(direction,u);
     const radius=l.modifier==='softbox'?Math.max(.03,Number(l.size)||.65)/2:.018;
     const offsets=[[0,0]];
-    if(l.modifier==='softbox') for(let i=0;i<6;i++){
-      const a=(i+.35)*Math.PI/3;offsets.push([Math.cos(a)*radius*.78,Math.sin(a)*radius*.78]);
+    if(l.modifier==='softbox') for(let i=0;i<(denseAreaSamples?12:6);i++){
+      const a=denseAreaSamples?i*2.3999632297:(i+.35)*Math.PI/3;
+      const r=denseAreaSamples?radius*Math.sqrt((i+.5)/12):radius*.78;
+      offsets.push([Math.cos(a)*r,Math.sin(a)*r]);
     }
     return {...l,direction,samples:offsets.map(([a,b])=>[l.x+a*u[0]+b*v[0],l.y+a*u[1]+b*v[1],l.z+a*u[2]+b*v[2]]),
       color:hexToLinear(l.gel),strength:evToFactor(l.ev),beam:Number(l.beam)||({snoot:14,grid:40,bare:70}[l.modifier]||140)};
@@ -28,7 +30,7 @@ const displayChannel = value => {
 };
 
 function prepareFrame(state,width,height){
-  return {state,width,height,model:createSurface(width,height,state.subject,state.view),lights:prepareLights(state.lights),
+  return {state,width,height,model:createSurface(width,height,state.subject,state.view),lights:prepareLights(state.lights,state.view==='body'),
     exposure:flashExposure(state.camera),ambient:clamp(Number(state.ambient)||0,0,3)*ambientExposure(state.camera)};
 }
 function shadeRow(frame,row,data){
@@ -36,7 +38,7 @@ function shadeRow(frame,row,data){
   for(let px=0;px<w;px++){
     const index=row*w+px,k=index*8,out=index*4,p=model.pixels,object=model.objects[index];
     const x=p[k],y=p[k+1],z=p[k+2],nx=p[k+3],ny=p[k+4],nz=p[k+5],hair=p[k+6]===MATERIAL.HAIR;
-    const material=object<0?backdropReflectance(state.background,state.backdrop,x,z):hair?hairReflectance(state.subject?.hairTone,x,y,z):MATERIALS[p[k+6]];
+    const material=object<0?backdropReflectance(state.background,state.backdrop,x,z):hair?hairReflectance(state.subject?.hairTone,x,y,z,model.shapes[object]):MATERIALS[p[k+6]];
     let rr=ambient,gg=ambient,bb=ambient,sr=0,sg=0,sb=0;
     for(const l of lights){
       let diffuse=0,specular=0;
@@ -52,7 +54,8 @@ function shadeRow(frame,row,data){
         diffuse+=value*incidence;
         if(object>=0){
           const hd=Math.max(.00001,Math.hypot(dx,dy-1,dz)),hn=Math.max(0,(nx*dx+ny*(dy-1)+nz*dz)/hd);
-          specular+=value*hn**(hair?20:28)*(hair?.075:.055);
+          const cloth=p[k+6]===MATERIAL.CLOTH;
+          specular+=value*hn**(hair?20:cloth?12:28)*(hair?.075:cloth?.012:.055);
         }
       }
       rr+=diffuse*l.color[0]*exposure*2.2;gg+=diffuse*l.color[1]*exposure*2.2;bb+=diffuse*l.color[2]*exposure*2.2;
@@ -100,7 +103,7 @@ export function renderPortrait(canvas,state) {
         if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
         const visible=canvas.getContext('2d');visible.imageSmoothingEnabled=true;visible.imageSmoothingQuality='high';
         visible.drawImage(off,0,0,width,height);
-        canvas.setAttribute('aria-label','Illustrative '+(state.view==='detail'?'hair detail':'portrait')+' exposure. '+frame.lights.map(l=>l.name||l.unit||l.id).join(', ')+'. Relative model, not a calibrated prediction.');
+        canvas.setAttribute('aria-label','Illustrative '+(state.view==='detail'?'hair detail':state.view==='body'?'body study':'portrait')+' exposure, '+(state.subject?.form==='feminine'?'female':'male')+' mannequin. '+frame.lights.map(l=>l.name||l.unit||l.id).join(', ')+'. Relative model, not a calibrated prediction.');
         resolve({cancelled:false,milliseconds:performance.now()-started,width:w,height:h});
       }
       chunk();

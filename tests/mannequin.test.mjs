@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderPortraitPixels} from '../dist/simulator.js';
-import {MATERIAL, createSurface, backdropReflectance} from '../dist/mannequin.js';
+import {MATERIAL, createMannequin, createSurface, intersectShape, backdropReflectance} from '../dist/mannequin.js';
 
 const base={lights:[],camera:{iso:100,aperture:5.6,shutter:160},ambient:0,background:.18,view:'detail'};
 const key={id:'A',x:-.7,y:-.8,z:1.6,ev:0,modifier:'softbox',size:.65};
@@ -61,4 +61,48 @@ test('textured backdrop needs incident light, and responds to a background flash
   assert.equal(average(renderPortraitPixels(scene),MATERIAL.BACKGROUND),0);
   const lit=renderPortraitPixels({...scene,lights:[{id:'D',x:.6,y:.8,z:1.4,ev:0,modifier:'bare',beam:90,target:[0,1.8,1.4]}]});
   assert.ok(average(lit,MATERIAL.BACKGROUND)>20);
+});
+
+function crossSectionWidth(shape,z){
+  let count=0;for(let x=-.5;x<=.5;x+=.005)if(Number.isFinite(intersectShape(shape,x,-5,z,0,1,0)))count++;
+  return count*.005;
+}
+test('adult forms differ in waist and hip geometry rather than uniform scaling',()=>{
+  const male=createMannequin({form:'masculine',hair:'none'}),female=createMannequin({form:'feminine',hair:'none'});
+  assert.ok(crossSectionWidth(female[0],.54)<crossSectionWidth(male[0],.54));
+  assert.ok(crossSectionWidth(female[0],.25)>crossSectionWidth(male[0],.25));
+  const mh=male.find(s=>s.kind==='profile'&&s.material===MATERIAL.CLAY),fh=female.find(s=>s.kind==='profile'&&s.material===MATERIAL.CLAY);
+  assert.ok(crossSectionWidth(fh,1.095)<crossSectionWidth(mh,1.095));
+  assert.ok(Math.abs(crossSectionWidth(fh,1.22)-crossSectionWidth(mh,1.22))<.015);
+});
+test('side lighting produces stronger contour contrast than frontal light on the same form',()=>{
+  const scene={...base,view:'body',subject:{form:'feminine',hair:'none'}};
+  const contrast=(image)=>{
+    const values=[];for(let i=0;i<image.materials.length;i++)if(image.materials[i]===MATERIAL.CLOTH)values.push(image.data[i*4]);
+    const mean=values.reduce((a,b)=>a+b,0)/values.length;
+    return Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0)/values.length)/mean;
+  };
+  const lamp={id:'A',z:1.25,ev:0,modifier:'bare',beam:120,target:[0,0,.6]};
+  const front=renderPortraitPixels({...scene,lights:[{...lamp,x:0,y:-1.2}]},{width:80,height:120});
+  const side=renderPortraitPixels({...scene,lights:[{...lamp,x:-1,y:-.35}]},{width:80,height:120});
+  assert.ok(contrast(side)>contrast(front)*1.5);
+});
+test('every pose changes actual sampled surfaces for both forms',()=>{
+  for(const form of ['masculine','feminine']){
+    const neutral=createSurface(64,96,{form,pose:'neutral'},'body');
+    for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed']){
+      const posed=createSurface(64,96,{form,pose},'body');
+      let changed=0;
+      for(let i=0;i<neutral.objects.length;i++)if(neutral.objects[i]!==posed.objects[i]||Math.abs(neutral.pixels[i*8+1]-posed.pixels[i*8+1])>.002)changed++;
+      assert.ok(changed>20,`${form} ${pose} must alter geometry`);
+    }
+  }
+});
+test('crossed forearms occlude the torso in front of the body',()=>{
+  const firstHit=pose=>Math.min(...createMannequin({pose}).map(s=>intersectShape(s,0,-5,.68,0,1,0)))-5;
+  assert.ok(firstHit('arms-crossed')<firstHit('neutral')-.08);
+});
+test('clothed body geometry emits no light of its own',()=>{
+  const image=renderPortraitPixels({...base,view:'body',subject:{form:'feminine',pose:'hand-hip'}});
+  assert.equal(average(image,MATERIAL.CLOTH),0);
 });

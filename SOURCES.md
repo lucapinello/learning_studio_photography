@@ -35,3 +35,12 @@ The twelve selected Nikon articles in `dist/reading.js` were reviewed on Novembe
 [Flash Technique Lessons with David Tejada](https://www.nikonusa.com/learn-and-explore/l/flash-technique-lessons-with-david-tejada) collects twelve portrait workshop studies with finished images and setup photographs. The reading room selects relevant entries and adds Joe McNally’s two color-control tutorials, Ami Vitale’s location-lighting approach, Kevin Kubota’s HSS discussion, and Tom Bol’s flash-duration example.
 
 Video-article summaries are based on the accompanying Nikon page text, not a claim to have watched the embedded videos. Older camera menus and wireless examples are treated as historical demonstrations; use the current camera and trigger documentation for operation. Nikon’s photographs, diagrams, and videos remain on Nikon’s website and are not reproduced in this repository.
+
+
+## Posing and book-based studies
+
+The original posing exercises draw on [Laura Tillinghast for Canon](https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits), [Gary Small for Nikon](https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/take-better-portraits), and [Lindsay Adler for Profoto](https://www.profoto.com/us/en/still-photography/tips-tricks/lighting-artistic-portraits-Profoto-D2/ImportedBlogPage). The course describes comfort, contour, negative space and shadows rather than prescribing an ideal body shape. The five geometric mannequin presets are our simplified studies, not reconstructions of the sources’ photographs.
+
+Christopher Grey’s *Studio Lighting Techniques for Photography*, from the [user-supplied book link](https://www.greensville.net/brian/photography/studiolighting.pdf), informed three short, original experiments: feathering across two neutral targets (printed pp. 65–68), checking accent spill as pose changes (50–55), and moving a background pool behind different sides of the face (39–45). Further relevant sections are the full hair-light chapter (50–56), shape (97–100), and posing iteration (112–116). The book’s fixed recovery thresholds and RAW-discarding advice are not adopted. No pages, photographs, or long passages are bundled.
+
+Custom equipment descriptions are user-entered notes, not verified manufacturer specifications. They never calibrate output or imply accessory/trigger compatibility. The original equipment comparison remains separate from the editable inventory.
