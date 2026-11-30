@@ -2,10 +2,11 @@
 // photometric calibration of a particular flash, modifier, skin, or camera.
 import {THREE,WebGLPathTracer,PhysicalSpotLight,ShapedAreaLight,RectAreaLightUniformsLib} from './vendor/mesh-vendor.js';
 import {getCameraPose} from './camera.js';
-import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js';
+import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js?v=0.5.0';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {flashExposure,ambientExposure,evToFactor} from './light-math.js';
 import {MeshBvhWorker,createLatestUpdateQueue,yieldForPortraitPaint} from './mesh-bvh-worker.js';
+import {normalizeRenderSettings,RENDER_DETAIL,renderSettingsChanges} from './render-quality.js?v=0.5.0';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -202,13 +203,13 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
   // separate bounded traversal budget, without consuming the three lighting
   // bounces and turning the rear layers into an artificial black surface.
   tracer.bounces=3;tracer.transmissiveBounces=24;tracer.filterGlossyFactor=.5;
-  tracer.dynamicLowRes=true;tracer.lowResScale=.5;tracer.renderDelay=80;tracer.minSamples=1;tracer.fadeDuration=120;
+  tracer.dynamicLowRes=true;tracer.lowResScale=.35;tracer.renderDelay=40;tracer.minSamples=1;tracer.fadeDuration=120;
   tracer.rasterizeScene=false;tracer.textureSize.set(1024,1024);tracer.tiles.set(2,2);
   // While the shader compiles, retain an empty canvas instead of showing an
   // unshadowed raster preview whose light patterns would contradict the lesson.
   tracer.rasterizeSceneCallback=()=>renderer.clear();
   let disposed=false,animation=0,generation=0,roomObject=null,modelObject=null,modelAsset=null,lights=[],latestState=null;
-  let lastSubject='',lastSubjectMaterial='',lastRoom='',lastRoomMaterial='',lastLights='',lastCamera='',lastSize='',ready=false,lastStatus=-1;
+  let lastSubject='',lastSubjectMaterial='',lastRoom='',lastRoomMaterial='',lastLights='',lastCamera='',lastSize='',ready=false,lastStatus=-1,renderSettings=null;
   const assets=new Map();
   const setStatus=message=>{if(!disposed)onStatus(message);};
   const fail=error=>{if(!disposed){ready=false;cancelAnimationFrame(animation);onError(error);}};
@@ -225,7 +226,7 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
   function resize(){
     const rect=canvas.getBoundingClientRect(),width=Math.max(1,Math.round(rect.width||432)),height=Math.max(1,Math.round(rect.height||540));
     const key=width+':'+height;if(key===lastSize)return false;
-    lastSize=key;renderer.setSize(width,height,false);tracer.renderScale=Math.min(1,720/height);return true;
+    lastSize=key;renderer.setSize(width,height,false);return true;
   }
   function cameraUpdate(state){
     const rect=canvas.getBoundingClientRect(),aspect=(rect.width||432)/(rect.height||540),pose=getCameraPose(state,aspect);
@@ -237,10 +238,10 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
     try{
       if(shaderFailure)throw shaderFailure;
       if(resize()){cameraUpdate(latestState);tracer.updateCamera();}
-      tracer.renderSample();
+      if(tracer.samples<renderSettings.targetSamples)tracer.renderSample();
       const samples=Math.floor(tracer.samples);
-      if(samples!==lastStatus){lastStatus=samples;setStatus(samples>=64?'Detailed portrait ready':`Refining light · ${samples} samples`);}
-      if(!disposed&&ready&&tracer.samples<64)animation=requestAnimationFrame(frame);
+      if(samples!==lastStatus){lastStatus=samples;setStatus(samples>=renderSettings.targetSamples?`Detailed portrait ready · ${samples}/${renderSettings.targetSamples} samples`:`Refining light · ${samples} samples / ${renderSettings.targetSamples}`);}
+      if(!disposed&&ready&&tracer.samples<renderSettings.targetSamples)animation=requestAnimationFrame(frame);
     }catch(error){fail(error);}
   }
   function start(){cancelAnimationFrame(animation);lastStatus=-1;animation=requestAnimationFrame(frame);}
@@ -249,7 +250,10 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
     latestState=state;
     const subject={form:'masculine',pose:'neutral',...state.subject},keys=meshAppearanceKeys(state),subjectKey=keys.subjectGeometry,roomKey=keys.roomGeometry;
     const descriptors=meshLightDescriptors(state),lightsKey=JSON.stringify(descriptors),cameraKey=JSON.stringify([state.camera,state.view]);
-    let geometryChanged=false,materialsChanged=false,lightsChanged=false;
+    const nextSettings=normalizeRenderSettings(state.render),qualityChanged=renderSettingsChanges(renderSettings,nextSettings);
+    renderSettings=nextSettings;tracer.bounces=renderSettings.lightBounces;tracer.renderScale=renderSettings.renderScale;
+    const textureSize=RENDER_DETAIL[renderSettings.lightQuality].textureSize;tracer.textureSize.set(textureSize,textureSize);
+    let geometryChanged=false,materialsChanged=qualityChanged.materials,lightsChanged=false;
     if(!modelObject||lastSubject!==subjectKey){
       setStatus('Loading detailed model…');let asset;
       try{asset=await loadModel(subject.form);}catch(error){if(disposed||token!==generation)return {cancelled:true};throw error;}
@@ -280,7 +284,7 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
       }
       await tracer.setSceneAsync(scene,camera,{onProgress:progress=>setStatus(`Preparing detailed shadows · ${Math.round(progress*100)}%`)});
     }
-    else{if(materialsChanged)tracer.updateMaterials();if(lightsChanged){scene.updateMatrixWorld(true);tracer.updateLights();}if(cameraChanged)tracer.updateCamera();}
+    else{if(materialsChanged)tracer.updateMaterials();if(lightsChanged){scene.updateMatrixWorld(true);tracer.updateLights();}if(cameraChanged)tracer.updateCamera();if(qualityChanged.reset)tracer.reset();}
     if(disposed||token!==generation)return {cancelled:true};ready=true;
     canvas.setAttribute('aria-label',`Detailed ${subject.form==='feminine'?'female':'male'} portrait, ${subject.pose}. Progressive path traced lighting; relative exposure model.`);
     start();return {cancelled:false};

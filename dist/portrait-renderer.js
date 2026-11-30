@@ -1,10 +1,22 @@
 import {renderPortrait as renderCompatibilityPortrait} from './simulator.js';
+import {preloadCharacter} from './character-source.js?v=0.5.0';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
-export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js'),loadCpu=()=>import('./mesh-cpu-renderer.js'),renderCompatibility=renderCompatibilityPortrait}={}){
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.5.0'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.5.0'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
+function loadModule(mode){
+  const current=mode==='gpu'?gpuModule:cpuModule;
+  if(current)return current;
+  const pending=Promise.resolve().then(mode==='gpu'?loadGpu:loadCpu);
+  if(mode==='gpu')gpuModule=pending;else cpuModule=pending;
+  pending.catch(()=>{
+    if(mode==='gpu'&&gpuModule===pending)gpuModule=null;
+    if(mode==='cpu'&&cpuModule===pending)cpuModule=null;
+  });
+  return pending;
+}
 function status(record,message){
   if(record.disposed)return;
   const prefix=record.mode==='gpu'?'GPU · ':record.mode==='cpu'?'Software · ':'';
@@ -35,7 +47,7 @@ async function initialize(record,mode){
   if(mode==='basic'){status(record,'Compatibility preview · simplified mannequin');return;}
   status(record,mode==='gpu'?'Loading detailed portrait…':'Loading software portrait…');
   try{
-    const module=await (mode==='gpu'?(gpuModule ||= loadGpu()):(cpuModule ||= loadCpu()));
+    const module=await loadModule(mode);
     if(record.disposed)return;
     const factory=mode==='gpu'?module.createMeshPortraitRenderer:module.createMeshCpuPortraitRenderer;
     const controller=await factory(record.canvas,{
@@ -72,6 +84,9 @@ function disposeRecord(record){
 }
 async function renderPortrait(canvas,state,{engine='auto'}={}){
   if(!canvas)return {cancelled:true};
+  // Start the selected model before importing or initializing its renderer.
+  // Loading errors are handled by loadCharacter when the scene is requested.
+  Promise.resolve().then(()=>warmCharacter(state?.subject?.form||'masculine')).catch(()=>{});
   const preference=engine==='software'?'software':'auto';
   let record=records.get(canvas);
   if(record&&(record.disposed||record.preference!==preference)){

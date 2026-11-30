@@ -2,23 +2,8 @@
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
-export const CHARACTER_URLS={masculine:new URL('./assets/characters/portrait-male.glb',import.meta.url).href,feminine:new URL('./assets/characters/portrait-female.glb',import.meta.url).href};
-
-/** Keep only the two shipped GLBs between renderer lifetimes. Each parser gets
- * its own buffer; parsed materials, textures and geometry remain disposable. */
-export function createCharacterBufferLoader(urls,read){
-  const allowed=new Set(urls),pending=new Map();
-  return async url=>{
-    if(!allowed.has(url))return read(url);
-    let promise=pending.get(url);
-    if(!promise){
-      promise=Promise.resolve().then(()=>read(url));pending.set(url,promise);
-      promise.catch(()=>{if(pending.get(url)===promise)pending.delete(url);});
-    }
-    return (await promise).slice(0);
-  };
-}
-const readCharacterBuffer=createCharacterBufferLoader(Object.values(CHARACTER_URLS),url=>new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(url));
+import {CHARACTER_URLS,readCharacterBuffer} from './character-source.js?v=0.5.0';
+export {CHARACTER_URLS,createCharacterBufferLoader} from './character-source.js?v=0.5.0';
 
 export async function loadCharacter(form='masculine',{url}={}){
   const source=url||CHARACTER_URLS[form]||CHARACTER_URLS.masculine;

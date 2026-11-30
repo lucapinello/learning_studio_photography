@@ -120,5 +120,9 @@
       "buttocks/buttocks-volume-incr.target.gz",
       0.15
     ]
-  ]
+  ],
+  "compressedFile": "portrait-female.glb.gz",
+  "compressedBytes": 5230548,
+  "compression": "gzip",
+  "sha256": "8bd0232c0be24c6561a6091d96023e179b7ba47461e5e14cb9eb1b5e72a974e2"
 }

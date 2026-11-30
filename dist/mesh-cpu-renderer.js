@@ -4,6 +4,8 @@ import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} from './light-math.js';
 import {rectangleIrradiance} from './daylight-math.js';
 import {backdropReflectance,roomOccludes} from './mannequin.js';
+import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.5.0';
+import {yieldForPortraitPaint} from './mesh-bvh-worker.js';
 
 // Direct-light software renderer for browsers without WebGL. The same rigged
 // mesh and textures are used as the GPU view; indirect room bounce is omitted.
@@ -153,15 +155,23 @@ function roomIntersection(origin,direction,room,windows){
     best={point,normal,distance,wall,window};
   }return best;
 }
-function ceilingFill(state,room){
+function areaSamples(corners,count){
+  const grid=Math.max(1,Math.ceil(Math.sqrt(count))),samples=[],origin=corners[0],u=corners[1].map((v,i)=>v-origin[i]),v=corners[3].map((n,i)=>n-origin[i]);
+  for(let y=0;y<grid;y++)for(let x=0;x<grid;x++)samples.push(origin.map((n,i)=>n+u[i]*(x+.5)/grid+v[i]*(y+.5)/grid));
+  return samples;
+}
+function ceilingFill(state,room,sampleCount){
   const width=room.width-.1,height=room.depth-.1,z=room.height-.025,y=room.backdropY-room.depth/2;
   const corners=[[-width/2,y-height/2,z],[width/2,y-height/2,z],[width/2,y+height/2,z],[-width/2,y+height/2,z]];
-  const samples=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)samples.push([width*((i+.5)/3-.5),y+height*((j+.5)/3-.5),z]);
+  const samples=areaSamples(corners,sampleCount);
   return {corners,samples,normal:[0,0,-1],radiance:Math.max(0,state.ambient||0),color:[1,1,1],width,height,ceiling:true};
 }
 export function createCpuScene(character,state,{samples=6,mesh:existingMesh}={}){
-  const mesh=existingMesh||createCpuMesh(character),room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room).map(w=>({...w,...windowFrame(w,room),radiance:evToFactor(w.ev),color:hexToLinear(w.color)})),lights=prepareLights(state,samples),daylight=windows.filter(w=>w.enabled);
-  if(state.ambient>0)daylight.push(ceilingFill(state,room));
+  samples=Math.max(1,Math.min(16,Math.round(Number(samples)||6)));
+  const mesh=existingMesh||createCpuMesh(character),room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room).map(w=>{
+    const frame=windowFrame(w,room);return {...w,...frame,samples:areaSamples(frame.corners,samples),radiance:evToFactor(w.ev),color:hexToLinear(w.color)};
+  }),lights=prepareLights(state,samples),daylight=windows.filter(w=>w.enabled);
+  if(state.ambient>0)daylight.push(ceilingFill(state,room,samples));
   const continuous=ambientExposure(state.camera);
   function visible(point,normal,source){
     const offset=point.map((v,i)=>v+normal[i]*.0005),vector=source.map((v,i)=>v-offset[i]),distance=Math.hypot(...vector),direction=vector.map(v=>v/distance);
@@ -211,7 +221,7 @@ export function createCpuScene(character,state,{samples=6,mesh:existingMesh}={})
 }
 
 export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{}}={}){
-  const {loadCharacter,applyCharacterPose,disposeCharacter}=await import('./character-model.js');
+  const {loadCharacter,applyCharacterPose,disposeCharacter}=await import('./character-model.js?v=0.5.0');
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   const context=canvas.getContext('2d');if(!context)throw Error('A 2D canvas is required for software rendering.');
   const cache=new Map();
@@ -222,35 +232,47 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
       if(!cache.has(selected))cache.set(selected,loadCharacter(selected));
       const loaded=await cache.get(selected);if(disposed||version!==revision)return {cancelled:true};asset=loaded;form=selected;meshKey='';
     }
-    const subject={form:selected,...state.subject},key=JSON.stringify(subject);
-    if(key!==meshKey){applyCharacterPose(asset,subject);mesh?.dispose();mesh=createCpuMesh(asset.group);meshKey=key;}
-    const rect=canvas.getBoundingClientRect(),aspect=(rect.width||400)/(rect.height||500),targetHeight=520,targetWidth=Math.max(1,Math.round(targetHeight*aspect));
-    const world=createCpuScene(asset.group,state,{samples:8,mesh}),pose=getCameraPose({...state,room:normalizeRoom(state.room)},aspect),started=performance.now();
-    const passes=[{height:144,width:Math.round(144*aspect)},{height:300,width:Math.round(300*aspect)},{height:targetHeight,width:targetWidth}];
+    const subject={form:selected,...state.subject},key=JSON.stringify([subject.form,subject.pose,subject.hair]);
+    applyCharacterPose(asset,subject);
+    if(key!==meshKey){
+      onStatus('Preparing detailed shadows for software rendering…');await yieldForPortraitPaint();
+      if(disposed||version!==revision)return {cancelled:true};
+      mesh?.dispose();mesh=createCpuMesh(asset.group);meshKey=key;
+    }
+    const rect=canvas.getBoundingClientRect(),aspect=(rect.width||400)/(rect.height||500),settings=normalizeRenderSettings(state.render);
+    const pose=getCameraPose({...state,room:normalizeRoom(state.room)},aspect),started=performance.now(),passes=softwareRenderPasses(settings,aspect);
     let resolveFirst;const firstImage=new Promise(resolve=>{resolveFirst=value=>{resolve(value);if(pendingFirst===resolveFirst)pendingFirst=null;};pendingFirst=resolveFirst;});
     const backing=document.createElement('canvas'),ctx=backing.getContext('2d');
     const cssWidth=rect.width||400,cssHeight=rect.height||500,dpr=Math.min(1.5,globalThis.devicePixelRatio||1);
     const canvasWidth=Math.round(cssWidth*dpr),canvasHeight=Math.round(cssHeight*dpr);if(canvas.width!==canvasWidth)canvas.width=canvasWidth;if(canvas.height!==canvasHeight)canvas.height=canvasHeight;context.imageSmoothingEnabled=true;
     function pass(index){
       if(disposed||version!==revision){resolveFirst({cancelled:true});return;}
-      const {width,height}=passes[index];backing.width=width;backing.height=height;const image=ctx.createImageData(width,height);let row=0;
-      onStatus(index?'Refining detailed model · software, direct light':'Rendering detailed model · software, direct light');
+      const {width,height,samples}=passes[index],world=createCpuScene(asset.group,state,{samples,mesh});
+      backing.width=width;backing.height=height;const image=ctx.createImageData(width,height);let pixel=0,lastProgress=-1;
+      const stage=index?'Refining detailed model':'Rendering detailed model';
+      onStatus(`${stage} · ${width} × ${height} · software, direct light`);
       function chunk(){
         if(disposed||version!==revision){resolveFirst({cancelled:true});return;}
         try{
-          const deadline=performance.now()+14;
+          const deadline=performance.now()+8,total=width*height;
           do{
-            for(let x=0;x<width;x++){
+            // Check the deadline every eight pixels, including within a row.
+            // Expensive shadow layers must not lock the controls for a row.
+            const end=Math.min(total,pixel+8);
+            for(;pixel<end;pixel++){
+              const x=pixel%width,row=Math.floor(pixel/width);
               const ray=makeCameraRay(pose,(x+.5)/width,(row+.5)/height,aspect),rgb=world.trace(ray.origin,ray.direction,pose.sensorHeight/pose.focalLength/height),offset=(row*width+x)*4;
               image.data[offset]=cpuDisplayChannel(rgb[0]);image.data[offset+1]=cpuDisplayChannel(rgb[1]);image.data[offset+2]=cpuDisplayChannel(rgb[2]);image.data[offset+3]=255;
-            }row++;
-          }while(row<height&&performance.now()<deadline);
-          if(row<height){jobTimer=setTimeout(chunk,0);return;}
+            }
+          }while(pixel<total&&performance.now()<deadline);
+          const progress=Math.floor(pixel/total*20)*5;
+          if(progress!==lastProgress){lastProgress=progress;onStatus(`${stage} · ${progress}% · ${width} × ${height} · software, direct light`);}
+          if(pixel<total){jobTimer=setTimeout(chunk,0);return;}
           ctx.putImageData(image,0,0);context.drawImage(backing,0,0,canvas.width,canvas.height);
           canvas.setAttribute('aria-label',`Detailed ${selected==='feminine'?'female':'male'} MakeHuman model, ${subject.pose||'neutral'} pose. Software rendering with direct light.`);
           if(index===0)resolveFirst({cancelled:false,milliseconds:performance.now()-started,width,height});
           if(index<passes.length-1)jobTimer=setTimeout(()=>pass(index+1),80);
-          else onStatus('Detailed model · software, direct light');
+          else onStatus(`Detailed model ready · ${width} × ${height} · ${samples} softbox samples · software, direct light`);
         }catch(error){resolveFirst({cancelled:true});onError(error);}
       }chunk();
     }pass(0);return firstImage;

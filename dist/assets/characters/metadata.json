@@ -108,7 +108,11 @@
         "asian": 0.15
       }
     },
-    "modelingTargets": []
+    "modelingTargets": [],
+    "compressedFile": "portrait-male.glb.gz",
+    "compressedBytes": 4818539,
+    "compression": "gzip",
+    "sha256": "3f5d9530b37901683e2cec5cdb6385e10456ff353b898819c04b1d7764c7bb42"
   },
   "female": {
     "file": "portrait-female.glb",
@@ -232,7 +236,11 @@
         "buttocks/buttocks-volume-incr.target.gz",
         0.15
       ]
-    ]
+    ],
+    "compressedFile": "portrait-female.glb.gz",
+    "compressedBytes": 5230548,
+    "compression": "gzip",
+    "sha256": "8bd0232c0be24c6561a6091d96023e179b7ba47461e5e14cb9eb1b5e72a974e2"
   },
   "sources": {
     "mpfbRevision": "d9648f3257a0b9712281d466245f30d656250154",

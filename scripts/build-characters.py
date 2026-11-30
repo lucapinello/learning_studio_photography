@@ -5,7 +5,7 @@ blender -b -t 4 --python scripts/build-characters.py -- --cache /tmp/portrait-ch
 Downloads only official MakeHuman sources. The MPFB Python add-on is a build
  dependency (GPL); generated mesh/rig/texture data are CC0. See ASSET_LICENSES.md.
 """
-import argparse, hashlib, json, math, pathlib, shutil, subprocess, sys, urllib.request, zipfile
+import argparse, gzip, hashlib, json, math, pathlib, shutil, subprocess, sys, urllib.request, zipfile
 import bpy
 from mathutils import Vector, Matrix, Quaternion
 
@@ -319,7 +319,14 @@ def build(sex):
     filepath=OUT/('portrait-'+sex+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(filepath),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='ACTIONS',export_frame_range=False,export_force_sampling=True,export_nla_strips=True,export_anim_single_armature=True,export_morph=False,export_extras=True,export_yup=True,export_image_format='AUTO',export_texture_dir='textures',export_jpeg_quality=85)
     optimize_glb(filepath)
+    # A deterministic compressed transfer copy preserves every mesh, texture and
+    # animation byte. Browsers with native gzip decompression download this copy;
+    # the ordinary GLB remains available for compatibility and external tools.
+    source_bytes = filepath.read_bytes()
+    compressed_path = filepath.with_suffix(filepath.suffix + '.gz')
+    compressed_path.write_bytes(gzip.compress(source_bytes, compresslevel=9, mtime=0))
     info={'file':filepath.name,'source':'MakeHuman MPFB core assets','license':'CC0-1.0','revision':REVISION,'height':round(height,6),'faceAnchorY':round(eye_height,6),'faceAnchor':[0,round(eye_height,6),round(-eye_forward,6)],'units':'meters','up':'+Y','front':'+Z','feetY':0,'bindPose':'relaxed arms down','poseClips':poses,'bones':[b.name for b in rig.data.bones],'assets':provenance,'bytes':filepath.stat().st_size,'vertices':sum(len(o.data.vertices) for o in meshes),'macroConfiguration':macro,'modelingTargets':modeling}
+    info.update({'compressedFile':compressed_path.name,'compressedBytes':compressed_path.stat().st_size,'compression':'gzip','sha256':hashlib.sha256(source_bytes).hexdigest()})
     (OUT/('portrait-'+sex+'.json')).write_text(json.dumps(info,indent=2)+'\n')
     bpy.ops.wm.save_as_mainfile(filepath=str(CACHE/('portrait-'+sex+'.blend')))
     if args.preview: add_preview(sex,rig,eye_height)

@@ -43,3 +43,29 @@ test('retaining a preset canvas reuses its controller and explicit software sele
  await renderer.renderPortrait(fixture.parent.current,{preset:2},{engine:'software'});assert.equal(cpuCreates,1);assert.equal(disposals,1);
  renderer.disposePortraits();assert.equal(disposals,2);
 });
+
+test('the selected model starts downloading while its renderer module is still loading',async()=>{
+ const fixture=canvasFixture(),moduleReady=deferred(),warmed=[];
+ const renderer=createPortraitRenderer({
+  warmCharacter:async form=>{warmed.push(form);},
+  loadGpu:()=>moduleReady.promise
+ });
+ const drawing=renderer.renderPortrait(fixture.parent.current,{subject:{form:'feminine'}});
+ await flush();assert.deepEqual(warmed,['feminine']);
+ moduleReady.resolve({createMeshPortraitRenderer:()=>({update(){return {cancelled:false};},dispose(){}})});
+ await drawing;renderer.disposePortraits();
+});
+
+test('a failed renderer module download can retry when the lab is reopened',async()=>{
+ let gpuLoads=0,gpuUpdates=0,cpuUpdates=0;
+ const renderer=createPortraitRenderer({
+  loadGpu:async()=>{
+   if(++gpuLoads===1)throw Error('Network request interrupted');
+   return {createMeshPortraitRenderer:()=>({update(){gpuUpdates++;return {cancelled:false};},dispose(){}})};
+  },
+  loadCpu:async()=>({createMeshCpuPortraitRenderer:()=>({update(){cpuUpdates++;return {cancelled:false};},dispose(){}})})
+ });
+ const first=canvasFixture();await renderer.renderPortrait(first.parent.current,{});renderer.disposePortraits();
+ const second=canvasFixture();await renderer.renderPortrait(second.parent.current,{});
+ assert.equal(cpuUpdates,1);assert.equal(gpuUpdates,1);assert.equal(gpuLoads,2);renderer.disposePortraits();
+});

@@ -107,5 +107,9 @@
       "asian": 0.15
     }
   },
-  "modelingTargets": []
+  "modelingTargets": [],
+  "compressedFile": "portrait-male.glb.gz",
+  "compressedBytes": 4818539,
+  "compression": "gzip",
+  "sha256": "3f5d9530b37901683e2cec5cdb6385e10456ff353b898819c04b1d7764c7bb42"
 }

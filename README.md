@@ -83,7 +83,7 @@ The simulator is a learning aid, not a flash meter or a prediction of a particul
 
 Hair, clothing, and textured backdrops help reveal direction, separation, and spill. The characters use genuine MakeHuman mesh geometry and skinned pose clips, but they are constructed study figures rather than scans of real people. Individual anatomy, expression, skin and hair optics, cloth deformation, and fine hand placement need real photographs. Both figures are scaled to the lesson's 1.25 m eye anchor to preserve existing light aims; that convention is not a claim about adult stature. Adapt stand heights to your real subject's eyes. Move the portrait camera to change perspective; orbit the studio plan to inspect placement. These are independent controls. The preview's tone mapping is not a camera histogram or a reliable clipping warning.
 
-On supported WebGL 2 devices, the GPU renderer progressively traces light paths with a three-bounce limit. Its room reflections are approximate and use assumed surface reflectances. The software renderer traces the same posed triangles, textures, partial hair coverage, and self-shadows, with sampled area-light visibility and direct light only. Its rough highlights are approximations, and it omits transparent corneal layers. The two renderers are not expected to match pixel for pixel. A failed character load can still produce a clearly labeled simplified compatibility mannequin.
+On supported WebGL 2 devices, the GPU renderer progressively traces light paths with a configurable one-to-six-bounce limit (three by default). Its room reflections are approximate and use assumed surface reflectances. The software renderer traces the same posed triangles, textures, partial hair coverage, and self-shadows, with sampled area-light visibility and direct light only. Its rough highlights are approximations, and it omits transparent corneal layers. The two renderers are not expected to match pixel for pixel. A failed character load can still produce a clearly labeled simplified compatibility mannequin.
 
 Source output is normalized and expressed in relative EV. Two units at the same EV have equal modeled strength; this does not assert equal real output. The software does not convert watt-seconds to guide numbers or claim that an EV slider position corresponds to a flash's power dial. Test actual units through the same modifier when comparing usable output.
 
@@ -131,3 +131,22 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 Add a lesson to `dist/course.js` with a unique ID, an existing preset reference, a study brief, an exercise, and a quiz. Add presets with all four uniquely identified sources, including inactive lights. Keep the physical setup and its explanation consistent, and count shared accessories so a recipe does not require duplicates. Run the tests after changing the content.
 
 The lesson text, exercises, and geometric pose studies are original. Linked manufacturer and educator material, including Ana Mireles’s Shotkit posing guide and Christopher Grey’s book, supplies attributed starting points; their photographs and articles are not bundled. Product specifications are manufacturer ratings, not controlled head-to-head measurements. Review dates and coverage are recorded per resource; catalogues were checked on November 29, 2026.
+
+## Portrait model and rendering preferences
+
+New visits open the fuller female character with a long ponytail. The actual GLB model files, clothing, textures, hair, and authored poses are tracked under `dist/assets/characters/`; the model is not fetched from an external asset service. Model and hair choices persist in the current browser. Saved setups preserve their own explicit subject and rendering settings.
+
+Open **Advanced rendering** below the portrait for Fast preview, Balanced, High quality, or custom controls:
+
+| Control | GPU | Software |
+| --- | --- | --- |
+| Target samples, 8–512 | Stops progressive accumulation at the target; raising it resumes the existing image | Not used |
+| Light bounces, 1–6 | Limits reflected light paths | Not used; direct light only |
+| Resolution, 50–100% | Scales the drawing resolution | Refines to 320–640 pixels high |
+| Light / surface detail | 512 / 1024 / 2048 px texture detail | 3 / 8 / 16 softbox shadow samples, with matching window and ambient sampling grids |
+
+Balanced defaults to 32 GPU samples, three bounces, and 75% resolution. Rendering settings and engine choice persist across browser visits, while saved/exported setups retain the rendering settings used for that study.
+
+For loading, the selected model download starts concurrently with the renderer bundle. Lossless gzip transfer copies reduce the female asset from 7.04 MB to 5.23 MB and the male asset from 6.51 MB to 4.82 MB; decompressed bytes are identical to the original models. Browsers without native decompression or with a missing sidecar fall back to the original GLB. Only the selected model is downloaded, and its bytes are reused when returning to the lab. The first software pass is 96 pixels high with two shadow samples, followed by two refinement passes. Pixel work is split into short chunks so controls can remain responsive.
+
+Verification for this update: syntax and Node tests pass; browser checks cover the female default, quality presets, custom sample input, settings persistence, body framing and software rendering. The available browser lacks WebGL, so GPU output still needs visual confirmation on a compatible device. No device-independent loading-time guarantee is implied.
