@@ -148,6 +148,15 @@ const windowAndFlash = {
   ]
 };
 
+const stationaryHand = {
+  title: 'Can the window alone expose the raised fingers?',
+  caption: 'Find the two highest fingertips and the eye beside them. The window lights the fingers while the eye sits in deep shadow. The 65 cm softbox lights both. These are matching crops of a stationary hand at 1/30 s, f/5.6 and ISO 100. Try the same flash-off check on the part of your sitter that will move.',
+  images: [
+    image('stationary-hand-window.webp', 'Without A · window only', 'Two fingertip edges catch daylight beside the temple. The eye on the right of the crop is deeply shaded, with little visible detail in the iris.'),
+    image('stationary-hand-flash.webp', 'A only · 65 cm softbox', 'The same fingertips catch the flash, and the eye beside them is clearly visible. The raised fingers cast shadows across the face.')
+  ]
+};
+
 const handShadow = {
   title: 'Trace the hand’s shadow down the cheek',
   caption: 'The female model faces the camera in both portraits. Raising the hand beside the image-left temple adds a dark strip down the outside of the lit cheek toward the jaw. The nose keeps its original shadow on image right. Look at visible skin below the eye, clear of the fingers.',
@@ -234,6 +243,7 @@ export const lessonComparisons = {
   'camera-perspective': viewpointAndCrop,
   'color-spill': gelSpill,
   'window-flash-balance': windowAndFlash,
+  'motion-duration': stationaryHand,
   'first-observation': keyDirection,
   'shadow-direction': keyHeight,
   'key-height-study': keyHeight,

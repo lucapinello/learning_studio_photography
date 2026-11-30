@@ -8,6 +8,7 @@ import { applyCharacterPose, disposeCharacter } from '../dist/character-model.js
 import { createCpuScene } from '../dist/mesh-cpu-renderer.js';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
 import { comparisonScene } from '../dist/study-state.js';
+import { normalizeRoom, normalizeWindow } from '../dist/room.js';
 import { editStudioCamera, resizeStudioRoom } from '../dist/studio-controls.js';
 
 const width = 400;
@@ -17,7 +18,7 @@ mkdirSync(output, { recursive: true });
 
 const characters = new Map();
 
-async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, form = 'feminine', crop, aperture, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
+async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, form = 'feminine', crop, aperture, shutter, withWindow, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
   if (!characters.has(form)) characters.set(form, await loadStudyCharacter(form === 'masculine' ? 'male' : 'female'));
@@ -27,6 +28,8 @@ async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 
   setup.subject = { form, pose, hair: 'sculpted', hairTone: 'chestnut' };
   Object.assign(setup.lights.find(light => light.id === 'A'), keyChange);
   for (const { id, ...change } of lightChanges) Object.assign(setup.lights.find(light => light.id === id), change);
+  // Match the first Add window action, before isolating the requested source.
+  if (withWindow) setup.windows = [normalizeWindow({ id: 'W1', wall: 'left' }, normalizeRoom(setup.room))];
   if (shutter) setup.camera.shutter = shutter;
   if (aperture) setup.camera.aperture = aperture;
   if (soloFillAngle !== undefined) {
@@ -58,6 +61,9 @@ const sideAngle = -75 * Math.PI / 180;
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
 // Keep the collar, sleeve hems and waistband in the same upper-body crop.
 const torsoCrop = { fullWidth: 900, fullHeight: 1125, left: 250, top: 310 };
+// Retain both raised fingertips and the near eye from the detail camera.
+const raisedHandStudy = { openingLesson: 'motion-duration', withWindow: true, shutter: 30, samples: 64,
+  crop: { fullWidth: 880, fullHeight: 1100, left: 52, top: 214 } };
 const rimSleeveCrop = { fullWidth: 1100, fullHeight: 1375, left: 600, top: 570 };
 const fillDirectionCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 225 };
 const classicCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 245 };
@@ -113,6 +119,8 @@ const frames = [
   ['camera-far-170.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', cameraEdits: { distance: 2.10, focalLength: 170 }, samples: 64 }],
   ['rebuild-180.webp', 'neutral', { ...rebuildFootprint, z: 1.80 }, 'detail', 'single-light', { samples: 64 }],
   ['rebuild-150.webp', 'neutral', { ...rebuildFootprint, z: 1.50 }, 'detail', 'single-light', { samples: 64 }],
+  ['stationary-hand-window.webp', 'hair-tuck', {}, 'detail', 'single-light', { ...raisedHandStudy, comparison: { mode: 'without', source: 'A' } }],
+  ['stationary-hand-flash.webp', 'hair-tuck', {}, 'detail', 'single-light', { ...raisedHandStudy, comparison: { mode: 'solo', source: 'A' } }],
   ['hand-down.webp', 'neutral', {}, 'detail', 'single-light', { samples: 64 }],
   ['hand-temple.webp', 'hair-tuck', {}, 'detail', 'single-light', { samples: 64 }],
   ['softbox-113.webp', 'head-tilt', {}],

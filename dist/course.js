@@ -1,7 +1,7 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn } from './visual-studies.js?v=0.7.17';
+import { visualStudies, lessonComparisons, fixedShoulderTurn } from './visual-studies.js?v=0.7.18';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.15';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.6';
@@ -438,7 +438,7 @@ additionalLessons.push(
     ],
     exercise: { title: 'Compare a frozen hand and a motion trace', steps: ['Use a safely seated subject and a gentle hand movement, with the camera held steady or supported.', 'Make an ambient-only frame at 1/160 s and ensure the hand records very dark before the flash test.', 'Use one flash at modest manual output and inspect sharpness; change only output for a comparison, compensating exposure separately afterward.', 'Allow some room light and try 1/30 s or slower with similar hand movement; compare the blur around the flash-lit position.'], success: 'You can identify whether an unwanted blur comes from flash duration or from the continuous ambient exposure.' },
     quiz: { question: 'A sharp flash-lit hand has a blurred ghost beside it. What is the likely contributor?', options: ['Ambient light recording the hand during the rest of the shutter interval', 'The flash’s brand name', 'A narrow snoot automatically lengthening the shutter exposure'], answer: 0, explanation: 'Flash and ambient can both record the moving subject. Reducing ambient or deliberately using its trace changes that result.' },
-    presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'hair-tuck', labShortcut: 'without'
+    presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'hair-tuck', labShortcut: 'without'
   }
 );
 
@@ -660,9 +660,9 @@ const studyBriefs = {
     keepFixed: 'Leave the window, A’s output, f/5.6 and ISO 100 fixed. The window exposure changes with shutter speed. Take the faster-than-sync test to your real camera.'
   },
   'motion-duration': {
-    lookFor: 'Find the fingers beside the temple. Choose Without A at 1/160 s. With the room dark, the fingers disappear. If daylight makes them visible, it could also record their movement in a real exposure.',
-    change: 'In Room & windows, under Windows and daylight, choose Add window once. This brings back Full setup. Select Without A again and compare the fingers at 1/160 s and 1/30 s using Shutter beneath the portrait. Choose Full setup to add the flash.',
-    keepFixed: 'Leave A’s output, f/5.6, ISO 100 and the pose fixed. Use Reset starting setup to repeat from a dark room. Compare pulse duration and motion trails with a moving hand on camera.'
+    lookFor: 'Start at 1/160 s in the dark room. Choose Without A and check that the raised fingers disappear. In the pictured comparison, look for those same fingertips and the eye beside them.',
+    change: 'In Room & windows, open Windows and daylight and choose Add window once. This returns to Full setup. Select Without A, then change Shutter beneath the portrait from 1/160 s to 1/30 s for the window-only crop. At 1/30 s choose A only for the flash crop.',
+    keepFixed: 'Match the female model, Hand near temple, Hair on and Chestnut. Keep A’s output, f/5.6 and ISO 100 fixed. Reset starting setup restores the dark room at 1/160 s. Test a moving hand and judge any trail in your own photographs.'
   },
   'creative-capstone': {
     lookFor: 'Identify the strongest visual choice in each portrait, and explain why every active source improves that intended mood or shape.',

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
 import { comparisonScene } from '../dist/study-state.js';
+import { normalizeRoom, normalizeWindow } from '../dist/room.js';
 
 function reference(id) {
   const lesson = lessons.find(item => item.id === id);
@@ -26,6 +27,7 @@ test('ambient/HSS starts with both real lab contributions available for isolatio
 test('motion-duration starts with a raised hand and a dark no-flash exposure', () => {
   const { lesson, scene } = reference('motion-duration');
   assert.ok(lesson.labPreparation);
+  assert.equal(lesson.labForm, 'feminine');
   assert.equal(lesson.labPose, 'hair-tuck');
   assert.equal(lesson.labView, 'detail');
   assert.equal(lesson.labShortcut, 'without');
@@ -35,4 +37,19 @@ test('motion-duration starts with a raised hand and a dark no-flash exposure', (
   assert.ok(dark.lights.every(light => !light.on));
   assert.equal(dark.ambient, 0);
   assert.ok((dark.windows || []).every(w => !w.enabled));
+});
+
+test('the two stationary-hand crops isolate the first window and the softbox at the same shutter', () => {
+  const { lesson, scene } = reference('motion-duration');
+  const addedWindow = normalizeWindow({ id: 'W1', wall: 'left' }, normalizeRoom(scene.room));
+  const pair = { ...scene, windows: [addedWindow], camera: { ...scene.camera, shutter: 30 } };
+  const windowOnly = comparisonScene(pair, 'without', 'A');
+  const flashOnly = comparisonScene(pair, 'solo', 'A');
+  assert.deepEqual(windowOnly.camera, { iso: 100, aperture: 5.6, shutter: 30 });
+  assert.deepEqual(flashOnly.camera, windowOnly.camera);
+  assert.deepEqual(windowOnly.windows.filter(w => w.enabled).map(w => w.wall), ['left']);
+  assert.ok(windowOnly.lights.every(light => !light.on));
+  assert.ok(flashOnly.windows.every(w => !w.enabled));
+  assert.deepEqual(flashOnly.lights.filter(light => light.on).map(light => [light.id, light.size]), [['A', 0.65]]);
+  assert.deepEqual(lesson.comparison.images.map(image => image.label), ['Without A · window only', 'A only · 65 cm softbox']);
 });
