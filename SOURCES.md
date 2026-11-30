@@ -164,3 +164,11 @@ These original PNG exports show the two rigged studio models under the same mirr
 ![The lab portraits and magnified crops of the female eyebrow and male temple, before and after preserving the skin immediately beneath a transparent hair surface.](docs/images/skin-behind-transparent-hair.png)
 
 In the direct-light software renderer, a nearly transparent hair surface sometimes sat closer to the skin than the distance the ray advanced to look beyond it. The original sample then shaded the inside of the head. Preserving the next surface changed the marked female pixel from RGB 61/53/47 to 175/154/138 and the male pixel from 24/21/18 to 180/155/135. Both captures used Balanced. The labels give the resolution setting for each export; the crop enlargements use nearest-neighbor sampling. This case differs from the repeated undersampled shadows on the hair above. Progressive WebGL grain has its own sample control.
+
+## A dark hook near the temple at one light bounce
+
+These views show the masculine model, with chestnut hair, from a camera angle of −32°. The key is a fixed 65 cm softbox. The earlier WebGL image has a dark hook on the lit temple in front of the ear. It persists at 32 samples. The two WebGL crops use one light bounce and 32 samples in the same software-emulated WebGL 2 renderer. The direct software view provides a second look at the hairline.
+
+![Location of the lit temple and matched close-ups before and after the WebGL hair-shadow correction, alongside the direct software view](docs/images/hair-card-shadow-temple.png)
+
+The textured surfaces used for hair have openings between strands. In the earlier WebGL path, a shadow ray could pass through one of those openings from behind and still run out of steps before reaching the softbox. The corrected path checks for the light or the next surface. A solid strand still casts a shadow. In a separate render of a matte surface, a fully clear card passed the light from either side, a half-covered card passed about half the light, and a second, opaque card behind the clear one blocked it. These checks used Chromium with ANGLE/SwiftShader.

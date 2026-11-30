@@ -8,7 +8,7 @@ import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.21';
-import { renderPortrait, disposePortraits, capturePortrait, retryGpuPreview } from './portrait-renderer.js?v=0.7.30';
+import { renderPortrait, disposePortraits, capturePortrait, retryGpuPreview } from './portrait-renderer.js?v=0.7.31';
 import { attachPlan } from './studio-plan.js?v=0.7.21';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.22';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';

@@ -163,8 +163,13 @@ export function patchMeshCoverageTraversal(material){
   const discard=/(\/\/ only allow a limited number of transparency discards[\s\S]*?ray\.origin = )stepRayOrigin\( ray\.origin, ray\.direction, - surfaceHit.faceNormal, surfaceHit.dist \);/;
   const shadow=/(\/\/ adjust the ray to the new surface[\s\S]*?ray\.origin = )stepRayOrigin\( ray\.origin, ray\.direction, - surfaceHit.faceNormal, surfaceHit.dist \);/;
   const triangleDistance=/(uvt \+= vec4\( TRI_INTERSECT_EPSILON \);\s*return )all\( greaterThanEqual\( uvt, vec4\( 0\.0 \) \) \);/;
+  const shadowTransmission = 'float transmissionFactor = ( 1.0 - metalness ) * transmission;';
+  const shadowCoverageTests = /\s*\/\/ alpha test\s*\|\| useAlphaTest && albedo\.a < alphaTest\s*\/\/ opacity\s*\|\| material\.transparent && ! useAlphaTest && albedo\.a < rand\( 10 \)/;
   let shader=material.fragmentShader;
-  if(!definition.test(shader)||!discard.test(shader)||!shadow.test(shader)||!triangleDistance.test(shader))throw new Error('Detailed lighting shader version does not match its coverage adapter.');
+  if(!definition.test(shader)||!discard.test(shader)||!shadow.test(shader)||!triangleDistance.test(shader)||
+    !shader.includes(shadowTransmission)||!shadowCoverageTests.test(shader)) {
+    throw new Error('Detailed lighting shader version does not match its coverage adapter.');
+  }
   shader=shader.replace(definition,match=>match+`
 
   vec3 stepCoverageRayOrigin( vec3 rayOrigin, vec3 rayDirection, float dist ) {
@@ -178,6 +183,18 @@ export function patchMeshCoverageTraversal(material){
   shader=shader.replace(triangleDistance,'$1dist >= 0.0 && all( greaterThanEqual( uvt, vec4( 0.0 ) ) );');
   shader=shader.replace(discard,'$1stepCoverageRayOrigin( ray.origin, ray.direction, surfaceHit.dist );');
   shader=shader.replace(shadow,'$1(material.transparent || material.alphaTest > 0.0) ? stepCoverageRayOrigin( ray.origin, ray.direction, surfaceHit.dist ) : stepRayOrigin( ray.origin, ray.direction, - surfaceHit.faceNormal, surfaceHit.dist );');
+  // An uncovered texel on either face of a strand card lets the shadow ray
+  // continue towards its light. The vendor's transmission loop only refunds
+  // an entering ray. At one bounce that makes the exit side cast a solid shadow.
+  shader=shader.replace(shadowCoverageTests, '').replace(shadowTransmission, shadowTransmission + `
+        bool missedCoverage = useAlphaTest ? albedo.a < alphaTest : material.transparent && albedo.a < rand( 10 );
+        if ( missedCoverage ) {
+          if ( transmissiveTraversals > 0 ) {
+            i --;
+            transmissiveTraversals --;
+          }
+          continue;
+        }`);
   material.fragmentShader=shader;material.userData.portraitCoverageTraversal=true;material.needsUpdate=true;
 }
 
