@@ -94,19 +94,32 @@ function button(text, accessibleName) {
   return element;
 }
 
-export function mountFieldPhotoView(host, {id, slots, prompt, pairs = []}) {
+const sessionHint = 'Choose JPEG, PNG or WebP exports with matching framing. Photos stay in this tab until you clear them or reload.';
+
+export function mountFieldPhotoView(host, settings) {
+  if (!settings.groups) return mountPhotoSet(host, settings);
+  host.replaceChildren(node('p', sessionHint, 'small'));
+  const detach = settings.groups.map(group => {
+    const container = node('div');
+    host.append(container);
+    return mountPhotoSet(container, {...group, id: settings.id + '/' + group.id}, true);
+  });
+  return () => detach.forEach(remove => remove());
+}
+
+function mountPhotoSet(host, {id, slots, prompt, pairs = [], heading = 'Compare your photographs', clearLabel = 'Clear all photographs'}, grouped = false) {
   if (!sessions.has(id)) sessions.set(id, createFieldPhotoSession(slots.length));
   const session = sessions.get(id);
   const {frames, pending, errors, view} = session;
   const listeners = new AbortController();
   const on = (target, type, fn) => target.addEventListener(type, fn, {signal: listeners.signal});
   const section = node('section', '', 'field-photo-view');
-  const title = node('h2', 'Compare your photographs');
-  title.id = 'field-photo-heading';
+  const title = node('h2', heading);
+  title.id = grouped ? 'field-photo-heading-' + id : 'field-photo-heading';
   section.setAttribute('aria-labelledby', title.id);
   section.append(title);
   if (prompt) section.append(node('p', prompt));
-  section.append(node('p', 'Choose JPEG, PNG or WebP exports with matching framing. Photos stay in this tab until you clear them or reload.', 'small'));
+  if (!grouped) section.append(node('p', sessionHint, 'small'));
   const picker = node('details', '', 'field-photo-picker');
   picker.open = !frames.some(Boolean);
   picker.append(node('summary', 'Add or replace photographs'));
@@ -133,7 +146,7 @@ export function mountFieldPhotoView(host, {id, slots, prompt, pairs = []}) {
     picker.append(row);
     return {choose, remove, status};
   });
-  const clear = button('Clear all photographs');
+  const clear = button(clearLabel);
   on(clear, 'click', () => { picker.querySelector('summary').focus(); session.clearAll(); });
   picker.append(clear);
   section.append(picker);

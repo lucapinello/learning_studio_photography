@@ -5,6 +5,17 @@ export const fickEarlyStudies = [{
   eyebrow: 'One-flash field study', duration: '15 min', lightCount: 1,
   summary: 'Look at a shoot-through umbrella from the sitter’s mark. Measure how much fabric lights up when you slide the flash, then check the nose shadow in a portrait.',
   presetId: 'single-light', labFocus: 'A', labShortcut: 'modifier', labView: 'detail', labForm: 'masculine', labPose: 'neutral',
+  fieldPhotos: {
+    groups: [{
+      id: 'canopy', heading: 'Compare the canopy photographs',
+      slots: ['Canopy · 20 cm', 'Canopy · 40 cm'], clearLabel: 'Clear canopy photographs',
+      prompt: 'Use the two unclipped photographs made from the sitter’s eye mark. Measure each gap from the flash face to the centre of the fabric. Keep flash power, flash zoom, camera exposure and processing fixed. Follow the last bright rib or seam toward the rim in each file.'
+    }, {
+      id: 'portrait', heading: 'Compare the portraits',
+      slots: ['Portrait · 20 cm', 'Portrait · 40 cm'], clearLabel: 'Clear portrait photographs',
+      prompt: 'Use the two portraits made from the camera mark. With the pose and camera exposure fixed, match the lit cheek by adjusting flash power as needed. Compare the same nose-shadow edge. A similar edge in both files is a result worth recording.'
+    }]
+  },
   labPreparation: 'Compare the shadow from two softbox diameters in the lab. Use a real shoot-through umbrella to test flash-to-fabric spacing.',
   references: [{label: 'John Fick, Lighting for Studio Photography DECODED · printed p. 23, PDF p. 24', url: bookUrl}],
   relatedLessonIds: ['first-observation', 'feathering'],
@@ -33,6 +44,14 @@ export const fickEarlyStudies = [{
       'Compare each lit patch against the whole canopy. Record the furthest rib or seam that is still visibly bright and whether light spills beyond the rim. If both frames look solid white, reduce camera exposure and repeat both.',
       'Return the sitter and portrait camera to their marks. Make portraits at both spacings with unchanged camera exposure, matching the lit cheek by adjusting flash output between frames if necessary. Record that adjustment. Compare the width of the nose-shadow transition. If the two portraits look alike, keep that result alongside the canopy photographs.'
     ],
+    fieldRecord: {
+      caption: 'Shoot-through umbrella · flash face to fabric centre',
+      columns: ['Camera file', 'Manual flash power', 'Last bright rib / rim spill', 'Nose-shadow edge at matched cheek brightness'],
+      rows: [
+        ['Canopy · 20 cm', '', '', '—'], ['Canopy · 40 cm', '', '', '—'],
+        ['Portrait · 20 cm', '', '—', ''], ['Portrait · 40 cm', '', '—', '']
+      ]
+    },
     success: 'You can show which spacing filled more of your fabric and whether that change made a visible difference to the portrait at matched cheek brightness.'
   },
   quiz: {

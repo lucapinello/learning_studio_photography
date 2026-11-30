@@ -38,3 +38,14 @@ test('the umbrella field study rehearses a single stock 65 cm softbox and illust
     assert.ok(svg.includes(`viewBox="0 0 ${frame.width} ${frame.height}"`));
   }
 });
+
+test('the umbrella field sheet matches two independent canopy and portrait comparisons', () => {
+  const lesson = fickEarlyStudies.find(study => study.id === 'fill-the-umbrella');
+  const [canopy, portrait] = lesson.fieldPhotos.groups;
+  assert.deepEqual(canopy.slots, ['Canopy · 20 cm', 'Canopy · 40 cm']);
+  assert.deepEqual(portrait.slots, ['Portrait · 20 cm', 'Portrait · 40 cm']);
+  assert.notEqual(canopy.id, portrait.id);
+  assert.match(canopy.prompt, /flash power.*fixed/);
+  assert.match(portrait.prompt, /match the lit cheek by adjusting flash power/);
+  assert.deepEqual(lesson.exercise.fieldRecord.rows.map(([label]) => label), [...canopy.slots, ...portrait.slots]);
+});

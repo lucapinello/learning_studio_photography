@@ -20,6 +20,8 @@ The [front diffuser exercise](https://lucapinello.github.io/learning_studio_phot
 
 In [Find what each reflector adds](https://lucapinello.github.io/learning_studio_photography/#lesson/two-passive-returns), use four camera files to compare neither reflector, white alone, silver alone and both together. Choosing frames 2 and 4 shows what the low silver reflector adds while the upright white board stays in place. The printable field sheet includes a row for each exposure.
 
+The [shoot-through umbrella exercise](https://lucapinello.github.io/learning_studio_photography/#lesson/fill-the-umbrella) gives you two separate pairs. Compare the canopy at fixed flash power to see how much fabric lights up. Then compare the portraits at matched cheek brightness to see whether the nose-shadow edge changes.
+
 The Reading room loads on first visit. Opening a study from a reading entry and returning via the lesson link or browser Back restores keyboard focus to that study in the original entry.
 
 ## What is included
