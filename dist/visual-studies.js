@@ -23,6 +23,16 @@ const apertureAndFlash = {
   ]
 };
 
+const featheringAim = {
+  title: 'Turn the softbox and compare the cheek with the wall',
+  caption: 'Start with the wall just left of the sitter’s temple and the lit cheek below the image-left eye. At +1.20 m that part of the wall darkens while the lit cheek stays close to its original brightness. The shaded cheek on image right darkens a little. Return to zero before trying −1.20 m. Turning the same box the other way now costs much more light on the face. Only the horizontal aim point moves. The ungridded 65 cm key stays on its camera-left stand at 0 EV.',
+  images: [
+    image('fill-off.webp', '0.00 m · aim at the face', 'A direct softbox lights the cheek on image left. The wall beside the temple is gray.'),
+    image('feather-aim-plus120.webp', '+1.20 m · aim past the sitter to camera right', 'The wall on image left darkens while the lit cheek remains nearly as bright. The cheek on image right falls a little farther into shadow.'),
+    image('feather-aim-minus120.webp', '−1.20 m · aim past the sitter to camera left', 'The lit cheek and shirt are noticeably darker than at zero. The wall just left of the temple is closer to its original tone.')
+  ]
+};
+
 const keyHeight = {
   title: 'Follow the shadow from brow to eye',
   caption: 'The 65 cm softbox stays over the same spot on the floor. Raising it steepens the light angle and increases its distance from the face. Compare the shadow above each eye, then look under the nose and chin.',
@@ -183,6 +193,7 @@ const beamCoverage = {
 };
 
 export const lessonComparisons = {
+  'feathering': featheringAim,
   'exposure-control': apertureAndFlash,
   'relative-size': apparentSize,
   'low-key': lowKeyWall,

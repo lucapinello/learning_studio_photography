@@ -73,6 +73,8 @@ const frames = [
   ['classic-loop-45.webp', 'neutral', {}, 'detail', 'single-rembrandt', { openingLesson: 'classic-shaping', crop: classicCrop, samples: 32 }],
   ['classic-triangle-57.webp', 'neutral', { x: classicRadius * Math.sin(classicSide), y: -classicRadius * Math.cos(classicSide) }, 'detail', 'single-rembrandt', { openingLesson: 'classic-shaping', crop: classicCrop, samples: 32 }],
   ['fill-off.webp', 'neutral', {}, 'portrait'],
+  ['feather-aim-plus120.webp', 'neutral', { target: [1.20, 0, 1.25] }, 'portrait', 'single-light', { openingLesson: 'feathering' }],
+  ['feather-aim-minus120.webp', 'neutral', { target: [-1.20, 0, 1.25] }, 'portrait', 'single-light', { openingLesson: 'feathering' }],
   ['fill-on.webp', 'neutral', {}, 'portrait', 'soft-loop'],
   ['fill-side-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 65, crop: fillDirectionCrop }],
   ['fill-front-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 0, crop: fillDirectionCrop }],

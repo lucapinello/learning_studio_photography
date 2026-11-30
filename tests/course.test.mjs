@@ -14,6 +14,20 @@ const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
 
+test('the feathering reference opens on a fixed stand with its horizontal aim centred on the face', () => {
+  const lesson = lessons.find(item => item.id === 'feathering');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  assert.deepEqual([lesson.labFocus, lesson.labShortcut, lesson.labForm, lesson.labPose, lesson.labView],
+    ['A', 'aimX', 'feminine', 'neutral', 'portrait']);
+  assert.deepEqual(scene.lights.filter(light => light.on).map(light => light.id), ['A']);
+  const [key] = scene.lights;
+  assert.deepEqual([key.modifier, key.grid, key.size, key.ev], ['softbox', false, 0.65, 0]);
+  assert.deepEqual([key.x, key.y, key.z], [-0.8, -0.8, 1.65]);
+  assert.deepEqual(key.target, [0, 0, 1.25]);
+  assert.deepEqual(lesson.comparison.images.map(frame => frame.label.split(' · ')[0]),
+    ['0.00 m', '+1.20 m', '−1.20 m']);
+});
+
 test('the aperture triplet starts with manual key alone and restores its level to within a thirtieth of a stop', () => {
   const lesson = lessons.find(item => item.id === 'exposure-control');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
@@ -28,6 +42,19 @@ test('the aperture triplet starts with manual key alone and restores its level t
   assert.ok(Math.abs(Math.log2(stoppedDown * evToFactor(1))) < 1 / 30);
   const frames = lesson.comparison.images;
   assert.deepEqual(frames.map(frame => frame.label), ['f/5.6 · A at 0 EV', 'f/8 · A at 0 EV', 'f/8 · A at +1 EV']);
+  for (const frame of frames) {
+    const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
+test('the feathering viewer presents direct aim before the positive and negative offsets', () => {
+  const frames = lessons.find(lesson => lesson.id === 'feathering').comparison.images;
+  assert.deepEqual(frames.map(frame => [frame.label.split(' · ')[0], frame.src.split('/').pop()]), [
+    ['0.00 m', 'fill-off.webp'],
+    ['+1.20 m', 'feather-aim-plus120.webp'],
+    ['−1.20 m', 'feather-aim-minus120.webp']
+  ]);
   for (const frame of frames) {
     const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
     assert.equal(file.toString('ascii', 8, 12), 'WEBP');

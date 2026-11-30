@@ -1,7 +1,7 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.10';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.11';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.6';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.6';
@@ -393,13 +393,23 @@ additionalLessons.push(
     id: 'feathering', title: 'Aim the light across the face', eyebrow: 'Feathering', duration: '20 min', lightCount: 1,
     summary: 'Rotate the softbox without moving its stand to explore which surfaces receive its light.',
     sections: [
-      { heading: 'Separate position from aim', text: 'Leave the key at the same height and distance. Begin with the softbox aimed directly at the face, then turn it so its central direction passes beside the subject. The face can still receive light from the visible diffuser. This is feathering: you change the modifier’s orientation while keeping its location fixed. In the lab, use the horizontal aim offset to isolate this change.' },
+      { heading: 'Separate position from aim', text: 'Imagine a line from the centre of the diffuser through the sitter. With direct aim it passes through the face. In this exercise the stand stays on camera left while the box turns to point past the sitter on camera right. The face still receives light from the diffuser. In the lab, Horizontal aim offset moves the point the softbox faces. Direction around subject moves the stand itself.' },
       { heading: 'Watch more than the face', text: 'Compare the cheek, shoulder, wall, and any light reaching the lens. A useful aim can preserve the facial illumination while reducing background spill. An extreme turn may lose the face or send light toward another reflective surface in the room. A grid can make the transition more controlled, but first learn how the ungridded box behaves.' },
       { heading: 'Recheck exposure and apparent size', text: 'Rotating the box can reduce face exposure and make its visible surface narrower. Feathering therefore does not guarantee softer shadows. Judge brightness, shadow-edge transition, and unwanted spill separately. After observing the aim change at fixed power, restore a similar face exposure and compare the background again. Keep a reference frame so a darker result does not accidentally become your only evidence that the light improved.' }
     ],
-    exercise: { title: 'Change aim, not position', steps: ['Predict what will happen to the wall when the key aims farther across the face.', 'Keep the stand and output fixed; make direct-aim and feathered frames.', 'Compare face exposure, wall tone, and shadow edges.', 'Then adjust only output to restore face exposure and compare again.', 'In the room, place two identical neutral targets side by side at the subject plane. Keep stand and output fixed; rotate the box until their brightness is closer, then restore the chosen exposure with output alone.'], success: 'You can use aim to control spill without confusing it with moving the source.' },
+    exercise: {
+      title: 'Compare aim points on one stand mark',
+      steps: [
+        'Start with A’s ungridded 65 cm softbox aimed at the face. At 0.00 m Horizontal aim offset, note the lit cheek and the patch of wall just left of the head. Predict which will darken when the box turns across the sitter.',
+        'Use Find A’s horizontal aim offset. Move the slider right from 0.00 m to +1.20 m. Keep Relative output at 0.0 EV. Compare those same two patches and the shaded cheek, then return the offset to 0.00 m to check your observation.',
+        'For the third frame, move left from 0.00 m to −1.20 m. Check the lit cheek again. With the stand on camera left, this turn costs much more light at the face.',
+        'Repeat one pair of aims in your room. Mark the stand feet and keep camera exposure and flash output fixed for both frames. If the face exposure changes, adjust only flash output for a third frame and compare the wall again.',
+        'For the two-target exercise, place two identical neutral targets side by side at the sitter’s position. On the same stand mark, turn the softbox in small steps until the targets record more evenly. Then use flash output to restore the chosen exposure.'
+      ],
+      success: 'You can change how much light reaches the wall and check what that turn costs at the face.'
+    },
     quiz: { question: 'Does feathering automatically make shadows softer?', options: ['Yes, the edge always produces softer light', 'No; apparent source size and orientation still matter', 'Only when all four flashes are active'], answer: 1, explanation: 'Rotation changes the source’s apparent shape and where its light goes. It does not guarantee softer shadow edges.' },
-    presetId: 'single-light'
+    presetId: 'single-light', labFocus: 'A', labView: 'portrait', labForm: 'feminine', labPose: 'neutral', labShortcut: 'aimX'
   },
   {
     id: 'ambient-hss', title: 'Balance flash with the world outside', eyebrow: 'Ambient light and HSS', duration: '30 min', lightCount: 1,
@@ -572,9 +582,9 @@ const studyBriefs = {
     keepFixed: 'Keep the subject, pose, key position, aim, output, modifier, and exposure unchanged; restore a recorded camera reference between experiments.'
   },
   'feathering': {
-    lookFor: 'Watch facial brightness, cheek shadow edges, and wall spill together; a useful aim changes where the light is received.',
-    change: 'Rotate the softbox with horizontal aim offset, then adjust output separately if you need to restore comparable face exposure.',
-    keepFixed: 'Keep the stand position, height, modifier, subject, and camera fixed while comparing direct aim with light aimed across the face.'
+    lookFor: 'Compare the wall just left of the head with the lit cheek on image left. At +1.20 m the wall darkens while that cheek stays close to its starting brightness. Check the shaded cheek separately.',
+    change: 'On A, move Horizontal aim offset right from 0.00 m to +1.20 m, then back. The slider sets the aim point in metres across the sitter.',
+    keepFixed: 'Keep Direction around subject at −45°, Distance on floor at 1.13 m and Light centre height at 1.65 m. Leave the 65 cm softbox ungridded and Relative output at 0.0 EV.'
   },
   'distance-falloff': {
     lookFor: 'Compare the face and backdrop at similar face exposure; the background can change even when the face looks equally bright.',

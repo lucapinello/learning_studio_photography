@@ -1,4 +1,4 @@
-import {presets} from './course.js?v=0.7.10';
+import {presets} from './course.js?v=0.7.11';
 import {normalizeRoom} from './room.js';
 
 const steps={
