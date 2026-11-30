@@ -60,3 +60,28 @@ test('queue disposal settles active and waiting callers while errors cancel late
   const first=failed.update(1),next=failed.update(2);const rejection=assert.rejects(first,/Worker stopped/);failGate.resolve();
   await rejection;assert.deepEqual(await next,{cancelled:true});assert.deepEqual(await failed.update(3),{cancelled:true});assert.deepEqual(calls,[1]);
 });
+
+test('worker-built indirect BVH can refit moved triangles and match a newly built tree', async () => {
+  const geometry = new THREE.SphereGeometry(.5, 16, 12);
+  const options = {indirect: true, maxLeafTris: 1};
+  const worker = new MeshBvhWorker({createWorker: nodeWorkerAdapter});
+  try {
+    const restored = await worker.generate(geometry, options);
+    geometry.translate(1.25, 0, 0);
+    restored.refit();
+    const rebuilt = new MeshBVH(geometry, options);
+    for (const x of [0, 1, 1.25, 1.5]) {
+      const ray = new THREE.Ray(new THREE.Vector3(x, 0, 2), new THREE.Vector3(0, 0, -1));
+      const actual = restored.raycastFirst(ray, THREE.DoubleSide);
+      const expected = rebuilt.raycastFirst(ray, THREE.DoubleSide);
+      if (x === 0) assert.equal(actual, null);
+      else {
+        assert.ok(actual && expected);
+        assert.ok(Math.abs(actual.distance - expected.distance) < 1e-6);
+      }
+    }
+  } finally {
+    worker.dispose();
+    geometry.dispose();
+  }
+});

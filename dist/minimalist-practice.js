@@ -1,6 +1,7 @@
 // Original workshop practice informed by Kirk Tuck's discussions of reflector panels and group exposure.
 export const minimalistPractice = [{
   id: 'passive-card-fill',
+  labPreparation: 'Set the key and choose the shadow cheek in the lab. Compare the white and black cards beside a real sitter.',
   title: 'Shape the shadow cheek with a card',
   eyebrow: 'One flash in a small room',
   duration: '20 min',
@@ -47,6 +48,7 @@ export const minimalistPractice = [{
   }
 }, {
   id: 'two-seat-falloff',
+  labPreparation: 'Use the lab to plan the key direction. Place the two seat marks and measure the exposure difference in your room.',
   title: 'Light two seats with one softbox',
   eyebrow: 'Family portraits in a small room',
   duration: '25 min',

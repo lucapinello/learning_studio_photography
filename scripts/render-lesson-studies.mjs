@@ -8,6 +8,7 @@ import { applyCharacterPose, disposeCharacter } from '../dist/character-model.js
 import { createCpuScene } from '../dist/mesh-cpu-renderer.js';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
 import { comparisonScene } from '../dist/study-state.js';
+import { editStudioCamera } from '../dist/studio-controls.js';
 
 const width = 400;
 const height = 500;
@@ -16,7 +17,7 @@ mkdirSync(output, { recursive: true });
 
 const character = await loadStudyCharacter();
 
-function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle } = {}) {
+function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle, comparison, cameraEdits } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
   let setup = createReferenceScene(presets.find(item => item.id === preset), lesson);
@@ -32,6 +33,8 @@ function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'singl
     fill.y = -radius * Math.cos(radians);
     setup = comparisonScene(setup, 'solo', 'B');
   }
+  if (comparison) setup = comparisonScene(setup, comparison.mode, comparison.source);
+  for (const [key, value] of Object.entries(cameraEdits || {})) setup = editStudioCamera(setup, key, value);
   applyCharacterPose(character, setup.subject);
 
   const scene = createCpuScene(character.group, setup, { samples });
@@ -66,11 +69,17 @@ const frames = [
   ['clamshell-lower-fill.webp', 'neutral', {}, 'portrait', 'clamshell', { crop: clamshellCrop }],
   ['hair-accent-on.webp', 'neutral', {}, 'portrait', 'three-light'],
   ['background-flash-on.webp', 'neutral', {}, 'portrait', 'classic-four'],
+  ['gel-without-b.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'without', source: 'B' } }],
+  ['gel-b-only.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'solo', source: 'B' } }],
+  ['gel-full.webp', 'neutral', {}, 'portrait', 'color-four'],
   ['window-only-80.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance', shutter: 80 }],
   ['window-only-160.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['window-flash-160.webp', 'neutral', { on: true }, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['pose-front.webp', 'neutral', {}, 'body'],
   ['pose-profile.webp', 'side-profile', {}, 'body'],
+  ['camera-near-85.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', samples: 64 }],
+  ['camera-far-85.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', cameraEdits: { distance: 2.10 }, samples: 64 }],
+  ['camera-far-170.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', cameraEdits: { distance: 2.10, focalLength: 170 }, samples: 64 }],
   ['rebuild-180.webp', 'neutral', { ...rebuildFootprint, z: 1.80 }, 'detail', 'single-light', { samples: 64 }],
   ['rebuild-150.webp', 'neutral', { ...rebuildFootprint, z: 1.50 }, 'detail', 'single-light', { samples: 64 }],
   ['hand-down.webp', 'neutral', {}, 'detail', 'single-light', { samples: 64 }],

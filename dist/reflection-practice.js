@@ -1,5 +1,6 @@
 export const reflectionPractice = [{
   id: 'portrait-prop-reflection',
+  labPreparation: 'Place the face light in the lab. Use a real bottle and card to locate the reflection.',
   title: 'Move a reflection off a bottle label',
   eyebrow: 'Camera exercise with one flash', duration: '15 min',
   lightCount: 1, presetId: 'single-light', labFocus: 'A', labView: 'portrait',

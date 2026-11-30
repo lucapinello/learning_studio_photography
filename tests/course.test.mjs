@@ -3,11 +3,30 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lessons, presets, createReferenceScene } from '../dist/course.js';
 import { equipment } from '../dist/equipment.js';
+import { editStudioCamera } from '../dist/studio-controls.js';
+import { getCameraPose, makeCameraRay } from '../dist/camera.js';
+import { comparisonScene } from '../dist/study-state.js';
 import { allResources, filterResources } from '../dist/resources.js';
 
 const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
+
+test('the gel lesson isolates the gridded background flash from all three neutral lights', () => {
+  const lesson = lessons.find(item => item.id === 'color-spill');
+  const reference = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  const [gel] = reference.lights.filter(isColored);
+  assert.deepEqual([gel.id, gel.unit, gel.modifier, gel.target], ['B', 'v100', 'grid', [0, 1.8, 1.25]]);
+  const active = mode => comparisonScene(reference, mode, 'B').lights.filter(light => light.on).map(light => light.id);
+  assert.deepEqual(active('without'), ['A', 'C', 'D']);
+  assert.deepEqual(active('solo'), ['B']);
+  assert.deepEqual(active(''), ['A', 'B', 'C', 'D']);
+  assert.equal(lesson.comparison.images.length, 3);
+  for (const frame of lesson.comparison.images) {
+    const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
 
 test('the fill-direction reference adjusts B independently of the underlying two-light preset', () => {
   const lesson = lessons.find(item => item.id === 'fill-shadow-direction');
@@ -116,6 +135,29 @@ test('the posing study follows contours with the same one-light reference', () =
   assert.deepEqual(active.map(light => light.id), [lesson.labFocus]);
 });
 
+test('camera study starts at its near 85 mm frame and its far 170 mm view matches the far central crop', () => {
+  const lesson = lessons.find(item => item.id === 'camera-perspective');
+  const preset = presetById.get(lesson.presetId);
+  const near = createReferenceScene(preset, lesson);
+  assert.deepEqual([lesson.labForm, lesson.labPose], ['feminine', 'three-quarter']);
+  assert.deepEqual(near.camera.position, [0, -1.05, 1.20]);
+  assert.deepEqual(near.camera.target, [0, 0, 1.20]);
+  assert.equal(near.camera.focalLength, 85);
+  const far = editStudioCamera(near, 'distance', 2.10);
+  const long = editStudioCamera(far, 'focalLength', 170);
+  assert.deepEqual(far.camera.position, [0, -2.10, 1.20]);
+  assert.deepEqual(long.camera.position, far.camera.position);
+  assert.deepEqual(long.camera.target, near.camera.target);
+  assert.deepEqual(long.lights, near.lights);
+  assert.equal(preset.camera.position, undefined);
+  for (const [u, v] of [[0, 0], [0.5, 0.5], [0.8, 0.3], [1, 1]]) {
+    const cropRay = makeCameraRay(getCameraPose(far), 0.25 + u / 2, 0.25 + v / 2);
+    const longRay = makeCameraRay(getCameraPose(long), u, v);
+    cropRay.direction.forEach((value, i) => assert.ok(Math.abs(value - longRay.direction[i]) < 1e-12));
+  }
+  assert.equal(lesson.comparison.images.length, 3);
+});
+
 test('camera and window foundations keep one flash before the second-flash stage', () => {
   const twoLightPosition = lessons.findIndex(lesson => lesson.lightCount === 2);
   for (const id of ['camera-perspective', 'window-flash-balance']) {
@@ -126,7 +168,7 @@ test('camera and window foundations keep one flash before the second-flash stage
     assert.deepEqual(active.map(light => light.id), [lesson.labFocus]);
     assert.equal(lesson.lightCount, 1, `${id}: the lesson count describes flashes`);
   }
-  assert.equal(lessons.find(lesson => lesson.id === 'camera-perspective').labView, 'body');
+  assert.equal(lessons.find(lesson => lesson.id === 'camera-perspective').labView, 'detail');
   const windowLesson = lessons.find(lesson => lesson.id === 'window-flash-balance');
   assert.equal(windowLesson.labView, 'portrait');
   assert.equal(windowLesson.labWindows, true, 'The window exercise needs its diffuse daylight source on entry');

@@ -6,7 +6,8 @@ import { allResources } from '../dist/resources.js';
 const firstAssignment = allResources.find(item => item.bookId);
 const returnCases = [
   ['lesson results', 'first-observation', 'shadow-direction', 'nikon-tejada-easy-flash'],
-  ['book assignments', 'books', firstAssignment.lessonId, firstAssignment.id]
+  ['book assignments', 'books', firstAssignment.lessonId, firstAssignment.id],
+  ['a single book', 'books/' + firstAssignment.bookId, firstAssignment.lessonId, firstAssignment.id]
 ];
 for (const [label, scope, lessonId, resourceId] of returnCases) {
   test(`return restores the chosen study in ${label}, with the link visible after a resize`, t => {
@@ -53,6 +54,7 @@ for (const [label, scope, lessonId, resourceId] of returnCases) {
       querySelector(selector) {
         if (selector === '.reading-controls') return fields;
         if (selector === '[data-reading-cards]') return results;
+        if (selector === '[data-all-books]') return null;
         return {};
       }
     };
@@ -119,6 +121,7 @@ test('books have a direct filtered view and clearing it keeps web entries out', 
   const example = books.find(book => book.bookId);
   assert.ok(results.innerHTML.includes(`data-resource-id="${example.id}"`));
   assert.ok(results.innerHTML.includes(example.pageLocator));
+  assert.ok(results.innerHTML.includes(`href="#reading/books/${example.bookId}"`));
   assert.ok(results.innerHTML.includes(`href="#lesson/${example.lessonId}"`));
   query.value = 'not-a-book-title-9283';
   events.get('input')();
@@ -127,5 +130,16 @@ test('books have a direct filtered view and clearing it keeps web entries out', 
   events.get('change')();
   assert.equal(cardsWritten, beforeBlur, 'blurring a search must preserve the clicked result node');
   events.get('reset')({ preventDefault() {} });
+  assert.equal(count.textContent, `${books.length} of ${books.length} book assignments`);
+  for (const id of [...new Set(books.map(item => item.bookId || 'grey-studio'))]) {
+    const expected = books.filter(item => (item.bookId || 'grey-studio') === id);
+    renderReadingRoom(container, { lessonId: 'books/' + id });
+    assert.equal(count.textContent, `${expected.length} of ${expected.length} book assignments`);
+    assert.ok(container.innerHTML.includes(expected[0].author));
+    assert.ok(results.innerHTML.includes(expected[0].pageLocator));
+    assert.ok(container.innerHTML.includes('data-all-books'));
+  }
+  renderReadingRoom(container, { lessonId: 'books/unrecognized-title' });
+  assert.ok(container.innerHTML.includes('That book link is unavailable.'));
   assert.equal(count.textContent, `${books.length} of ${books.length} book assignments`);
 });

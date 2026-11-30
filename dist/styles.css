@@ -446,3 +446,6 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 .refine-grain { display: none; padding: .35rem .65rem; font-size: .875rem; }
 #portrait[data-renderer="gpu"][aria-busy="false"] ~ .portrait-render-status .refine-grain { display: inline-block; }
 .refine-grain[aria-disabled="true"] { color: var(--muted); cursor: default; }
+
+.save-portrait{display:none;padding:.35rem .65rem;font-size:.875rem}
+#portrait[data-capture-ready="true"]:not([data-draw-pending]) ~ .portrait-render-status .save-portrait{display:inline-block}

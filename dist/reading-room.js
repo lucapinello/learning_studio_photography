@@ -1,5 +1,5 @@
-import { lessons } from './course.js?v=0.7.1';
-import { allResources, filterResources } from './resources.js?v=0.7.1';
+import { lessons } from './course.js?v=0.7.2';
+import { allResources, filterResources } from './resources.js?v=0.7.2';
 import { godoxCoverage } from './godox-reading.js';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js';
@@ -70,12 +70,22 @@ function restoreStudy(results, origin) {
 export const hasReadingVisit = () => readingViews.size > 0;
 const lessonMap = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const statuses = {reviewed: 'Written article reviewed', indexed: 'Index verified · video not watched', reference: 'Course reference · review pending', book: 'Book reading pointer'};
+const greyBookId = 'grey-studio';
+const editions = [...studioBooks, {
+  id: greyBookId, author: 'Christopher Grey', title: bookCoverage.title,
+  url: bookCoverage.sourceUrl, coverage: `${bookCoverage.publicationYear} edition. ${bookCoverage.pageNumbering} ${bookCoverage.editionContext}`
+}];
+const bookRoute = id => '#reading/books/' + id;
 const external = (url, text) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(text)} ↗</a>`;
 const options = (values, selected = '') => `<option value="">All</option>${values.map(([value, label]) => `<option value="${escape(value)}" ${value === selected ? 'selected' : ''}>${escape(label)}</option>`).join('')}`;
-function card(resource) {
+function card(resource, currentBook) {
   const isBook = resource.status === 'book';
   const title = resource.bookId ? escape(resource.title) : external(resource.url, resource.title);
-  const byline = isBook ? `${escape(resource.bookTitle)} · ${escape(resource.author)}` : `${escape(resource.author)} · ${escape(resource.format)}`;
+  const bookId = resource.bookId || greyBookId;
+  const bookTitle = isBook && currentBook?.id !== bookId
+    ? `<a class="reading-book-title" href="${bookRoute(bookId)}">${escape(resource.bookTitle)}</a>`
+    : escape(resource.bookTitle);
+  const byline = isBook ? `${bookTitle} · ${escape(resource.author)}` : `${escape(resource.author)} · ${escape(resource.format)}`;
   const pages = isBook ? `<p class="small">${escape(resource.pageLocator)}</p>` : '';
   const publisher = resource.bookId ? `<p class="small">${external(resource.url, 'Book details')}</p>` : '';
   const takeaway = resource.bookId || !isBook ? `<p>${escape(resource.takeaway)}</p>` : '';
@@ -103,24 +113,27 @@ function coverage() {
 }
 
 export function renderReadingRoom(container, { lessonId = '', restore = null } = {}) {
-  const booksOnly = lessonId === 'books';
+  const booksOnly = lessonId === 'books' || lessonId.startsWith('books/');
+  const requestedBook = booksOnly ? lessonId.slice('books/'.length) : '';
+  const book = editions.find(item => item.id === requestedBook);
   const initialLesson = lessonMap.has(lessonId) ? lessonId : '';
-  const viewKey = restore?.viewKey ?? (booksOnly ? 'books' : initialLesson || lastReadingView);
+  const bookView = book ? 'books/' + book.id : requestedBook ? 'books/unavailable' : 'books';
+  const viewKey = restore?.viewKey ?? (booksOnly ? bookView : initialLesson || lastReadingView);
   const remembered = readingViews.get(viewKey) || { lessonId: initialLesson };
   if (!booksOnly) lastReadingView = viewKey;
   const books = allResources.filter(item => item.status === 'book');
-  const catalogue = booksOnly ? books : allResources;
-  const heading = booksOnly ? 'Book page assignments' : 'Your portrait<br>reading map.';
-  const description = booksOnly
-    ? `Choose from ${new Set(books.map(item => item.bookTitle)).size} books. Find the pages in your copy, then open the linked lesson to try the exercise.`
+  const catalogue = book ? books.filter(item => (item.bookId || greyBookId) === book.id) : booksOnly ? books : allResources;
+  const heading = book ? escape(book.title) : booksOnly ? 'Book page assignments' : 'Your portrait<br>reading map.';
+  const description = book ? `${escape(book.author)} · ${catalogue.length} page assignments` : booksOnly
+    ? `${requestedBook ? 'That book link is unavailable. ' : ''}Choose from ${editions.length} books. Find the pages in your copy, then open the linked lesson to try the exercise.`
     : `${allResources.length - books.length} web resources and ${books.length} book assignments connect to your lighting lessons.`;
-  const catalogueLink = booksOnly
+  const catalogueLink = book ? '<a class="button quiet" data-all-books href="#reading/books">Browse all books</a>' : booksOnly
     ? '<a class="button quiet" href="#reading">Back to reading room</a>'
     : '<a class="button quiet" href="#reading/books">Browse book page assignments</a>';
-  const providers = [...new Set(catalogue.map(item => item.provider))].sort();
+  const providers = [...new Set((booksOnly ? books : allResources).map(item => item.provider))].sort();
   const reviewControl = booksOnly ? '' : `<label class="control-field">Review state<select name="status">${options(Object.entries(statuses))}</select></label>`;
   container.innerHTML = `<section class="reading-room"><div class="page-intro"><div>
-    <h1>${heading}</h1><p>${description}</p>${catalogueLink}</div></div>
+    <h1>${heading}</h1><p>${description}</p>${book ? `<p class="small">${escape(book.coverage)}</p>` : ''}${catalogueLink}</div></div>
     <form class="reading-controls" role="search" aria-label="Filter the reading map">
       <label class="control-field reading-search">${booksOnly ? 'Search titles, authors, topics or pages' : 'Search topics, authors, titles or pages'}<input type="search" name="query" autocomplete="off"></label>
       <label class="control-field">Source<select name="provider">${options(providers.map(value => [value, value]))}</select></label>
@@ -135,6 +148,7 @@ export function renderReadingRoom(container, { lessonId = '', restore = null } =
     ${booksOnly ? `<section class="reading-coverage" aria-label="Book editions">${bookScope()}</section>` : coverage()}</section>`;
   const form = container.querySelector('.reading-controls');
   for (const field of form.elements) if (field.name && typeof remembered[field.name] === 'string') field.value = remembered[field.name];
+  if (book && form.elements.provider) form.elements.provider.value = book.author + ' · book';
   const results = container.querySelector('[data-reading-cards]');
   const count = container.querySelector('[data-reading-count]');
   let renderedFilters;
@@ -149,14 +163,31 @@ export function renderReadingRoom(container, { lessonId = '', restore = null } =
     const shown = filterResources(catalogue, filters);
     const webCount = shown.filter(item => item.status !== 'book').length;
     count.textContent = booksOnly
-      ? `${shown.length} of ${books.length} book assignments`
+      ? `${shown.length} of ${catalogue.length} book assignments`
       : `${shown.length} of ${catalogue.length} reading entries · ${webCount} web resources · ${shown.length - webCount} book assignments`;
-    results.innerHTML = shown.map(card).join('') || `<div class="reading-empty"><h3>No reading matches these filters.</h3><p>Try fewer words, another source, or clear the filters to see all entries in this view.</p><button type="button" class="quiet" data-clear-reading>Clear all filters</button></div>`;
+    results.innerHTML = shown.map(item => card(item, book)).join('') || `<div class="reading-empty"><h3>No reading matches these filters.</h3><p>Try fewer words, another source, or clear the filters to see all entries in this view.</p><button type="button" class="quiet" data-clear-reading>Clear all filters</button></div>`;
   }
   form.addEventListener('submit', event => event.preventDefault());
-  form.addEventListener('input', update);
-  form.addEventListener('change', update);
-  const clear = () => { for (const field of form.elements) if (field.name) field.value = ''; update(); };
+  const change = event => {
+    if (book && event?.target?.name === 'provider') {
+      if (event.type === 'input') return;
+      const filters = Object.fromEntries(new FormData(form));
+      const nextBook = editions.find(item => item.author + ' · book' === filters.provider);
+      const nextView = nextBook ? 'books/' + nextBook.id : 'books';
+      readingViews.set(nextView, filters);
+      location.hash = 'reading/' + nextView;
+    } else update();
+  };
+  form.addEventListener('input', change);
+  form.addEventListener('change', change);
+  if (book) container.querySelector('[data-all-books]')?.addEventListener('click', event => {
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) readingViews.delete('books');
+  });
+  const clear = () => {
+    if (book) { readingViews.delete('books'); location.hash = 'reading/books'; return; }
+    for (const field of form.elements) if (field.name) field.value = '';
+    update();
+  };
   form.addEventListener('reset', event => { event.preventDefault(); clear(); });
   results.addEventListener('click', event => {
     if (event.target.closest('[data-clear-reading]')) {

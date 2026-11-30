@@ -37,6 +37,10 @@ export class MeshBvhWorker {
         else geometry.setIndex(new THREE.BufferAttribute(serialized.index,1));
       }
       const bvh=MeshBVH.deserialize(serialized,geometry,{setIndex:false});
+      // In 0.7.4 the constructor captures its indirect buffer before
+      // deserialize installs the worker's table. Pose changes refit this BVH.
+      const triangles = serialized.indirectBuffer;
+      if (triangles) bvh.resolveTriangleIndex = index => triangles[index];
       if(job.options.setBoundingBox!==false)geometry.boundingBox=bvh.getBoundingBox(new THREE.Box3());
       job.options.onProgress?.(1);job.resolve(bvh);
     }catch(error){this.error=error;job.reject(error);}

@@ -16,7 +16,7 @@ The Reading room loads on first visit. Opening a study from a reading entry and 
 
 ## What is included
 
-- Thirty-four searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Seventeen lessons include original workshop portraits or scale diagrams. Study a sideways key, an under-chin fill, a hand shadow, a background flash, and daylight at two shutter speeds. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
+- Thirty-four searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Nineteen lessons include original workshop portraits or scale diagrams. Compare an 85 mm portrait from two camera positions, isolate a blue background flash, or study how a hand changes the cheek shadow. Use Compare at full size to alternate the images. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.
 - A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.
@@ -90,6 +90,10 @@ On supported WebGL 2 devices, the GPU renderer progressively traces light paths 
 Source output is normalized and expressed in relative EV. Two units at the same EV have equal modeled strength; this does not assert equal real output. The software does not convert watt-seconds to guide numbers or claim that an EV slider position corresponds to a flash's power dial. Test actual units through the same modifier when comparing usable output.
 
 The camera controls model ordinary flash synchronization. Shutter speed changes continuous window and ambient exposure; aperture and ISO change continuous light and flash. Windows are uniform diffuse emitters with relative strength, not calibrated daylight. Room ambient fill is an optional broad ceiling source that follows shutter speed. Neither renderer models direct sun, changing sky/weather, window glass transmission, HSS, depth of field, motion blur, or measured gel/modifier efficiency. Actual support stability, accessory fit, triggering, recycling, and thermal behavior require a real setup. [SOURCES.md](SOURCES.md) explains the equations, conventions, and limits.
+
+## Save a comparison portrait
+
+In the light lab, use **Save portrait PNG** below the displayed portrait. Save the first frame, change one setting, then save the second. The filename identifies the setup and whether the picture shows the full lighting, one source alone, or the setup without that source. The image uses the current preview resolution. **Export setup** saves the lighting configuration as JSON so you can reopen it in Field notes.
 
 ## Privacy and notebook backups
 

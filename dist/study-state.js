@@ -1,4 +1,8 @@
 // Comparisons change only the displayed contributions, never the saved setup.
+export function resumeKitComparison(mode, selected, kit) {
+  return kit.useCustom && !kit.assignments[selected] ? '' : mode;
+}
+
 export function comparisonScene(scene, mode = '', selected = 'A') {
   return {...scene, ...(mode==='solo'?{ambient:0,windows:(scene.windows||[]).map(window=>({...window,enabled:false}))}:{}), lights: scene.lights.map(light => ({...light,
     on: light.on !== false && (mode === 'without' ? light.id !== selected : mode === 'solo' ? light.id === selected : true)

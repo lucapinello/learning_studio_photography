@@ -5,7 +5,7 @@ import {getCameraPose} from './camera.js';
 import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js?v=0.7.0';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {flashExposure,ambientExposure,evToFactor} from './light-math.js';
-import {MeshBvhWorker,createLatestUpdateQueue,yieldForPortraitPaint} from './mesh-bvh-worker.js';
+import {MeshBvhWorker,createLatestUpdateQueue,yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';
 import {normalizeRenderSettings,RENDER_DETAIL,renderSettingsChanges} from './render-quality.js?v=0.7.0';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -183,7 +183,7 @@ export function patchMeshCoverageTraversal(material){
 
 /** The caller supplies a fresh canvas. This controller owns its WebGL context.
  * A fallback must use a different canvas after context creation. */
-export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},modelUrls=CHARACTER_URLS}={}){
+export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},modelUrls=CHARACTER_URLS}={}){
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
   if(!gl)throw new Error('Detailed portraits need WebGL 2. The basic study remains available.');
   if(!gl.getExtension('EXT_color_buffer_float')){gl.getExtension('WEBGL_lose_context')?.loseContext();throw new Error('This graphics device cannot render the detailed lighting study.');}
@@ -210,6 +210,28 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
   tracer.rasterizeSceneCallback=()=>renderer.clear();
   let disposed=false,animation=0,generation=0,roomObject=null,modelObject=null,modelAsset=null,lights=[],latestState=null;
   let lastSubject='',lastSubjectMaterial='',lastRoom='',lastRoomMaterial='',lastLights='',lastCamera='',lastSize='',ready=false,lastStatus=-1,renderSettings=null;
+  let captureQuad = null;
+  const composite = tracer.renderToCanvasCallback;
+  tracer.renderToCanvasCallback = (target, activeRenderer, quad) => {
+    composite(target, activeRenderer, quad);
+    // During the startup fade the displayed frame also includes the low-res pass.
+    // Enable export once the regular composite represents the entire display.
+    if (!captureQuad && quad.material.opacity === 1 && tracer.samples >= 1) {
+      captureQuad = quad;
+      onCaptureReady(true);
+    }
+  };
+  function redrawForCapture() {
+    if (!ready || disposed || !captureQuad || gl.isContextLost()) return false;
+    // WebGL's default framebuffer may be cleared after presentation. Replay the
+    // same display quad against the current accumulation without tracing a sample.
+    composite(tracer.target, renderer, captureQuad);
+    return true;
+  }
+  function invalidateCapture() {
+    if (captureQuad) onCaptureReady(false);
+    captureQuad = null;
+  }
   const assets=new Map();
   const setStatus=message=>{if(!disposed)onStatus(message);};
   const fail=error=>{if(!disposed){ready=false;cancelAnimationFrame(animation);onError(error);}};
@@ -237,7 +259,7 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
     if(disposed||!ready)return;
     try{
       if(shaderFailure)throw shaderFailure;
-      if(resize()){cameraUpdate(latestState);tracer.updateCamera();}
+      if(resize()){invalidateCapture();cameraUpdate(latestState);tracer.updateCamera();}
       if(tracer.samples<renderSettings.targetSamples)tracer.renderSample();
       const samples=Math.floor(tracer.samples);
       if(samples!==lastStatus){lastStatus=samples;setStatus(samples>=renderSettings.targetSamples?`Detailed portrait ready · ${samples}/${renderSettings.targetSamples} samples`:`Refining light · ${samples} samples / ${renderSettings.targetSamples}`);}
@@ -255,6 +277,7 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
     const textureSize=RENDER_DETAIL[renderSettings.lightQuality].textureSize;tracer.textureSize.set(textureSize,textureSize);
     let geometryChanged=false,materialsChanged=qualityChanged.materials,lightsChanged=false;
     if(!modelObject||lastSubject!==subjectKey){
+      invalidateCapture();
       setStatus('Loading detailed model…');let asset;
       try{asset=await loadModel(subject.form);}catch(error){if(disposed||token!==generation)return {cancelled:true};throw error;}
       if(disposed||token!==generation)return {cancelled:true};
@@ -275,6 +298,7 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
       for(const light of lights){scene.remove(light);if(light.target)scene.remove(light.target);light.dispose?.();}lights=descriptors.map(d=>addLight(scene,d));lastLights=lightsKey;lightsChanged=true;
     }
     const sizeChanged=resize(),cameraChanged=lastCamera!==cameraKey||sizeChanged;cameraUpdate(state);lastCamera=cameraKey;
+    if(geometryChanged||materialsChanged||lightsChanged||cameraChanged||qualityChanged.reset)invalidateCapture();
     if(geometryChanged){
       setStatus('Preparing detailed shadows…');await yieldForPortraitPaint();
       if(disposed||token!==generation){
@@ -286,6 +310,7 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
     }
     else{if(materialsChanged)tracer.updateMaterials();if(lightsChanged){scene.updateMatrixWorld(true);tracer.updateLights();}if(cameraChanged)tracer.updateCamera();if(qualityChanged.reset)tracer.reset();}
     if(disposed||token!==generation)return {cancelled:true};ready=true;
+    if(captureQuad)onCaptureReady(true);
     canvas.setAttribute('aria-label',`Detailed ${subject.form==='feminine'?'female':'male'} portrait, ${subject.pose}. Progressive path traced lighting; relative exposure model.`);
     start();return {cancelled:false};
   }
@@ -293,10 +318,11 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
   function update(state){
     if(disposed)return Promise.resolve({cancelled:true});
     const token=++generation;ready=false;cancelAnimationFrame(animation);
+    if(captureQuad)onCaptureReady(false);
     return updates.update({state:JSON.parse(JSON.stringify(state)),token});
   }
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{if(ready&&!disposed)start();}):null;observer?.observe(canvas);
-  return {update,dispose(){
+  return {update,redrawForCapture,dispose(){
     if(disposed)return;disposed=true;generation++;ready=false;updates.dispose();bvhWorker.dispose();cancelAnimationFrame(animation);observer?.disconnect();canvas.removeEventListener('webglcontextlost',contextLost);
     if(roomObject)disposeObject(roomObject);
     for(const promise of assets.values())promise.then(disposeCharacter).catch(()=>{});

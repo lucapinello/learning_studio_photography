@@ -107,7 +107,29 @@ const handShadow = {
   ]
 };
 
+const gelSpill = {
+  title: 'Find the blue light on the wall and face',
+  caption: 'In Lights, select B, the gridded V100 aimed at the gray backdrop. Compare Without B, B only and Full setup at the same camera exposure. On the wall to image right, the blue becomes lighter and grayer when the neutral lights return. Compare the lit cheek in the first and last frames. The pictures use the female model, Straight-on reference and Head and shoulders. The software approximates the gel in RGB and shows direct light. Lock white balance on your camera and test the actual gel and wall.',
+  images: [
+    image('gel-without-b.webp', 'Without B · neutral lights', 'The AD300 key, Nikon fill and Sigma accent light the sitter. The gray wall is slightly brighter on image right.'),
+    image('gel-b-only.webp', 'B only · blue background light', 'The gridded V100 makes a blue patch on the wall behind the head and shoulders. The sitter is a dark silhouette.'),
+    image('gel-full.webp', 'Full setup · all four lights', 'The face keeps its earlier skin tone in front of the blue patch. The blue on the wall to image right is less saturated than in the B-only view.')
+  ]
+};
+
+const viewpointAndCrop = {
+  title: 'Two camera marks and one crop',
+  caption: 'Compare the second and third frames first. Both use the far camera position. At 170 mm you see the central half-width and half-height of the 85 mm view enlarged. Now compare the first and third portraits. Head size is similar, but the nearer eye and nose sit a little farther apart relative to the visible ear in the closer frame. The head, light and camera aim stay fixed.',
+  images: [
+    image('camera-near-85.webp', 'Near mark · 1.05 m · 85 mm', 'A close three-quarter portrait with the image-left ear visible and the head turned toward image right.'),
+    image('camera-far-85.webp', 'Far mark · 2.10 m · 85 mm', 'The camera has moved back on the same line. More of the torso and gray backdrop surround the smaller face.'),
+    image('camera-far-170.webp', 'Far mark · 2.10 m · 170 mm', 'A tighter view of the same far-camera portrait. The head is similar in size to the near portrait, with a subtly shorter eye-to-nostril span relative to the ear.')
+  ]
+};
+
 export const lessonComparisons = {
+  'camera-perspective': viewpointAndCrop,
+  'color-spill': gelSpill,
   'window-flash-balance': windowAndFlash,
   'first-observation': keyDirection,
   'shadow-direction': keyHeight,

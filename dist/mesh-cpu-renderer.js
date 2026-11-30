@@ -5,7 +5,7 @@ import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} f
 import {rectangleIrradiance} from './daylight-math.js';
 import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.0';
 import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.7.0';
-import {yieldForPortraitPaint} from './mesh-bvh-worker.js';
+import {yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';
 
 // Direct-light software renderer for browsers without WebGL. The same rigged
 // mesh and textures are used as the GPU view; indirect room bounce is omitted.
@@ -237,7 +237,7 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
   return {mesh,trace,sample(u,v,aspect=.8){const pose=getCameraPose({...state,room},aspect),ray=makeCameraRay(pose,u,v,aspect);return trace(ray.origin,ray.direction);},dispose(){if(!existingMesh)mesh.dispose();}};
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.0')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.0')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;
@@ -264,6 +264,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
   }
   async function render(state){
     const version=++revision;clearTimeout(jobTimer);pendingFirst?.({cancelled:true});pendingFirst=null;if(disposed)return {cancelled:true};const selected=state.subject?.form==='feminine'?'feminine':'masculine';
+    onCaptureReady(false);
     reportStatus('Loading detailed model for software rendering…');
     if(form!==selected){
       if(!cache.has(selected))cache.set(selected,loadCharacter(selected));
@@ -307,7 +308,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
           if(pixel<total){jobTimer=setTimeout(chunk,0);return;}
           ctx.putImageData(image,0,0);context.drawImage(backing,0,0,canvas.width,canvas.height);
           canvas.setAttribute('aria-label',`Detailed ${selected==='feminine'?'female':'male'} MakeHuman model, ${subject.pose||'neutral'} pose. Software rendering with direct light.`);
-          if(index===0)resolveFirst({cancelled:false,milliseconds:performance.now()-started,width,height});
+          if(index===0){onCaptureReady(true);resolveFirst({cancelled:false,milliseconds:performance.now()-started,width,height});}
           if(index<passes.length-1)jobTimer=setTimeout(()=>pass(index+1),80);
           else reportStatus(`Detailed model ready · ${width} × ${height} · ${samples}${extraShadowSamples?`–${samples+extraShadowSamples}`:''} softbox samples · software, direct light`);
         }catch(error){if(version===revision){lastRenderKey='';lastRenderJob=null;}resolveFirst({cancelled:true});onError(error);}

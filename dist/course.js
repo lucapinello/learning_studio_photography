@@ -1,12 +1,12 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.1';
-import { studioArtPractice } from './studio-art-practice.js';
-import { minimalistPractice } from './minimalist-practice.js';
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.7.2';
+import { studioArtPractice } from './studio-art-practice.js?v=0.7.2';
+import { minimalistPractice } from './minimalist-practice.js?v=0.7.2';
 import { decodedPractice } from './decoded-practice.js';
 import { moodPractice } from './mood-practice.js';
-import { reflectionPractice } from './reflection-practice.js';
+import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { normalizeRoom, normalizeWindow } from './room.js';
 
 const face = [0, 0, 1.25];
@@ -141,9 +141,17 @@ const coreLessons = [
       { heading: 'Move the camera without moving the key', text: 'Camera direction moves your viewpoint around the subject; Camera distance moves it nearer or farther away. Camera height changes the viewing level, while Look at height changes where the camera points. With pose and lights fixed, compare views from either side of the face. The light still reaches the same surfaces, but you see different amounts of the lit and shaded cheeks. A broad or short lighting appearance therefore depends on the camera’s view as well as the key’s position.' },
       { heading: 'Compare at similar framing', text: 'Make an upper-body reference, increase Camera distance, then increase Lens focal length until the subject occupies a similar height in the frame. Compare the nose, near shoulder, hands, and background scale. The changed perspective comes from the new position; the longer lens lets you restore framing. Choose distance for the proportions and working space you want, then choose focal length for composition. Keep exposure and lighting unchanged so brightness does not distract from the geometry.' }
     ],
-    exercise: { title: 'Make a viewpoint comparison', steps: ['Use one fixed key, one model, Neutral pose, and Upper body framing. Record the camera position and focal length.', 'Change only Lens focal length, then restore it; notice the tighter or wider view from the same position.', 'Increase Camera distance, then adjust focal length for similar subject size. Compare near-to-far proportions at matching framing.', 'Return to the reference and change only Camera direction. Compare visible cheek widths and the nose shadow without moving the key.', 'Make a separate Camera height comparison, using Look at height to aim; repeat the most useful pair with your real camera.'], success: 'You can distinguish a new viewpoint from a tighter crop and explain why the same light looks different from another camera position.' },
+    exercise: { title: 'Make three frames from two camera marks', steps: [
+      'Open the reference. Camera starts at 0° and 1.05 m from the aim point on the floor, with an 85 mm lens. Camera height and Look at height are both 1.20 m. The pictures use the female model, Three-quarter turn and Chestnut hair on. Find the visible ear, the nearer eye and the tip of the nose.',
+      'In Camera, change only Distance to aim point on floor to 2.10 m. Keep Lens focal length at 85 mm. More of the torso and backdrop now fit in the frame.',
+      'Leave the camera on the far mark. Change only Lens focal length to 170 mm. The narrower field of view gives the same framing as taking the central half of the far 85 mm frame’s width and height. Check the visible ear and cheek against the far 85 mm frame.',
+      'Compare the near 85 mm and far 170 mm portraits at full size. They match in scale at the aim plane. The near view gives the forward facial features slightly more prominence. Look at the span from nearer eye to nostril relative to the visible ear.',
+      'With the Nikon Zf and an 85 mm prime, mark two distances on the same line, with the second twice as far from the subject mark. Keep the camera level, focus on the near eye, and take both photographs. Apply the same 4:5 aspect ratio to both, then take a centred half-width and half-height crop of the farther frame to compare at similar framing. Use working distances that let your lens focus and keep the whole face in the nearer frame.',
+      'For a separate comparison, return to the reference and change only Camera direction, then only Camera height. Watch how much of each cheek or shoulder is visible.'
+    ], success: 'You can identify which pair shares a viewpoint, reconstruct the far 170 mm framing with an 85 mm crop, and point out one modest change caused by moving the camera.' },
     quiz: { question: 'You step back and use a longer lens to keep similar framing. What primarily changes the near-to-far proportions?', options: ['The new camera position', 'The longer focal length by itself', 'The flash brand'], answer: 0, explanation: 'Camera position determines geometrical perspective. Focal length selects the field of view from that position.' },
-    presetId: 'single-light', labFocus: 'A', labView: 'body', labPose: 'neutral'
+    presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'three-quarter',
+    labCamera: { position: [0, -1.05, 1.20], target: [0, 0, 1.20], focalLength: 85 }
   },
   {
     id: 'distance-falloff', title: 'Use distance to control falloff', eyebrow: 'Light in space', duration: '20 min',
@@ -535,8 +543,8 @@ const studyBriefs = {
     keepFixed: 'Keep the same character, framing, key position, aim point, modifier, output, and camera exposure; leave the other lights off.'
   },
   'camera-perspective': {
-    lookFor: 'Compare near shoulder, nose, hands, and background scale at similar framing; then inspect which cheek becomes more visible.',
-    change: 'Test focal length from a fixed position, then step back and reframe; compare camera direction and height separately.',
+    lookFor: 'Compare the visible ear and the span from the nearer eye to the nostril in the near 85 mm and far 170 mm portraits.',
+    change: 'Move the camera from 1.05 m to 2.10 m at 85 mm, then change to 170 mm from the far mark.',
     keepFixed: 'Keep the subject, pose, key position, aim, output, modifier, and exposure unchanged; restore a recorded camera reference between experiments.'
   },
   'feathering': {
@@ -635,6 +643,7 @@ export const lessons = pathway.map(([id, lightCount, sources]) => {
 
 export function createReferenceScene(preset, lesson) {
   const scene = structuredClone(preset);
+  if (lesson?.labCamera) Object.assign(scene.camera, structuredClone(lesson.labCamera));
   for (const { id, ...settings } of lesson?.labLights || []) {
     const light = scene.lights.find(source => source.id === id);
     if (light) Object.assign(light, structuredClone(settings));

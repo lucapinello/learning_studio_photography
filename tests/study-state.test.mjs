@@ -1,7 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {comparisonScene, applyBackdrop} from '../dist/study-state.js';
+import {comparisonScene, resumeKitComparison, applyBackdrop} from '../dist/study-state.js';
+import {applyKitToScene,defaultKit} from '../dist/kit.js';
 import {presets} from '../dist/course.js';
+
+test('resuming a comparison of an unassigned custom flash restores the full available setup',()=>{
+  const kit=defaultKit();
+  kit.useCustom=true;
+  const scene=structuredClone(presets.find(preset=>preset.id==='soft-loop'));
+  const original=structuredClone(scene);
+  for(const mode of ['solo','without']) assert.equal(resumeKitComparison(mode,'B',kit),mode);
+  kit.assignments.B='';
+  for(const mode of ['solo','without']){
+    const restored=resumeKitComparison(mode,'B',kit);
+    assert.equal(restored,'');
+    const shown=comparisonScene(applyKitToScene(scene,kit),restored,'B');
+    assert.deepEqual(shown.lights.filter(light=>light.on).map(light=>light.id),['A']);
+    assert.equal(resumeKitComparison(mode,'A',kit),mode);
+  }
+  kit.useCustom=false;
+  assert.equal(resumeKitComparison('solo','B',kit),'solo');
+  assert.deepEqual(scene,original);
+});
 
 test('comparing an accent preserves key, fill, positions and the original on states',()=>{
   const original=structuredClone(presets.find(p=>p.id==='three-light'));

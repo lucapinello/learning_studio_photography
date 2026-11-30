@@ -44,6 +44,7 @@ export const studioArtPractice = [{
   }
 }, {
   id: 'movement-endpoint',
+  labPreparation: 'Use the lab to frame the finish mark. Check eye focus, timing and motion blur in photographs of the movement.',
   title: 'Prelight the finish of a movement',
   eyebrow: 'One-light field study', duration: '15 min',
   summary: 'Photograph a sitter holding the final position of a small sideways step. Use that frame to find what changed when you photograph the arrival.',
