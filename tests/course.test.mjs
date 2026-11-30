@@ -239,16 +239,28 @@ test('lesson light counts include flashes introduced after the opening compariso
   }
 });
 
-test('the contour study opens one light in body framing after direction and softness', () => {
+test('the contour study opens on the frontal shirt crop without changing the shared key', () => {
   const position = lessons.findIndex(lesson => lesson.id === 'face-body-contours');
   const lesson = lessons[position];
-  const study = presetById.get(lesson.presetId);
+  const preset = presetById.get(lesson.presetId);
   assert.ok(position > lessons.findIndex(item => item.id === 'shadow-direction'));
   assert.ok(position > lessons.findIndex(item => item.id === 'relative-size'));
   assert.ok(position < lessons.findIndex(item => item.lightCount === 2));
-  assert.equal(lesson.labView, 'body');
-  assert.equal(lesson.labForm, 'feminine');
-  assert.deepEqual(study.lights.filter(light => light.on).map(light => light.id), [lesson.labFocus]);
+  assert.deepEqual([lesson.labFocus, lesson.labShortcut, lesson.labForm, lesson.labPose, lesson.labView],
+    ['A', 'azimuth', 'feminine', 'neutral', 'body']);
+  const scene = createReferenceScene(preset, lesson);
+  assert.deepEqual(scene.lights.filter(light => light.on).map(light => light.id), ['A']);
+  const key = scene.lights.find(light => light.id === 'A');
+  const sharedKey = preset.lights.find(light => light.id === 'A');
+  assert.deepEqual([sharedKey.x, sharedKey.y, sharedKey.target], [-0.8, -0.8, [0, 0, 1.25]]);
+  assert.deepEqual([key.x, key.y, key.z, key.target], [0, -Math.hypot(sharedKey.x, sharedKey.y), 1.65, [0, 0, 0.8]]);
+  assert.deepEqual([key.modifier, key.size, key.grid, key.ev], ['softbox', 0.65, false, 0]);
+  const frames = lesson.comparison.images;
+  assert.deepEqual(frames.map(frame => frame.label.split(' · ')[0]), ['0°', '−75°']);
+  for (const frame of frames) {
+    assert.deepEqual([frame.width, frame.height], [400, 500]);
+    assert.equal(readFileSync(new URL('../dist/' + frame.src, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
+  }
 });
 
 test('the first lesson illustrates its direction change with the same reference frame as the height study', () => {

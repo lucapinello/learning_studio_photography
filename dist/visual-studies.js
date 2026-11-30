@@ -195,6 +195,15 @@ const lowKeyWall = {
   ]
 };
 
+const torsoContours = {
+  title: 'Follow the light across the shirt',
+  caption: 'The female model holds the same straight-on pose in both crops. At 0°, teal fabric is visible on both sides just above the waistband. At −75°, the side nearest the key on image left stays lit, and the fabric darkens toward the far sleeve on image right. Follow the gap between each arm and the waist to check the outline. Both frames use A’s 65 cm softbox aimed at Upper body, 1.13 m away on the floor and 1.65 m high.',
+  images: [
+    image('torso-front.webp', '0° · front light across both sleeves', 'Front-lit teal shirt from collar to waistband. Both sleeve hems and both sides of the waist are visible, with a narrow gap between each arm and the shirt.'),
+    image('torso-side.webp', '−75° · near sleeve lit, far sleeve shaded', 'The image-left shoulder, sleeve and waist catch light. The shirt darkens across the torso toward the nearly black image-right sleeve. The arm-to-waist gaps keep the same shape.')
+  ]
+};
+
 const classicShadows = {
   title: 'Follow the nose shadow into the cheek',
   caption: 'Trace the nose shadow toward image right. At −45° a strip of lit skin separates its tip from the cheek shadow. At −57° the shadows meet and a triangular patch of light remains below the eye. Both pictures are the same crop of the female model in Straight-on reference. Move only A’s Direction around subject; the gridded 65 cm box stays at 1.12 m on the floor and 1.70 m high, aimed at Face.',
@@ -220,6 +229,7 @@ export const lessonComparisons = {
   'low-key': lowKeyWall,
   'narrow-beams': beamCoverage,
   'classic-shaping': classicShadows,
+  'face-body-contours': torsoContours,
   'high-key': wallBalance,
   'camera-perspective': viewpointAndCrop,
   'color-spill': gelSpill,

@@ -56,6 +56,8 @@ const keyDistance = Math.hypot(referenceKey.x, referenceKey.y);
 const sideAngle = -75 * Math.PI / 180;
 // Two identical 400 × 500 crops from the reference head-and-shoulders camera.
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
+// Keep the collar, sleeve hems and waistband in the same upper-body crop.
+const torsoCrop = { fullWidth: 900, fullHeight: 1125, left: 250, top: 310 };
 const rimSleeveCrop = { fullWidth: 1100, fullHeight: 1375, left: 600, top: 570 };
 const fillDirectionCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 225 };
 const classicCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 245 };
@@ -102,6 +104,8 @@ const frames = [
   ['window-only-80.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance', shutter: 80 }],
   ['window-only-160.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['window-flash-160.webp', 'neutral', { on: true }, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
+  ['torso-front.webp', 'neutral', {}, 'body', 'single-light', { openingLesson: 'face-body-contours', crop: torsoCrop, samples: 64 }],
+  ['torso-side.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }, 'body', 'single-light', { openingLesson: 'face-body-contours', crop: torsoCrop, samples: 64 }],
   ['pose-front.webp', 'neutral', {}, 'body'],
   ['pose-profile.webp', 'side-profile', {}, 'body'],
   ['camera-near-85.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', samples: 64 }],
