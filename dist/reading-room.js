@@ -1,10 +1,10 @@
-import { lessons } from './course.js?v=0.7.36';
-import { allResources, filterResources } from './resources.js?v=0.7.36';
+import { lessons } from './course.js?v=0.7.37';
+import { allResources, filterResources } from './resources.js?v=0.7.37';
 import { godoxCoverage } from './godox-reading.js?v=0.7.27';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js?v=0.7.34';
 import { bookCoverage, bookStudies } from './book-reading.js';
-import { studioBooks } from './studio-book-map.js?v=0.7.34';
+import { studioBooks } from './studio-book-map.js?v=0.7.37';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 // Tab-local catalogue state is separate from exported notes and kit data.
@@ -13,6 +13,15 @@ let lastReadingView = '';
 let studyOrigin = null;
 let explicitReturn = false;
 const historyMarker = 'portraitWorkshopReadingEntry';
+const lessonHistoryMarker = 'portraitWorkshopLessonEntry';
+
+function markHistoryEntry(key, marker) {
+  try {
+    history.replaceState({ ...history.state, [key]: marker }, '');
+  } catch {
+    // Explicit return still works when the browser restricts history updates.
+  }
+}
 
 // A history entry gets an opaque marker only when the reader opens a study.
 // Position, text, and filters stay in this page and are discarded on reload.
@@ -27,15 +36,11 @@ function rememberStudy(link, resourceId, viewKey) {
     top: link.getBoundingClientRect().top
   };
   explicitReturn = false;
-  try {
-    history.replaceState({ ...history.state, [historyMarker]: marker }, '');
-  } catch {
-    // An embedded browser can restrict history updates. The return link still works.
-  }
+  markHistoryEntry(historyMarker, marker);
 }
 
 export function readingReturnHref(id) {
-  return studyOrigin?.lessonRoute === '#lesson/' + id ? studyOrigin.route : null;
+  return studyOrigin?.lessonRoute === '#lesson/' + id && !studyOrigin.relatedRoute ? studyOrigin.route : null;
 }
 
 export function requestReadingReturn() {
@@ -45,10 +50,31 @@ export function requestReadingReturn() {
 export function enterReadingRoute(from, to, historyState, labLessonId) {
   const origin = studyOrigin;
   if (!origin) return null;
-  if (from === origin.route && to === origin.lessonRoute) return null;
+  if (origin.relatedRoute) {
+    const relatedExperiment = origin.relatedRoute === '#lesson/' + labLessonId;
+    if (relatedExperiment && ((from === origin.relatedRoute && to === '#lab') ||
+      (from === '#lab' && to === origin.relatedRoute))) return null;
+    // Only the lesson entry that led to this related study owns the book return.
+    if (from === origin.relatedRoute && to === origin.lessonRoute && historyState?.[lessonHistoryMarker] === origin.marker) {
+      delete origin.relatedRoute;
+    } else {
+      studyOrigin = null;
+    }
+    explicitReturn = false;
+    return null;
+  }
   const sameExperiment = origin.lessonRoute === '#lesson/' + labLessonId;
-  if (sameExperiment && ((from === origin.lessonRoute && to === '#lab') ||
-    (from === '#lab' && to === origin.lessonRoute))) return null;
+  if (to === origin.lessonRoute && (from === origin.route || (from === '#lab' && sameExperiment))) {
+    markHistoryEntry(lessonHistoryMarker, origin.marker);
+    return null;
+  }
+  if (sameExperiment && from === origin.lessonRoute && to === '#lab') return null;
+  const relatedLessons = lessonMap.get(origin.lessonRoute.slice('#lesson/'.length))?.relatedLessonIds;
+  if (from === origin.lessonRoute && relatedLessons?.some(id => to === '#lesson/' + id)) {
+    origin.relatedRoute = to;
+    explicitReturn = false;
+    return null;
+  }
   const returning = from === origin.lessonRoute && to === origin.route
     && (explicitReturn || historyState?.[historyMarker] === origin.marker);
   studyOrigin = null;

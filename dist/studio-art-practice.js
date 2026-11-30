@@ -46,40 +46,49 @@ export const studioArtPractice = [{
   }
 }, {
   id: 'movement-endpoint',
-  labPreparation: 'Use the lab to frame the finish mark. Check eye focus, timing and motion blur in photographs of the movement.',
+  labPreparation: 'Frame the held finish in the lab. Use your camera to test eye focus, timing and movement blur as the sitter arrives.',
   title: 'Prelight the finish of a movement',
   eyebrow: 'One-light field study', duration: '15 min',
-  summary: 'Photograph a sitter holding the final position of a small sideways step. Use that frame to find what changed when you photograph the arrival.',
+  summary: 'Photograph a sitter standing on a finish mark. Then compare three arrivals at that same mark with the held portrait.',
   presetId: 'single-light', labFocus: 'A', labView: 'body', labPose: 'neutral', lightCount: 1,
   relatedLessonIds: ['exposure-control', 'motion-duration'],
   references: [
-    { label: 'Christian Hough, chapter 2, figure 2.18 · The Crowood Press', url: publisherUrl },
-    { label: 'Nikon Zf reference guide · Focus mode and subject detection', url: 'https://onlinemanual.nikonimglib.com/zf/en/focus_guid-c17f653e-5bfd-dc34-6d1b-f69cdc52caa7_25.html' }
+    { label: 'Christian Hough · chapter 2, fig. 2.18 · PDF viewer pp. 128–130 · The Crowood Press', url: publisherUrl },
+    { label: 'Nikon Z f Reference Guide · Focus mode and subject detection', url: 'https://onlinemanual.nikonimglib.com/zf/en/focus_guid-c17f653e-5bfd-dc34-6d1b-f69cdc52caa7_25.html' }
   ],
   studyBrief: {
-    lookFor: 'Compare the near eye, lit cheek and head position with a stationary photograph made on the finish mark.',
-    change: 'First photograph the sitter standing on the mark. Then photograph their arrival after one small sideways step.',
-    keepFixed: 'Use the same camera position, framing, focus method, flash, exposure and head direction for the pair.'
+    lookFor: 'Look at where the eye on image left lands and how bright the cheek beneath it looks in all four photographs.',
+    change: 'Make one portrait at the held finish. Then photograph three separate arrivals from the start mark, 30 cm to camera right.',
+    keepFixed: 'Keep the marks at the same depth. Hold camera, crop, key, exposure, focus method and head direction steady.'
   },
   sections: [
-    { heading: 'Frame the arrival before the movement', text: 'In the lab, use the stationary figure as your finish mark. Choose an upper-body frame with space above the hair and at the side where the sitter will enter. Look at the cheek and eye on the shadow side. Use the studio plan to record where the key stands. Autofocus, timing and movement blur are tested with your camera.' },
-    { heading: 'Read the misses separately', text: 'Start with position. An eye landing at a different place in the frame or a cheek outside the light points to a missed endpoint or a change in head angle. If the position and light match, enlarge the near eye. A sharply resolved ear or collar at another depth suggests misplaced focus. A directional streak on something that moved suggests blur. Repeat the held pose before deciding which adjustment to make.' }
+    {
+      heading: 'Frame the finish before the step',
+      text: 'The lab opens in Upper body with Straight-on reference. Treat the stationary figure as the held finish. Find the eye on image left, then the cheek lit by A, the 65 cm softbox on camera left. Check the headroom and the space on image right where the sitter will enter. In the room, lay both marks on a line parallel to the camera sensor.',
+      illustration: {
+        src: './assets/lessons/movement-finish-plan.svg', width: 360, height: 336,
+        alt: 'Overhead, the sitter faces the fixed camera at the finish mark. An empty start mark lies 30 cm to camera right at the same depth. The arrow points left to the finish, and the single softbox aims there from camera left.',
+        caption: 'Keep the camera and key on their marks. Make one portrait on the finish, then three separate arrivals from camera right. Compare the eye on image left and the cheek beneath it in all four photographs.'
+      }
+    },
+    { heading: 'What Hough rehearsed', text: 'In chapter 2, figure 2.18, Christian Hough photographed a seated model moving her head. A large silver umbrella lit the finish and a second light lifted the background. Rehearsing the gesture showed him where the face would arrive. This workshop uses that idea for a standing sideways step with one softbox.' },
+    { heading: 'Read each arrival', text: 'Compare the position of the eye and the light on the cheek with the held frame. A missed mark or a turned head can change them. If they match, enlarge the same eye. Sharp detail at a different depth suggests a focus error. A streak along a moving edge suggests motion blur. The held photograph gives you a sharpness reference for the actual movement.' }
   ],
   exercise: {
     title: 'Make one held frame and three arrivals',
     steps: [
-      'On a clear floor, mark a finish spot and a start one small side step away at the same distance from the camera. Put the camera on a support. Ask the sitter to stand comfortably on the finish mark, facing the lens. Decide where their near eye and the top of their hair belong in the frame.',
-      'Set the softbox for the face on the finish mark. Use fixed camera exposure and manual flash at normal sync. Make a frame with flash off to check how much the room contributes, then turn it back on. On a Zf, try AF-C, Auto-area AF and People. Check that the focus box is on the near eye. Use the same focus method for both frames.',
-      'Photograph the held finish. Check the near eye at high magnification, cheek brightness and framing. If any of them is wrong, fix it now and make a new reference. Keep this photograph beside the moving trials.',
-      'Have the sitter return to the start, make one small side step to the finish, and pause. Photograph the instant they arrive. Repeat three times with the same settings, allowing the flash to recycle. For each frame, compare the eye’s place in the composition, then its detail and any streak, against the held reference.',
-      'Choose one correction for the next series. If the sitter arrives early or late in the frame, rehearse the cue. If another plane is sharp, change the focusing approach. If a moving edge streaks with a sharp stationary reference, compare the flash-off frame and use the motion-duration study to separate ambient exposure from the flash pulse.'
+      'Set the camera on a support and mark the finish in the centre of the frame. Put the start 30 cm to camera right on the same floor line. Ask the sitter to face the lens at the finish. Set A for the cheek on image left and leave space on image right.',
+      'Use fixed camera exposure and manual flash at normal sync. Make a flash-off frame to check the room light, then restore A. On a Z f, try AF-C, Auto-area AF and People. Confirm that the focus box follows the eye on image left. Use the same focus method for the whole series. Keep AF active through each arrival so it can update focus distance.',
+      'Photograph the held finish. Check the chosen eye at high magnification, cheek brightness and framing. If one needs correcting, fix it and make a fresh held reference before starting the arrivals.',
+      'From the start, have the sitter step sideways to the finish and pause, keeping the head facing the lens. Track the chosen eye and photograph the arrival. Return to the start and repeat twice, letting the flash recycle. Keep the camera and light still for all three arrivals.',
+      'Compare each arrival with the held frame. If the eye lands elsewhere, rehearse the endpoint or cue. If detail is sharp behind the eye, check which feature the camera tracked. If a moving edge streaks, revisit the flash-off frame and use “Freeze movement or let it leave a trace” to test ambient light and flash duration. Make one correction and repeat.'
     ],
-    success: 'You can show the held reference and one arrival, point to the evidence for your diagnosis, and repeat the movement with one deliberate correction.'
+    success: 'You can show which arrival matches the held finish, or identify one change to try from the eye position, cheek light or blur.'
   },
   quiz: {
-    question: 'At the finish, head position and cheek light match the held reference. Eyelashes look soft, but an ear farther from the camera is sharply detailed. What would you test first?',
-    options: ['Whether focus landed behind the near eye', 'Whether the key should be brighter', 'Whether the sitter needs to begin farther away'],
-    answer: 0, explanation: 'A sharp feature at a different depth is evidence about the plane of focus. Repeat with the same light and cue while watching which eye or focus point the camera tracks.'
+    question: 'The position of the eye on image left and the cheek light match the held frame. The lashes are soft and an ear farther back is sharp. What would you test first?',
+    options: ['Whether focus landed behind the chosen eye', 'Whether the key should be brighter', 'Whether the sitter needs to begin farther away'],
+    answer: 0, explanation: 'A sharp feature at a different depth points to focus placement. Repeat with the same light and movement cue while watching the focus box over the chosen eye.'
   }
 }, {
   id: 'rim-flare-test',

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="336" viewBox="0 0 360 336" role="img" aria-labelledby="title description">
+  <title id="title">A sideways step to a prelit finish mark</title>
+  <desc id="description">Overhead view. The fixed camera faces the finish mark. The start mark is 30 cm to camera right at the same depth. The 65 cm key stands on camera left, aimed at the finish. Photograph the sitter holding the finish once, then stepping left to this mark three times. Compare the eye on image left and the lit cheek beneath it.</desc>
+  <rect width="360" height="336" rx="9" fill="#17272e"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" fill="#eef4f2">
+    <text x="15" y="29" font-size="19" font-weight="bold">One held finish, three arrivals</text>
+
+    <!-- Floor positions at 100 units per metre. The camera's 50 mm lens has
+         a 24 mm horizontal gate for the 4:5 portrait, so its width at the
+         finish (2.0833 m away) is 1.00 m. The line is a placement guide. -->
+    <path d="M122 86 H222 L172 294.33 Z" fill="#21343b"/>
+    <path d="M122 86 L172 294.33 L222 86" fill="none" stroke="#718d96" stroke-width="1.3" stroke-dasharray="5 5"/>
+    <path d="M38 86 H323" fill="none" stroke="#95abb0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+    <!-- Both floor marks lie on the same sensor-parallel line. -->
+    <g stroke="#f9ca89" stroke-width="3" stroke-linecap="square">
+      <path d="M160 80 V74 H166 M178 74 H184 V80 M160 92 V98 H166 M178 98 H184 V92" fill="none" stroke-width="2"/>
+      <path d="M198 82 L206 90 M198 90 L206 82"/>
+    </g>
+    <g fill="none" stroke="#f9ca89" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M202 66 H172 M178 61 L172 66 L178 71"/>
+    </g>
+    <text x="15" y="72" font-size="17" fill="#ffe1b4">Finish</text>
+    <path d="M69 67 H137 L158 75" fill="none" stroke="#d3bd9f" stroke-width="1.4"/>
+    <text x="240" y="71" font-size="17" fill="#ffe1b4">Start</text>
+    <path d="M234 69 H222 L206 81" fill="none" stroke="#d3bd9f" stroke-width="1.4"/>
+
+    <!-- One stationary sitter, facing the camera. The start is empty. -->
+    <path d="M154 84 Q172 73 190 84" fill="none" stroke="#9ab8bc" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="172" cy="83" rx="8.6" ry="10" fill="#d5c7b0"/>
+    <path d="M169 91 L172 96 L175 91" fill="#d5c7b0"/>
+    <circle cx="168.2" cy="89" r="1.9" fill="#25383b"/>
+
+    <text x="239" y="113" font-size="16">30 cm step</text>
+    <text x="239" y="132" font-size="14" fill="#c0d0ce">at one depth</text>
+
+    <!-- The key is 0.80 m left and 0.80 m toward the camera. -->
+    <path d="M92 166 L156 102" fill="none" stroke="#a1d5cf" stroke-width="1.7"/>
+    <path d="M148 105 L156 102 L153 110" fill="none" stroke="#a1d5cf" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="59.5" y="162" width="65" height="8" rx="3" transform="rotate(45 92 166)" fill="#9acfc7" stroke="#d2e4df" stroke-width="1.5"/>
+    <text x="16" y="213" font-size="17">A · 65 cm key</text>
+
+    <g id="frame-check" font-size="16">
+      <text x="212" y="180" font-size="14" fill="#acbebf">Check at finish</text>
+      <text x="212" y="203">Image-left eye</text>
+      <text x="212" y="223">and lit cheek</text>
+    </g>
+    <path d="M162 297 H182 V309 H162 Z M167 291 H177 V298 H167 Z" fill="#d6e4e3"/>
+    <text x="192" y="306" font-size="16">Fixed camera</text>
+  </g>
+</svg>

@@ -7,14 +7,16 @@ const firstAssignment = allResources.find(item => item.bookId);
 const returnCases = [
   ['lesson results', 'first-observation', 'shadow-direction', 'nikon-tejada-easy-flash'],
   ['book assignments', 'books', firstAssignment.lessonId, firstAssignment.id],
-  ['a single book', 'books/' + firstAssignment.bookId, firstAssignment.lessonId, firstAssignment.id]
+  ['a single book', 'books/' + firstAssignment.bookId, firstAssignment.lessonId, firstAssignment.id],
+  ['the Hough movement assignment', 'books/hough-studio-art', 'movement-endpoint', 'hough-movement-zone', 'motion-duration']
 ];
-for (const [label, scope, lessonId, resourceId] of returnCases) {
+for (const [label, scope, lessonId, resourceId, relatedId] of returnCases) {
   test(`return restores the chosen study in ${label}, with the link visible after a resize`, t => {
     const route = '#reading/' + scope;
     const destination = '#lesson/' + lessonId;
     const events = new Map();
     let entryState = { otherApplicationKey: 'untouched' };
+    let readingEntry;
     let viewportHeight = 800;
     let linkTop = 620;
     let lastScroll;
@@ -61,18 +63,23 @@ for (const [label, scope, lessonId, resourceId] of returnCases) {
 
     function openLesson() {
       location.hash = route;
+      entryState = { otherApplicationKey: 'untouched' };
       renderReadingRoom(container, {lessonId: scope});
       events.get('click')({ target: link, button: 0, ctrlKey: true });
       assert.equal(readingReturnHref(lessonId), null, 'opening in a separate tab leaves no origin');
       events.get('click')({ target: link, button: 0 });
       assert.equal(entryState.otherApplicationKey, 'untouched');
-      assert.equal(enterReadingRoute(route, destination, null), null);
+      readingEntry = entryState;
+      location.hash = destination;
+      entryState = { localLessonKey: 'preserved' };
+      assert.equal(enterReadingRoute(route, destination, entryState), null);
+      assert.equal(entryState.localLessonKey, 'preserved');
       assert.equal(readingReturnHref(lessonId), route);
       assert.equal(readingReturnHref('other-lesson'), null);
     }
 
     openLesson();
-    const back = enterReadingRoute(destination, route, entryState);
+    const back = enterReadingRoute(destination, route, readingEntry);
     viewportHeight = 300;
     linkTop = 2000;
     assert.equal(renderReadingRoom(container, {lessonId: scope, restore:back}), true);
@@ -99,7 +106,52 @@ for (const [label, scope, lessonId, resourceId] of returnCases) {
     assert.equal(readingReturnHref(lessonId), null, 'opening a different setup in the lab ends the assignment trip');
     openLesson();
     enterReadingRoute(destination, '#equipment', null);
-    assert.equal(enterReadingRoute('#equipment', route, entryState), null, 'an unrelated trip cannot restore stale focus');
+    assert.equal(enterReadingRoute('#equipment', route, readingEntry), null, 'an unrelated trip cannot restore stale focus');
+    if (relatedId) {
+      const related = '#lesson/' + relatedId;
+      openLesson();
+      const initialLessonEntry = entryState;
+      enterReadingRoute(destination, '#lab', null, lessonId);
+      entryState = { anotherKey: 'preserved' };
+      enterReadingRoute('#lab', destination, entryState, lessonId);
+      const resumedEntry = entryState;
+      assert.equal(resumedEntry.anotherKey, 'preserved');
+      assert.doesNotMatch(JSON.stringify(resumedEntry), /hough|movement|books|lesson\//);
+      for (const markedEntry of [resumedEntry, initialLessonEntry]) {
+        enterReadingRoute(destination, related, null, lessonId);
+        assert.equal(readingReturnHref(lessonId), null, 'the book origin is suspended during the detour');
+        assert.equal(readingReturnHref(relatedId), null);
+        enterReadingRoute(related, '#lab', null, relatedId);
+        enterReadingRoute('#lab', related, null, relatedId);
+        assert.equal(readingReturnHref(relatedId), null, 'the related lesson can rehearse in its own lab without inheriting the book return');
+        enterReadingRoute(related, destination, markedEntry, lessonId);
+        assert.equal(readingReturnHref(lessonId), route, 'Back to the original lesson restores its book return');
+      }
+      requestReadingReturn();
+      const restored = enterReadingRoute(destination, route, null, lessonId);
+      assert.equal(restored.resourceId, resourceId);
+      focused = null;
+      assert.equal(renderReadingRoom(container, {lessonId: scope, restore:restored}), true);
+      assert.equal(focused, link);
+
+      for (const unrelatedState of [null, { ...resumedEntry }]) {
+        openLesson();
+        enterReadingRoute(destination, related, null);
+        enterReadingRoute(related, destination, unrelatedState);
+        assert.equal(readingReturnHref(lessonId), null, 'a fresh entry or an older trip cannot revive the assignment');
+      }
+      openLesson();
+      enterReadingRoute(destination, related, null);
+      enterReadingRoute(related, '#equipment', null);
+      enterReadingRoute('#equipment', destination, entryState);
+      assert.equal(readingReturnHref(lessonId), null, 'leaving the related study for equipment ends the trip');
+      openLesson();
+      enterReadingRoute(destination, related, null);
+      enterReadingRoute(related, '#lab', null, '');
+      enterReadingRoute('#lab', related, null, relatedId);
+      enterReadingRoute(related, destination, entryState);
+      assert.equal(readingReturnHref(lessonId), null, 'an unrelated free lab ends the suspended trip');
+    }
   });
 }
 

@@ -2,7 +2,7 @@
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
 import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.26';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.27';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.37';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23';

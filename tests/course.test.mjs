@@ -29,6 +29,29 @@ test('the posing lesson retains its chin and front/profile studies alongside two
   }
 });
 
+test('the movement plan registers one stationary finish in the one-light upper-body reference', () => {
+  const lesson = lessons.find(item => item.id === 'movement-endpoint');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  assert.deepEqual([lesson.labView, lesson.labPose, lesson.labFocus], ['body', 'neutral', 'A']);
+  assert.deepEqual(scene.lights.filter(light => light.on).map(light => light.id), ['A']);
+  const [key] = scene.lights;
+  assert.deepEqual([key.x, key.y, key.z, key.size, key.target], [-.8, -.8, 1.65, .65, [0, 0, 1.25]]);
+
+  const camera = getCameraPose({...scene, view: lesson.labView}, .8);
+  assert.equal(camera.focalLength, 50);
+  assert.deepEqual(camera.target, [0, 0, .89]);
+  assert.ok(Math.abs(camera.position[1] + 25 / 12) < 1e-9);
+  const frameWidth = camera.sensorWidth * -camera.position[1] / camera.focalLength;
+  assert.ok(Math.abs(frameWidth - 1) < 1e-9);
+
+  const diagram = lesson.sections.find(section => section.illustration).illustration;
+  assert.deepEqual([diagram.src, diagram.width, diagram.height], ['./assets/lessons/movement-finish-plan.svg', 360, 336]);
+  const reading = allResources.find(item => item.id.endsWith('hough-movement-zone'));
+  assert.ok(reading.lessonIds.includes(lesson.id));
+  assert.match(reading.exercise, /one held finish and three arrivals/i);
+  assert.match(reading.exercise, /30 cm to camera right/);
+});
+
 test('the arm posing section keeps its own gallery and starts from the one-light upper-body reset', () => {
   const lesson = lessons.find(item => item.id === 'posing-and-light');
   const section = lesson.sections.find(item => item.heading === 'Give the arms a deliberate shape');

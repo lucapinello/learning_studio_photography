@@ -32,9 +32,9 @@ export const studioArtBook = {
     {
       id: 'hough-movement-zone', title: 'Light the place a gesture will finish',
       pages: 'PDF viewer pp. 128–130 · chapter 2, fig. 2.18', lessonId: 'movement-endpoint',
-      takeaway: 'A correctly timed exposure can still miss the lit area or the focal plane. Rehearsing the endpoint separates those problems from motion blur.',
-      exercise: 'Mark two standing positions. Photograph a stationary stand-in on each mark, then a sitter moving between them. At the finish, compare cheek brightness and eyelash detail with the stationary test.',
-      fit: 'Current kit', kitNote: 'Use the Nikon and one softbox. Focus and motion need real photographs.'
+      takeaway: 'Hough rehearsed a seated model’s head movement to find where her face would finish in the light. He also discusses focus when a sitter moves toward the camera.',
+      exercise: 'Adapt the rehearsal to one sideways step. With the sitter facing the camera, photograph one held finish and three arrivals from a mark 30 cm to camera right at the same depth. Keep the key fixed. Compare the eye on image left and the lit cheek beneath it in all four photographs.',
+      fit: 'Current kit', kitNote: 'Use one softbox for the workshop exercise. Hough’s photograph used a large silver umbrella and a separate background light. Test focus and motion with the camera.'
     },
     {
       id: 'hough-rim-flare', title: 'Shade the lens while keeping the rim on the shoulder',
