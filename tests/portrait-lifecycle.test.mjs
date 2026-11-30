@@ -5,8 +5,14 @@ import {createPortraitRenderer} from '../dist/portrait-renderer.js';
 function canvasFixture(){
  const output={textContent:''},stage={textContent:''},overlay={hidden:false,style:{},querySelector:()=>stage},reason={hidden:true,textContent:''};
  const parent={current:null,querySelector:s=>s==='[data-portrait-status]'?output:s==='[data-portrait-loader]'?overlay:s==='[data-renderer-reason]'?reason:null};
- const make=()=>({parentElement:parent,dataset:{},offsetTop:40,clientHeight:400,setAttribute(){},cloneNode:make,replaceWith(next){parent.current=next;}});
- parent.current=make();return {parent,output,overlay,stage};
+ const make=()=>({
+  parentElement:parent,dataset:{},style:{},id:'portrait',offsetTop:40,clientHeight:400,
+  getAttribute(){return null;},setAttribute(){},removeAttribute(key){if(key==='id')this.id='';},
+  getBoundingClientRect(){return {width:320,height:400};},cloneNode:make,
+  after(next){parent.staged=next;},remove(){if(parent.staged===this)parent.staged=null;},
+  replaceWith(next){parent.current=next;if(parent.staged===next)parent.staged=null;}
+ });
+ parent.current=make();return {parent,output,overlay,stage,reason};
 }
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -111,4 +117,135 @@ test('PNG capture follows the current drawable comparison across pending updates
  assert.equal(composites,2,'2D capture needs no GPU composite');assert.equal(exports,2);
  renderer.disposePortraits();
  assert.equal(await renderer.capturePortrait(replacement),null);
+});
+
+function workingCpu(canvas, signals) {
+ return {
+  update() {
+   signals.onCaptureReady(true);
+   signals.onStatus('Detailed model ready · software, direct light');
+   return {cancelled:false};
+  },
+  dispose() {}
+ };
+}
+
+test('one manual retry retains a working fallback until the latest comparison has a drawable GPU frame', async () => {
+ const fixture=canvasFixture(), factory=deferred(), updated=deferred(), seen=[];
+ let gpuCreates=0, cpuCreates=0, cpuDisposals=0, coldSignals, cpuSignals, retrySignals;
+ const renderer=createPortraitRenderer({
+  loadGpu:async()=>({createMeshPortraitRenderer:async(canvas,signals)=>{
+   gpuCreates++;
+   if(gpuCreates===1){coldSignals=signals;throw Error('WebGL context unavailable');}
+   retrySignals=signals;
+   await factory.promise;
+   return {update(state){seen.push(state.id);return updated.promise;},redrawForCapture:()=>true,dispose(){}};
+  }}),
+  loadCpu:async()=>({createMeshCpuPortraitRenderer:(canvas,signals)=>{
+   cpuCreates++;cpuSignals=signals;
+   return {...workingCpu(canvas,signals),dispose(){cpuDisposals++;}};
+  }})
+ });
+ const firstScene=fixture.parent.current;
+ await renderer.renderPortrait(firstScene,{id:'full'});
+ const software=fixture.parent.current;
+ const png=new Blob(['software image']);
+ software.toBlob=callback=>callback(png);
+ cpuSignals.onCaptureReady(false);
+ assert.equal(software.dataset.gpuRetry,'unavailable');assert.equal(await renderer.retryGpuPreview(software),false);
+ cpuSignals.onCaptureReady(true);assert.equal(software.dataset.gpuRetry,'available');
+ const attempt=renderer.retryGpuPreview(software);
+ assert.equal(renderer.retryGpuPreview(software),attempt,'rapid repeat activation shares one attempt');
+ assert.equal(software.dataset.gpuRetry,'pending');
+ assert.equal(fixture.parent.current,software);
+ assert.equal(await renderer.capturePortrait(software),png);
+ await renderer.renderPortrait(software,{id:'without B'});
+ factory.resolve();await flush();
+ assert.deepEqual(seen,['without B']);
+ retrySignals.onCaptureReady(true);
+ await renderer.renderPortrait(software,{id:'only B'});
+ assert.equal(fixture.parent.current,software,'stale GPU frames cannot replace the software image');
+ assert.deepEqual(seen,['without B','only B']);
+ retrySignals.onStatus('Detailed portrait ready');
+ updated.resolve({cancelled:false});await flush();
+ assert.equal(fixture.parent.current,software,'scene upload alone cannot expose a stale frame');
+ retrySignals.onCaptureReady(true);
+ assert.equal(await attempt,true);
+ const gpu=fixture.parent.current;
+ assert.notEqual(gpu,software);assert.equal(gpu.id,'portrait');
+ assert.equal(fixture.parent.staged,null);
+ assert.deepEqual([gpu.dataset.renderer,gpu.dataset.gpuRetry,gpu.dataset.captureReady],['gpu','unavailable','true']);
+ assert.equal(fixture.reason.hidden,true);
+ assert.deepEqual([gpuCreates,cpuCreates,cpuDisposals],[2,1,1]);
+ coldSignals.onError(Error('Late context error'));cpuSignals.onStatus('Late software message');
+ cpuSignals.onCaptureReady(false);
+ assert.deepEqual([gpu.dataset.renderer,gpu.dataset.captureReady],['gpu','true']);
+ assert.equal(await renderer.retryGpuPreview(software),false);
+ assert.deepEqual(await renderer.renderPortrait(software,{id:'detached'}),{cancelled:true});
+ // A working active retry also releases the document-wide context latch.
+ const other=canvasFixture();await renderer.renderPortrait(other.parent.current,{id:'reopened'});
+ assert.equal(other.parent.current.dataset.renderer,'gpu');assert.equal(gpuCreates,3);
+ renderer.disposePortraits();
+});
+
+test('a failed deliberate retry keeps the same working CPU canvas and a later click may retry again', async () => {
+ const fixture=canvasFixture();
+ let gpuCreates=0,cpuCreates=0,rejectedSignals;
+ const renderer=createPortraitRenderer({
+  loadGpu:async()=>({createMeshPortraitRenderer:(canvas,signals)=>{
+   gpuCreates++;
+   if(gpuCreates===1)throw Error('Transient asset failure');
+   if(gpuCreates===2){
+    rejectedSignals=signals;
+    return {update(){return {cancelled:false};},dispose(){}};
+   }
+   return {update(){signals.onCaptureReady(true);return {cancelled:false};},dispose(){}};
+  }}),
+  loadCpu:async()=>({createMeshCpuPortraitRenderer:(canvas,signals)=>{cpuCreates++;return workingCpu(canvas,signals);}})
+ });
+ await renderer.renderPortrait(fixture.parent.current,{id:'current'});
+ const software=fixture.parent.current;
+ const attempt=renderer.retryGpuPreview(software);await flush();
+ rejectedSignals.onError(Error('WebGL context lost during scene upload'));
+ assert.equal(await attempt,false);
+ assert.equal(fixture.parent.current,software);assert.equal(fixture.parent.staged,null);
+ assert.deepEqual([software.dataset.renderer,software.dataset.captureReady,software.dataset.gpuRetry],['cpu','true','available']);
+ assert.equal(cpuCreates,1);assert.equal(gpuCreates,2);
+ assert.doesNotMatch(fixture.reason.textContent,/scene upload|Transient asset failure/);
+ rejectedSignals.onStatus('Old progress');rejectedSignals.onCaptureReady(true);
+ const latched=canvasFixture();await renderer.renderPortrait(latched.parent.current,{id:'other lab'});
+ assert.equal(latched.parent.current.dataset.gpuRetry,'available');assert.equal(gpuCreates,2);
+ assert.equal(await renderer.retryGpuPreview(software),true);
+ assert.equal(fixture.parent.current.dataset.renderer,'gpu');assert.equal(gpuCreates,3);
+ renderer.disposePortraits();
+});
+
+test('changing engine or leaving the lab cancels a pending retry and ignores its late completion', async () => {
+ for(const action of ['switch to software','leave lab']){
+  const fixture=canvasFixture(),factory=deferred();
+  let gpuCreates=0,trialSignals,disposed=0;
+  const renderer=createPortraitRenderer({
+   loadGpu:async()=>({createMeshPortraitRenderer:async(canvas,signals)=>{
+    if(++gpuCreates===1)throw Error('Temporary WebGL failure');
+    trialSignals=signals;await factory.promise;
+    return {update(){throw Error('Cancelled factory should never draw');},dispose(){disposed++;}};
+   }}),
+   loadCpu:async()=>({createMeshCpuPortraitRenderer:workingCpu})
+  });
+  await renderer.renderPortrait(fixture.parent.current,{id:'one'});
+  const software=fixture.parent.current,attempt=renderer.retryGpuPreview(software);await flush();
+  if(action==='leave lab')renderer.disposePortraits();
+  else await renderer.renderPortrait(software,{id:'explicit'},{engine:'software'});
+  assert.equal(await attempt,false);
+  assert.equal(fixture.parent.staged,null);
+  trialSignals.onCaptureReady(true);trialSignals.onError(Error('late developer details'));
+  factory.resolve();await flush();
+  assert.equal(disposed,1);assert.equal(gpuCreates,2);
+  const next=fixture.parent.current;
+  assert.equal(next.dataset.gpuRetry,'unavailable');
+  assert.equal(await renderer.retryGpuPreview(next),false);
+  const other=canvasFixture();await renderer.renderPortrait(other.parent.current,{});
+  assert.equal(other.parent.current.dataset.renderer,'cpu','cancelled retry cannot clear the latch');
+  renderer.disposePortraits();
+ }
 });

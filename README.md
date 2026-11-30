@@ -8,7 +8,7 @@ Open the live workshop: [Learning Studio Photography](https://lucapinello.github
 
 ## Startup and renderer status
 
-The course home uses a small rendered still; the interactive renderer loads only in the lab. A loading overlay names the current preparation stage, and the status beneath the portrait explicitly identifies GPU or Software. **Rendering options** lets you choose the direct-light software preview. Automatic mode uses WebGL 2 when supported and falls back if initialization fails.
+The course home uses a small rendered still; the interactive renderer loads only in the lab. A loading overlay names the current preparation stage, and the status beneath the portrait explicitly identifies GPU or Software. Open **Advanced rendering** to choose the direct-light software preview. If Automatic falls back to software, **Retry GPU preview** makes one fresh WebGL 2 attempt. You can keep adjusting or saving the software portrait while the GPU prepares the current scene.
 
 Shadow BVHs build in a bundled worker, while same-lab preset changes reuse the renderer. Model source buffers are cached during the page session; pose changes still need geometry preparation. GPU shader compilation uses the browser's asynchronous support where available. Initial asset decoding and driver work can still take time.
 

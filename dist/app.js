@@ -8,7 +8,7 @@ import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.21';
-import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.21';
+import { renderPortrait, disposePortraits, capturePortrait, retryGpuPreview } from './portrait-renderer.js?v=0.7.24';
 import { attachPlan } from './studio-plan.js?v=0.7.21';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.22';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
@@ -200,13 +200,16 @@ function labPage(){
   ${labLessonGuide()}${subjectControls(subject)}
   <div class="workspace-view-switch" role="group" aria-label="Workspace view"><button data-action="workspace-view" data-view="portrait" aria-pressed="${mobileView==='portrait'}">Portrait</button><button data-action="workspace-view" data-view="studio" aria-pressed="${mobileView==='studio'}">Studio placement</button></div>
   <div class="lab-workspace" data-mobile-view="${mobileView}"><div class="lab-visuals"><div class="lab-stage">
-    <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div><details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p></details>
+    <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div><details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p><button type="button" class="quiet" data-action="retry-gpu" hidden>Retry GPU preview</button> <span class="small" role="status" data-gpu-retry-status></span></details>
     <div class="camera-controls" aria-label="Exposure settings"><label>Aperture<select data-camera="aperture">${[1.8,2.8,4,5.6,8,11].map(v=>option(v,`f/${v}`,scene.camera.aperture)).join('')}</select></label><label>ISO<select data-camera="iso">${[100,200,400,800].map(v=>option(v,v,scene.camera.iso)).join('')}</select></label><label>Shutter<select data-camera="shutter">${[30,60,80,125,160,200].map(v=>option(v,`1/${v} s`,scene.camera.shutter)).join('')}</select></label></div></section>
     <section class="plan-pane"><div class="pane-head"><span>Studio placement</span><span id="plan-mode-label">Top view</span></div><div class="plan-tools"><div class="plan-view-tabs" role="group" aria-label="Studio view"><button data-action="plan-view" data-mode="top">Top view</button><button data-action="plan-view" data-mode="3d">3D view</button></div><button class="quiet" data-action="camera-settings">Move camera</button><div id="orbit-controls" class="orbit-controls" hidden><label for="plan-yaw">Rotation <output id="plan-yaw-value" aria-hidden="true"></output><input id="plan-yaw" aria-label="Studio rotation" type="range" min="-180" max="180" step="1" data-plan="yaw" value="${planView.yaw}"></label><label for="plan-pitch">Elevation <output id="plan-pitch-value" aria-hidden="true"></output><input id="plan-pitch" aria-label="Studio elevation" type="range" min="10" max="80" step="1" data-plan="pitch" value="${planView.pitch}"></label><button class="quiet" data-action="reset-view">Reset view</button></div></div><canvas id="plan" class="plan-canvas" width="480" height="600" aria-label="Studio placement plan"></canvas><div id="plan-help" class="pane-foot"></div></section>
   </div><div id="source-summary" class="source-summary"></div><details class="posing-guide"><summary>Pose &amp; framing guidance</summary><p class="pose-note"><span id="pose-note">${esc((poseStudies[subject.pose]||poseStudies.neutral).cue)}</span> <a href="#lesson/posing-and-light">Study posing and light</a>.</p><p class="small">Framing presets reset the camera position and lens. Two rigged MakeHuman study characters; individual faces and bodies vary. Check hair highlights and body contours in a test photograph.</p></details></div>
   <aside class="lab-inspector" aria-label="Studio controls"><div class="inspector-tabs" role="tablist" aria-label="Edit your setup">${[['lights','Lights'],['camera','Camera'],['room','Room & windows'],['backdrop','Backdrop']].map(([id,label])=>`<button id="tab-${id}" role="tab" data-action="inspector-tab" data-tab="${id}" aria-selected="${inspectorTab===id}" aria-controls="inspector-panel" tabindex="${inspectorTab===id?'0':'-1'}">${label}</button>`).join('')}</div><div id="inspector-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-${inspectorTab}"><section id="light-controls" class="lab-controls" aria-label="Light controls">${lightControls()}</section><section id="studio-controls" class="studio-controls-panel"></section><section id="ambient-controls" class="ambient-controls"><label class="control-field">Room ambient fill<input type="range" min="0" max=".25" step=".005" value="${scene.ambient||0}" data-scene="ambient" aria-label="Room ambient fill"></label><p class="small">Broad continuous fill. Shutter speed changes it along with daylight.</p></section><section id="backdrop-controls" class="backdrop-controls"><h3>Your backdrop</h3><div class="control-pair"><label class="control-field">Material<select id="backdrop-select" data-backdrop="preset">${option('custom','Preset / custom tone',scene.backdropPreset||'custom')}${Object.entries(BACKDROPS).map(([id,b])=>option(id,b.label,scene.backdropPreset||'custom')).join('')}</select></label><label class="control-field">Reflectance <output id="background-value" aria-hidden="true">${Math.round(Number(scene.background??.18)*100)}%</output><input type="range" min=".01" max=".9" step=".005" value="${scene.background??.18}" data-scene="background" aria-label="Backdrop reflectance"></label></div><p class="small">Light controls how bright a backdrop appears. Texture is an illustrative material, not a photograph or a calibrated fabric sample.</p></section></div></aside></div>
   <div class="lab-study-notes"><section class="lab-info">${saved.kit.useCustom?'<p class="small">The recipe below describes the example kit. Your assigned lights replace its units in the lab; modifier fit and triggering need your own check.</p>':''}<h3>${esc(currentPreset.name)}</h3><p>${esc(currentPreset.description)}</p><p>${esc(currentPreset.why)}</p><ol>${(currentPreset.steps||[]).map(v=>`<li>${esc(v)}</li>`).join('')}</ol><p class="small" id="accessory-note"></p></section><p class="model-note">Normal-sync flash and diffuse window daylight. Shutter changes continuous light; aperture and ISO change all light. The GPU preview refines area shadows and approximate room reflections. The software preview uses the same detailed models with direct light and sampled shadows. The perspective camera uses a full-frame crop. Materials and exposure are educational approximations; direct sun, measured skin optics, clipping, depth of field and HSS are not simulated. <a href="#about">Understand the model</a></p></div>`;
   if(retainedPortrait)$('#portrait').replaceWith(retainedPortrait);
+  gpuRetryObserver.disconnect();
+  gpuRetryObserver.observe($('.preview-pane'), {subtree:true, childList:true, attributes:true, attributeFilter:['data-gpu-retry']});
+  updateGpuRetryControl();
   plan=attachPlan($('#plan'),{getState:displayScene,getSelected:()=>selected,getCameraSelected:()=>cameraSelected,onSelectCamera:()=>{cameraSelected=true;selectInspector('camera');plan?.redraw();},onMoveCamera:pos=>{const c=getCameraPose(scene);scene.camera={...scene.camera,position:[pos.x,pos.y,Number.isFinite(pos.z)?pos.z:c.position[2]],target:c.target,focalLength:c.focalLength};cameraSelected=true;requestDraw({controls:'camera'});},getView:()=>planView,onViewChange:v=>{planView=v;updatePlanUI();},onSelect:id=>{selected=id;cameraSelected=false;comparisonMode='';selectInspector('lights');refreshControls();requestDraw();},onMove:(id,pos)=>{const l=scene.lights.find(v=>v.id===id);Object.assign(l,pos);selected=id;cameraSelected=false;requestDraw({controls:'lights'});}});
   studioEditor?.destroy();studioEditor=mountStudioControls($('#studio-controls'),{getState:()=>scene,onChange:(next,change={})=>{scene=next;if(change.kind==='window')comparisonMode='';if(change.kind==='camera')cameraSelected=true;refreshControls();requestDraw();},onNotice:toast});$('#preset-select').addEventListener('change',e=>loadPreset(e.target.value));selectInspector(inspectorTab);updatePlanUI();requestDraw();
 }
@@ -279,6 +282,31 @@ function findLabControl(target, source){
   if(field){
     field.focus({preventScroll:true});
     field.scrollIntoView({block:'center'});
+  }
+}
+// A renderer can replace the canvas when it changes engines.
+const gpuRetryObserver = new MutationObserver(changes => {
+  if (changes.some(change => change.target.id === 'portrait' || change.target.classList?.contains('preview-pane'))) updateGpuRetryControl();
+});
+function updateGpuRetryControl() {
+  const canvas = $('#portrait'), button = $('[data-action="retry-gpu"]');
+  if (!button || !canvas) return;
+  const state = previewEngine === 'auto' ? canvas.dataset.gpuRetry : 'unavailable';
+  const pending = state === 'pending';
+  const hidden = !pending && state !== 'available';
+  const newlyAvailable = button.hidden && state === 'available';
+  if (hidden && document.activeElement === button) $('#preview-engine').focus();
+  button.hidden = hidden;
+  const feedback = $('[data-gpu-retry-status]');
+  const wasPending = button.getAttribute('aria-disabled') === 'true';
+  if (pending !== wasPending) {
+    button.setAttribute('aria-disabled', String(pending));
+    if (pending) feedback.textContent = 'Retrying GPU preview…';
+    else if (previewEngine !== 'auto') feedback.textContent = '';
+    else if (canvas.dataset.renderer === 'gpu') feedback.textContent = 'GPU preview is ready.';
+    else feedback.textContent = 'Software preview is still active.';
+  } else if (previewEngine !== 'auto' || newlyAvailable) {
+    if (feedback.textContent) feedback.textContent = '';
   }
 }
 function updateRefineGrainButton() {
@@ -498,6 +526,13 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
     saved.setups.push({...setupSnapshot(), name:name.slice(0,NOTEBOOK_LIMITS.setupName), date:new Date().toLocaleDateString()});
     if (persist()) toast('Setup saved in Field notes.');
   }
+  else if(action==='retry-gpu'){
+    const canvas = $('#portrait');
+    if (previewEngine === 'auto' && canvas?.dataset.gpuRetry === 'available') {
+      retryGpuPreview(canvas);
+      updateGpuRetryControl();
+    }
+  }
   else if(action==='save-portrait'){
     const subject = subjectSettings();
     const pose = Object.hasOwn(poseStudies, subject.pose) ? poseStudies[subject.pose] : poseStudies.neutral;
@@ -545,10 +580,11 @@ else if(t.dataset.portrait){scene.view=t.value;delete scene.camera.position;dele
 else if(t.dataset.subject){scene.subject={...subjectSettings(),[t.dataset.subject]:t.value};persistPreview();$('#hair-tone').disabled=scene.subject.hair==='none';$('#pose-note').textContent=(poseStudies[scene.subject.pose]||poseStudies.neutral).cue;$('#hair-summary').textContent=scene.subject.hair==='none'?'Hair off':scene.subject.hairTone[0].toUpperCase()+scene.subject.hairTone.slice(1);requestDraw();}
 else if(t.dataset.backdrop){if(t.value==='custom'){delete scene.backdropPreset;return;}scene=applyBackdrop(scene,t.value);$('[data-scene=background]').value=scene.background;$('#background-value').textContent=Math.round(scene.background*100)+'%';requestDraw();}
 else if(t.dataset.camera){scene.camera[t.dataset.camera]=Number(t.value);requestDraw();}else if(t.dataset.scene){scene[t.dataset.scene]=Number(t.value);if(t.dataset.scene==='background'){delete scene.backdropPreset;$('#backdrop-select').value='custom';$('#background-value').textContent=Math.round(Number(t.value)*100)+'%';}requestDraw();}}
-main.addEventListener('change',e=>{const key=e.target.dataset.render;if(!key)return;const value=e.target.value;if(key==='engine')previewEngine=value;else{if(['targetSamples','lightBounces','renderScale'].includes(key)&&(value===''||!e.target.validity.valid)){e.target.value=renderSettings[key];toast('Enter a value within the shown range. Your previous setting was kept.');return;}renderSettings=updateRenderSetting(renderSettings,key,value);if(key==='preset')$('#render-fields').innerHTML=renderingControls(renderSettings,previewEngine);else{$('#render-preset').value=renderSettings.preset;e.target.value=renderSettings[key];$('#render-detail-note').textContent=renderDetailNote(renderSettings.lightQuality);}}persistPreview();requestDraw();});
+main.addEventListener('change',e=>{const key=e.target.dataset.render;if(!key)return;const value=e.target.value;if(key==='engine'){previewEngine=value;updateGpuRetryControl();}else{if(['targetSamples','lightBounces','renderScale'].includes(key)&&(value===''||!e.target.validity.valid)){e.target.value=renderSettings[key];toast('Enter a value within the shown range. Your previous setting was kept.');return;}renderSettings=updateRenderSetting(renderSettings,key,value);if(key==='preset')$('#render-fields').innerHTML=renderingControls(renderSettings,previewEngine);else{$('#render-preset').value=renderSettings.preset;e.target.value=renderSettings[key];$('#render-detail-note').textContent=renderDetailNote(renderSettings.lightQuality);}}persistPreview();requestDraw();});
 main.addEventListener('input',e=>{if(e.target.dataset.render){if(e.target.dataset.render==='renderScale')$('#render-scale-value').textContent=Math.round(Number(e.target.value)*100)+'%';return;}if(e.target.id==='lesson-note'){saved.notes[e.target.dataset.lesson]=e.target.value;$('#note-save-status').textContent='Saving…';clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(persist()&&$('#note-save-status'))$('#note-save-status').textContent='Saved in this browser.';},300);}else updateControl(e);});
 main.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.hair-settings')?.open){$('.hair-settings').open=false;$('.hair-settings summary').focus();return;}const tab=e.target.closest('[role="tab"][data-action="inspector-tab"]');if(!tab)return;const tabs=['lights','camera','room','backdrop'];let index=tabs.indexOf(tab.dataset.tab);if(e.key==='ArrowRight')index=(index+1)%tabs.length;else if(e.key==='ArrowLeft')index=(index+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectInspector(tabs[index],{focus:true});});
 function navigate(event){
+  gpuRetryObserver.disconnect();
   const oldHash = event?.oldURL ? new URL(event.oldURL).hash : '';
   const readingOrigin = readingRoom?.enterReadingRoute(oldHash, location.hash, history.state, activeLessonId);
   let restoredReading = false;

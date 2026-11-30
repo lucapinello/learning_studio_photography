@@ -363,6 +363,8 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 /* The engine choice is optional; the active engine stays visible below the image. */
 .renderer-options{padding:.5rem .75rem;background:var(--panel);border-top:1px solid var(--line)}
 .renderer-options summary{font-size:.875rem;color:var(--muted);cursor:pointer}
+.renderer-options [data-action="retry-gpu"][hidden]{display:none}
+.renderer-options [data-action="retry-gpu"][aria-disabled="true"]{color:var(--muted);cursor:default}
 .renderer-options label{margin:.7rem 0 .35rem}
 .renderer-options p{margin:.6rem 0;font-size:.875rem}
 .lab-workspace .portrait-render-status{font-size:.875rem}
