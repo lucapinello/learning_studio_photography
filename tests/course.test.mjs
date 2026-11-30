@@ -350,6 +350,23 @@ test('camera study starts at its near 85 mm frame and its far 170 mm view matche
   assert.equal(lesson.comparison.images.length, 3);
 });
 
+test('the hip-lean gallery opens with the upright subject at its oblique camera and front softbox', () => {
+  const lesson = lessons.find(item => item.id === 'lean-from-hips');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  assert.deepEqual([lesson.labView, lesson.labForm, lesson.labPose, lesson.labShortcut], ['body', 'feminine', 'neutral', 'pose']);
+  assert.deepEqual(lesson.comparison.images.map(image => image.label),
+    ['Straight-on reference', 'Lean slightly forward', 'Chin forward and down']);
+  const { position: [x, y, height], target, focalLength } = getCameraPose(scene);
+  assert.ok(Math.abs(Math.atan2(x, -y) - Math.PI / 4) < 1e-10);
+  assert.ok(Math.abs(Math.hypot(x, y) - 25 / 12) < 1e-10);
+  assert.equal(focalLength, 50);
+  assert.equal(height, .89);
+  assert.deepEqual(target, [0, 0, .89]);
+  const active = scene.lights.filter(light => light.on);
+  assert.deepEqual(active.map(light => [light.id, light.modifier, light.x]), [['A', 'softbox', 0]]);
+  assert.ok(active[0].y < 0);
+});
+
 test('cast-shadow study changes only camera direction between its two viewpoints', () => {
   const lesson = lessons.find(item => item.id === 'place-cast-shadow');
   const preset = presetById.get(lesson.presetId);

@@ -10,7 +10,7 @@ import { equipment, comparison, technicalNotes } from './equipment.js';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.21';
 import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.21';
 import { attachPlan } from './studio-plan.js?v=0.7.21';
-import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from './study-state.js?v=0.7.2';
+import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.22';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
@@ -499,8 +499,10 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
     if (persist()) toast('Setup saved in Field notes.');
   }
   else if(action==='save-portrait'){
-    const mode=comparisonMode==='without'?`without-${selected.toLowerCase()}`:comparisonMode==='solo'?`only-${selected.toLowerCase()}`:'full-setup';
-    const name=`portrait-${currentPreset.id}-${mode}.png`;
+    const subject = subjectSettings();
+    const pose = Object.hasOwn(poseStudies, subject.pose) ? poseStudies[subject.pose] : poseStudies.neutral;
+    const studyId = lessonsById.get(activeLessonId)?.id || currentPreset.id;
+    const name = portraitFilename(studyId, subject.form, pose.label, comparisonMode, selected);
     capturePortrait($('#portrait')).then(blob=>{
       if(blob)downloadBlob(blob,name);
       else toast('The portrait is updating. Try saving again after the image appears.');

@@ -9,6 +9,18 @@ export function comparisonScene(scene, mode = '', selected = 'A') {
   }))};
 }
 
+// The caller supplies the stock study ID and displayed pose label, including for imported setups.
+export function portraitFilename(studyId, form, poseLabel, mode, selected, capturedAt = new Date()) {
+  const model = form === 'feminine' ? 'female' : 'male';
+  const pose = poseLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const source = selected.toLowerCase();
+  let comparison = 'full-setup';
+  if (mode === 'solo') comparison = `only-${source}`;
+  if (mode === 'without') comparison = `without-${source}`;
+  const timestamp = capturedAt.toISOString().replace(/[-:.]/g, '');
+  return `portrait-${studyId}-${model}-${pose}-${comparison}-${timestamp}.png`;
+}
+
 export const BACKDROPS = {
   black: {label:'Black seamless', reflectance:.025, style:'paper', tint:'#ffffff'},
   gray: {label:'Gray seamless', reflectance:.18, style:'paper', tint:'#ffffff'},

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {comparisonScene, resumeKitComparison, applyBackdrop} from '../dist/study-state.js';
+import {comparisonScene, resumeKitComparison, applyBackdrop, portraitFilename} from '../dist/study-state.js';
 import {applyKitToScene,defaultKit} from '../dist/kit.js';
 import {createReferenceScene, lessons, presets} from '../dist/course.js';
 
@@ -67,4 +67,15 @@ test('solo isolates one flash from daylight while without preserves daylight',()
   assert.equal(comparisonScene(scene,'without','A').ambient,.2);
   assert.deepEqual(scene,before);
   assert.deepEqual(comparisonScene(scene).windows,before.windows);
+});
+
+test('a portrait download identifies the study, pictured pose, model and comparison at capture time', () => {
+  const first = new Date('2026-11-30T09:16:25.123Z');
+  const next = new Date(first.getTime() + 1);
+  assert.equal(portraitFilename('two-light-fill', 'feminine', 'Three-quarter, face turned back', 'solo', 'B', first),
+    'portrait-two-light-fill-female-three-quarter-face-turned-back-only-b-20261130T091625123Z.png');
+  assert.equal(portraitFilename('single-light', 'masculine', 'Hand on hip', 'without', 'A', first),
+    'portrait-single-light-male-hand-on-hip-without-a-20261130T091625123Z.png');
+  assert.equal(portraitFilename('single-light', 'masculine', 'Hand on hip', '', 'D', next),
+    'portrait-single-light-male-hand-on-hip-full-setup-20261130T091625124Z.png');
 });
