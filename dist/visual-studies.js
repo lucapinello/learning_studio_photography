@@ -78,6 +78,18 @@ const frontAndProfile = {
   ]
 };
 
+export const fixedShoulderTurn = {
+  id: 'fixed-shoulder-turn',
+  title: 'Follow the nose shadow above the collar',
+  caption: 'Compare left and right within one model’s row. In Three-quarter turn, the nose points toward image right and its shadow reaches the dark cheek. In Three-quarter, face turned back, the nose points toward the key on image left. A shorter shadow sits beside the nose, with more lit skin visible on the image-right cheek. Follow the slant of the collar to check that the shoulders held their angle.',
+  images: [
+    image('cheek-minus45.webp', 'Female · Three-quarter turn', 'The teal collar slopes down to image right. The nose points right, and the dark shadow beside it meets the darker cheek.'),
+    image('face-turn-female.webp', 'Female · Three-quarter, face turned back', 'The teal collar keeps its slant. The nose points left and the shadow beside it is shorter.'),
+    image('face-turn-male-start.webp', 'Male · Three-quarter turn', 'Above the angled blue collar, the nose points toward image right. A broad dark patch extends from the nose into the cheek shadow.'),
+    image('face-turn-male.webp', 'Male · Three-quarter, face turned back', 'The blue collar keeps its angle. The nose points left and a smaller shadow sits beside it, with more light on the cheek.')
+  ]
+};
+
 const clamshellFill = {
   title: 'Find the lower fill under the chin',
   caption: 'Start just below the point of the chin. With A alone, a dark band separates the jaw from the neck. Switch B on at −2 EV and that band becomes much lighter. Next compare the smaller shadow below the nose. These are matching crops of the female model in Straight-on reference and Head and shoulders framing.',

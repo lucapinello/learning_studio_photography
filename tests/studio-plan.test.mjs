@@ -180,7 +180,20 @@ test('schematic facing direction matches the rendered head rotation',()=>{
   const expected=transformPoint([0,-.22,1.25],head.transform);
   expected.forEach((n,i)=>near(g.nose[i],n));
   assert.ok(g.nose[0]>0,'turned face should point to the right of the straight-on reference');
-  near(g.headYaw,.2618);near(g.bodyYaw,.4363);
+  near(g.headYaw,13*Math.PI/180);near(g.bodyYaw,25*Math.PI/180);
+});
+test('turning the face back keeps the three-quarter arms and shoulders in the plan and mirrors the simplified nose',()=>{
+  for(const form of ['feminine','masculine']){
+    const subject = {form, pose:'three-quarter-turn-back'};
+    const turned = subjectPlanGeometry(subject), initial = subjectPlanGeometry({form, pose:'three-quarter'});
+    assert.deepEqual(turned.arms, initial.arms);
+    assert.deepEqual(turned.shoulders, initial.shoulders);
+    near(turned.bodyYaw, initial.bodyYaw);
+    near(turned.headYaw, -20*Math.PI/180);
+    assert.ok(turned.nose[0] < 0 && initial.nose[0] > 0);
+    const head = createMannequin(subject).find(shape => shape.z === 1.247);
+    transformPoint([0,-.22,1.25],head.transform).forEach((value,index)=>near(turned.nose[index],value));
+  }
 });
 for (const [pose, bodyDegrees, headDegrees] of [['side-profile',-65,-88], ['over-shoulder',106,43]]) {
   test(`${pose} aligns head and shoulders between the setup view and simplified portrait`,()=>{

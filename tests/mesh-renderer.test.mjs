@@ -221,7 +221,7 @@ function sampledVertices(asset){
   return vertices;
 }
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and eleven distinct skinned poses`,async()=>{
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and twelve distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
@@ -233,13 +233,21 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   const rigPosition = name => asset.source.getObjectByName(name).getWorldPosition(new THREE.Vector3());
   const fixedBones = ['Root','upperarm_l','upperarm_r','hand_l','hand_r'];
   const restPoints = fixedBones.map(rigPosition);
-  const facingAngles = {'side-profile': [-65,-88], 'over-shoulder': [106,43]};
-  for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up']){
+  applyCharacterPose(asset,{pose:'three-quarter'});
+  const threeQuarterPoints = fixedBones.map(rigPosition), threeQuarterMesh = sampledVertices(asset);
+  const facingAngles = {'three-quarter': [25,13], 'three-quarter-turn-back': [25,-20], 'side-profile': [-65,-88], 'over-shoulder': [106,43]};
+  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);
     const changed=posed.filter((value,index)=>Math.abs(value-neutral[index])>.001).length;
     assert.ok(changed>30,`${pose} must move actual mesh vertices, found ${changed}`);
+    if (pose === 'three-quarter-turn-back') {
+      fixedBones.forEach((name,i) => assert.ok(rigPosition(name).distanceTo(threeQuarterPoints[i]) < 1e-6, name + ' stays in its three-quarter position'));
+      const relativeNeck = rotation('neck_01').multiply(neutralNeck.clone().invert()).normalize();
+      const neckYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), 8.5 * Math.PI / 180);
+      assert.ok(relativeNeck.angleTo(neckYaw) < 1e-5, 'Neck shares the 33 degree turn with the head');
+    }
     if (pose === 'chin-up') {
       for (const [name, neutralRotation, degrees] of [['neck_01',neutralNeck,-4], ['head',neutralHead,-10]]) {
         const lift = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), degrees * Math.PI / 180);
@@ -266,6 +274,9 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
       }
     }
   }
+  applyCharacterPose(asset,{pose:'three-quarter-turn-back'});
+  applyCharacterPose(asset,{pose:'three-quarter'});
+  sampledVertices(asset).forEach((value,index)=>near(value,threeQuarterMesh[index]));
   applyCharacterPose(asset,{pose:'neutral'});
   sampledVertices(asset).forEach((value,index)=>near(value,neutral[index]));
   disposeCharacter(asset);

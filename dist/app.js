@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.11';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.12';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.8';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -7,16 +7,16 @@ import { mergeNotebook } from './notebook-merge.js';
 import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
-import { LIGHT_COLORS } from './simulator.js?v=0.7.7';
-import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.7';
-import { attachPlan } from './studio-plan.js?v=0.7.7';
+import { LIGHT_COLORS } from './simulator.js?v=0.7.12';
+import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.12';
+import { attachPlan } from './studio-plan.js?v=0.7.12';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from './study-state.js?v=0.7.2';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.0';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.11';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.12';
 
-import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.1';
+import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.12';
 
 const $ = (s, root = document) => root.querySelector(s);
 const main = $('#main');
@@ -54,6 +54,7 @@ let planView = {mode:'top', yaw:-35, pitch:35};
 const poseStudies={
   neutral:{label:'Straight-on reference',cue:'Start square to the camera. Establish a reference before changing either the pose or the light.'},
   'three-quarter':{label:'Three-quarter turn',cue:'Angle the body and face to the camera. Compare the near and far cheek, shoulder outline, and nose shadow.'},
+  'three-quarter-turn-back':{label:'Three-quarter, face turned back',cue:'Keep the Three-quarter turn at the shoulders and turn the face toward the opposite side. Compare the collar line, visible ear and shadow beside the nose.'},
   'chin-down':{label:'Chin forward and down',cue:'Bring the chin gently forward, then a little down. Watch the jaw shadow and keep the eyes connected to the camera.'},
   'chin-up':{label:'Slight chin lift',cue:'Keep the shoulders still and lift the chin a little. Look at the underside of the nose, then trace the jaw above the collar.'},
   'side-profile':{label:'Side profile',cue:'Keep the camera still and compare the edge of the forehead, nose and lips against the background.'},
@@ -100,7 +101,7 @@ function lessonNavigation(lesson) {
 function lessonSection(section, print = false) {
   const image = section.illustration;
   const figure = image ? `<figure class="lesson-detail-figure"><a href="${esc(image.src)}" target="_blank" rel="noopener" title="Open the full-size comparison in a new tab"><img src="${esc(image.src)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" loading="${print ? 'eager' : 'lazy'}"></a><figcaption>${esc(image.caption)}</figcaption></figure>` : '';
-  return `<section class="lesson-section"><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p>${figure}</section>`;
+  return `<section class="lesson-section"><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p>${figure}${comparisonFigure(section.comparison, esc, { print })}</section>`;
 }
 function relatedLessonLinks(lesson) {
   const ids = lesson.relatedLessonIds || [];
@@ -117,7 +118,8 @@ function lessonPage(id){
     : '';
   main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${completed(v.id)?'✓':String(i+1).padStart(2,'0')} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1>${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p>${lessonLabActions(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>lessonSection(s)).join('')}<section class="exercise"><div class="eyebrow">Make it real</div><h3>${esc(l.exercise.title)}</h3><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p></section>${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div></article></div>`;
   if (id === 'combined-flash-reading') mountFlashMeterCheck(main.querySelector('.study-brief'));
-  mountComparisonViewer(main, l.comparison);
+  const comparisons = [l.comparison, ...l.sections.map(section => section.comparison)].filter(Boolean);
+  main.querySelectorAll('.comparison-study').forEach((gallery, index) => mountComparisonViewer(gallery, comparisons[index]));
   main.querySelector('[data-reading-return]')?.addEventListener('click', event => {
     if (!event.defaultPrevented && event.button === 0 && !event.metaKey &&
         !event.ctrlKey && !event.altKey && !event.shiftKey) readingRoom.requestReadingReturn();
@@ -348,7 +350,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.11').then(module => {
+  import('./reading-room.js?v=0.7.12').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {

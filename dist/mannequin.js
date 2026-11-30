@@ -1,4 +1,4 @@
-import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.7';
+import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.12';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.

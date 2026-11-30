@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {facingStudies,upwardChinPitch} from './pose-directions.js?v=0.7.7';
+import {facingStudies,turnBackYaw,upwardChinPitch} from './pose-directions.js?v=0.7.12';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -47,9 +47,9 @@ export function prepareCharacter(gltf){
   return asset;
 }
 
-/** Compose the study clips on each imported rig's own neutral skeleton.
+/** Compose the study clips on each imported rig's own skeleton.
  * Parent-local axes let the two rigs retain their individual bind rotations.
- * Share the neutral animation tracks for bones which do not turn. */
+ * Reuse the original clip's animation tracks for bones which do not turn. */
 function createOrientationClips(asset) {
   const neutral = asset.animations.find(clip => clip.name === 'neutral');
   if (!neutral) return [];
@@ -63,13 +63,19 @@ function createOrientationClips(asset) {
     name, axis: [0, 1, 0], turns: { Root: bodyYaw, neck_01: (headYaw - bodyYaw) / 2, head: (headYaw - bodyYaw) / 2 }
   }));
   studies.push({name: 'chin-up', axis: [1, 0, 0], turns: {neck_01: upwardChinPitch * 0.4, head: upwardChinPitch * 0.6}});
-  return studies.map(({name, axis, turns}) => {
+  const threeQuarter = asset.animations.find(clip => clip.name === 'three-quarter');
+  if (threeQuarter) {
+    // Retain the original three-quarter body, including its shoulder and arm tracks.
+    studies.push({name: 'three-quarter-turn-back', base: threeQuarter, axis: [0, 1, 0],
+      turns: {neck_01: turnBackYaw / 2, head: turnBackYaw / 2}});
+  }
+  return studies.map(({name, base = neutral, axis, turns}) => {
     const rotations = new Map();
     for (const [bone, angle] of Object.entries(turns)) {
       const localAxis = new THREE.Vector3(...axis).applyQuaternion(parents.get(bone));
       rotations.set(bone + '.quaternion', new THREE.Quaternion().setFromAxisAngle(localAxis, angle));
     }
-    const tracks = neutral.tracks.map(track => {
+    const tracks = base.tracks.map(track => {
       const turn = rotations.get(track.name);
       if (!turn) return track;
       const adjusted = track.clone();
@@ -79,7 +85,7 @@ function createOrientationClips(asset) {
       }
       return adjusted;
     });
-    return new THREE.AnimationClip(name, neutral.duration, tracks);
+    return new THREE.AnimationClip(name, base.duration, tracks);
   });
 }
 

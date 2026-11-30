@@ -24,8 +24,8 @@ test('catalogue filters combine without changing course order and recover after 
   const lesson = { eyebrow: 'Lighting', duration: '15 min', sections: [{ heading: 'The key' }], summary: 'Watch the cheek.' };
   const lessons = [
     { ...lesson, id: 'posing-and-light', title: 'One light', lightCount: 1 },
-    { ...lesson, id: 'b', title: 'First fill study', lightCount: 2, comparison: {} },
-    { ...lesson, id: 'c', title: 'Another fill study', lightCount: 2, comparison: {} }
+    { ...lesson, id: 'b', title: 'First fill study', lightCount: 2, comparison: { images: [{ label: 'With fill' }] } },
+    { ...lesson, id: 'c', title: 'Another fill study', lightCount: 2, comparison: { images: [{ label: 'Fill alone' }] } }
   ];
   const root = libraryFixture();
   mountLessonLibrary(root, lessons, { completed: () => false, escape: String });
@@ -50,6 +50,30 @@ test('catalogue filters combine without changing course order and recover after 
   assert.equal(status.textContent, '3 of 3 lessons');
   assert.equal(search.focused, true);
   assert.equal(root.querySelector('button').hidden, true);
+});
+
+test('illustrated-only search includes labeled section comparisons and captioned standalone figures', () => {
+  const root = libraryFixture();
+  const subjects = [
+    { id: 'turn', title: 'Turn', sections: [{ heading: 'Direction', comparison: { title: 'Fixed shoulders', images: [{ label: 'Three-quarter, face turned back' }] } }] },
+    { id: 'chin', title: 'Chin', sections: [{ heading: 'Position', illustration: { src: 'chin.webp', caption: 'Slight chin lift', alt: 'Neck above the collar' } }] },
+    { id: 'ordinary', title: 'Ordinary', sections: [{ heading: 'Text only' }] }
+  ];
+  mountLessonLibrary(root, subjects.map(s => ({ ...s, lightCount: 1 })), { completed: () => false, escape: String });
+  const search = root.querySelector('input[type=search]');
+  const illustrated = root.querySelector('input[type=checkbox]');
+  const results = root.querySelector('.lesson-grid');
+  illustrated.checked = true;
+  illustrated.dispatch('change');
+  assert.equal(root.querySelector('[role=status]').textContent, '2 of 3 lessons');
+  assert.equal((results.innerHTML.match(/ · Illustrated/g) || []).length, 2);
+  for (const [query, id] of [['Three-quarter, face turned back', 'turn'], ['fixed shoulders', 'turn'], ['slight chin lift', 'chin'], ['collar', 'chin']]) {
+    search.value = query;
+    search.dispatch('input');
+    assert.equal(root.querySelector('[role=status]').textContent, '1 of 3 lessons');
+    assert.ok(results.innerHTML.includes('#lesson/' + id));
+  }
+  root.querySelector('button').dispatch('click');
 });
 
 test('only inline study images load before opening the viewer, and print keeps every original frame', () => {

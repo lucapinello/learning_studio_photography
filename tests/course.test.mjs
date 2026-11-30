@@ -14,6 +14,21 @@ const knownUnits = new Set(equipment.map(unit => unit.id));
 const presetById = new Map(presets.map(preset => [preset.id, preset]));
 const isColored = light => light.gel && light.gel.toLowerCase() !== '#ffffff';
 
+test('the posing lesson retains its chin and front/profile studies alongside two matched face-turn pairs', () => {
+  const lesson = lessons.find(item => item.id === 'posing-and-light');
+  assert.equal(lesson.comparison.images.length, 2);
+  assert.ok(lesson.sections.some(section => section.illustration?.src.endsWith('chin-pitch-both-rigs.webp')));
+  const gallery = lesson.sections.find(section => section.comparison?.id === 'fixed-shoulder-turn').comparison;
+  assert.deepEqual(gallery.images.map(frame => frame.label), [
+    'Female · Three-quarter turn', 'Female · Three-quarter, face turned back',
+    'Male · Three-quarter turn', 'Male · Three-quarter, face turned back'
+  ]);
+  for (const frame of gallery.images) {
+    const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
 test('the feathering reference opens on a fixed stand with its horizontal aim centred on the face', () => {
   const lesson = lessons.find(item => item.id === 'feathering');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);

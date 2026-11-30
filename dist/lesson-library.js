@@ -1,12 +1,22 @@
 const filters = { query: '', flashes: '', illustrated: false };
 
+function hasIllustration(lesson) {
+  return Boolean(lesson.comparison?.images?.length || lesson.sections.some(section =>
+    section.comparison?.images?.length || section.illustration?.src));
+}
+
+function comparisonTopics(comparison) {
+  return [comparison?.title, ...(comparison?.images || []).map(image => image.label)];
+}
+
 function lessonMatches(lesson, queryWords, flashes, illustrated) {
   if (flashes && String(lesson.lightCount) !== flashes) return false;
-  if (illustrated && !lesson.comparison) return false;
+  if (illustrated && !hasIllustration(lesson)) return false;
   const topics = [
     lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.eyebrow,
-    ...lesson.sections.map(section => section.heading),
-    lesson.comparison?.title, ...(lesson.comparison?.images || []).map(image => image.label)
+    ...comparisonTopics(lesson.comparison),
+    ...lesson.sections.flatMap(section => [section.heading, ...comparisonTopics(section.comparison),
+      section.illustration?.caption, section.illustration?.alt])
   ].join(' ').toLowerCase();
   return queryWords.every(word => topics.includes(word));
 }
@@ -53,7 +63,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
       : `${visible.length} of ${lessons.length} lessons`;
     results.innerHTML = visible.map(lesson => {
       const flashLabel = `${lesson.lightCount} ${lesson.lightCount === 1 ? 'flash' : 'flashes'}`;
-      const format = lesson.comparison ? ' · Illustrated' : '';
+      const format = hasIllustration(lesson) ? ' · Illustrated' : '';
       return `<a class="lesson-card" href="#lesson/${escape(lesson.id)}">
         <div class="card-meta"><span>${escape(lesson.eyebrow)}</span><span class="light-count">${flashLabel}</span></div>
         <h3>${escape(lesson.title)}</h3><p>${escape(lesson.summary)}</p>
@@ -77,6 +87,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
 
 export function comparisonFigure(comparison, escape, { print = false } = {}) {
   if (!comparison) return '';
+  const titleId = comparison.id ? 'comparison-viewer-title-' + escape(comparison.id) : 'comparison-viewer-title';
   const images = comparison.images.map(image => `
     <figure class="comparison-study-frame">
       <img src="${escape(image.src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"
@@ -88,8 +99,8 @@ export function comparisonFigure(comparison, escape, { print = false } = {}) {
     <div class="comparison-study-images">${images}</div>
     <p>${escape(comparison.caption)}</p>
     ${print ? '' : `<button type="button" class="quiet" data-compare-open aria-haspopup="dialog">Compare at full size</button>
-      <dialog class="comparison-viewer" aria-labelledby="comparison-viewer-title">
-        <div class="comparison-viewer-header"><h2 id="comparison-viewer-title">${escape(comparison.title)}</h2>
+      <dialog class="comparison-viewer" aria-labelledby="${titleId}">
+        <div class="comparison-viewer-header"><h2 id="${titleId}">${escape(comparison.title)}</h2>
           <button type="button" class="quiet" data-compare-close autofocus>Close</button></div>
         <div class="comparison-viewer-image"><img alt=""></div>
         <div class="comparison-viewer-controls"><button type="button" class="quiet" data-compare-previous>Previous</button>

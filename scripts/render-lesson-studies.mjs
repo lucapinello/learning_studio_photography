@@ -15,14 +15,16 @@ const height = 500;
 const output = new URL('../dist/assets/lessons/', import.meta.url);
 mkdirSync(output, { recursive: true });
 
-const character = await loadStudyCharacter();
+const characters = new Map();
 
-function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, aperture, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
+async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, form = 'feminine', crop, aperture, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
+  if (!characters.has(form)) characters.set(form, await loadStudyCharacter(form === 'masculine' ? 'male' : 'female'));
+  const character = characters.get(form);
   let setup = createReferenceScene(presets.find(item => item.id === preset), lesson);
   setup.view = view;
-  setup.subject = { form: 'feminine', pose, hair: 'sculpted', hairTone: 'chestnut' };
+  setup.subject = { form, pose, hair: 'sculpted', hairTone: 'chestnut' };
   Object.assign(setup.lights.find(light => light.id === 'A'), keyChange);
   for (const { id, ...change } of lightChanges) Object.assign(setup.lights.find(light => light.id === id), change);
   if (shutter) setup.camera.shutter = shutter;
@@ -69,6 +71,9 @@ const frames = [
   ['key-direction-minus75.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }],
   ['key-height-230.webp', 'neutral', { z: 2.30 }],
   ['cheek-minus45.webp', 'three-quarter', {}],
+  ['face-turn-female.webp', 'three-quarter-turn-back', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light' }],
+  ['face-turn-male-start.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light', form: 'masculine' }],
+  ['face-turn-male.webp', 'three-quarter-turn-back', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light', form: 'masculine' }],
   ['cheek-plus45.webp', 'three-quarter', { x: 0.8 }],
   ['classic-loop-45.webp', 'neutral', {}, 'detail', 'single-rembrandt', { openingLesson: 'classic-shaping', crop: classicCrop, samples: 32 }],
   ['classic-triangle-57.webp', 'neutral', { x: classicRadius * Math.sin(classicSide), y: -classicRadius * Math.cos(classicSide) }, 'detail', 'single-rembrandt', { openingLesson: 'classic-shaping', crop: classicCrop, samples: 32 }],
@@ -108,6 +113,6 @@ const frames = [
 ];
 const requested = new Set(process.argv.slice(2));
 for (const frame of frames) {
-  if (!requested.size || requested.has(frame[0])) renderFrame(...frame);
+  if (!requested.size || requested.has(frame[0])) await renderFrame(...frame);
 }
-disposeCharacter(character);
+for (const character of characters.values()) disposeCharacter(character);

@@ -16,8 +16,11 @@ export const facingStudies = {
 export const templeArm = [[-0.23, -0.19, 1.11], [-0.084, -0.148, 1.28], [-0.065, -0.10, 1.46]];
 
 const straight = {bodyYaw: 0, headYaw: 0};
-const threeQuarter = {bodyYaw: .4363, headYaw: .2618};
+const threeQuarter = {bodyYaw: radians(25), headYaw: radians(13)};
+const turnedBack = {bodyYaw: threeQuarter.bodyYaw, headYaw: radians(-20)};
+export const turnBackYaw = turnedBack.headYaw - threeQuarter.headYaw;
 export function poseFacing(pose) {
   if (pose === 'three-quarter') return threeQuarter;
+  if (pose === 'three-quarter-turn-back') return turnedBack;
   return Object.hasOwn(facingStudies, pose) ? facingStudies[pose] : straight;
 }

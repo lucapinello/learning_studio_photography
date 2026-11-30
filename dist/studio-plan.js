@@ -1,5 +1,5 @@
-import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.7';
-import {LIGHT_COLORS} from './simulator.js?v=0.7.7';
+import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.12';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.12';
 import {getCameraPose} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 

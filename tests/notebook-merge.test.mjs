@@ -8,6 +8,17 @@ const ids = {validLessonIds:['first-observation','third-light']};
 const notebook = overrides => ({completed:[], notes:{}, setups:[], kit:defaultKit(), ...overrides});
 const setup = overrides => ({name:'My key study',date:'11/30/2026',presetId:'single-light',scene:structuredClone(presets[0]),...overrides});
 
+test('a backup round trip keeps both three-quarter pose variants as distinct saved setups', () => {
+  const scenes = ['three-quarter', 'three-quarter-turn-back'].map(pose => ({
+    ...structuredClone(presets[0]), subject:{form:'feminine', pose, hair:'sculpted', hairTone:'chestnut'}
+  }));
+  const stored = notebook({setups:scenes.map(scene => setup({scene}))});
+  const exported = JSON.parse(JSON.stringify(stored));
+  const restored = mergeNotebook(notebook(), exported, ids).data;
+  assert.deepEqual(restored.setups.map(item => item.scene), scenes);
+  assert.deepEqual(mergeNotebook(restored, exported, ids).data, restored);
+});
+
 test('restoring an older backup preserves newer text and repeated imports do not duplicate it', () => {
   const current = notebook({notes:{'first-observation':'My newer observation.'},completed:['third-light']});
   const backup = notebook({notes:{'first-observation':'An older observation.'},completed:['first-observation','unknown','first-observation']});

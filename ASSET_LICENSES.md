@@ -103,10 +103,13 @@ uniformly to put this anchor at its lesson target height, 1.25 studio meters.
 
 The seven clips are `neutral`, `three-quarter`, `chin-down`, `hand-hip`,
 `arms-crossed`, `head-tilt`, and `hand-chin`. They are static posing references,
-not animated human motion or a cloth simulation. Four additional runtime clips
+not animated human motion or a cloth simulation. Five additional runtime clips
 use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
-head. Hand near temple lifts the right arm while holding the head still. Slight chin lift rotates the neck and head while keeping the shoulders fixed. These four poses
-require no additional model download. Skin is a portable textured
+head. Hand near temple lifts the right arm while holding the head still. Slight
+chin lift rotates the neck and head while keeping the shoulders fixed. Three-quarter,
+face turned back keeps the original three-quarter body and turns the face 33°
+across the camera axis by rotating the neck and head. These poses require no
+additional model download. Skin is a portable textured
 PBR approximation; it does not simulate measured skin subsurface transport.
 Hair, eyebrows, eyelashes, and the eye shell use alpha masks. Fine strands,
 contact shadows, cloth deformation, and hand contact remain approximate.
