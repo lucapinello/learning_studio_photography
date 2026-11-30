@@ -154,7 +154,7 @@ const coreLessons = [
     summary: 'Control the face, shadows, background, and accent independently, then test for unwanted overlap.',
     sections: [
       { heading: 'Assign roles, not permanent identities', text: 'For this recipe, use AD300 + S65T for key, V100 + 80 cm softbox for fill, bare SB-5000 for the background, and Sigma + SR adapter + snoot for a small hair accent. This allocation saves the diffused jobs for convenient sources with headroom and puts the snoot on the light serving a small area. It does not mean the Sigma must always be the accent or the Nikon cannot be a key.' },
-      { heading: 'Add in a diagnostic order', text: 'Set the key alone. Add fill until the shadow side has the desired depth. Light the background to the tone you want rather than automatically making it white. Finally, add the accent and watch for clipped hair or a distracting bright shoulder. Photograph each light alone as well as all together. If a background light changes the face, or a rim changes the backdrop, adjust its aim, position, or beam control.' },
+      { heading: 'Add only the missing job', text: 'Keep the key, fill, and restrained hair accent from the three-light study. Add only the Nikon background source, leaving those three lights and the camera unchanged. Choose a background tone rather than automatically making it white. Compare the new source on and off: the backdrop should change while the face and hair retain their earlier shape. Then photograph each source alone and all together. If background light changes the face, or an accent reaches the wall, correct its aim, position, or beam control.' },
       { heading: 'Four lights are a capacity, not a quota', text: 'A small home room can accumulate wall bounce rapidly. More sources can erase the shape you established with the key. Switch off any light whose job is already supplied by another source or the room. All four active sources need appropriate support; the plan diagram’s stand symbols do not imply four owned stands. Maintain a clear route around the camera and subject, and keep the narrow accent beam out of the camera lens.' }
     ],
     exercise: { title: 'Create a five-frame lighting record', steps: ['Make one frame for key alone, fill alone, background alone, and accent alone.', 'Make a fifth frame with the complete setup.', 'Name the intended surface for each light and identify spill elsewhere.', 'Remove one light and decide exactly what is lost or improved.'], success: 'Every active light has a visible purpose, and the complete setup preserves the facial shape of the key.' },
@@ -245,12 +245,12 @@ const additionalLessons = [
     summary: 'Introduce a hair or shoulder accent only when it gives the subject a useful edge against the background.',
     sections: [
       { heading: 'Find a specific missing edge', text: 'Keep the key and fill from your two-light portrait. Look for dark hair or clothing merging into the background. This is a reason to introduce a third source behind and to the side of the subject. If the subject is already clearly separated, a rim may be decorative rather than necessary. Make that choice deliberately.' },
-      { heading: 'Aim before raising power', text: 'For this exercise, use the Sigma with the SR adapter and snoot. Keep the existing key and fill unchanged. Aim the narrow beam toward upper hair or the far shoulder. A small position change can move the patch completely off the intended surface, so begin with a low output test and adjust aim carefully. Check for a bright ear, cheek, or shoulder that steals attention from the eyes. Keep the beam from shining directly into the lens.' },
-      { heading: 'Use alternatives thoughtfully', text: 'A snoot gives a localized highlight; a bare or zoomed head can cover a broader edge. The Nikon could take this job instead, and other recipes use it that way. Choose based on beam shape, attachment, recycling, and control convenience. Compare the accent alone with the combined result to identify spill. The A–D labels identify units, not the order of adding them: D is the third source here, while C remains off.' }
+      { heading: 'Aim before raising power', text: 'This exercise uses the Sigma with the SR adapter and snoot. Keep the subject, camera, key, and fill fixed. Start with the accent off, identify one missing edge, then aim at the crown. Turn only that source on and off to compare the same portrait. If the highlight misses, correct aim before changing output. Watch the ear, cheek, shoulder, and background as well as the hair. A hair light targets the hair; a broader shoulder rim is a different choice. Keep the beam out of the lens.' },
+      { heading: 'Judge the edge, then choose the tool', text: 'Keep enough texture in the lit hair that it reads as hair, not a distracting bright patch. In real photographs, inspect the hair and camera highlight warnings; the simulator’s compressed highlights do not predict sensor clipping or lens flare. A snoot is useful for a small accent, while a zoomed head or gridded softbox can cover a broader area. Any suitable flash can take this role. In this recipe, D is the Sigma accent and C stays off: the letters identify units, not the order of adding them. Leave the accent off if the original edge works better.' }
     ],
-    exercise: { title: 'Trace an edge without clipping it', steps: ['Save the two-light reference and identify exactly where separation is missing.', 'Predict the edge a rear-side source will illuminate.', 'Add the snooted third light and change only aim until it reaches that edge.', 'Adjust only its output, then compare on/off frames and check highlights.'], success: 'The subject separates more clearly without a distracting clipped highlight or flare.' },
+    exercise: { title: 'Find the smallest useful hair accent', steps: ['Keep subject, camera, key, and fill fixed. Switch D off and identify one hair edge that needs separation.', 'Predict where the crown highlight will appear; switch only D on, then adjust aim until it reaches that area.', 'Compare D on and off at unchanged camera exposure. Adjust only its output and stop before the highlight competes with the face.', 'Repeat with the real setup. Inspect hair texture, highlight warnings, and spill; keep the accent off if the simpler portrait is stronger.'], success: 'You can show exactly what the accent adds while the face stays consistent, and explain whether that addition helps.' },
     quiz: { question: 'The hair accent misses the hair. What should you change first?', options: ['Increase every flash', 'Correct the accent’s aim', 'Raise ISO'], answer: 1, explanation: 'More power does not fix a beam pointing at the wrong surface. Aim is a separate control.' },
-    presetId: 'three-light'
+    presetId: 'three-light', labFocus: 'D'
   },
   {
     id: 'narrow-beams', title: 'Choose a grid or a snoot', eyebrow: 'Creative beam control', duration: '25 min', lightCount: 2,
@@ -260,7 +260,7 @@ const additionalLessons = [
       { heading: 'Use the accessory that fits the job', text: 'Use the S65T fabric grid when you want a broad soft source with reduced spill. Use the AK-R1 grid for a controlled small-source patch. Use its snoot for a smaller localized accent, such as a hair highlight or a pool on the background. The grid and snoot do not project sharply focused patterns; a projection attachment would be a different tool. Do not expect the snoot to draw a perfectly crisp theatrical spotlight circle.' },
       { heading: 'Share the kit deliberately', text: 'Your V100 accepts the magnetic accessories directly. Your SR adapter makes the same kit usable on either the Nikon or Sigma, based on your fit tests. With one adapter, only one of those rectangular heads uses that adapter at a time. Different pieces can work simultaneously: for example, the gel holder/grid on V100 and the separate snoot on Sigma. Move the accessory to the role rather than giving one flash a permanent identity.' }
     ],
-    exercise: { title: 'Control a background patch', steps: ['Aim one small flash at a wall and predict which attachment will make the smallest patch.', 'Photograph the bare head, then the grid, then the snoot at the same distance.', 'Adjust only output to make the patch centres similarly bright.', 'Compare patch width, edge transition, and unwanted spill separately.'], success: 'You choose a modifier because of the area it controls, without confusing narrow with soft.' },
+    exercise: { title: 'Control a background patch', steps: ['In the lab, select C, switch A off, and change Aim at to Backdrop. Predict the patch before changing modifiers.', 'Compare C bare, gridded, and snooted at the same position and aim. Then repeat with one actual flash aimed at a wall.', 'Adjust only output to make the patch centres similarly bright; real accessories may lose different amounts of light.', 'Compare patch width, edge transition, and spill separately. Restore the portrait key only after the isolated beam test.'], success: 'You choose a modifier because of the area it controls, without confusing narrow with soft.' },
     quiz: { question: 'Which accessory best preserves a large soft source while reducing its spill?', options: ['A fabric grid on the softbox', 'A small snoot on a bare flash', 'A narrower zoom setting alone'], answer: 0, explanation: 'The softbox remains the apparent source; the fabric grid limits the directions in which it sends light.' },
     presetId: 'rembrandt'
   },
@@ -386,9 +386,109 @@ const pathway = [
   ['creative-capstone', 4, references.creative]
 ];
 
+// Each brief turns a lesson into one controlled visual experiment.
+const studyBriefs = {
+  'first-observation': {
+    lookFor: 'Watch the nose shadow, shaded cheek, and wall; name which visible change followed each single movement of the key.',
+    change: 'Move only the key farther to one side, return to the reference, then test a change in height.',
+    keepFixed: 'Keep the subject, camera, exposure, white balance, modifier, and other flashes unchanged while comparing one movement at a time.'
+  },
+  'know-your-lights': {
+    lookFor: 'Compare exposure at the face, beam coverage, and recycling; equal dial fractions on different flashes need not give equal results.',
+    change: 'Swap one flash through the same modifier, then find its own output setting for a comparable face exposure.',
+    keepFixed: 'Keep the subject, source position, modifier, camera exposure, and framing fixed; record the actual flash and triggering method.'
+  },
+  'shadow-direction': {
+    lookFor: 'Follow the nose shadow and far cheek as the key moves; the shadow direction reveals where illumination originates.',
+    change: 'Move the key around the subject at a steady distance, then make a separate comparison with its height changed.',
+    keepFixed: 'Keep head position, camera, modifier, output, and exposure fixed; change direction and height in separate sets of frames.'
+  },
+  'relative-size': {
+    lookFor: 'Compare the transition from cheek highlight into shadow, rather than treating a brighter face as proof of softer light.',
+    change: 'Move the same softbox closer, inspect the result, then adjust only output to compare shadow edges at similar exposure.',
+    keepFixed: 'Keep the subject, camera, modifier size, and lighting direction steady; separate the distance experiment from the exposure correction.'
+  },
+  'feathering': {
+    lookFor: 'Watch facial brightness, cheek shadow edges, and wall spill together; a useful aim changes where the light is received.',
+    change: 'Rotate the softbox with horizontal aim offset, then adjust output separately if you need to restore comparable face exposure.',
+    keepFixed: 'Keep the stand position, height, modifier, subject, and camera fixed while comparing direct aim with light aimed across the face.'
+  },
+  'distance-falloff': {
+    lookFor: 'Compare the face and backdrop at similar face exposure; the background can change even when the face looks equally bright.',
+    change: 'Alter the key’s distance from the subject, observe the brightness change, then compensate only output before comparing the backdrop.',
+    keepFixed: 'Keep subject and backdrop positions, camera exposure, modifier, and source direction steady; note that apparent softness also changes with distance.'
+  },
+  'exposure-control': {
+    lookFor: 'Distinguish the ambient-only frame from the flash-lit frame; identify which contribution changes when you adjust each exposure control.',
+    change: 'Change shutter speed within normal sync first, then restore it and test aperture, ISO, or flash output separately.',
+    keepFixed: 'Keep the subject, lights, framing, and room illumination stable; change one control at a time and record its starting value.'
+  },
+  'classic-shaping': {
+    lookFor: 'Read the nose-to-cheek shadow relationship and the small lit triangle; the pattern depends on the face as well as placement.',
+    change: 'Move the key sideways in the lab; with the real subject, separately try small head turns toward or away from it.',
+    keepFixed: 'Keep camera, exposure, modifier, and key distance steady; the simulator’s frontal pose stays fixed, so head-turn comparisons happen in the room.'
+  },
+  'two-light-fill': {
+    lookFor: 'Watch the shaded cheek brighten while the nose shadow remains readable; decide how much depth the portrait should retain.',
+    change: 'Add the fill at a weak level, then adjust only its output and compare each result with the key-only reference.',
+    keepFixed: 'Keep the key’s position and output, subject, camera exposure, and framing unchanged; leave accent and background flashes switched off.'
+  },
+  'clamshell-beauty': {
+    lookFor: 'Compare chin and nose shadows as lower fill increases; notice when upward illumination begins competing with the upper key.',
+    change: 'Raise only the lower fill’s output in small steps, deliberately try too much, then return to the last useful balance.',
+    keepFixed: 'Keep the upper key, camera, head position, and both softboxes stationary; judge each comparison at the same camera exposure.'
+  },
+  'third-light': {
+    lookFor: 'Watch the crown and hair edge first, then check the ear, cheek, shoulder, and backdrop for unwanted bright patches.',
+    change: 'Toggle only the hair accent for comparison; correct its aim first, then adjust output until the edge supports the face.',
+    keepFixed: 'Keep the subject, camera exposure, key, and fill unchanged; the Nikon background light remains off throughout this three-light comparison.'
+  },
+  'four-light-separation': {
+    lookFor: 'Watch the backdrop change while the face and hair keep their earlier shape; identify any contribution reaching an unintended surface.',
+    change: 'Add only the background flash to the existing three-light portrait, then toggle it off and on before adjusting its output.',
+    keepFixed: 'Keep the subject, camera, key, fill, and hair accent unchanged; compare the fourth source against the same three-light reference.'
+  },
+  'narrow-beams': {
+    lookFor: 'Compare patch width, edge transition, and spill independently; a narrower beam is not the same thing as a softer source.',
+    change: 'Aim one small flash at the backdrop, swap bare head, grid, and snoot, then match central brightness with output adjustments.',
+    keepFixed: 'Keep that flash’s position, aim, and camera exposure fixed; switch the other sources off so their spill cannot mask the comparison.'
+  },
+  'low-key': {
+    lookFor: 'Keep the important facial highlights readable while the wall darkens; decide whether a lost hair edge helps or harms the mood.',
+    change: 'In your room, increase subject-to-wall separation while preserving the key-to-face relationship, then consider one restrained accent if an edge needs it.',
+    keepFixed: 'Keep framing, face exposure, and key direction comparable; leave fill and background flash off while evaluating what the dark portrait needs.'
+  },
+  'high-key': {
+    lookFor: 'Compare backdrop evenness, the chin line, and pale edges; a brighter wall should not erase the face’s remaining shape.',
+    change: 'Adjust the two background sources individually for coverage, then raise their output only as far as the intended backdrop tone requires.',
+    keepFixed: 'Keep the subject, camera exposure, key, and fill fixed; preserve subject-to-background distance while comparing each background source’s contribution separately.'
+  },
+  'color-spill': {
+    lookFor: 'Watch whether a colored background becomes pale when neutral lights return; distinguish white spill from the gel source’s own brightness.',
+    change: 'Compare the gel source alone with all intended lights, reduce neutral spill first, then adjust gel output or try an edge position.',
+    keepFixed: 'Keep white balance, camera exposure, subject position, and the chosen gel unchanged during each comparison; change background and rim arrangements separately.'
+  },
+  'ambient-hss': {
+    lookFor: 'Separate background brightness from flash-lit face brightness; decide what the added light contributes before choosing faster-than-sync camera settings.',
+    change: 'Compare normal-sync shutter speeds with fixed flash output; test HSS on the real camera only when a wide aperture requires it.',
+    keepFixed: 'Keep a static subject, framing, modifier, and flash position steady; verify compatibility using one known Godox source before expanding the setup.'
+  },
+  'motion-duration': {
+    lookFor: 'Inspect whether a moving hand has one sharp flash-lit position, a continuous blurred trace, or both in the same photograph.',
+    change: 'Test a lower flash output in a dark ambient frame, then deliberately admit more room light for a separate motion-trace comparison.',
+    keepFixed: 'Keep the camera supported, movement gentle and repeatable, and flash position unchanged; the simulator remains static, so evaluate actual photographs.'
+  },
+  'creative-capstone': {
+    lookFor: 'Identify the strongest visual choice in each portrait, and explain why every active source improves that intended mood or shape.',
+    change: 'Make one deliberate revision after each reference photograph, predict its effect, and compare it before changing another part of the setup.',
+    keepFixed: 'Keep a recorded baseline for every portrait, including actual units, modifiers, distances, camera exposure, and trigger settings, so comparisons remain reproducible.'
+  }
+};
+
 export const lessons = pathway.map(([id, lightCount, sources]) => ({
   ...[...coreLessons, ...additionalLessons].find(lesson => lesson.id === id),
   lightCount,
+  studyBrief: studyBriefs[id],
   references: sources
 }));
 

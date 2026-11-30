@@ -16,6 +16,13 @@ test('every lesson opens an existing study with a valid quiz', () => {
     assert.ok(lesson.quiz.answer >= 0 && lesson.quiz.answer < lesson.quiz.options.length, `${lesson.id}: answer outside options`);
     assert.equal(new Set(lesson.quiz.options).size, lesson.quiz.options.length, `${lesson.id}: duplicate answer options`);
     assert.ok(lesson.quiz.explanation, `${lesson.id}: missing answer explanation`);
+    for (const field of ['lookFor', 'change', 'keepFixed']) {
+      assert.ok(typeof lesson.studyBrief?.[field] === 'string' && lesson.studyBrief[field].trim(), `${lesson.id}: missing ${field} study brief`);
+    }
+    if (lesson.labFocus) {
+      const focusedLight = presetById.get(lesson.presetId).lights.find(light => light.id === lesson.labFocus);
+      assert.ok(focusedLight?.on, `${lesson.id}: lab focus must select an active source in its opening study`);
+    }
   }
 });
 
@@ -68,4 +75,14 @@ test('all preset exposures stay within the lab normal-sync model', () => {
     assert.ok(preset.camera.iso > 0 && preset.camera.aperture > 0, `${preset.id}: invalid camera exposure`);
     assert.ok(preset.ambient >= 0 && preset.background >= 0 && preset.background <= 1, `${preset.id}: invalid scene illumination`);
   }
+});
+
+test('the hair lesson focuses on the newly added source without changing its reference lights', () => {
+  const lesson = lessons.find(item => item.id === 'third-light');
+  const reference = presetById.get('soft-loop');
+  const study = presetById.get(lesson.presetId);
+  const additions = study.lights.filter(light => light.on && !reference.lights.find(old => old.id === light.id).on);
+  assert.deepEqual(additions.map(light => light.id), [lesson.labFocus]);
+  assert.equal(additions[0].modifier, 'snoot');
+  assert.ok(additions[0].target[2] > 1.35, 'The opening accent should aim at upper hair rather than the face');
 });

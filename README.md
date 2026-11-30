@@ -4,11 +4,15 @@ A browser-based workshop for learning portrait lighting, one deliberate change a
 
 The course is tailored to an AD300Pro II, V100N, Nikon SB-5000, and Sigma EF-530 DG SUPER NA-iTTL, with two softboxes and a shared accessory kit. Flash roles change across the exercises.
 
+Open the live workshop: [Learning Studio Photography](https://lucapinello.github.io/learning_studio_photography/).
+
 ## What is included
 
-- Nineteen progressive lessons with a practical exercise, a short knowledge check, and linked further reading.
+- Nineteen progressive lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
-- An interactive studio plan and a simulated mannequin portrait. Change light positions, modifiers, size, relative output, color, camera exposure, and background reflectance.
+- A rotatable orthographic 3D studio plan that starts overhead. Place and aim lights while keeping the portrait camera independent of the plan view.
+- A simulated mannequin portrait with selectable hair tones and a detail crop for inspecting hair accents. Compare the full setup, the setup without the selected light, and that light alone, then restore the original lighting state.
+- Controls for modifiers, size, relative output, color, and camera exposure. Black, gray, white, canvas, and plaster backdrops receive the scene's lighting in the renderer.
 - A source-backed equipment comparison that keeps guide numbers, watt-seconds, and triggering capabilities distinct.
 - A reading room with 49 mapped tutorials: 12 Nikon, 28 Godox selected from 43 academy listings, and 9 other educator references. Reviewed articles are distinguished from index-mapped video assignments.
 - Browser-local progress, lesson notes, and saved setups, with notebook and individual setup export and import.
@@ -32,9 +36,9 @@ npm run check
 
 The first command checks the lighting relationships and course data. The second checks JavaScript syntax. Browser testing is still needed for visual appearance, dragging, keyboard controls, and saved notebook behavior.
 
-## Publish on GitHub Pages
+## GitHub Pages deployment
 
-The repository is prepared for GitHub Pages but this README does not establish that it has been published there.
+The workshop is published at [lucapinello.github.io/learning_studio_photography](https://lucapinello.github.io/learning_studio_photography/). Updates pushed to `main` run validation and deploy through GitHub Actions. To publish a separate copy:
 
 1. Create a repository named `learning_studio_photography` in the intended GitHub account, and push this project to its `main` branch.
 2. Open the repository's **Settings → Pages**. Under **Build and deployment**, select **GitHub Actions** as the source.
@@ -48,6 +52,8 @@ GitHub Free supports Pages from public repositories. Other plans can support pri
 ## How the model should be used
 
 The simulator is a learning aid, not a flash meter or a prediction of a particular photograph. It demonstrates relative output, distance falloff, surface angle, beam restriction, geometric shadows, area-source softness, and approximate color mixing.
+
+Hair and textured backdrops help reveal direction, separation, and spill; they are simplified materials. The portrait pose stays fixed, and rotating the studio plan changes only the planning view. The preview's tone mapping is not a camera histogram or a reliable clipping warning.
 
 Source output is normalized and expressed in relative EV. Two units at the same EV have equal modeled strength; this does not assert equal real output. The software does not convert watt-seconds to guide numbers or claim that an EV slider position corresponds to a flash's power dial. Test actual units through the same modifier when comparing usable output.
 
@@ -66,10 +72,13 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 | `dist/index.html` | Static entry page |
 | `dist/app.js` | Navigation, lessons, lab controls, and local notebook |
 | `dist/styles.css` | Responsive presentation |
-| `dist/course.js` | Original lessons, exercises, quizzes, and scene presets |
+| `dist/course.js` | Original lessons, study briefs, exercises, quizzes, and scene presets |
 | `dist/reading.js`, `dist/godox-reading.js` | Mapped external tutorials and review coverage |
 | `dist/equipment.js` | Specifications, comparisons, and source links |
-| `dist/simulator.js` | Mannequin rendering and draggable studio plan |
+| `dist/simulator.js` | Portrait rendering, lighting, and illuminated backdrops |
+| `dist/mannequin.js` | Subject geometry, hair, and surface materials |
+| `dist/studio-plan.js` | Rotatable orthographic 3D placement view and light interaction |
+| `dist/study-state.js` | Reversible full, without-selected, and solo comparison states |
 | `dist/light-math.js` | Shared exposure and lighting calculations |
 | `tests/` | Lighting-math and content integrity checks |
 | `SOURCES.md` | Technical evidence and comparison limitations |
@@ -77,6 +86,6 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 
 ## Extend the workshop
 
-Add a lesson to `dist/course.js` with a unique ID, an existing preset reference, an exercise, and a quiz. Add presets with all four uniquely identified sources, including inactive lights. Keep the physical setup and its explanation consistent, and count shared accessories so a recipe does not require duplicates. Run the tests after changing the content.
+Add a lesson to `dist/course.js` with a unique ID, an existing preset reference, a study brief, an exercise, and a quiz. Add presets with all four uniquely identified sources, including inactive lights. Keep the physical setup and its explanation consistent, and count shared accessories so a recipe does not require duplicates. Run the tests after changing the content.
 
 The lesson text and exercises are original. Linked Nikon, Godox, Profoto, Fujifilm, and Strobist material provides further reading and attribution. Their photographs and articles are not bundled. Product specifications are manufacturer ratings, not controlled head-to-head measurements. References were reviewed on November 29, 2026.
