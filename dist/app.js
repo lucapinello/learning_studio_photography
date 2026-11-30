@@ -206,6 +206,7 @@ function requestDraw({controls}={}){if(controls)pendingControlRefresh=controls;c
 function openLab(){
   if(location.hash==='#lab'){plan?.destroy();plan=null;labPage();}else location.hash='lab';
 }
+function lessonInspector(id){return id==='camera-perspective'?'camera':id==='window-flash-balance'?'room':'lights';}
 function loadPreset(id,focus='A',study={}){
   const p=presets.find(x=>x.id===id);if(!p)return;
   const previousSubject=subjectSettings();currentPreset=p;activeLessonId=study.lessonId||'';
@@ -213,6 +214,7 @@ function loadPreset(id,focus='A',study={}){
   scene.subject={...scene.subject,form:previousSubject.form,hair:previousSubject.hair,hairTone:previousSubject.hairTone};
   if(study.view)scene.view=study.view;if(study.form)scene.subject={...subjectSettings(),form:study.form};if(study.pose)scene.subject={...subjectSettings(),pose:study.pose};
   if(study.windows){scene.room=normalizeRoom(scene.room);scene.windows=normalizeWindows([{id:'window-1',enabled:true,wall:'left',offset:0,height:1.5,width:1.2,windowHeight:1.4,ev:0,color:'#dbe9ff'}],scene.room);}
+  if(activeLessonId)inspectorTab=lessonInspector(activeLessonId);
   selected=focus;cameraSelected=false;comparisonMode='';experimentStart={scene:clone(scene),focus,addition:false};openLab();
 }
 function extendStudy(lessonId){
@@ -224,7 +226,7 @@ function extendStudy(lessonId){
   experimentStart={scene:clone(scene),focus:result.slot,addition:true};openLab();
 }
 function resetExperiment(){
-  if(experimentStart){scene=clone(experimentStart.scene);selected=experimentStart.focus;cameraSelected=false;comparisonMode='';openLab();}
+  if(experimentStart){if(activeLessonId)inspectorTab=lessonInspector(activeLessonId);scene=clone(experimentStart.scene);selected=experimentStart.focus;cameraSelected=false;comparisonMode='';openLab();}
   else {const lesson=lessons.find(l=>l.id===activeLessonId);loadPreset(currentPreset.id,lesson?.labFocus||'A',lessonStudy(activeLessonId));}
 }
 
