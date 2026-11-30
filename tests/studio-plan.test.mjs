@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectWorld,createProjection,aimFrame,normalizeView,clampFloorPosition,attachPlan} from '../dist/studio-plan.js';
+import {projectWorld,createProjection,aimFrame,normalizeView,clampFloorPosition,heightHandlePosition,attachPlan} from '../dist/studio-plan.js';
 import {getCameraPose} from '../dist/camera.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
 test('default top projection preserves floor positions and hides height',()=>{
@@ -16,6 +16,16 @@ test('orbit changes projection without altering source coordinates',()=>{
 });
 test('top floor dragging reverses screen projection',()=>{
   const v=createProjection(420,420),q=v.point([-.8,.65,1.6]),r=v.floorPoint(q.x,q.y);near(r.x,-.8);near(r.y,.65);
+});
+test('screen inversion recovers arbitrary horizontal planes at every supported orbit angle',()=>{
+  for(const yaw of [-179,-90,-35,0,90,179])for(const pitch of [10,35,80]){
+    const view={mode:'3d',yaw,pitch},projection=createProjection(720,560,view);
+    for(const z of [0,.1,1.5,2.7]){
+      const q=projection.point([-.8,.65,z]),r=projection.planePoint(q.x,q.y,z);near(r.x,-.8);near(r.y,.65);near(r.z,z);
+    }
+    const base=projection.point([1,-1,0]),floor=projection.floorPoint(base.x,base.y);near(floor.x,1);near(floor.y,-1);
+    const before=projection.point([1,2,1]);view.yaw+=60;view.pitch=75;assert.deepEqual(projection.point([1,2,1]),before,'Projection captures its view instead of referring to a mutable object');
+  }
 });
 test('aiming plane is perpendicular to the true target direction',()=>{
   const light={x:-.8,y:.65,z:1.65,target:[0,.04,1.4]},f=aimFrame(light);
@@ -37,7 +47,7 @@ test('drag limits use the actual room footprint',()=>{
   assert.deepEqual(clampFloorPosition({x:9,y:-9},room),{x:3.9,y:-3.9});
   assert.deepEqual(clampFloorPosition({x:-9,y:9},room),{x:-3.9,y:1.9});
 });
-test('top view moves the camera separately from lights while 3D camera clicks do not drag it',()=>{
+test('top and 3D views move the camera separately from lights and include its unchanged height',()=>{
   const events=new Map(),ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:30})},{get:(obj,key)=>key in obj?obj[key]:(()=>{})});
   const canvas={width:720,height:560,style:{},getBoundingClientRect:()=>({left:0,top:0,width:720,height:560}),getContext:()=>ctx,setAttribute(){},setPointerCapture(){},addEventListener:(name,fn)=>events.set(name,fn),removeEventListener:name=>events.delete(name)};
   const state={room:{width:6,depth:6,height:3,backdropY:2},camera:{position:[.8,-2,1.2],target:[0,0,1.2]},lights:[],subject:{}};
@@ -46,10 +56,88 @@ test('top view moves the camera separately from lights while 3D camera clicks do
   let projection=createProjection(720,560,view,state.room),camera=projection.point(getCameraPose(state).position),destination=projection.point([1.4,-1.5,0]);
   const event=p=>({clientX:p.x,clientY:p.y,pointerId:1,preventDefault(){}});
   events.get('pointerdown')(event(camera));events.get('pointermove')(event(destination));events.get('pointerup')();
-  assert.equal(selected,1);assert.deepEqual(moved,[{x:1.4,y:-1.5}]);assert.equal(lightMoves,0);
+  assert.equal(selected,1);assert.deepEqual(moved,[{x:1.4,y:-1.5,z:1.2}]);assert.equal(lightMoves,0);
   view={mode:'3d',yaw:-35,pitch:35};plan.redraw();projection=createProjection(720,560,view,state.room);camera=projection.point(getCameraPose(state).position);
   events.get('pointerdown')(event(camera));events.get('pointermove')(event({x:camera.x+30,y:camera.y+40}));
-  assert.equal(selected,2);assert.equal(moved.length,1);plan.destroy();assert.equal(events.size,0);
+  assert.equal(selected,2);assert.equal(moved.length,2);assert.equal(moved[1].z,1.2);assert.equal(lightMoves,0);plan.destroy();assert.equal(events.size,0);
+});
+
+function planFixture({view={mode:'3d',yaw:-35,pitch:35},cameraSelected=false,selected='A',onlyCamera=false}={}){
+  const events=new Map(),records={light:[],camera:[],orbit:[],capture:[],release:[],prevented:0},labels=[];
+  const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:30}),fillText:text=>labels.push(text)},{get:(obj,key)=>key in obj?obj[key]:(()=>{})});
+  const state={room:{width:6,depth:6,height:3,backdropY:2},camera:{position:[.8,-2,1.2],target:[0,0,1.2],focalLength:85,iso:100,aperture:5.6,shutter:160},lights:onlyCamera?[]:[{id:'A',x:-1,y:-.5,z:1.5,on:true,modifier:'softbox',size:.65,target:[0,0,1.25],ev:1}],subject:{}};
+  const rect={left:16,top:24,width:720,height:560};
+  const canvas={style:{touchAction:'pan-y'},getBoundingClientRect:()=>rect,getContext:()=>ctx,setAttribute(){},setPointerCapture:id=>records.capture.push(id),releasePointerCapture:id=>records.release.push(id),addEventListener:(name,fn)=>events.set(name,fn),removeEventListener:name=>events.delete(name)};
+  let plan;
+  plan=attachPlan(canvas,{getState:()=>state,getSelected:()=>selected,getView:()=>view,getCameraSelected:()=>cameraSelected,
+    onSelect:id=>{selected=id;cameraSelected=false;plan?.redraw();},onSelectCamera:()=>{cameraSelected=true;plan?.redraw();},
+    onMove:(id,position)=>{records.light.push({id,...position});Object.assign(state.lights.find(l=>l.id===id),position);},
+    onMoveCamera:position=>{records.camera.push(position);state.camera.position=[position.x,position.y,position.z];},
+    onViewChange:next=>{records.orbit.push(next);view=next;}});
+  return {state,records,canvas,events,labels,plan,view:()=>view,setView:next=>{view=next;plan.redraw();},projection:()=>createProjection(rect.width,rect.height,view,state.room),
+    emit(name,p={x:0,y:0},extra={}){events.get(name)?.({clientX:p.x+rect.left,clientY:p.y+rect.top,pointerId:1,isPrimary:true,button:0,preventDefault(){records.prevented++;},...extra});}};
+}
+test('3D icon drags preserve grab offset, height and lighting/camera settings at arbitrary views',()=>{
+  for(const yaw of [-120,-35,70])for(const pitch of [10,35,80])for(const kind of ['light','camera']){
+    const f=planFixture({view:{mode:'3d',yaw,pitch},onlyCamera:kind==='camera'}),projection=f.projection(),source=kind==='camera'?f.state.camera.position:[-1,-.5,1.5];
+    const original=structuredClone(kind==='camera'?f.state.camera:f.state.lights[0]),center=projection.point(source),offset={x:7,y:5},grab={x:center.x+offset.x,y:center.y+offset.y};
+    f.emit('pointerdown',grab);f.emit('pointermove',grab);
+    assert.equal(f.records[kind].length,0,'Selecting and stationary pointer movement cannot snap the equipment');
+    const destination=projection.point([source[0]+.35,source[1]+.25,source[2]]);
+    f.emit('pointermove',{x:destination.x+offset.x,y:destination.y+offset.y});f.emit('pointerup');
+    const moved=f.records[kind].at(-1);near(moved.x,source[0]+.35);near(moved.y,source[1]+.25);near(moved.z,source[2]);
+    assert.equal(f.records.orbit.length,0);assert.equal(f.records[kind==='camera'?'light':'camera'].length,0);
+    if(kind==='camera'){const {position,...settings}=f.state.camera;const {position:oldPosition,...oldSettings}=original;assert.deepEqual(settings,oldSettings);}
+    else{const {x,y,z,...settings}=f.state.lights[0];const {x:oldX,y:oldY,z:oldZ,...oldSettings}=original;assert.deepEqual(settings,oldSettings);}
+    assert.deepEqual(f.records.capture,[1]);assert.deepEqual(f.records.release,[1]);f.plan.destroy();
+  }
+});
+test('floor-base drags use the floor plane while preserving equipment height',()=>{
+  for(const kind of ['light','camera']){
+    const f=planFixture({onlyCamera:kind==='camera'}),p=f.projection(),world=kind==='camera'?f.state.camera.position:[-1,-.5,1.5],start=p.point([world[0],world[1],0]),end=p.point([world[0]+.4,world[1]-.3,0]);
+    f.emit('pointerdown',start);f.emit('pointermove',end);f.emit('pointerup');
+    const result=f.records[kind].at(-1);near(result.x,world[0]+.4);near(result.y,world[1]-.3);near(result.z,world[2]);assert.equal(f.records.orbit.length,0);f.plan.destroy();
+  }
+});
+test('Height grips and Shift-drag change only z, including touch, and respect floor/ceiling bounds',()=>{
+  for(const kind of ['light','camera'])for(const shiftKey of [false,true]){
+    const f=planFixture({cameraSelected:kind==='camera'}),p=f.projection(),world=kind==='camera'?f.state.camera.position:[-1,-.5,1.5],center=p.point(world),start=shiftKey?center:heightHandlePosition(center,720,560);
+    f.emit('pointerdown',start,{shiftKey,pointerType:'touch'});
+    f.emit('pointermove',{x:start.x+90,y:start.y-p.verticalScale*.4},{pointerType:'touch'});
+    const moved=f.records[kind].at(-1);near(moved.x,world[0]);near(moved.y,world[1]);near(moved.z,world[2]+.4);
+    f.emit('pointermove',{x:start.x,y:start.y-9999});assert.equal(f.records[kind].at(-1).z,2.9);
+    f.emit('pointermove',{x:start.x,y:start.y+9999});assert.equal(f.records[kind].at(-1).z,.1);
+    assert.equal(f.records.orbit.length,0);f.emit('pointerup');f.plan.destroy();
+  }
+});
+test('camera selection owns the only Height grip even with a retained selected light ID',()=>{
+  const f=planFixture({cameraSelected:true}),p=f.projection(),grip=heightHandlePosition(p.point(f.state.camera.position),720,560);
+  assert.equal(f.labels.filter(text=>text==='Height').length,1);
+  f.emit('pointerdown',{x:grip.x+13,y:grip.y+24});f.emit('pointermove',{x:grip.x+13,y:grip.y+24-p.verticalScale*.3});
+  assert.equal(f.records.light.length,0);near(f.records.camera.at(-1).z,1.5);f.plan.destroy();
+});
+test('overlapping equipment targets select the frontmost drawn icon on distance ties',()=>{
+  const f=planFixture();f.state.lights.push({...f.state.lights[0],id:'B'});f.plan.redraw();
+  const center=f.projection().point([-1,-.5,1.5]);f.emit('pointerdown',center);f.emit('pointermove',{x:center.x+20,y:center.y});
+  assert.equal(f.records.light.at(-1).id,'B');f.plan.destroy();
+});
+test('drags freeze projection and room limits despite synchronous selection/redraw changes',()=>{
+  const f=planFixture(),p=f.projection(),start=p.point([-1,-.5,1.5]),end=p.point([.2,.1,1.5]);
+  f.emit('pointerdown',start);f.setView({mode:'3d',yaw:90,pitch:80});f.state.room.width=10;f.state.room.depth=10;f.plan.redraw();
+  f.emit('pointermove',end);assert.deepEqual(f.records.light.at(-1),{id:'A',x:.2,y:.1,z:1.5});
+  const far=p.point([99,-99,1.5]);f.emit('pointermove',far);assert.deepEqual(f.records.light.at(-1),{id:'A',x:2.9,y:-3.9,z:1.5});f.plan.destroy();
+});
+test('empty space orbits; right clicks, secondary pointers and canceled captures cannot move equipment',()=>{
+  const f=planFixture(),p=f.projection(),light=p.point([-1,-.5,1.5]),empty={x:10,y:10};
+  f.emit('pointerdown',light,{button:2});f.emit('pointermove',{x:light.x+30,y:light.y+30});assert.equal(f.records.light.length,0);
+  f.emit('pointerdown',light,{pointerId:2,isPrimary:false});assert.equal(f.records.capture.length,0);
+  f.emit('pointerdown',light);f.emit('pointermove',{x:light.x+40,y:light.y+40},{pointerId:2});f.emit('pointerup',light,{pointerId:2});assert.equal(f.records.light.length,0);
+  f.emit('pointermove',{x:light.x+20,y:light.y});assert.equal(f.records.light.length,1);
+  f.emit('pointercancel');f.emit('pointermove',{x:light.x+40,y:light.y});assert.equal(f.records.light.length,1);assert.deepEqual(f.records.release,[1]);
+  f.emit('pointerdown',empty);f.emit('pointermove',{x:40,y:30});assert.equal(f.records.orbit.length,1);assert.equal(f.records.light.length,1);
+  f.emit('lostpointercapture');f.emit('pointermove',{x:90,y:50});assert.equal(f.records.orbit.length,1);
+  const newLight=f.projection().point([f.state.lights[0].x,f.state.lights[0].y,f.state.lights[0].z]);f.emit('pointerdown',newLight);f.plan.destroy();
+  assert.equal(f.events.size,0);assert.equal(f.canvas.style.touchAction,'pan-y');assert.deepEqual(f.records.release,[1,1,1]);
 });
 
 import {subjectPlanGeometry} from '../dist/studio-plan.js';

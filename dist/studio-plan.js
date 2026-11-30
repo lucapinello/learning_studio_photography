@@ -19,18 +19,26 @@ export function projectWorld(point,view={}) {
   return {x:side,y:-away*Math.sin(pitch)-z*Math.cos(pitch),depth:away*Math.cos(pitch)-z*Math.sin(pitch)};
 }
 export function createProjection(width,height,view={},room={}) {
-  room=normalizeRoom(room);
+  room=normalizeRoom(room);view=normalizeView(view);
   const corners=[];
   for(const x of [-room.width/2-.12,room.width/2+.12])for(const y of [room.backdropY-room.depth-.12,room.backdropY+.12])for(const z of [0,room.height])corners.push(projectWorld([x,y,z],view));
   const loX=Math.min(...corners.map(p=>p.x)),hiX=Math.max(...corners.map(p=>p.x));
   const loY=Math.min(...corners.map(p=>p.y)),hiY=Math.max(...corners.map(p=>p.y));
   const s=Math.min((width-52)/(hiX-loX),(height-64)/(hiY-loY));
   const ox=width/2-(loX+hiX)/2*s,oy=height/2-(loY+hiY)/2*s;
-  return {scale:s,ox,oy,point(p){const q=projectWorld(p,view);return{x:ox+q.x*s,y:oy+q.y*s,depth:q.depth};},floorPoint(x,y){return{x:(x-ox)/s,y:(oy-y)/s};}};
+  const yaw=view.mode==='top'?0:rad(view.yaw),pitch=view.mode==='top'?Math.PI/2:rad(view.pitch);
+  function planePoint(x,y,z=0){
+    const side=(x-ox)/s,away=((oy-y)/s-z*Math.cos(pitch))/Math.sin(pitch);
+    return {x:side*Math.cos(yaw)+away*Math.sin(yaw),y:-side*Math.sin(yaw)+away*Math.cos(yaw),z};
+  }
+  return {scale:s,ox,oy,verticalScale:s*Math.cos(pitch),point(p){const q=projectWorld(p,view);return{x:ox+q.x*s,y:oy+q.y*s,depth:q.depth};},planePoint,floorPoint(x,y){const p=planePoint(x,y);return{x:p.x,y:p.y};}};
 }
 export function clampFloorPosition(point,room={}) {
   room=normalizeRoom(room);
   return {x:Math.round(clamp(point.x,-room.width/2+.1,room.width/2-.1)*100)/100,y:Math.round(clamp(point.y,room.backdropY-room.depth+.1,room.backdropY-.1)*100)/100};
+}
+export function heightHandlePosition(point,width,height){
+  return {x:clamp(point.x+(point.x+62<width?42:-42),18,width-18),y:clamp(point.y,50,height-62)};
 }
 /** A true 3D aiming basis, also used to orient the softbox disc. */
 export function aimFrame(light) {
@@ -65,12 +73,13 @@ export function subjectPlanGeometry(subject={}) {
   return {feminine,pose,bodyYaw,headYaw,headRoll,outline,arms,head:headPoint([0,0,1.25]),headTop:headPoint([0,0,1.44]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(bodyPoint)};
 }
 
-/** Top view drags positions; 3D view orbits without changing the lighting. */
+/** Icons move on a horizontal plane; a selected equipment grip controls height.
+ * Only an empty-space gesture rotates the schematic view. */
 export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=()=>{},getView=()=>({mode:'top'}),onViewChange=()=>{},onMoveCamera=()=>{},onSelectCamera=()=>{},getCameraSelected=()=>false}) {
   let projection,handles=[],gesture=null,disposed=false;
   function redraw(){
     if(disposed)return;
-    const state=getState(),view=normalizeView(getView()),is3d=view.mode==='3d',room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room),camera=getCameraPose(state);
+    const state=getState(),view=normalizeView(getView()),is3d=view.mode==='3d',room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room),camera=getCameraPose(state),cameraSelected=getCameraSelected();
     const left=-room.width/2,right=room.width/2,rear=room.backdropY,front=rear-room.depth;
     const rect=canvas.getBoundingClientRect(),w=Math.max(200,rect.width||420),h=Math.max(240,rect.height||420),dpr=Math.min(2,globalThis.devicePixelRatio||1);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
@@ -109,7 +118,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
       line(tip,add(back,scale(f.tangent,.07)),color,1.5);line(tip,add(back,scale(f.tangent,-.07)),color,1.5);
       label(`${window.id}${window.enabled?'':' off'}`,add(origin,scale(f.normal,.65)),color,0);c.globalAlpha=1;
     }
-    const selected=state.lights.find(l=>l.id===getSelected());
+    const selected=cameraSelected?null:state.lights.find(l=>l.id===getSelected());let selectedEquipment=null;
     // The guide shows the selected source's direction, not a measured beam footprint.
     if(selected){
       const l=selected,f=aimFrame(l),color=LIGHT_COLORS[l.id]||'#c5f17b',strength=l.on!==false?1:.3;
@@ -135,7 +144,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     }
     // Subject and equipment are depth-sorted, so orbiting changes overlap coherently.
     const cameraBase=[camera.position[0],camera.position[1],0],cameraAim=is3d?camera.target:[camera.target[0],camera.target[1],0];
-    line(is3d?camera.position:cameraBase,cameraAim,getCameraSelected()?'#dbe7f5':'#8b9cad77',1,[3,4]);
+    line(is3d?camera.position:cameraBase,cameraAim,cameraSelected?'#dbe7f5':'#8b9cad77',1,[3,4]);
     circle(cameraAim,3,'#14202b','#afbed0');
     const items=[{type:'subject',position:[0,0,.8]},{type:'camera',position:camera.position},...state.lights.map(l=>({type:'light',light:l,position:[l.x,l.y,l.z]}))];
     items.sort((a,b)=>P(b.position).depth-P(a.position).depth);
@@ -159,18 +168,21 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
           fillPoly(subject.noseTriangle,'#d1c0ad');
         }
       }else if(item.type==='camera'){
-        if(is3d){line(cameraBase,camera.position,'#8291a4',2);for(const dx of [-.16,.16])line(add(cameraBase,[0,0,.28]),add(cameraBase,[dx,0,0]),'#8291a4');}
+        if(is3d){
+          circle(cameraBase,cameraSelected?5:3,'#101722','#aab8ca');line(cameraBase,camera.position,'#8291a4',2);for(const dx of [-.16,.16])line(add(cameraBase,[0,0,.28]),add(cameraBase,[dx,0,0]),'#8291a4');
+          const base=P(cameraBase);handles.push({kind:'camera',action:'floor',x:base.x,y:base.y,radius:15,world:camera.position.slice()});
+        }
         const at=is3d?item.position:cameraBase,q=P(at),aim=P(cameraAim),angle=Math.atan2(aim.y-q.y,aim.x-q.x)+Math.PI/2;
-        handles.push({kind:'camera',x:q.x,y:q.y});
-        if(getCameraSelected()){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();}
+        handles.push({kind:'camera',action:'plane',x:q.x,y:q.y,radius:24,world:camera.position.slice()});
+        if(cameraSelected){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();selectedEquipment={kind:'camera',world:camera.position.slice(),color:'#dbe7f5'};}
         c.save();c.translate(q.x,q.y);c.rotate(angle);c.fillStyle='#aab8ca';c.fillRect(-10,-6,20,13);c.fillRect(-4,-12,8,7);c.strokeStyle='#334050';c.strokeRect(-10,-6,20,13);c.restore();
         label(`CAMERA · ${Math.round(camera.focalLength)} mm`,at,'#aab8ca',25);
-        if(is3d&&getCameraSelected())label(`${camera.position[2].toFixed(2)} m`,at,'#e0eaf7',-27);
       }else{
-        const l=item.light,on=l.on!==false,color=LIGHT_COLORS[l.id]||'#c5f17b',isSelected=l.id===getSelected();
+        const l=item.light,on=l.on!==false,color=LIGHT_COLORS[l.id]||'#c5f17b',isSelected=!cameraSelected&&l.id===getSelected();
         const origin=[l.x,l.y,l.z],base=[l.x,l.y,0];c.globalAlpha=on?1:.38;
         if(is3d){
           circle(base,isSelected?5:3,'#101722',color);line(base,origin,isSelected?color:'#6a7b8b',isSelected?2:1.5);
+          const ground=P(base);handles.push({kind:'light',id:l.id,action:'floor',x:ground.x,y:ground.y,radius:15,world:origin.slice()});
           for(const angle of [0,2.1,4.2])line([l.x,l.y,.23],[l.x+.15*Math.cos(angle),l.y+.15*Math.sin(angle),0],'#738294',1.2);
           if(l.modifier==='softbox'){
             const f=aimFrame(l),radius=(Number(l.size)||.65)/2,ring=[];
@@ -178,46 +190,77 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
             fillPoly(ring,'#c7d5dc24',color+'88');
           }
         }
-        const pos=is3d?origin:base,q=P(pos);handles.push({kind:'light',id:l.id,x:q.x,y:q.y});
+        const pos=is3d?origin:base,q=P(pos);handles.push({kind:'light',id:l.id,action:'plane',x:q.x,y:q.y,radius:24,world:origin.slice()});
         if(isSelected){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();}
         c.fillStyle=color;c.beginPath();c.arc(q.x,q.y,14,0,Math.PI*2);c.fill();
         c.fillStyle='#101722';c.textAlign='center';c.textBaseline='middle';c.font='600 13px system-ui, sans-serif';c.fillText(l.id,q.x,q.y);
         if(l.gel&&l.gel!=='#ffffff'){c.strokeStyle=l.gel;c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,17,0,Math.PI*2);c.stroke();}
-        if(is3d&&isSelected){
-          c.font='14px system-ui, sans-serif';const text=`${Number(l.z).toFixed(2)} m`,tw=c.measureText(text).width+12,x=clamp(q.x+25,8,w-tw-8),y=clamp(q.y,20,h-35);
-          c.fillStyle='#0c121bea';c.fillRect(x,y-12,tw,24);c.fillStyle=color;c.textAlign='left';c.font='14px system-ui, sans-serif';c.fillText(text,x+6,y);
-        }
+        if(isSelected)selectedEquipment={kind:'light',id:l.id,world:origin.slice(),color};
         c.globalAlpha=1;
       }
     }
+    if(is3d&&selectedEquipment){
+      const q=P(selectedEquipment.world),grip=heightHandlePosition(q,w,h),color=selectedEquipment.color;
+      // Draw this after equipment so its target remains visible and distinct
+      // from the icon that moves across the room.
+      c.strokeStyle=color;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(q.x,q.y);c.lineTo(grip.x,grip.y);c.stroke();c.setLineDash([]);
+      c.fillStyle='#101824';c.fillRect(grip.x-13,grip.y-24,26,48);c.strokeStyle=color;c.lineWidth=2;c.strokeRect(grip.x-13,grip.y-24,26,48);
+      c.beginPath();c.moveTo(grip.x,grip.y-16);c.lineTo(grip.x,grip.y+16);c.moveTo(grip.x-5,grip.y-10);c.lineTo(grip.x,grip.y-16);c.lineTo(grip.x+5,grip.y-10);c.moveTo(grip.x-5,grip.y+10);c.lineTo(grip.x,grip.y+16);c.lineTo(grip.x+5,grip.y+10);c.stroke();
+      c.fillStyle=color;c.font='12px system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(`${selectedEquipment.world[2].toFixed(2)} m`,grip.x,grip.y-35);c.fillText('Height',grip.x,grip.y+36);
+      handles.push({...selectedEquipment,...grip,action:'height'});
+    }
     c.fillStyle='#91a1b3';c.font='12px system-ui, sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText('0.5 m grid',12,h-13);
     if(w>290){c.textAlign='right';c.fillText(`${room.width.toFixed(1)} × ${room.depth.toFixed(1)} m${is3d?' · 3D':''}`,w-12,h-13);}
-    canvas.style.cursor=is3d?'grab':'default';
-    canvas.setAttribute('aria-label',`Room ${room.width} by ${room.depth} metres, height ${room.height} metres. Subject pose: ${state.subject?.pose||'neutral'}. `+(is3d?'Rotatable 3D studio. Drag empty space to orbit; click a light or camera to select it. Height labels show centres above the floor. ':'Overhead studio plan. Drag a light or camera to move it. ')+`Camera at ${camera.position.map(n=>n.toFixed(2)).join(', ')} metres. ${windows.filter(w=>w.enabled).length} enabled windows. `+state.lights.map(l=>`${l.id}: x ${l.x.toFixed(2)}, depth ${l.y.toFixed(2)}, height ${l.z.toFixed(2)} metres`).join('. '));
+    canvas.style.cursor=gesture?(gesture.kind==='orbit'?'grabbing':gesture.action==='height'?'ns-resize':'move'):is3d?'grab':'default';
+    canvas.setAttribute('aria-label',`Room ${room.width} by ${room.depth} metres, height ${room.height} metres. Subject pose: ${state.subject?.pose||'neutral'}. `+(is3d?'Drag a light or camera icon or base across the floor. Drag the selected Height handle, or Shift-drag equipment, to raise or lower it. Drag empty space to orbit. ':'Overhead studio plan. Drag a light or camera to move it. ')+`Camera at ${camera.position.map(n=>n.toFixed(2)).join(', ')} metres. ${windows.filter(w=>w.enabled).length} enabled windows. `+state.lights.map(l=>`${l.id}: x ${l.x.toFixed(2)}, depth ${l.y.toFixed(2)}, height ${l.z.toFixed(2)} metres`).join('. '));
   }
   const pointer=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  function hitAt(p){
+    // The dedicated height grip has priority over equipment behind it. Other
+    // targets use nearest-centre hit testing, with smaller floor-base targets.
+    const height=handles.find(h=>h.action==='height'&&Math.abs(h.x-p.x)<=17&&Math.abs(h.y-p.y)<=27);
+    if(height)return height;
+    return handles.slice().reverse().filter(h=>h.action!=='height').map(h=>({...h,distance:Math.hypot(h.x-p.x,h.y-p.y)})).filter(h=>h.distance<=h.radius).sort((a,b)=>a.distance-b.distance)[0];
+  }
   function down(e){
-    if(!projection)return;const p=pointer(e),view=normalizeView(getView());
-    const hit=handles.map(h=>({...h,distance:Math.hypot(h.x-p.x,h.y-p.y)})).sort((a,b)=>a.distance-b.distance)[0];
-    if(hit?.distance<25){
-      if(hit.kind==='camera'){onSelectCamera();gesture=view.mode==='top'?{kind:'camera'}:null;}
-      else {onSelect(hit.id);gesture=view.mode==='top'?{kind:'move',id:hit.id}:null;}
+    if(disposed||gesture||!projection||e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
+    const p=pointer(e),view=normalizeView(getView()),hit=hitAt(p);
+    if(hit){
+      // Selection callbacks can redraw synchronously. Capture all drag inputs
+      // first so a changed selection, room or view cannot move the grab point.
+      gesture={kind:hit.kind,id:hit.id,action:view.mode==='3d'&&(hit.action==='height'||e.shiftKey)?'height':'plane',planeZ:view.mode==='top'||hit.action==='floor'?0:hit.world[2],world:hit.world.slice(),projection,room:normalizeRoom(getState().room),view,pointerId:e.pointerId,x:p.x,y:p.y};
+      if(hit.kind==='camera')onSelectCamera();else onSelect(hit.id);
       redraw();
     }
-    else if(view.mode==='3d')gesture={kind:'orbit',x:p.x,y:p.y,yaw:view.yaw,pitch:view.pitch};
-    if(gesture){canvas.setPointerCapture?.(e.pointerId);e.preventDefault();}
+    else if(view.mode==='3d')gesture={kind:'orbit',x:p.x,y:p.y,yaw:view.yaw,pitch:view.pitch,pointerId:e.pointerId};
+    if(gesture){try{canvas.setPointerCapture?.(e.pointerId);}catch{}e.preventDefault();}
   }
   function move(e){
-    if(!gesture||!projection)return;const p=pointer(e);
-    if(gesture.kind==='move'||gesture.kind==='camera'){
-      const q=clampFloorPosition(projection.floorPoint(p.x,p.y),getState().room);
+    if(disposed||!projection)return;
+    if(!gesture){const hit=hitAt(pointer(e));canvas.style.cursor=hit?(hit.action==='height'?'ns-resize':'move'):normalizeView(getView()).mode==='3d'?'grab':'default';return;}
+    if(e.pointerId!==gesture.pointerId)return;
+    const p=pointer(e),dx=p.x-gesture.x,dy=p.y-gesture.y;
+    if(!gesture.moved&&Math.hypot(dx,dy)<2)return;gesture.moved=true;e.preventDefault();
+    if(gesture.kind==='light'||gesture.kind==='camera'){
+      const [x,y,z]=gesture.world;let q;
+      if(gesture.action==='height'){
+        q={x,y,z:Math.round(clamp(z-dy/gesture.projection.verticalScale,.1,gesture.room.height-.1)*100)/100};
+      }else{
+        const start=gesture.projection.point([x,y,gesture.planeZ]),position=gesture.projection.planePoint(start.x+dx,start.y+dy,gesture.planeZ);
+        q={...clampFloorPosition(position,gesture.room),z};
+      }
       if(gesture.kind==='camera')onMoveCamera(q);else onMove(gesture.id,q);
     }
-    else {onViewChange(normalizeView({mode:'3d',yaw:gesture.yaw+(p.x-gesture.x)*.45,pitch:gesture.pitch+(p.y-gesture.y)*.3}));}
-    redraw();if(gesture.kind==='orbit')canvas.style.cursor='grabbing';
+    else onViewChange(normalizeView({mode:'3d',yaw:gesture.yaw+dx*.45,pitch:gesture.pitch+dy*.3}));
+    redraw();
   }
-  function up(){gesture=null;canvas.style.cursor=normalizeView(getView()).mode==='3d'?'grab':'default';}
-  canvas.style.touchAction='none';canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('lostpointercapture',up);
+  function up(e){
+    if(!gesture||e&&e.pointerId!==gesture.pointerId)return;
+    const id=gesture.pointerId;gesture=null;
+    try{canvas.releasePointerCapture?.(id);}catch{}
+    canvas.style.cursor=normalizeView(getView()).mode==='3d'?'grab':'default';
+  }
+  const touchAction=canvas.style.touchAction;canvas.style.touchAction='none';canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('lostpointercapture',up);
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(redraw):null;observer?.observe(canvas);redraw();
-  return {redraw,destroy(){disposed=true;observer?.disconnect();for(const [event,fn]of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up],['lostpointercapture',up]])canvas.removeEventListener(event,fn);}};
+  return {redraw,destroy(){disposed=true;up();canvas.style.touchAction=touchAction;observer?.disconnect();for(const [event,fn]of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up],['lostpointercapture',up]])canvas.removeEventListener(event,fn);}};
 }

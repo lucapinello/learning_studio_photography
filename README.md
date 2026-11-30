@@ -16,7 +16,7 @@ Shadow BVHs build in a bundled worker, while same-lab preset changes reuse the r
 
 - Twenty-three progressive lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Foundation studies cover contours, posing, camera perspective, and balancing a window with flash.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
-- A rotatable orthographic 3D studio plan that starts overhead. Place and aim lights while keeping the portrait camera independent of the plan view.
+- A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.
 - A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.
 - Adjustable room dimensions and up to four diffuse windows, with wall position, size, height, strength, and color controls. Room walls block light from outside; enabled window openings admit it.
 - Two clothed, rigged MakeHuman/MPFB study characters with detailed facial geometry, textured skin and clothing, selectable hair tones, body framing for contour studies, and a detail crop for inspecting hair accents. The female character has fuller proportions and a long ponytail; both bodies have subdivided skin geometry. Compare the full setup, the setup without the selected light, and that light alone, then restore the original lighting state.
@@ -150,3 +150,11 @@ Balanced defaults to 32 GPU samples, three bounces, and 75% resolution. Renderin
 For loading, the selected model download starts concurrently with the renderer bundle. Lossless gzip transfer copies reduce the female asset from 7.04 MB to 5.23 MB and the male asset from 6.51 MB to 4.82 MB; decompressed bytes are identical to the original models. Browsers without native decompression or with a missing sidecar fall back to the original GLB. Only the selected model is downloaded, and its bytes are reused when returning to the lab. The first software pass is 96 pixels high with two shadow samples, followed by two refinement passes. Pixel work is split into short chunks so controls can remain responsive.
 
 Verification for this update: syntax and Node tests pass; browser checks cover the female default, quality presets, custom sample input, settings persistence, body framing and software rendering. The available browser lacks WebGL, so GPU output still needs visual confirmation on a compatible device. No device-independent loading-time guarantee is implied.
+
+### Direct equipment placement in 3D
+
+Select **3D view** above Studio placement. Drag a camera or light icon, or its stand base, to move it on the floor while keeping its height fixed. The selected equipment has a separate **Height** grip: drag it vertically to change height while retaining floor position. Shift-dragging equipment is an alternative height gesture. Equipment stays inside the room, and grabbing off-center does not snap it to the pointer. Camera movement preserves its aim point, lens and exposure.
+
+Empty-space dragging still rotates the diagram. Selecting the camera opens its controls; selecting a light opens its controls. Inspector fields update once per animation frame during dragging. The diagram updates immediately; the portrait refines when the setup is held still. Numeric camera and light controls remain available for precise placement.
+
+The 3D placement update passes 174 automated tests, including arbitrary viewing angles, offset-preserving drags, independent height movement, overlap selection, room boundaries and pointer cancellation. Browser interaction checks covered light position, light height, camera position, camera height and orbiting without equipment movement. Camera aim and lens values were retained.
