@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="316" viewBox="0 0 360 316" role="img" aria-labelledby="title desc">
+  <title id="title">Sample the same two patches on a matte target</title>
+  <desc id="desc">A level camera frame contains two equal square sampling outlines on one uniform target. The centre sample is halfway from the left, and the edge sample is 85% of the way from the left. Both are at 50% frame height. Keep the camera and target fixed. Place each flash at the same position and aim. The outlines mark where to read your own photographs.</desc>
+  <rect width="360" height="316" rx="8" fill="#f4f5f0"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1d282b">
+    <text x="18" y="29" font-size="21" font-weight="bold">Matte target in the camera frame</text>
+    <rect id="camera-frame" x="18" y="45" width="324" height="216" fill="#e4e6e0" stroke="#535e59" stroke-width="1.5"/>
+    <g fill="none" stroke="#74817b" stroke-dasharray="3 4">
+      <path d="M19 153h146 M195 153h84 M308 153h33"/>
+    </g>
+    <text x="28" y="141" font-size="15">50% height</text>
+    <g fill="none" stroke="#1d534d" stroke-width="2">
+      <rect id="centre-sample" x="170" y="143" width="20" height="20"/>
+      <rect id="edge-sample" x="283.4" y="143" width="20" height="20"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="180" y="190" font-size="18" font-weight="bold">Centre</text>
+      <text x="293.4" y="190" font-size="18" font-weight="bold">Edge</text>
+      <text x="180" y="211" font-size="15">50% across</text>
+      <text x="293.4" y="211" font-size="15">85% across</text>
+    </g>
+    <text x="18" y="285" font-size="15">Keep the camera and target fixed.</text>
+    <text x="18" y="305" font-size="15">Use the same flash position and aim.</text>
+  </g>
+</svg>

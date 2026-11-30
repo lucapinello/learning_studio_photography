@@ -78,14 +78,44 @@ export const presets = [
 
 const coreLessons = [
   {
-    id: 'know-your-lights', title: 'Know your four lights', eyebrow: 'Start with the equipment', duration: '15 min',
+    id: 'know-your-lights', title: 'Know your four lights', eyebrow: 'Start with the equipment', duration: '25 min',
     summary: 'Compare useful capabilities without turning incompatible specifications into a false power ranking.',
     sections: [
       { heading: 'Energy and beam are different', text: 'The AD300Pro II is rated at 300 Ws. The V100’s maximum is 100 Ws in manual mode. Watt-seconds describe flash energy; guide numbers describe reach for a particular beam and ISO. A tightly zoomed speedlight can deliver a bright central spot without matching a studio flash’s total energy. Do not convert the Nikon or Sigma guide number into a precise watt-second figure, or predict softbox exposure from it.' },
       { heading: 'Nikon versus Sigma', text: 'At ISO 100 and matched zoom, the SB-5000’s standard FX guide numbers are 34.5, 40.5, and 50 metres at 35, 50, and 105 mm. The Sigma EF-530 DG Super is 31, 40, and 53. Their output is close, and the small advantage changes with zoom. The Nikon’s quoted NiMH recycling is about 1.8 seconds versus about 4 seconds for the Sigma, with different battery test conditions. Faster recycling can matter more than this small output difference.' },
+      {
+        heading: 'Read the same two patches',
+        text: 'Fill the camera frame with one matte target of uniform colour. Choose two equal squares, one at the centre and one toward the edge, both fully on the target. Keep focus, framing and processing fixed. By eye, compare the centres across photographs, then each edge against its own centre. For a numeric comparison, average one unclipped, black-level-corrected linear RAW channel in each square. Subtract each square’s no-flash baseline. Divide edge by centre only when both corrected readings are clearly above noise.',
+        illustration: {
+          src: './assets/lessons/flash-target-patches.svg', width: 360, height: 316,
+          alt: 'Two equal squares lie halfway down a matte target. Their centres are 50% and 85% across the frame from the left.',
+          caption: 'Use these positions if both squares fall on the target. Choose a nearer edge sample before the first frame if needed.'
+        }
+      },
       { heading: 'Choose by the job', text: 'Use the AD300 when diffusion, distance, or a small aperture demands headroom. The V100 is convenient for frequent changes between a softbox and magnetic accessories. Either older speedlight can fill, light a background, or carry a snoot through your SR adapter. These are example assignments: use Your kit to map your own flashes to A–D, preserve each exercise’s light roles, and test your actual modifiers. In the lab, EV is an illustrative relative output setting, not a measured output ranking, TTL compensation, or a physical power fraction.' }
     ],
-    exercise: { title: 'Build your own output reference', steps: ['Fix camera exposure, white balance, flash-to-subject distance, and a neutral target.', 'Compare Nikon and Sigma at the same manual fraction and 50 mm zoom, one flash at a time.', 'Repeat through the same softbox without moving its front face; record the setting needed for a similar exposure.', 'Keep your tested triggering method and note battery type and recycling behavior.'], success: 'You can explain which differences come from beam coverage, modifier loss, and recycling instead of a single headline number.' },
+    labPreparation: 'Use the lab to rehearse changing A’s relative output while the camera and softbox stay put. Make the flash comparisons and recycling measurements with your own equipment.',
+    exercise: {
+      title: 'Build your own output reference',
+      steps: [
+        'Fix the camera square to the target, with manual exposure at normal sync, white balance and focus locked. Take a no-flash baseline. If the patches are lit, dim the room and retake it. Test any optical trigger alone and shield its spill while keeping the slave reliable.',
+        'Bare pair at equal fraction. Put each flash window on the same mark, aimed at centre with the same orientation and panels stowed. Set both to 50 mm and the same manual fraction, Nikon on FX Standard. Fire one fully ready flash at a time using its tested trigger. Record both unclipped patches.',
+        'Softbox pair at equal fraction. Use one compatible box with the same diffusers, head zoom and insertion depth. Fix the front face and aim on their marks. Swap heads at the bare pair’s fraction and record both patches.',
+        'Softbox pair at equal centre. Match the first boxed centre by changing only the second flash’s output. Record both fractions and compare the edges. If the controls straddle a match, record the closest setting.',
+        'Recycle separately. At the centre-matched settings, time each flash from firing until its ready indication returns. Start each of three trials fully ready. Record battery type and charge, settings and times.'
+      ],
+      fieldRecord: {
+        caption: 'No-flash baseline    Centre ______    Edge ______. Use the same two patches throughout.',
+        columns: ['Trial and observations', 'Nikon SB-5000', 'Sigma EF-530'],
+        rows: [
+          ['Bare · fraction, centre, edge', '', ''],
+          ['Box · equal fraction, centre, edge', '', ''],
+          ['Box · matched centre, fraction, edge', '', ''],
+          ['Recycle · batteries, three times (s)', '', '']
+        ]
+      },
+      success: 'You can choose a flash using its working power setting, edge coverage and observed recycling time.'
+    },
     quiz: { question: 'Which comparison is the most meaningful?', options: ['GN 53 versus GN 34.5 without checking zoom', 'The same target, distance, modifier, ISO, and beam setting', '300 Ws versus GN 53 as if they shared units'], answer: 1, explanation: 'A controlled comparison holds the optical setup constant. Watt-seconds and guide numbers measure different things.' },
     presetId: 'single-light'
   },
@@ -431,26 +461,26 @@ additionalLessons.push(
   },
   {
     id: 'ambient-hss', title: 'Balance flash with the world outside', eyebrow: 'Ambient light and HSS', duration: '30 min', lightCount: 1,
-    summary: 'Compare a normal-sync portrait with an Auto FP portrait at the same aperture. Two flash-off frames let you judge the ambient change and what the flash adds.',
+    summary: 'Compare normal sync and Auto FP at the same aperture. Two flash-off frames show how much ambient light each exposure records.',
     labPreparation: 'Rehearse normal-sync window and flash balance at 1/160 s and 1/80 s. Make the 1/200 s and 1/800 s photographs with your camera.',
     sections: [
-      {heading: 'Make two exposure decisions', text: 'Choose a static subject near a window or in open shade. Set the background brightness without flash, then add light for the face. At normal sync, a slower shutter admits more ambient light while a fixed, short flash pulse gives much the same exposure. Aperture and ISO affect both contributions. In the lab, compare the window and softbox at 1/160 s and 1/80 s. With the camera in the room, make a flash-off reference, slow the shutter one stop below sync, then restore it. Try three manual flash powers at that restored shutter to see three face-to-background balances.'},
-      {heading: 'Cross the sync limit on the Nikon Z f', text: 'A faster shutter can hold a bright background at the wide aperture you want, with less useful flash reach. For the field test, mount the SB-5000 directly on the camera and select manual flash. Set camera mode M, Auto ISO off, Silent mode off and e1 Flash sync speed to 1/200 s (Auto FP). Set the shutter dial to 1/3 STEP and use the main command dial. At exactly 1/200 s the flash uses normal sync. At 1/800 s it uses Auto FP. The X dial position locks the sync speed.'},
-      {heading: 'Compare paired frames at each shutter', text: 'In the flash-off column, read the same distant background patch in frames 1 and 3. At fixed aperture and ISO, a steady daylight exposure falls two stops from 1/200 s to 1/800 s. Across each row, compare the same matte cheek patch with flash off and on. Each pair shows what flash adds at that shutter. The two flash-on frames alone mix changes in ambient and flash.',
+      {heading: 'Make two exposure decisions', text: 'Set the background with the flash off, then add light for the face. At normal sync, a slower shutter increases ambient exposure while a fixed short flash pulse gives much the same exposure. Aperture and ISO affect both. Rehearse at 1/160 s and 1/80 s in the lab. In the room, try one stop slower with flash off, restore the shutter, then compare three manual flash powers.'},
+      {heading: 'Cross the sync limit on the Nikon Z f', text: 'Auto FP lets you keep a wide aperture in bright light at a cost in flash reach. Mount the SB-5000 directly on the shoe and select manual flash. Use camera M, Auto ISO off, Silent mode off and e1 Flash sync speed at 1/200 s (Auto FP). Select 1/3 STEP and use the main command dial. Exactly 1/200 s uses normal sync. At 1/800 s, Auto FP engages. X locks the sync speed.'},
+      {heading: 'Compare paired frames at each shutter', text: 'Compare the distant background in flash-off frames 1 and 3. At fixed aperture and ISO, 1/800 s records two stops less steady daylight than 1/200 s. Across each row, compare the same cheek patch to see what flash adds at that shutter.',
         illustration: {
           src: './assets/lessons/auto-fp-four-frames.svg', width: 360, height: 210,
           alt: 'Down the flash-off column, compare frame 1 at 1/200 second with frame 3 at 1/800 second for ambient change. Across each row, compare frame 1 to 2 and frame 3 to 4 for the flash lift on the cheek.',
-          caption: 'Follow the vertical arrow for the background and the horizontal arrows for the cheek. Each frame is a photograph you make in the room.'
+          caption: 'Read down for the background and across for the cheek. Use four camera photographs.'
         }
       },
-      {heading: 'Check the file and the flash', text: 'Record the actual shutter from playback or EXIF. The SB-5000 can show its FP icon whenever Auto FP is selected. The shooting display may brighten for composition. Inspect the recorded pictures for exposure and horizontal bands. Electronic front-curtain shutter supports 1/800 s on the Z f and tops out at 1/2000 s. With a compatible flash and mechanical shutter the limit is 1/8000 s. For an off-camera trial with the AD300 or V100, verify HSS on the complete Godox transmitter and flash combination. Firing the Sigma through a simple optical slave establishes ordinary triggering only. The lab models normal sync. Check actual Auto FP output, curtain travel effects and banding with the camera.'}
+      {heading: 'Check the file and the flash', text: 'Read the actual shutter in playback or EXIF. The SB-5000 can show FP whenever Auto FP is configured, and the shooting display may brighten for composition. Judge exposure and bands in the files. Electronic front-curtain supports 1/800 s and tops out at 1/2000 s. With mechanical shutter and compatible flash, the limit is 1/8000 s. For off-camera HSS with the AD300 or V100, verify the whole Godox transmitter chain. The Sigma’s simple optical slave confirms ordinary firing only. The lab models normal sync. Test Auto FP output and curtain effects on camera.'}
     ],
     exercise: {
       title: 'Make four exposures at one manual flash setting',
       steps: [
         'Use steady daylight and a still sitter or stand-in. Mark the camera and subject. Choose an unclipped cheek patch and a distant background patch beyond appreciable flash reach. Fix the framing, focus, aperture, ISO and white balance. Aim the on-camera SB-5000 forward and fix the head zoom.',
         'At 1/200 s, use a trial flash exposure to choose a manual fraction that visibly lifts the cheek without clipping it. Record the fraction and distance. Make frame 1 with the flash off. For frame 2, switch it on at that fraction, wait for its ready light and photograph again.',
-        'Set 1/800 s. Shoot frame 3 with the flash off. For frame 4, use the same manual fraction, head zoom, position and aperture. Wait for the ready light. Record the file number and actual shutter for every frame, then compare the four pictures with identical processing.',
+        'Set 1/800 s. Shoot frame 3 with the flash off. For frame 4, switch the flash on at the same manual fraction and head zoom. Keep the position and aperture fixed. Wait for the ready light. Record the file number and actual shutter for every frame, then compare the four pictures with identical processing.',
         'Compare the off frames for the ambient change. At each shutter, judge how much the on frame lifts the cheek. For a numerical comparison, subtract off from on for the same unclipped cheek patch in one linear RAW channel at each shutter. Check the full frames for bands and the distant patch for spill.',
         'For a separate portrait, keep 1/800 s and the chosen aperture. Adjust the flash power to get the cheek brightness you want. Record the setting, or the available limit if the flash cannot reach it.'
       ],
@@ -495,7 +525,8 @@ const references = {
     { label: 'Godox AD300Pro II specifications', url: 'https://godox.com/product-e/AD300ProII.html' },
     { label: 'Godox V100 specifications', url: 'https://www.godox.com/product-b/Flash/V100.html' },
     { label: 'Nikon SB-5000 specifications', url: 'https://www.nikonusa.com/p/sb-5000-af-speedlight/4815/overview' },
-    { label: 'Sigma EF-530 DG Super guide-number table', url: 'https://www.sigma-global.com/en/support/download/ef-530_dg_super_guidenumber_en.pdf' }
+    { label: 'Nikon SB-5000 Reference Manual · illumination patterns E-2 (PDF p. 130) and FX guide numbers H-27 (PDF p. 192)', url: 'https://download.nikonimglib.com/archive2/93dVb00nmrTX02Bc5E6323LWcP45/SB-5000RM_(En)01.pdf' },
+    { label: 'Sigma EF-530 DG Super guide-number table · PDF p. 1', url: 'https://www.sigma-global.com/en/support/download/ef-530_dg_super_guidenumber_en.pdf' }
   ],
   size: [{ label: 'Strobist: Apparent light size', url: 'https://strobist.blogspot.com/2016/07/lighting-102-apparent-light-size.html' }],
   posing: [
@@ -612,9 +643,9 @@ const studyBriefs = {
     keepFixed: 'Keep the subject, camera, exposure, white balance, modifier, and other flashes unchanged while comparing one movement at a time.'
   },
   'know-your-lights': {
-    lookFor: 'Compare exposure at the face, beam coverage, and recycling; equal dial fractions on different flashes need not give equal results.',
-    change: 'Swap one flash through the same modifier, then find its own output setting for a comparable face exposure.',
-    keepFixed: 'Keep the subject, source position, modifier, camera exposure, and framing fixed; record the actual flash and triggering method.'
+    lookFor: 'When the two softbox photographs match at the centre, do the edges also look alike?',
+    change: 'First swap flashes at equal manual fractions. Then match the boxed centre by changing only output. Time recycling in a separate trial.',
+    keepFixed: 'Mark the camera, target, flash position and aim. Use the same frame, patches and processing. Keep the softbox front on its mark throughout the boxed trials.'
   },
   'shadow-direction': {
     lookFor: 'Follow the nose shadow and far cheek as the key moves; the shadow direction reveals where illumination originates.',
