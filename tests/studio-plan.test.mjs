@@ -62,11 +62,11 @@ test('top and 3D views move the camera separately from lights and include its un
   assert.equal(selected,2);assert.equal(moved.length,2);assert.equal(moved[1].z,1.2);assert.equal(lightMoves,0);plan.destroy();assert.equal(events.size,0);
 });
 
-function planFixture({view={mode:'3d',yaw:-35,pitch:35},cameraSelected=false,selected='A',onlyCamera=false}={}){
+function planFixture({view={mode:'3d',yaw:-35,pitch:35},cameraSelected=false,selected='A',onlyCamera=false,width=720,height=560}={}){
   const events=new Map(),records={light:[],camera:[],orbit:[],capture:[],release:[],prevented:0},labels=[];
   const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:30}),fillText:text=>labels.push(text)},{get:(obj,key)=>key in obj?obj[key]:(()=>{})});
   const state={room:{width:6,depth:6,height:3,backdropY:2},camera:{position:[.8,-2,1.2],target:[0,0,1.2],focalLength:85,iso:100,aperture:5.6,shutter:160},lights:onlyCamera?[]:[{id:'A',x:-1,y:-.5,z:1.5,on:true,modifier:'softbox',size:.65,target:[0,0,1.25],ev:1}],subject:{}};
-  const rect={left:16,top:24,width:720,height:560};
+  const rect={left:16,top:24,width,height};
   const canvas={style:{touchAction:'pan-y'},getBoundingClientRect:()=>rect,getContext:()=>ctx,setAttribute(){},setPointerCapture:id=>records.capture.push(id),releasePointerCapture:id=>records.release.push(id),addEventListener:(name,fn)=>events.set(name,fn),removeEventListener:name=>events.delete(name)};
   let plan;
   plan=attachPlan(canvas,{getState:()=>state,getSelected:()=>selected,getView:()=>view,getCameraSelected:()=>cameraSelected,
@@ -74,7 +74,7 @@ function planFixture({view={mode:'3d',yaw:-35,pitch:35},cameraSelected=false,sel
     onMove:(id,position)=>{records.light.push({id,...position});Object.assign(state.lights.find(l=>l.id===id),position);},
     onMoveCamera:position=>{records.camera.push(position);state.camera.position=[position.x,position.y,position.z];},
     onViewChange:next=>{records.orbit.push(next);view=next;}});
-  return {state,records,canvas,events,labels,plan,view:()=>view,setView:next=>{view=next;plan.redraw();},projection:()=>createProjection(rect.width,rect.height,view,state.room),
+  return {state,records,canvas,events,labels,plan,rect,view:()=>view,setView:next=>{view=next;plan.redraw();},projection:()=>createProjection(rect.width,rect.height,view,state.room),
     emit(name,p={x:0,y:0},extra={}){events.get(name)?.({clientX:p.x+rect.left,clientY:p.y+rect.top,pointerId:1,isPrimary:true,button:0,preventDefault(){records.prevented++;},...extra});}};
 }
 test('3D icon drags preserve grab offset, height and lighting/camera settings at arbitrary views',()=>{
@@ -120,6 +120,38 @@ test('overlapping equipment targets select the frontmost drawn icon on distance 
   const f=planFixture();f.state.lights.push({...f.state.lights[0],id:'B'});f.plan.redraw();
   const center=f.projection().point([-1,-.5,1.5]);f.emit('pointerdown',center);f.emit('pointermove',{x:center.x+20,y:center.y});
   assert.equal(f.records.light.at(-1).id,'B');f.plan.destroy();
+});
+test('a visible foreground icon wins over a closer hidden equipment centre',()=>{
+  const f=planFixture(),p=f.projection(),center=p.point([-1,-.5,1.5]),position=p.planePoint(center.x+10,center.y,1.55);
+  f.state.lights.push({...f.state.lights[0],...position,id:'B'});f.plan.redraw();
+  assert.ok(f.labels.lastIndexOf('B')>f.labels.lastIndexOf('A'),'B is visibly drawn over A');
+  f.emit('pointerdown',center);f.emit('pointermove',{x:center.x+20,y:center.y});
+  assert.equal(f.records.light.at(-1).id,'B');f.plan.destroy();
+});
+test('moving the canvas during a captured gesture cannot jump equipment or orbit the view',()=>{
+  for(const kind of ['light','height','orbit']){
+    const f=planFixture(),p=f.projection(),center=p.point([-1,-.5,1.5]),start=kind==='orbit'?{x:10,y:10}:kind==='height'?heightHandlePosition(center,720,560):center;
+    const clientX=start.x+f.rect.left,clientY=start.y+f.rect.top;
+    f.emit('pointerdown',start);f.rect.left+=40;f.rect.top+=30;f.plan.redraw();
+    f.emit('pointermove',start,{clientX,clientY});assert.equal(f.records.light.length,0);assert.equal(f.records.orbit.length,0);
+    if(kind==='orbit'){
+      f.emit('pointermove',start,{clientX:clientX+20,clientY:clientY+10});near(f.records.orbit.at(-1).yaw,-26);near(f.records.orbit.at(-1).pitch,38);
+    }else if(kind==='height'){
+      f.emit('pointermove',start,{clientX,clientY:clientY-p.verticalScale*.4});assert.deepEqual(f.records.light.at(-1),{id:'A',x:-1,y:-.5,z:1.9});
+    }else{
+      const end=p.point([-.6,-.2,1.5]);f.emit('pointermove',start,{clientX:clientX+end.x-center.x,clientY:clientY+end.y-center.y});assert.deepEqual(f.records.light.at(-1),{id:'A',x:-.6,y:-.2,z:1.5});
+    }
+    f.plan.destroy();
+  }
+});
+test('short and narrow canvases hit and drag equipment at its displayed CSS coordinates',()=>{
+  for(const [width,height] of [[720,200],[180,300]])for(const mode of ['top','3d']){
+    const f=planFixture({width,height,view:{mode,yaw:90,pitch:55}});
+    Object.assign(f.state.lights[0],{x:0,y:-3.4});f.plan.redraw();
+    const p=f.projection(),z=mode==='top'?0:1.5,start=p.point([0,-3.4,z]),end=p.point([.25,-3.1,z]);
+    f.emit('pointerdown',start);f.emit('pointermove',end);
+    assert.deepEqual(f.records.light.at(-1),{id:'A',x:.25,y:-3.1,z:1.5});assert.equal(f.records.orbit.length,0);f.plan.destroy();
+  }
 });
 test('drags freeze projection and room limits despite synchronous selection/redraw changes',()=>{
   const f=planFixture(),p=f.projection(),start=p.point([-1,-.5,1.5]),end=p.point([.2,.1,1.5]);

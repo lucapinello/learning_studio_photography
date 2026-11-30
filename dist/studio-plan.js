@@ -81,7 +81,10 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     if(disposed)return;
     const state=getState(),view=normalizeView(getView()),is3d=view.mode==='3d',room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room),camera=getCameraPose(state),cameraSelected=getCameraSelected();
     const left=-room.width/2,right=room.width/2,rear=room.backdropY,front=rear-room.depth;
-    const rect=canvas.getBoundingClientRect(),w=Math.max(200,rect.width||420),h=Math.max(240,rect.height||420),dpr=Math.min(2,globalThis.devicePixelRatio||1);
+    // Keep drawing and hit testing in actual CSS pixels. A minimum logical
+    // size would scale the artwork away from its pointer targets on short
+    // desktop windows and narrow layouts.
+    const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||420),h=Math.max(1,rect.height||420),dpr=Math.min(2,globalThis.devicePixelRatio||1);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     const c=canvas.getContext('2d');c.scale(dpr,dpr);projection=createProjection(w,h,view,room);handles=[];
     const P=p=>projection.point(p);
@@ -170,10 +173,10 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
       }else if(item.type==='camera'){
         if(is3d){
           circle(cameraBase,cameraSelected?5:3,'#101722','#aab8ca');line(cameraBase,camera.position,'#8291a4',2);for(const dx of [-.16,.16])line(add(cameraBase,[0,0,.28]),add(cameraBase,[dx,0,0]),'#8291a4');
-          const base=P(cameraBase);handles.push({kind:'camera',action:'floor',x:base.x,y:base.y,radius:15,world:camera.position.slice()});
+          const base=P(cameraBase);handles.push({kind:'camera',action:'floor',x:base.x,y:base.y,radius:15,visualRadius:cameraSelected?5:3,world:camera.position.slice()});
         }
         const at=is3d?item.position:cameraBase,q=P(at),aim=P(cameraAim),angle=Math.atan2(aim.y-q.y,aim.x-q.x)+Math.PI/2;
-        handles.push({kind:'camera',action:'plane',x:q.x,y:q.y,radius:24,world:camera.position.slice()});
+        handles.push({kind:'camera',action:'plane',x:q.x,y:q.y,radius:24,visualRadius:14,world:camera.position.slice()});
         if(cameraSelected){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();selectedEquipment={kind:'camera',world:camera.position.slice(),color:'#dbe7f5'};}
         c.save();c.translate(q.x,q.y);c.rotate(angle);c.fillStyle='#aab8ca';c.fillRect(-10,-6,20,13);c.fillRect(-4,-12,8,7);c.strokeStyle='#334050';c.strokeRect(-10,-6,20,13);c.restore();
         label(`CAMERA · ${Math.round(camera.focalLength)} mm`,at,'#aab8ca',25);
@@ -182,7 +185,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         const origin=[l.x,l.y,l.z],base=[l.x,l.y,0];c.globalAlpha=on?1:.38;
         if(is3d){
           circle(base,isSelected?5:3,'#101722',color);line(base,origin,isSelected?color:'#6a7b8b',isSelected?2:1.5);
-          const ground=P(base);handles.push({kind:'light',id:l.id,action:'floor',x:ground.x,y:ground.y,radius:15,world:origin.slice()});
+          const ground=P(base);handles.push({kind:'light',id:l.id,action:'floor',x:ground.x,y:ground.y,radius:15,visualRadius:isSelected?5:3,world:origin.slice()});
           for(const angle of [0,2.1,4.2])line([l.x,l.y,.23],[l.x+.15*Math.cos(angle),l.y+.15*Math.sin(angle),0],'#738294',1.2);
           if(l.modifier==='softbox'){
             const f=aimFrame(l),radius=(Number(l.size)||.65)/2,ring=[];
@@ -190,7 +193,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
             fillPoly(ring,'#c7d5dc24',color+'88');
           }
         }
-        const pos=is3d?origin:base,q=P(pos);handles.push({kind:'light',id:l.id,action:'plane',x:q.x,y:q.y,radius:24,world:origin.slice()});
+        const pos=is3d?origin:base,q=P(pos);handles.push({kind:'light',id:l.id,action:'plane',x:q.x,y:q.y,radius:24,visualRadius:14,world:origin.slice()});
         if(isSelected){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();}
         c.fillStyle=color;c.beginPath();c.arc(q.x,q.y,14,0,Math.PI*2);c.fill();
         c.fillStyle='#101722';c.textAlign='center';c.textBaseline='middle';c.font='600 13px system-ui, sans-serif';c.fillText(l.id,q.x,q.y);
@@ -216,11 +219,13 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
   }
   const pointer=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
   function hitAt(p){
-    // The dedicated height grip has priority over equipment behind it. Other
-    // targets use nearest-centre hit testing, with smaller floor-base targets.
+    // Prefer the visible equipment at the pointer, in front-to-back drawing
+    // order. Only the extra touch padding uses the nearest target; otherwise
+    // a hidden icon centre could steal a click on a foreground icon.
     const height=handles.find(h=>h.action==='height'&&Math.abs(h.x-p.x)<=17&&Math.abs(h.y-p.y)<=27);
     if(height)return height;
-    return handles.slice().reverse().filter(h=>h.action!=='height').map(h=>({...h,distance:Math.hypot(h.x-p.x,h.y-p.y)})).filter(h=>h.distance<=h.radius).sort((a,b)=>a.distance-b.distance)[0];
+    const hits=handles.slice().reverse().filter(h=>h.action!=='height').map(h=>({...h,distance:Math.hypot(h.x-p.x,h.y-p.y)})).filter(h=>h.distance<=h.radius);
+    return hits.find(h=>h.distance<=h.visualRadius)||hits.sort((a,b)=>a.distance-b.distance)[0];
   }
   function down(e){
     if(disposed||gesture||!projection||e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
@@ -228,18 +233,20 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     if(hit){
       // Selection callbacks can redraw synchronously. Capture all drag inputs
       // first so a changed selection, room or view cannot move the grab point.
-      gesture={kind:hit.kind,id:hit.id,action:view.mode==='3d'&&(hit.action==='height'||e.shiftKey)?'height':'plane',planeZ:view.mode==='top'||hit.action==='floor'?0:hit.world[2],world:hit.world.slice(),projection,room:normalizeRoom(getState().room),view,pointerId:e.pointerId,x:p.x,y:p.y};
+      gesture={kind:hit.kind,id:hit.id,action:view.mode==='3d'&&(hit.action==='height'||e.shiftKey)?'height':'plane',planeZ:view.mode==='top'||hit.action==='floor'?0:hit.world[2],world:hit.world.slice(),projection,room:normalizeRoom(getState().room),view,pointerId:e.pointerId,x:e.clientX,y:e.clientY};
       if(hit.kind==='camera')onSelectCamera();else onSelect(hit.id);
       redraw();
     }
-    else if(view.mode==='3d')gesture={kind:'orbit',x:p.x,y:p.y,yaw:view.yaw,pitch:view.pitch,pointerId:e.pointerId};
+    else if(view.mode==='3d')gesture={kind:'orbit',x:e.clientX,y:e.clientY,yaw:view.yaw,pitch:view.pitch,pointerId:e.pointerId};
     if(gesture){try{canvas.setPointerCapture?.(e.pointerId);}catch{}e.preventDefault();}
   }
   function move(e){
     if(disposed||!projection)return;
     if(!gesture){const hit=hitAt(pointer(e));canvas.style.cursor=hit?(hit.action==='height'?'ns-resize':'move'):normalizeView(getView()).mode==='3d'?'grab':'default';return;}
     if(e.pointerId!==gesture.pointerId)return;
-    const p=pointer(e),dx=p.x-gesture.x,dy=p.y-gesture.y;
+    // Client-space deltas stay stable if selection or responsive layout moves
+    // the canvas during a captured drag. Its starting projection stays fixed.
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
     if(!gesture.moved&&Math.hypot(dx,dy)<2)return;gesture.moved=true;e.preventDefault();
     if(gesture.kind==='light'||gesture.kind==='camera'){
       const [x,y,z]=gesture.world;let q;

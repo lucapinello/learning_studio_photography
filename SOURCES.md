@@ -30,11 +30,11 @@ No private email, receipt, account or address data is included.
 
 ## Reading-map scope
 
-The deduplicated catalogue in `dist/resources.js` contains **132 entries**: 119 web resources and 13 book pointers. These counts are derived from the current data, not a claim to have reviewed every linked page or video.
+The deduplicated catalogue in `dist/resources.js` contains **143 entries**: 130 web resources and 13 book pointers. These counts are derived from the current data, not a claim to have reviewed every linked page or video.
 
 | Review state | Entries | Meaning |
 | --- | ---: | --- |
-| Written article reviewed | 91 | Accessible article or written video companion inspected |
+| Written article reviewed | 102 | Accessible article or written video companion inspected |
 | Index verified | 16 | Public video listing or introduction checked; video not claimed as watched |
 | Course reference · review pending | 12 | Linked by a lesson, without expanded-catalogue review |
 | Book reading pointer | 13 | Selected printed-page assignment with an original practice prompt |

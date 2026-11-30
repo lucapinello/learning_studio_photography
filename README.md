@@ -158,3 +158,11 @@ Select **3D view** above Studio placement. Drag a camera or light icon, or its s
 Empty-space dragging still rotates the diagram. Selecting the camera opens its controls; selecting a light opens its controls. Inspector fields update once per animation frame during dragging. The diagram updates immediately; the portrait refines when the setup is held still. Numeric camera and light controls remain available for precise placement.
 
 The 3D placement update passes 174 automated tests, including arbitrary viewing angles, offset-preserving drags, independent height movement, overlap selection, room boundaries and pointer cancellation. Browser interaction checks covered light position, light height, camera position, camera height and orbiting without equipment movement. Camera aim and lens values were retained.
+
+### Placement and lesson follow-up · 0.5.2
+
+Dragging now stays aligned when the canvas moves or becomes short, and overlapping icons select the visible foreground equipment. Move camera immediately reveals the camera's Height handle. Desktop, narrow and short-window browser checks exercised these controls; automated pointer tests cover touch and cancellation.
+
+Fill, accent and background lessons offer **Add to my setup** as well as **Load reference setup**. Adding a source retains the existing lighting, camera, subject and room. **Reset starting setup** restores that inherited baseline plus the newly added source; **Resume** keeps later changes. Eligibility messages explain which sources or kit assignments are needed.
+
+GPU-only sample and bounce edits no longer restart the software renderer. The 0.5.2 suite passes 182 tests; browser checks cover the full four-light progression, comparison, resume and explicit reference loading. GPU image validation remains outstanding on supported hardware.

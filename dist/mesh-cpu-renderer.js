@@ -220,14 +220,34 @@ export function createCpuScene(character,state,{samples=6,mesh:existingMesh}={})
   return {mesh,trace,sample(u,v,aspect=.8){const pose=getCameraPose({...state,room},aspect),ray=makeCameraRay(pose,u,v,aspect);return trace(ray.origin,ray.direction);},dispose(){if(!existingMesh)mesh.dispose();}};
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{}}={}){
-  const {loadCharacter,applyCharacterPose,disposeCharacter}=await import('./character-model.js?v=0.5.0');
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.5.0')}={}){
+  const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
+  let lastRenderKey='',lastRenderJob=null;
+  let lastStatus='';const reportStatus=message=>{lastStatus=message;onStatus(message);};
   const context=canvas.getContext('2d');if(!context)throw Error('A 2D canvas is required for software rendering.');
   const cache=new Map();
-  async function update(state){
+  function update(state){
+    if(disposed)return Promise.resolve({cancelled:true});
+    const settings=normalizeRenderSettings(state.render),rect=canvas.getBoundingClientRect();
+    // GPU convergence and bounce depth do not change this direct-light image.
+    // Retain the running refinement (or finished image) when only they change.
+    // Include layout and pixel ratio so a resized canvas still gets repainted.
+    const key=JSON.stringify([{...state,render:{renderScale:settings.renderScale,lightQuality:settings.lightQuality}},rect.width||400,rect.height||500,Math.min(1.5,globalThis.devicePixelRatio||1)]);
+    if(key===lastRenderKey&&lastRenderJob){
+      // The canvas can be retained while surrounding status/loader DOM is
+      // replaced. Resynchronize that UI without restarting the image.
+      if(lastStatus)onStatus(lastStatus);
+      return lastRenderJob;
+    }
+    lastRenderKey=key;
+    const job=render(state);lastRenderJob=job;
+    job.catch(()=>{if(lastRenderJob===job){lastRenderKey='';lastRenderJob=null;}});
+    return job;
+  }
+  async function render(state){
     const version=++revision;clearTimeout(jobTimer);pendingFirst?.({cancelled:true});pendingFirst=null;if(disposed)return {cancelled:true};const selected=state.subject?.form==='feminine'?'feminine':'masculine';
-    onStatus('Loading detailed model for software rendering…');
+    reportStatus('Loading detailed model for software rendering…');
     if(form!==selected){
       if(!cache.has(selected))cache.set(selected,loadCharacter(selected));
       const loaded=await cache.get(selected);if(disposed||version!==revision)return {cancelled:true};asset=loaded;form=selected;meshKey='';
@@ -235,7 +255,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
     const subject={form:selected,...state.subject},key=JSON.stringify([subject.form,subject.pose,subject.hair]);
     applyCharacterPose(asset,subject);
     if(key!==meshKey){
-      onStatus('Preparing detailed shadows for software rendering…');await yieldForPortraitPaint();
+      reportStatus('Preparing detailed shadows for software rendering…');await yieldForPortraitPaint();
       if(disposed||version!==revision)return {cancelled:true};
       mesh?.dispose();mesh=createCpuMesh(asset.group);meshKey=key;
     }
@@ -250,7 +270,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
       const {width,height,samples}=passes[index],world=createCpuScene(asset.group,state,{samples,mesh});
       backing.width=width;backing.height=height;const image=ctx.createImageData(width,height);let pixel=0,lastProgress=-1;
       const stage=index?'Refining detailed model':'Rendering detailed model';
-      onStatus(`${stage} · ${width} × ${height} · software, direct light`);
+      reportStatus(`${stage} · ${width} × ${height} · software, direct light`);
       function chunk(){
         if(disposed||version!==revision){resolveFirst({cancelled:true});return;}
         try{
@@ -266,16 +286,16 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
             }
           }while(pixel<total&&performance.now()<deadline);
           const progress=Math.floor(pixel/total*20)*5;
-          if(progress!==lastProgress){lastProgress=progress;onStatus(`${stage} · ${progress}% · ${width} × ${height} · software, direct light`);}
+          if(progress!==lastProgress){lastProgress=progress;reportStatus(`${stage} · ${progress}% · ${width} × ${height} · software, direct light`);}
           if(pixel<total){jobTimer=setTimeout(chunk,0);return;}
           ctx.putImageData(image,0,0);context.drawImage(backing,0,0,canvas.width,canvas.height);
           canvas.setAttribute('aria-label',`Detailed ${selected==='feminine'?'female':'male'} MakeHuman model, ${subject.pose||'neutral'} pose. Software rendering with direct light.`);
           if(index===0)resolveFirst({cancelled:false,milliseconds:performance.now()-started,width,height});
           if(index<passes.length-1)jobTimer=setTimeout(()=>pass(index+1),80);
-          else onStatus(`Detailed model ready · ${width} × ${height} · ${samples} softbox samples · software, direct light`);
-        }catch(error){resolveFirst({cancelled:true});onError(error);}
+          else reportStatus(`Detailed model ready · ${width} × ${height} · ${samples} softbox samples · software, direct light`);
+        }catch(error){if(version===revision){lastRenderKey='';lastRenderJob=null;}resolveFirst({cancelled:true});onError(error);}
       }chunk();
     }pass(0);return firstImage;
   }
-  return {supported:true,update,dispose(){disposed=true;revision++;clearTimeout(jobTimer);pendingFirst?.({cancelled:true});pendingFirst=null;mesh?.dispose();for(const promise of cache.values())promise.then(disposeCharacter).catch(()=>{});cache.clear();}};
+  return {supported:true,update,dispose(){disposed=true;revision++;lastRenderKey='';lastRenderJob=null;clearTimeout(jobTimer);pendingFirst?.({cancelled:true});pendingFirst=null;mesh?.dispose();for(const promise of cache.values())promise.then(disposeCharacter).catch(()=>{});cache.clear();}};
 }
