@@ -3,3 +3,10 @@
 .reading-book-title{color:var(--cyan);text-decoration:underline;text-underline-offset:.16em}
 
 .book-topic-map{margin:0 0 1.25rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:.6rem}.book-topic-map summary{cursor:pointer;font-weight:650}.book-topic-map dl{margin:.8rem 0 0}.book-topic-map dl>div{padding:.65rem 0;border-top:1px solid var(--line)}.book-topic-map dt{font-weight:600}.book-topic-map dt span{display:block;margin:.2rem 0;font-size:.82rem;font-weight:400;color:var(--cyan)}.book-topic-map dd{margin:0;max-width:72ch;font-size:.9rem;line-height:1.55}
+
+.book-study-path ol{margin:.75rem 0 0;padding-left:1.6rem}
+.book-study-path li{padding:.4rem 0;border-top:1px solid var(--line)}
+.book-study-path .lesson-link,.book-study-path li span a{display:inline-flex;align-items:center;min-height:2.75rem}
+.book-study-path li span{display:block;font-size:.875rem}
+.book-study-path li span a{text-decoration:underline;text-underline-offset:.2em}
+@media(min-width:700px){.book-study-path li span{display:inline-block;margin-left:1.25rem}}

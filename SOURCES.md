@@ -32,14 +32,14 @@ No private email, receipt, account or address data is included.
 
 ## Reading-map scope
 
-The deduplicated catalogue in `dist/resources.js` contains **182 entries** covering 133 web resources and 49 book assignments. The review states below describe how each entry was checked.
+The deduplicated catalogue in `dist/resources.js` contains **187 entries** covering 133 web resources and 54 book assignments. The review states below describe how each entry was checked.
 
 | Review state | Entries | Meaning |
 | --- | ---: | --- |
 | Written article reviewed | 106 | Accessible article or written video companion inspected |
 | Index verified | 16 | Public video listing or introduction checked; video not claimed as watched |
 | Course reference · review pending | 11 | Linked by a lesson, without expanded-catalogue review |
-| Book reading pointer | 49 | Selected reading with its edition-specific locator and an original practice prompt |
+| Book reading pointer | 54 | Selected reading with its edition-specific locator and an original practice prompt |
 
 “Current kit” refers to the original four-flash example; “Adaptable” identifies a transferable principle, and “Extra equipment” identifies additional requirements. Each resource links to lessons and a practical comparison. The coverage objects record indexes, exclusions, and review limits.
 
@@ -58,14 +58,24 @@ The posing lesson draws on the practical cue in “Don’t Lean Back” and “D
 
 ## Books added November 30, 2026
 
-The book view connects 36 reading assignments from the four additional books to workshop exercises. The original 13 Christopher Grey assignments are also available. Each of the four book pages offers a topic map with its own page locators. The broader routes were checked against the contents and selected passages. The Jade map covers only the available preview extracts. Click a study link to try an assignment. The portrait illustrations use the workshop’s own models. The scale and placement diagrams were drawn for the exercises.
+The book view connects 41 reading assignments from the four additional books to workshop exercises. The original 13 Christopher Grey assignments are also available. Each of the four book pages offers a topic map with its own page locators. The broader routes were checked against the contents and selected passages. The Jade map covers only the available preview extracts. Click a study link to try an assignment. The portrait illustrations use the workshop’s own models. The scale and placement diagrams were drawn for the exercises.
 
 | Book | Selection and locator | Original workshop application |
 | --- | --- | --- |
 | Christian Hough, *Studio Photography and Lighting: Art and Techniques* | Eleven readings across the six chapters of the 2013 Crowood ebook. Its supplied 300-page file uses PDF viewer positions. Chapter and figure numbers provide a second locator. [Publisher](https://www.crowood.com/book/studio-photography-and-lighting/) | Isolate an off-axis fill and inspect its nose shadow before restoring the key. |
 | Kirk Tuck, *Minimalist Lighting: Professional Techniques for Studio Photography* | Eight readings in the 2009 Amherst Media edition. Printed and one-based viewer numbers agree in the supplied 128-page PDF. [Book listing](https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ) | Compare direct flash with wall bounce at similar face exposure. In a separate exercise, alternate a shadow-side card with one fixed key. |
 | Lara Jade, *The Light Guide* | Seven assignments from selected visible passages through guide p. 45 in the supplied preview. Coverage excludes the individual setups in the later diagram collection. [Author](https://www.larajadeeducation.com/pdf-guides/light-guide) | Translate a brief into two observable features. For the symmetry study, judge separately what each softbox does to its own cheek. |
-| John Fick, *Lighting for Studio Photography DECODED* | Ten assignments from selected text, diagrams, and plates in the 2012 edition. The one-based PDF viewer is one page ahead of print. [Author](https://www.johnfickphotography.com/studio-lighting-decoded) | Rebuild a key from its floor mark and height. In a separate study, use camera position to place a cast shadow in the frame. |
+| John Fick, *Lighting for Studio Photography DECODED* | Fifteen assignments from selected text, diagrams and photographs in the 136-page 2012 Juicekitchen edition. The one-based PDF viewer is one page ahead of print. [Author](https://www.johnfickphotography.com/studio-lighting-decoded) | Rebuild a key from its floor mark and height. In a separate study, use camera position to place a cast shadow in the frame. |
+
+Five guided studies use these pages of Fick’s book in sequence. The source pages were reviewed directly. The practical sequences, diagrams and portraits are original workshop work. [Supplied PDF](https://zaktiller.wordpress.com/wp-content/uploads/2014/06/ebookstudiolighting_secured.pdf) · [John Fick’s book page](https://www.johnfickphotography.com/studio-lighting-decoded).
+
+| Printed pages | PDF viewer pages | Reading and workshop adaptation |
+| --- | --- | --- |
+| 23 | 24 | The translucent-umbrella example connects head spacing with coverage. Mark the canopy, move the flash along the shaft and compare the illuminated area before judging portrait shadows. |
+| 43–46 | 44–47 | The paired portraits and plans assign a snoot to different surfaces. Aim one parked light at the wall and then the hair to find which side of a visible contour changed. |
+| 65–66 | 66–67 | The portrait and plan show one side softbox with white and silver reflectors. Photograph the upright and low returns separately and together to see what each contributes. |
+| 81–82 | 82–83 | Much of a pale-haired portrait appears gray, with color around the lips and eyes. Apply two documented monochrome channel mixes to one workshop color render and trace the sleeve against skin. Fick gives no mix on these pages. |
+| 129–130 | 130–131 | The salon brief describes two colored rear sources alongside a neutral key. Isolate each gelled edge in turn and check the cheek for spill. |
 
 The portrait-series color exercise connects Hough's RAW examples (PDF pp. 261–265) with Tuck's discussion of mixed sources (printed pp. 26–27). Learners hold one neutral reference fixed, isolate each source, and check one cheek for reflected color. The lab rehearses source isolation. For studio flash, Nikon describes Flash and Preset manual in the [Z f white balance guide](https://onlinemanual.nikonimglib.com/zf/en/white_balance_36.html).
 

@@ -256,8 +256,11 @@ test('every lesson opens an existing study with a valid quiz', () => {
       assert.ok(typeof lesson.studyBrief?.[field] === 'string' && lesson.studyBrief[field].trim(), `${lesson.id}: missing ${field} study brief`);
     }
     if (lesson.labFocus) {
-      const focusedLight = presetById.get(lesson.presetId).lights.find(light => light.id === lesson.labFocus);
-      assert.ok(focusedLight?.on, `${lesson.id}: lab focus must select an active source in its opening study`);
+      const opening = createReferenceScene(presetById.get(lesson.presetId), lesson);
+      const focusedLight = opening.lights.find(light => light.id === lesson.labFocus);
+      // These exercises select the flash the learner will switch on for the second frame.
+      const addingFocusedFlash = lesson.id === 'window-flash-balance' || lesson.id === 'clamshell-beauty';
+      assert.equal(focusedLight?.on, !addingFocusedFlash, `${lesson.id}: wrong initial state for the selected flash`);
     }
   }
 });

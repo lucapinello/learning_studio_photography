@@ -127,3 +127,16 @@ contact shadows, cloth deformation, and hand contact remain approximate.
 ## Calculated wall-shadow diagrams
 
 The two wall-edge diagrams in `dist/assets/lessons/` are original SVGs. Each plots the portion of an ideal 6 cm wide uniform source visible past a straight card across the same 24 cm wall strip. The book and Institute of Physics readings linked in the lesson supplied the context. The diagrams use no artwork from either publication.
+
+## Five Fick reading studies
+
+The original comparison images in `dist/assets/lessons/` accompany five assignments on John Fick’s *Lighting for Studio Photography DECODED*. The workshop created the diagrams from its own example geometry and the portraits from its clothed CC0 MakeHuman models. The publication’s photographs, diagrams and pages remain at the external reading source.
+
+| Files in `dist/assets/lessons/` | Origin |
+| --- | --- |
+| `editorial-cover-centre.webp`, `editorial-cover-right.webp` | The same workshop portrait and original cover lettering, rendered with two background aim settings by `scripts/render-capstone-study.mjs`. |
+| `fick-umbrella-*.svg` | Workshop geometry for two head-to-canopy distances. |
+| `fick-edge-*.webp` | Two direct-light software portraits with one parked snoot aimed at the wall or the hair. |
+| `fick-cards-baseline.webp`, `fick-side-card.svg`, `fick-low-card.svg` | One software portrait with a side key, plus original front-view drawings of the two reflector placements for a physical test. |
+| `fick-mono-*.webp` | A single software color render and two lossless monochrome conversions of its encoded RGB values. |
+| `fick-hair-*.webp`, `fick-gel-hair-plan.svg` | Workshop portraits isolating the colored hair accents and an original overhead plan. |

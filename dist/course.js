@@ -5,6 +5,9 @@ import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.26';
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.37';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
+import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.41';
+import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.41';
+import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
@@ -577,6 +580,8 @@ const references = {
   ]
 };
 
+const fickStudies = [...fickEarlyStudies, ...fickMiddleLessons, ...fickLateStudies];
+
 const pathway = [
   ['first-observation', 1, references.first],
   ['know-your-lights', 1, references.gear],
@@ -634,6 +639,7 @@ const pathway = [
   ['motion-duration', 1, references.duration],
   ['movement-endpoint', 1, studioArtPractice[1].references],
   ['mood-brief', 2, [{ label: 'Lara Jade, The Light Guide · guide pp. 7–9', url: 'https://www.larajadeeducation.com/pdf-guides/light-guide' }]],
+  ...fickStudies.map(lesson => [lesson.id, lesson.lightCount, lesson.references]),
   ['creative-capstone', 4, references.creative]
 ];
 
@@ -756,7 +762,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, backgroundShadowEdge, ...minimalistPractice, ...decodedPractice, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, backgroundShadowEdge, ...minimalistPractice, ...decodedPractice, ...fickStudies, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {

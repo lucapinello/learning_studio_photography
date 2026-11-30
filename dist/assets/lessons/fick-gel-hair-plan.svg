@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="310" viewBox="0 0 360 310" role="img" aria-labelledby="title description">
+  <title id="title">Aim separate blue and red lights at the hair</title>
+  <desc id="description">Overhead view with camera at the front. Blue B sits behind the figure on camera left and points inward at the left hair edge. Red C mirrors that placement on the right. A neutral 65 cm softbox A sits in front on camera right and lights the face. The sitter, camera and key stay in place while one rear source at a time is switched off.</desc>
+  <rect width="360" height="310" rx="8" fill="#f4f4ed"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1b3438">
+    <text x="16" y="29" font-weight="bold" font-size="21">A separate light for each edge</text>
+    <text x="16" y="50" font-size="15" fill="#3a5554">Overhead view</text>
+    <g font-size="17" font-weight="bold">
+      <text x="23" y="85" fill="#245ca5">B · Blue</text>
+      <text x="270" y="85" fill="#a44436">C · Red</text>
+    </g>
+    <!-- The sitter is at (0,0). Floor scale is 86 units/m. The top is the
+         far wall, camera-left is left. Icons mark flash centres, with arrows
+         pointing along the projected aiming axes. -->
+    <path d="M113.5 79.96L163.291 129.365M156.28 126.493L163.291 129.365L160.365 122.376" fill="none" stroke="#245ca5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(113.5 79.96) rotate(134.777)"><rect x="-6.5" y="-4" width="13" height="13" rx="2.5" fill="#44565a"/><rect x="-8" y="-7" width="16" height="5" rx="1" fill="#245ca5"/></g><path d="M242.5 79.96L192.709 129.365M195.635 122.376L192.709 129.365L199.72 126.493" fill="none" stroke="#a44436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(242.5 79.96) rotate(225.223)"><rect x="-6.5" y="-4" width="13" height="13" rx="2.5" fill="#44565a"/><rect x="-8" y="-7" width="16" height="5" rx="1" fill="#a44436"/></g><path d="M219.28 229.6L184.708 150.48M190.168 155.733L184.708 150.48L184.853 158.056" fill="none" stroke="#467167" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(219.28 229.6) rotate(-23.575)"><path d="M-28 -3H28L15 9H-15Z" fill="#c1cfc9" stroke="#425c58" stroke-width="1.3"/><path d="M-28 -3H28" stroke="#294d45" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(178 217.847)" fill="#364d50"><path d="M-9 -3h18v13h-18z M-5 -7H5v6H-5Z"/></g>
+    <g transform="translate(178 135)">
+      <path d="M-22 3Q0 -13 22 3" stroke="#7b918c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cy="-1" rx="10.5" ry="13" fill="#c9b99d"/>
+      <path d="M-3 9L0 15L3 9" fill="#c9b99d"/>
+      <path d="M-6 -11Q-14 -3 -9 6" fill="none" stroke="#245ca5" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M6 -11Q14 -3 9 6" fill="none" stroke="#a44436" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <path d="M51 169H105L156 143" stroke="#778782" fill="none" stroke-width="1.4"/>
+    <text x="20" y="189" font-size="15">Sitter faces camera</text>
+    <text x="72" y="225.847" font-weight="bold" font-size="16">Camera</text>
+    <path d="M139 220.847h23" fill="none" stroke="#778782" stroke-width="1.4"/>
+    <path d="M245 221l8 8h18" fill="none" stroke="#778782" stroke-width="1.4"/>
+    <text x="260" y="248" font-size="16" font-weight="bold">A · Neutral</text>
+    <text x="260" y="266" font-size="15">65 cm key</text>
+    <path d="M16 276H344" stroke="#bac5be"/>
+    <text x="16" y="297" font-size="15">Keep the key on while checking B and C.</text>
+  </g>
+</svg>

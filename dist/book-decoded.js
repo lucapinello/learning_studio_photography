@@ -1,10 +1,16 @@
+import { fickEarlyReadings } from './fick-early-studies.js?v=0.7.41';
+import { fickMiddleReadings } from './fick-middle-studies.js?v=0.7.41';
+import { fickLateReadings } from './fick-late-studies.js?v=0.7.41';
+
 // Original reading prompts for selected pages of John Fick's 2012 book.
 export const decodedBook = {
   id: 'fick-decoded',
   author: 'John Fick',
   title: 'Lighting for Studio Photography DECODED',
   url: 'https://www.johnfickphotography.com/studio-lighting-decoded',
-  coverage: 'Selected text, diagrams and paired portraits checked in the 136-page 2012 Juicekitchen publication. The cover counts as PDF page 1. Printed page numbers are one lower. The link opens the author’s book page.',
+  copyUrl: 'https://zaktiller.wordpress.com/wp-content/uploads/2014/06/ebookstudiolighting_secured.pdf',
+  guidedStudyIds: [...fickEarlyReadings, ...fickMiddleReadings, ...fickLateReadings].map(reading => reading.lessonId),
+  coverage: 'Selected text, diagrams and paired portraits checked in the 136-page 2012 Juicekitchen publication. The cover counts as PDF page 1. Printed page numbers are one lower. The supplied PDF opens at the cited plate for each guided study.',
   topicMap: [
     { topic: "Build a repeatable test portrait", pages: "Printed pp. 7–26 · PDF pp. 8–27", note: "Read how the camera, meter and diagram symbols fit together, then use a facial shadow to assess the setup." },
     { topic: "Infer a setup from the face", pages: "Printed pp. 29–52 · PDF pp. 30–53", note: "These pages alternate headshots and labeled plans. Cover the plan and use the nose shadow, hairline or backdrop to predict the lights." },
@@ -26,6 +32,7 @@ export const decodedBook = {
       exercise: 'Rebuild a single key from your own diagram and identify the first facial shadow to betray an incorrect height.',
       kitNote: 'Use A and the S65T. Record the centre of the box relative to your sitter’s eyes.'
     },
+    fickEarlyReadings[0],
     {
       id: 'fick-card-surfaces', title: 'Compare white and black beside one key', pages: 'Printed p. 26 · PDF p. 27',
       lessonId: 'passive-card-fill', fit: 'Adaptable',
@@ -33,6 +40,7 @@ export const decodedBook = {
       exercise: 'Place equal-size white and matte black cards at the same mark, photographing a no-card reference first. Compare the shadow cheek.',
       kitNote: 'Use the AD300Pro II and one softbox with real cards. The lab has no movable reflector.'
     },
+    fickEarlyReadings[1],
     {
       id: 'fick-one-pool', title: 'Read a small pool of light', pages: 'Printed pp. 55–56 · PDF pp. 56–57',
       lessonId: 'narrow-beams', fit: 'Current kit',
@@ -47,6 +55,7 @@ export const decodedBook = {
       exercise: 'Use a plain wall for this variation. Keep the sitter and a small flash on fixed marks. Make two frames from different angles on the same camera-to-sitter arc. In which frame does the head largely hide its shadow? Compare the wall visible inside the bent elbow too.',
       kitNote: 'One bare flash on a stand casts the shadow. The two camera marks are an original workshop exercise. The source photograph’s sharply outlined circle requires a suitable optical spotlight.'
     },
+    fickMiddleReadings[0],
     {
       id: 'fick-crosslight', title: 'Trace two directions on a boxer', pages: 'Printed pp. 69–70 · PDF pp. 70–71',
       lessonId: 'face-body-contours', fit: 'Adaptable',
@@ -61,6 +70,7 @@ export const decodedBook = {
       exercise: 'Read the bright curls, the cheek and the wall as three separate landmarks. Predict which changes when each active source is removed.',
       kitNote: 'The lab can isolate the flashes. Use a physical white card to test passive fill.'
     },
+    fickMiddleReadings[1],
     {
       id: 'fick-prop-and-sitter', title: 'Give a prop its own light', pages: 'Printed pp. 93–94 · PDF pp. 94–95',
       lessonId: 'four-light-separation', fit: 'Adaptable',
@@ -81,6 +91,7 @@ export const decodedBook = {
       takeaway: 'A daytime street-fashion assignment uses one portable softened flash to move quickly between textured surroundings.',
       exercise: 'Choose two nearby backgrounds. Keep one flash and record the placement and exposure that preserve your intended face-to-background balance at each.',
       kitNote: 'Take the battery-powered AD300Pro II and S65T. Daylight and the actual surroundings belong in the camera test.'
-    }
+    },
+    ...fickLateReadings
   ]
 };

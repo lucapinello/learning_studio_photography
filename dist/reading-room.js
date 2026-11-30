@@ -1,10 +1,10 @@
-import { lessons } from './course.js?v=0.7.40';
-import { allResources, filterResources } from './resources.js?v=0.7.40';
+import { lessons } from './course.js?v=0.7.41';
+import { allResources, filterResources } from './resources.js?v=0.7.41';
 import { godoxCoverage } from './godox-reading.js?v=0.7.27';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js?v=0.7.34';
 import { bookCoverage, bookStudies } from './book-reading.js';
-import { studioBooks } from './studio-book-map.js?v=0.7.37';
+import { studioBooks } from './studio-book-map.js?v=0.7.41';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 // Tab-local catalogue state is separate from exported notes and kit data.
@@ -25,13 +25,14 @@ function markHistoryEntry(key, marker) {
 
 // A history entry gets an opaque marker only when the reader opens a study.
 // Position, text, and filters stay in this page and are discarded on reload.
-function rememberStudy(link, resourceId, viewKey) {
+function rememberStudy(link, resourceId, viewKey, fromStudyPath = false) {
   const marker = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
   studyOrigin = {
     marker,
     route: location.hash,
     lessonRoute: link.hash,
     resourceId,
+    fromStudyPath,
     viewKey,
     top: link.getBoundingClientRect().top
   };
@@ -114,6 +115,17 @@ function bookTopicMap(book) {
     <dd>${escape(row.note)}</dd></div>`).join('');
   return `<details class="book-topic-map"><summary>Find a topic in your copy</summary><dl>${rows}</dl></details>`;
 }
+function guidedStudyPath(book, catalogue) {
+  if (!book?.guidedStudyIds?.length) return '';
+  const rows = book.guidedStudyIds.map(id => {
+    const resource = catalogue.find(item => item.lessonId === id);
+    const lesson = lessonMap.get(id);
+    if (!resource || !lesson) return '';
+    const source = external(book.copyUrl + '#page=' + resource.pdfPage, resource.pageLocator);
+    return `<li data-resource-id="${escape(resource.id)}"><a class="lesson-link" href="#lesson/${escape(id)}">${escape(lesson.title)}</a><span>${source}</span></li>`;
+  }).join('');
+  return `<details class="book-topic-map book-study-path" data-study-path><summary>Five guided lighting studies</summary><ol>${rows}</ol></details>`;
+}
 function card(resource, currentBook) {
   const isBook = resource.status === 'book';
   const title = resource.bookId ? escape(resource.title) : external(resource.url, resource.title);
@@ -170,6 +182,7 @@ export function renderReadingRoom(container, { lessonId = '', restore = null } =
   const reviewControl = booksOnly ? '' : `<label class="control-field">Review state<select name="status">${options(Object.entries(statuses))}</select></label>`;
   container.innerHTML = `<section class="reading-room"><div class="page-intro"><div>
     <h1>${heading}</h1><p>${description}</p>${book ? `<p class="small">${escape(book.coverage)}</p>` : ''}${catalogueLink}</div></div>
+    ${guidedStudyPath(book, catalogue)}
     ${bookTopicMap(book)}
     <form class="reading-controls" role="search" aria-label="Filter the reading map">
       <label class="control-field reading-search">${booksOnly ? 'Search titles, authors, topics or pages' : 'Search topics, authors, titles or pages'}<input type="search" name="query" autocomplete="off"></label>
@@ -226,7 +239,8 @@ export function renderReadingRoom(container, { lessonId = '', restore = null } =
     update();
   };
   form.addEventListener('reset', event => { event.preventDefault(); clear(); });
-  results.addEventListener('click', event => {
+  const studyPath = book?.guidedStudyIds && container.querySelector('[data-study-path]');
+  function followStudy(event) {
     if (event.target.closest('[data-clear-reading]')) {
       clear();
       form.querySelector('input').focus();
@@ -235,8 +249,14 @@ export function renderReadingRoom(container, { lessonId = '', restore = null } =
     if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('a.lesson-link');
-    if (link) rememberStudy(link, link.closest('[data-resource-id]').dataset.resourceId, viewKey);
-  });
+    if (link) rememberStudy(link, link.closest('[data-resource-id]').dataset.resourceId, viewKey, Boolean(studyPath && event.currentTarget === studyPath));
+  }
+  results.addEventListener('click', followStudy);
+  studyPath?.addEventListener('click', followStudy);
   update();
+  if (restore?.fromStudyPath && studyPath) {
+    studyPath.open = true;
+    return restoreStudy(studyPath, restore);
+  }
   return !!restore && restoreStudy(results, restore);
 }

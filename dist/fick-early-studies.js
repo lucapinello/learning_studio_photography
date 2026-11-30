@@ -1,0 +1,98 @@
+const bookUrl = 'https://www.johnfickphotography.com/studio-lighting-decoded';
+
+export const fickEarlyStudies = [{
+  id: 'fill-the-umbrella', title: 'How much of the umbrella is working?',
+  eyebrow: 'One-flash field study', duration: '15 min', lightCount: 1,
+  summary: 'Look at a shoot-through umbrella from the sitter’s mark. Measure how much fabric lights up when you slide the flash, then check the nose shadow in a portrait.',
+  presetId: 'single-light', labFocus: 'A', labShortcut: 'modifier', labView: 'detail', labForm: 'masculine', labPose: 'neutral',
+  labPreparation: 'Compare the shadow from two softbox diameters in the lab. Use a real shoot-through umbrella to test flash-to-fabric spacing.',
+  references: [{label: 'John Fick, Lighting for Studio Photography DECODED · printed p. 23, PDF p. 24', url: bookUrl}],
+  relatedLessonIds: ['first-observation', 'feathering'],
+  studyBrief: {
+    lookFor: 'Find the boundary between bright and dim fabric. In the portraits, compare the transition from lit skin to shadow beside the nose.',
+    change: 'In the room, slide the flash along the umbrella shaft from 20 to 40 cm behind the centre of the fabric. Photograph the canopy from the sitter’s mark each time.',
+    keepFixed: 'Keep the canopy, sitter and camera marks, flash direction, manual zoom and output fixed for the coverage test.'
+  },
+  comparison: {
+    title: 'Follow the beam out to the fabric',
+    caption: 'Original side views of one 90 cm canopy, with the flash pointing at its centre. The drawings use an ideal 60° beam. Real heads fade toward the edge and translucent fabric scatters some light. Use the bright footprint in your own photograph.',
+    images: [
+      { src: './assets/lessons/fick-umbrella-near.svg', label: '20 cm from flash to fabric centre', alt: 'A fixed-angle cone from the nearer flash meets a small central patch of the canopy, about 22 cm across in this drawing.', width: 360, height: 248 },
+      { src: './assets/lessons/fick-umbrella-far.svg', label: '40 cm from flash to fabric centre', alt: 'The flash is farther back on the same axis. Its cone meets a wider patch of the same canopy, about 42 cm across in this drawing.', width: 360, height: 248 }
+    ]
+  },
+  sections: [
+    { heading: 'Read the fabric from the sitter’s mark', text: 'Fick’s umbrella page suggests watching the illuminated area as the spacing changes. An umbrella can look enormous beside a face while most of its fabric receives little light. A wider bright area at the same distance can soften a shadow edge. A patch of light on the wall beside the umbrella is spill and adds no area to the glowing fabric itself.' },
+    { heading: 'Rehearse the portrait observation', text: 'Open the lab on the male model. In Lights, A starts with the 65 cm S65T softbox. Change Softbox diameter to 80 cm and compare the nose-shadow edge at the same exposure. Both modeled boxes emit across their faces. To find out how much of a particular umbrella your flash actually fills, do the fabric test below.' }
+  ],
+  exercise: {
+    title: 'Photograph the fabric, then photograph the sitter',
+    steps: [
+      'Add a translucent shoot-through umbrella and a compatible bracket to your kit. Set a manual speedlight on the concave side, pointing along the shaft. Mark the canopy and the sitter at a comfortable portrait distance. Keep the canopy pointed at the face and lock the flash zoom.',
+      'With the sitter out of the frame, photograph the canopy from their eye mark. Start with the flash face 20 cm from the fabric centre. Set the camera exposure so the bright centre keeps detail. Keep that exposure and flash power for a second fabric photograph at 40 cm. Keep the canopy on its original mark as you reposition the flash.',
+      'Compare each lit patch against the whole canopy. Record the furthest rib or seam that is still visibly bright and whether light spills beyond the rim. If both frames look solid white, reduce camera exposure and repeat both.',
+      'Return the sitter and portrait camera to their marks. Make portraits at both spacings with unchanged camera exposure, matching the lit cheek by adjusting flash output between frames if necessary. Record that adjustment. Compare the width of the nose-shadow transition. If the two portraits look alike, keep that result alongside the canopy photographs.'
+    ],
+    success: 'You can show which spacing filled more of your fabric and whether that change made a visible difference to the portrait at matched cheek brightness.'
+  },
+  quiz: {
+    question: 'Both portraits look similar. Which pair of frames tells you whether the flash filled more of the umbrella?',
+    options: ['Two fixed-exposure, unclipped photographs of the fabric from the sitter’s mark.', 'Two portraits made at different camera apertures.', 'Two photographs showing only the umbrella’s outer rim.'],
+    answer: 0, explanation: 'With the same camera settings and flash power, you can compare the extent of the bright patch across the actual canopy before judging its effect on the face.'
+  }
+}, {
+  id: 'read-both-sides-of-an-edge', title: 'Light the wall or light the hair?',
+  eyebrow: 'Three-light separation study', duration: '10 min', lightCount: 3,
+  summary: 'Trace the outline of a head. Use the same rear flash to brighten the wall just outside the hair or to put a highlight just inside it.',
+  presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labView: 'portrait', labForm: 'feminine', labPose: 'neutral',
+  labRoom: { backdropY: 1.8 }, labBackground: 0.12,
+  labLights: [{ id: 'D', role: 'Separation', target: [0, 1.8, 1.25], beam: 32, ev: 0.5 }],
+  references: [{label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 43–46, PDF pp. 44–47', url: bookUrl}],
+  relatedLessonIds: ['third-light', 'rim-flare-test'],
+  studyBrief: {
+    lookFor: 'Start where the image-right hairline meets the wall above the ear. Follow that boundary up toward the crown. Which side gets brighter?',
+    change: 'In Lights, switch D’s Aim at from Backdrop to Hair / crown. Choose Without D at each aim to identify what D added, then return to Full setup.',
+    keepFixed: 'Leave D on the same stand mark at +0.5 EV with a 32° snoot. Keep the key, fill, camera, wall distance and head position fixed.'
+  },
+  comparison: {
+    title: 'Which side of the outline is brighter?',
+    caption: 'Two registered crops of the female workshop model with Chestnut hair. Backdrop aim reveals the wall around the dark crown. Hair / crown aim leaves the wall darker and adds a narrow highlight in the hair above the image-right ear. Compare the lit cheek between frames as a check.',
+    images: [
+      { src: './assets/lessons/fick-edge-wall.webp', label: 'D aimed at Backdrop', alt: 'Dark hair lies against a round patch of brighter wall that extends outside the crown and both sides of the head.', width: 400, height: 500 },
+      { src: './assets/lessons/fick-edge-hair.webp', label: 'D aimed at Hair / crown', alt: 'With the bright wall patch gone, a narrow highlight follows the image-right side of the hair just above the ear.', width: 400, height: 500 }
+    ]
+  },
+  sections: [
+    { heading: 'Read a contour in two places', text: 'Look a little outside the hairline, then a little inside it. Bright wall behind dark hair creates separation even when the hair stays dark. Illuminating the hair itself puts the accent on the sitter and can leave the wall subdued. Check the ear and cheek as well. A highlight there tells you the beam has reached beyond the intended hair.' },
+    { heading: 'Read the two lighting plans', text: 'Fick’s plans on printed pp. 44 and 46 list the same key and fill readings. One assigns the snooted head to the background, the other to the hair. This workshop variation parks D behind the sitter on camera right and swivels it from a single mark so you can test that difference directly.' }
+  ],
+  exercise: {
+    title: 'Give one rear flash two different jobs',
+    steps: [
+      'Open the lab. In Hair & tone, choose Hair on and Chestnut to match the pictures. D is selected and starts aimed at Backdrop. A and B light the face. Look just outside the image-right temple, then select Without D below the portrait. Return to Full setup and identify the patch that comes back.',
+      'Under Lights, change D’s Aim at to Hair / crown. Leave Direction around subject, output and beam spread alone. Compare Full setup with Without D again. Trace the highlight in the hair above the image-right ear. Check whether any of it reaches the face.',
+      'Switch Aim at back to Backdrop. Pick the version you would use for dark hair against this wall and put the reason in your notebook. For a second sitter, change to the male model and repeat both aims at the same settings.',
+      'In the studio, keep the portrait key and fill in place and mark the rear stand. Make a rear-flash-off frame and one at each aim with the same manual exposure. Watch the wall, hair and ear separately. Write down which surface received extra light in each frame.'
+    ],
+    success: 'You can point to extra light on either side of a hairline and use the rear-flash-off frame to identify which source put it there.'
+  },
+  quiz: {
+    question: 'Switching off the rear head removes a bright patch just outside the crown. The hair itself stays dark. What was the rear head lighting?',
+    options: ['The cheek receiving the fill.', 'The wall behind the hair.', 'The hair strands at the crown.'],
+    answer: 1, explanation: 'The patch sits on the background side of the contour. Removing the rear head confirms its contribution there.'
+  }
+}];
+
+export const fickEarlyReadings = [{
+  id: 'fick-umbrella-footprint', title: 'Find the working area of an umbrella', pdfPage: 24, pages: 'Printed p. 23 · PDF p. 24',
+  lessonId: 'fill-the-umbrella', fit: 'Extra equipment',
+  takeaway: 'Beside the translucent umbrella example, Fick points out that spacing changes the area covered by the flash.',
+  exercise: 'Hold one shoot-through canopy at a marked distance from the sitter. Change head-to-fabric spacing and photograph the bright patch, then test whether a portrait shadow changes at matched cheek brightness.',
+  kitNote: 'Add a translucent shoot-through umbrella and matching bracket to a manual speedlight. The lab compares fully lit softboxes.'
+}, {
+  id: 'fick-wall-or-hair', title: 'Decide which side of a hairline to light', pdfPage: 44, pages: 'Printed pp. 43–46 · PDF pp. 44–47',
+  lessonId: 'read-both-sides-of-an-edge', fit: 'Current kit',
+  takeaway: 'Two sets of portraits and plans assign a snooted flash to different surfaces while retaining the same listed key and fill readings.',
+  exercise: 'Keep one rear stand parked. Try the snoot on the wall and then on the hair. Remove that source from each setup and point to the part of the contour it lit.',
+  kitNote: 'Use the S65T on A, the 80 cm box on B, and the shared SR adapter and snoot on D with the usual manual triggering arrangement.'
+}];

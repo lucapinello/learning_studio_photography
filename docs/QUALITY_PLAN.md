@@ -544,3 +544,21 @@ On a fresh review of the morning checkpoint, the creative capstone was the sole 
 A virtual photographer followed the gallery, found D, applied both settings and reset the reference for both models at 390 px on the software preview and 1024 px on ANGLE SwiftShader. The software wall sample fell from 105 to 55/255 and the opposite wall held at 87. The 32-sample emulated WebGL wall fell from about 92 to 42. On the same wall interior, high-frequency luminance RMS at 16/32/64 samples was 5.20/2.33/1.57 for the fuller model and 5.20/2.87/2.56 for the masculine model. This tests convergence on software-emulated WebGL. Physical GPU and touchscreen checks remain open.
 
 The requested next phase expands John Fick’s *Lighting for Studio Photography DECODED* into five hands-on studies. Each study will identify its source pages and distinguish the workshop’s controlled comparison from the published photograph.
+
+### Five guided John Fick studies · Release 0.7.41
+
+The 0.7.40 capstone reached Pages at `820268f`. All 306 tests passed. Virtual novice and photographer reviews followed its gallery, lab and return on the published site. At 390 and 1280 px all 45 lessons, 104 illustration placements, quizzes and note fields opened. [Capstone release checks](https://github.com/lucapinello/learning_studio_photography/actions/runs/46436310633).
+
+The course now has 50 illustrated lessons. Five new studies appear in printed-page order at the top of [Fick’s book page](https://lucapinello.github.io/learning_studio_photography/#reading/books/fick-decoded). Each pairs a workshop lesson with the relevant pages of the supplied 2012 edition. The Reading room has 15 assignments for Fick, 54 across five books and 133 web resources. Existing lesson and notebook IDs retain their meaning.
+
+| Printed pages | Guided experiment and observed evidence |
+| --- | --- |
+| 23 | Change the head-to-fabric distance while keeping the shoot-through umbrella fixed. The original geometry sketches predict the lit footprint. Actual coverage and matched-brightness portrait comparisons require a flash and canopy. |
+| 43–46 | Send one parked snoot toward the wall, then toward the hair. In matched 400 × 500 workshop renders, a sampled wall patch fell from 109 to 51 while the crown rose from 7 to 66 and the key-lit cheek held at 187 on a 0–255 scale. |
+| 65–66 | Start with a single-key portrait. Use the diagrams to place a side white board and a low silver reflector, then photograph all four combinations. The field photographs reveal what each surface returns. |
+| 81–82 | Convert the same rendered color portrait twice. Two sample patches across the sleeve/forearm boundary differ by 48 levels in the red-weighted image and about 2 in the blue-weighted image. The neutral wall stays at 57. Both are original workshop conversions. |
+| 129–130 | Keep the neutral key fixed and remove each rear color separately. The blue-channel difference at the image-left hair and the red-channel difference at image right exceed 60 and 55 levels respectively in the original gallery renders. The central forehead varies by less than one level. |
+
+Virtual novice and returning learners navigated all five links at 390 and 1280 px, used the illustrations and lab, and returned to the exact focused study even with an unmatched search still active. A virtual photographer checked the bright side of the silhouette, color reaching the ears and neck, and which skin and cloth tones merged. Those checks corrected the sleeve description and the lab instructions for someone returning with hair hidden. A virtual print review enlarged the two reflector diagrams’ labels and checked A4 and US Letter. The suite passed 313 tests. The full local sweep opened all 50 quizzes, note fields and 118 figure placements at both sizes.
+
+Next independent evidence would come from a learner’s fitted/removed/refitted diffuser photographs, 16/32/64 sample comparisons on physical graphics hardware, and dragging a light on a physical touchscreen. The desktop browser used software-emulated WebGL for convergence and a narrow viewport for mobile layout. The supplied book pages and photographs remain external.

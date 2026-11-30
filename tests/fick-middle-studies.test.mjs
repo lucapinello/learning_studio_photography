@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {lessons, presets, createReferenceScene} from '../dist/course.js';
+import {decodedBook} from '../dist/book-decoded.js';
+
+function checkBaseline(lessonId, expectedPosition) {
+  const lesson = lessons.find(item => item.id === lessonId);
+  const scene = createReferenceScene(presets.find(item => item.id === lesson.presetId), lesson);
+  const active = scene.lights.filter(light => light.on);
+  assert.equal(active.length, 1);
+  assert.deepEqual([active[0].id, active[0].size, active[0].x, active[0].y], ['A', .65, ...expectedPosition]);
+  assert.equal(lesson.labForm, 'feminine');
+  assert.equal(lesson.labPose, 'neutral');
+  return lesson;
+}
+
+test('one flash provides the side-key baseline and the two reflector frames are field diagrams', () => {
+  const lesson = checkBaseline('two-passive-returns', [-1.13, 0]);
+  assert.equal(lesson.labView, 'detail');
+  assert.equal(decodedBook.readings.find(card => card.lessonId === lesson.id).pdfPage, 66);
+  assert.deepEqual(lesson.comparison.images.map(image => image.src.split('.').at(-1)), ['webp', 'svg', 'svg']);
+  for (const image of lesson.comparison.images.slice(1)) {
+    const svg = readFileSync(new URL('../dist/' + image.src, import.meta.url), 'utf8');
+    assert.match(svg, /<desc id="desc">/);
+    assert.match(svg, /360 300/);
+  }
+});
+
+test('monochrome examples preserve one original color crop and publish two unit-sum channel mixes', () => {
+  const lesson = checkBaseline('monochrome-separation', [-.65, -1]);
+  assert.equal(lesson.labView, 'portrait');
+  assert.equal(decodedBook.readings.find(card => card.lessonId === lesson.id).pdfPage, 82);
+  for (const image of lesson.comparison.images) {
+    const webp = readFileSync(new URL('../dist/' + image.src, import.meta.url));
+    assert.equal(webp.toString('ascii', 12, 16), 'VP8L');
+    const size = webp.readUInt32LE(21);
+    assert.deepEqual([(size & 0x3fff) + 1, ((size >>> 14) & 0x3fff) + 1], [image.width, image.height]);
+  }
+  const mixes = lesson.comparison.images.slice(1).map(image => Array.from(image.label.matchAll(/(\d+)%/g), match => Number(match[1])));
+  assert.deepEqual(mixes, [[80, 15, 5], [5, 15, 80]]);
+  assert.ok(mixes.every(weights => weights.reduce((sum, weight) => sum + weight, 0) === 100));
+});
