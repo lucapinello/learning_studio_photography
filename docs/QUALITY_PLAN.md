@@ -93,3 +93,9 @@ The photographer inspected the actual key-height and broad/short image pairs and
 Local browser automation was unavailable (the installed Chromium wrapper has no executable), so the live cloud browser supplies interaction evidence. Publication and post-release checks are recorded below once completed.
 
 Published verification: commit `5695ca4` passed the Test and publish GitHub Pages workflow (run 46357518712). All 188 automated tests, syntax and whitespace checks passed. Live desktop browser interaction confirmed Camera → key-height launch selects Lights; changing A from 1.65 to 1.66 m, choosing Camera and using Return/Resume retains both Camera and 1.66 m. Reset from Room selects Lights and restores 1.65 m. The camera-perspective lesson opens Camera; the window-flash lesson opens Room & windows. A screenshot showed the fuller female software portrait and the selected Lights panel. Mobile and GPU rendering were not revalidated in this pass.
+
+### Saved setup recovery and distance control · November 30, 2026
+
+The virtual returning learner opened the illustrated softbox-distance lesson and found that the pictured 1.13 m starting distance appeared as 1.15 m to a keyboard or screen-reader user. The floor-distance slider now steps by 0.01 m, matching the two-decimal readout. Field notes now offers Undo removal for saved setups. It restores the setup, kit, and original list position. Consecutive removals can be undone in reverse order during the same page session, including after an in-app visit to another page.
+
+The staged release passed 188 tests, syntax and whitespace checks. In a 390 × 844 headless Chromium viewport, a virtual learner imported three distinct test setups, removed the middle and first, navigated to Learn and back, and undid both. The original list order and complete serialized setups survived reload. Focus moved to Undo after removal and to the restored setup after recovery.

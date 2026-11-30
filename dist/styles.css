@@ -391,3 +391,6 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
   #course-results .card-meta{margin-bottom:.9rem}
 }
 @media print{.comparison-study{break-inside:avoid}.comparison-study img{max-height:55mm;object-fit:contain}}
+
+.setup-undo { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1rem; }
+.setup-undo span { overflow-wrap: anywhere; }
