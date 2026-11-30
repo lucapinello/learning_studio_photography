@@ -3,7 +3,7 @@ import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.8';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
 import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.0';
-import { mergeNotebook } from './notebook-merge.js';
+import { readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.7.14';
 import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
@@ -20,6 +20,7 @@ import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './l
 
 const $ = (s, root = document) => root.querySelector(s);
 const main = $('#main');
+const lessonsById = new Map(lessons.map(lesson => [lesson.id, lesson]));
 let readingRoom;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -68,6 +69,13 @@ const poseStudies={
 function kitScene(){return applyKitToScene(scene,saved.kit);}
 function displayScene(){return {...comparisonScene(kitScene(),comparisonMode,selected),subject:subjectSettings(),render:renderSettings};}
 function sceneSnapshot(){return {...clone(scene),subject:subjectSettings(),render:{...renderSettings}};}
+function setupSnapshot() {
+  const setup = {presetId:currentPreset.id, scene:sceneSnapshot(), kit:clone(saved.kit)};
+  if (activeLessonId && experimentStart) {
+    setup.study = {lessonId:activeLessonId, selected, start:clone(experimentStart)};
+  }
+  return setup;
+}
 function persistPreview(){try{localStorage.setItem(PREVIEW_STORE,JSON.stringify({engine:previewEngine,render:renderSettings,subject:subjectSettings()}));}catch{/* The current session still works without browser storage. */}}
 function subjectSettings(){return {...{form:'feminine',pose:'neutral',hair:'sculpted',hairTone:'chestnut'},...scene.subject};}
 let plan = null;
@@ -341,7 +349,34 @@ function undoSetupRemoval() {
   toast(`Restored “${last.setup.name}”.`);
 }
 
-function journalPage(){main.innerHTML=`<div class="page-intro"><div><div class="eyebrow">Your field notes</div><h1>Keep the discoveries.</h1><p>The most useful lesson is the one you can reproduce. Notes, kit profiles, and saved setups stay in this browser; export a backup to carry them to another device.</p></div><div class="actions"><button data-action="export-notes">Export notebook</button><button data-action="import-notes" class="quiet">Import notebook / setup</button><input id="notebook-file" type="file" accept="application/json" hidden></div></div>${importReport()}<div class="journal-layout"><section><h2>Observations</h2>${lessons.filter(l=>saved.notes[l.id]?.trim()).map(l=>`<article class="journal-entry"><h3>${esc(l.title)}</h3><p>${esc(saved.notes[l.id])}</p><a class="button quiet" href="#lesson/${l.id}">Continue this lesson</a></article>`).join('')||'<p class="empty">No observations yet. Each lesson has a place to record your experiment and what you learned.</p>'}</section><section><h2>Saved setups</h2>${setupUndoNotice()}${saved.setups.map((s,i)=>`<article class="saved-setup"><h3>${esc(s.name)}</h3><p>${activeCount(applyKitToScene(s.scene,s.kit||defaultKit()))} active source${activeCount(applyKitToScene(s.scene,s.kit||defaultKit()))===1?'':'s'} · ${esc(s.date)}</p><div class="actions"><button data-action="open-setup" data-index="${i}">Open in lab</button><button data-action="delete-setup" data-index="${i}" class="quiet">Remove setup</button></div></article>`).join('')||'<p class="empty">Save a configuration from the light lab to revisit it here.</p>'}</section></div>`;$('#notebook-file').addEventListener('change',importNotebook);}
+function savedSetupCard(setup, index) {
+  const study = normalizeSetupStudy(setup.study, lessonsById);
+  const count = activeCount(applyKitToScene(setup.scene, setup.kit || defaultKit()));
+  return `<article class="saved-setup"><h3>${esc(setup.name)}</h3>
+    ${study ? `<p>${esc(lessonsById.get(study.lessonId).title)}</p>` : ''}
+    <p>${count} active source${count === 1 ? '' : 's'} · ${esc(setup.date)}</p>
+    <div class="actions"><button data-action="open-setup" data-index="${index}">Open in lab</button>
+    <button data-action="delete-setup" data-index="${index}" class="quiet">Remove setup</button></div></article>`;
+}
+function openSavedSetup(setup) {
+  const study = normalizeSetupStudy(setup.study, lessonsById);
+  currentPreset = presets.find(preset => preset.id === setup.presetId) || presets[0];
+  scene = clone(setup.scene);
+  activeLessonId = study?.lessonId || '';
+  experimentStart = study ? clone(study.start) : {scene:clone(scene), focus:'A', addition:false};
+  selected = study?.selected || 'A';
+  comparisonMode = '';
+  cameraSelected = false;
+  if (study) inspectorTab = lessonInspector(study.lessonId);
+  if (scene.render) renderSettings = normalizeRenderSettings(scene.render);
+  persistPreview();
+  if (setup.kit) {
+    saved.kit = normalizeKit(setup.kit);
+    persist();
+  }
+  openLab();
+}
+function journalPage(){main.innerHTML=`<div class="page-intro"><div><div class="eyebrow">Your field notes</div><h1>Keep the discoveries.</h1><p>The most useful lesson is the one you can reproduce. Notes, kit profiles, and saved setups stay in this browser; export a backup to carry them to another device.</p></div><div class="actions"><button data-action="export-notes">Export notebook</button><button data-action="import-notes" class="quiet">Import notebook / setup</button><input id="notebook-file" type="file" accept="application/json" hidden></div></div>${importReport()}<div class="journal-layout"><section><h2>Observations</h2>${lessons.filter(l=>saved.notes[l.id]?.trim()).map(l=>`<article class="journal-entry"><h3>${esc(l.title)}</h3><p>${esc(saved.notes[l.id])}</p><a class="button quiet" href="#lesson/${l.id}">Continue this lesson</a></article>`).join('')||'<p class="empty">No observations yet. Each lesson has a place to record your experiment and what you learned.</p>'}</section><section><h2>Saved setups</h2>${setupUndoNotice()}${saved.setups.map(savedSetupCard).join('')||'<p class="empty">Save a configuration from the light lab to revisit it here.</p>'}</section></div>`;$('#notebook-file').addEventListener('change',importNotebook);}
 function readingPage(id, restore) {
   const options = { lessonId: id, restore };
   if (readingRoom) return readingRoom.renderReadingRoom(main, options);
@@ -399,13 +434,13 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=doc
 async function importNotebook(e){
   try {
     const file=e.target.files[0]; if(!file)return;
-    if(file.size>2000000)throw Error('File is too large.');
+    if(file.size>NOTEBOOK_LIMITS.bytes)throw Error('File is too large.');
     const data=JSON.parse(await file.text());
-    const validSetup=v=>typeof v?.name==='string'&&v.scene?.lights?.length===4&&new Set(v.scene.lights.map(l=>l.id)).size===4&&v.scene.lights.every(l=>['A','B','C','D'].includes(l.id)&&[l.x,l.y,l.z,l.ev].every(Number.isFinite))&&v.scene.camera&&Number.isFinite(v.scene.camera.iso)&&v.scene.camera.iso>0&&Number.isFinite(v.scene.camera.aperture)&&v.scene.camera.aperture>0;
     if(data.format==='learning-studio-photography-setup'&&data.version===1){
-      const setup={name:file.name.replace(/\.json$/i,''),date:new Date().toLocaleDateString(),scene:data.scene,kit:data.kit?normalizeKit(data.kit):undefined,presetId:data.presetId};
-      if(!validSetup(setup))throw Error('This setup contains invalid lighting data.');
-      saved.setups.push(setup);lastImportResult={notices:['Lighting setup added to Saved setups. Your current setup and kit were kept.']};persist();journalPage();toast('Setup imported. Open it from Saved setups.');return;
+      const name = file.name.replace(/\.json$/i,'');
+      const setup = {name,date:new Date().toLocaleDateString(),scene:data.scene,kit:data.kit || undefined,presetId:data.presetId,study:data.study};
+      saved.setups.push(readStandaloneSetup(setup,lessonsById));
+      lastImportResult={notices:['Lighting setup added to Saved setups. Your current setup and kit were kept.']};persist();journalPage();toast('Setup imported. Open it from Saved setups.');return;
     }
     if(data.format!=='learning-studio-photography-notebook'||data.version!==1||!Array.isArray(data.data?.completed)||!Array.isArray(data.data?.setups)||!data.data?.notes||typeof data.data.notes!=='object')throw Error('This is not a supported notebook or setup.');
     const result=mergeNotebook(saved,data.data,{validLessonIds:lessons.map(l=>l.id)});saved=result.data;lastImportResult=result;persist();journalPage();toast('Notebook imported. Review the merge details below.');
@@ -440,7 +475,12 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
   else if(action==='quiz'){const l=lessons.find(x=>x.id===b.dataset.lesson),answer=Number(b.dataset.answer);b.closest('.quiz-options').querySelectorAll('button').forEach(x=>x.classList.remove('correct','incorrect'));b.classList.add(answer===l.quiz.answer?'correct':'incorrect');$('.quiz-feedback').textContent=(answer===l.quiz.answer?'Yes. ':'Try again. ')+l.quiz.explanation;}
   else if(action==='save-note'){saved.notes[id]=$('#lesson-note').value;if(persist())toast('Observation saved.');}
   else if(action==='complete'){if(!completed(id))saved.completed.push(id);if($('#lesson-note'))saved.notes[id]=$('#lesson-note').value;persist();b.textContent='Completed ✓';toast('Lesson completed. Keep experimenting.');}
-  else if(action==='save-setup'){const name=prompt('Name this lighting study',currentPreset.name);if(name?.trim()){saved.setups.push({name:name.trim().slice(0,100),date:new Date().toLocaleDateString(),scene:sceneSnapshot(),kit:clone(saved.kit),presetId:currentPreset.id});if(persist())toast('Setup saved in Field notes.');}}
+  else if(action==='save-setup'){
+    const name = prompt('Name this lighting study',currentPreset.name)?.trim();
+    if (!name) return;
+    saved.setups.push({...setupSnapshot(), name:name.slice(0,NOTEBOOK_LIMITS.setupName), date:new Date().toLocaleDateString()});
+    if (persist()) toast('Setup saved in Field notes.');
+  }
   else if(action==='save-portrait'){
     const mode=comparisonMode==='without'?`without-${selected.toLowerCase()}`:comparisonMode==='solo'?`only-${selected.toLowerCase()}`:'full-setup';
     const name=`portrait-${currentPreset.id}-${mode}.png`;
@@ -449,11 +489,11 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
       else toast('The portrait is updating. Try saving again after the image appears.');
     }).catch(()=>toast('The browser could not save the portrait image.'));
   }
-  else if(action==='export-scene')download({format:'learning-studio-photography-setup',version:1,presetId:currentPreset.id,scene:sceneSnapshot(),kit:saved.kit},'lighting-setup.json');
+  else if(action==='export-scene')download({format:'learning-studio-photography-setup',version:1,...setupSnapshot()},'lighting-setup.json');
   else if(action==='export-imported-kit'&&lastImportResult?.importedKit)download({format:'learning-studio-photography-kit',version:1,kit:lastImportResult.importedKit},'imported-lighting-kit.json');
   else if(action==='export-notes')download({format:'learning-studio-photography-notebook',version:1,data:saved},'photography-notebook.json');
   else if(action==='import-notes')$('#notebook-file').click();
-  else if(action==='open-setup'){activeLessonId='';const s=saved.setups[Number(b.dataset.index)];currentPreset=presets.find(p=>p.id===s.presetId)||presets[0];scene=clone(s.scene);experimentStart={scene:clone(scene),focus:'A',addition:false};if(scene.render)renderSettings=normalizeRenderSettings(scene.render);persistPreview();if(s.kit){saved.kit=normalizeKit(s.kit);persist();}selected='A';comparisonMode='';location.hash='lab';}
+  else if(action==='open-setup')openSavedSetup(saved.setups[Number(b.dataset.index)]);
   else if(action==='delete-setup')removeSavedSetup(Number(b.dataset.index));
   else if(action==='undo-remove-setup')undoSetupRemoval();
 });

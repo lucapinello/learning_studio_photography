@@ -95,7 +95,7 @@ The camera controls model ordinary flash synchronization. Shutter speed changes 
 
 ## Save a comparison portrait
 
-In the light lab, use **Save portrait PNG** below the displayed portrait. Save the first frame, change one setting, then save the second. The filename identifies the setup and whether the picture shows the full lighting, one source alone, or the setup without that source. The image uses the current preview resolution. **Export setup** saves the lighting configuration as JSON so you can reopen it in Field notes.
+In the light lab, use **Save portrait PNG** below the displayed portrait. Save the first frame, change one setting, then save the second. The filename identifies the setup and whether the picture shows the full lighting, one source alone, or the setup without that source. The image uses the current preview resolution. **Save setup** keeps the full lighting in Field notes. **Export setup** writes the same configuration to a portable JSON file. If you saved it during a lesson, **Open in lab** also restores the guide, selected light and original starting point for Reset.
 
 ## Privacy and notebook backups
 

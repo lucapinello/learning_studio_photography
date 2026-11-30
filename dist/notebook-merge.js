@@ -14,24 +14,54 @@ const same = (a, b) => canonical(a) === canonical(b);
 const fail = message => { throw new TypeError(message); };
 const notebookBytes = data => new TextEncoder().encode(JSON.stringify({format:'learning-studio-photography-notebook',version:1,data})).length;
 
-function checkedSetup(value, fallbackKit) {
-  const lights = value?.scene?.lights;
-  const camera = value?.scene?.camera;
+const lightSlots = new Set(['A','B','C','D']);
+
+function validScene(scene) {
+  const lights = scene?.lights;
+  const camera = scene?.camera;
+  return Array.isArray(lights) && lights.length === 4 && new Set(lights.map(light => light?.id)).size === 4 &&
+    lights.every(light => record(light) && lightSlots.has(light.id) && [light.x,light.y,light.z,light.ev].every(Number.isFinite)) &&
+    record(camera) && Number.isFinite(camera.iso) && camera.iso > 0 && Number.isFinite(camera.aperture) && camera.aperture > 0;
+}
+
+// A version-1 setup without a usable lesson bookmark still opens as a freeform lighting setup.
+export function normalizeSetupStudy(study, validLessonIds) {
+  const start = study?.start;
+  if (!record(study) || !validLessonIds.has(study.lessonId) || !lightSlots.has(study.selected) ||
+      !record(start) || !lightSlots.has(start.focus) || typeof start.addition !== 'boolean' || !validScene(start.scene))
+    return null;
+  return {lessonId:study.lessonId, selected:study.selected, start:{scene:start.scene, focus:start.focus, addition:start.addition}};
+}
+
+function copySetup(value, fallbackKit, validLessonIds) {
+  const setup = copy(value);
+  if (value.kit !== undefined || fallbackKit !== undefined) setup.kit = normalizeKit(value.kit ?? fallbackKit);
+  const study = normalizeSetupStudy(setup.study, validLessonIds);
+  if (study) setup.study = study;
+  else delete setup.study;
+  return setup;
+}
+
+function checkedSetup(value, fallbackKit, validLessonIds) {
   if (!record(value) || typeof value.name !== 'string' || !value.name.trim() || value.name.length > NOTEBOOK_LIMITS.setupName ||
     (value.date !== undefined && (typeof value.date !== 'string' || value.date.length > NOTEBOOK_LIMITS.setupDate)) ||
     (value.presetId !== undefined && (typeof value.presetId !== 'string' || value.presetId.length > 100)) ||
-    !Array.isArray(lights) || lights.length !== 4 || new Set(lights.map(light => light?.id)).size !== 4 ||
-    !lights.every(light => record(light) && ['A','B','C','D'].includes(light.id) && [light.x,light.y,light.z,light.ev].every(Number.isFinite)) ||
-    !record(camera) || !Number.isFinite(camera.iso) || camera.iso <= 0 || !Number.isFinite(camera.aperture) || camera.aperture <= 0)
+    !validScene(value.scene))
     fail('The notebook contains an invalid saved setup. Nothing was imported.');
-  return {...copy(value), kit: normalizeKit(value.kit ?? fallbackKit)};
+  return copySetup(value, fallbackKit, validLessonIds);
 }
 
 // Dates describe when a copy was saved, not a different lighting configuration.
-const setupIdentity = (setup, fallbackKit) => canonical({
+const setupIdentity = (setup, fallbackKit, validLessonIds) => canonical({
   name: setup.name, presetId: setup.presetId, scene: setup.scene,
-  kit: normalizeKit(setup.kit ?? fallbackKit)
+  kit: normalizeKit(setup.kit ?? fallbackKit), study: normalizeSetupStudy(setup.study, validLessonIds)
 });
+
+export function readStandaloneSetup(value, validLessonIds) {
+  if (typeof value?.name !== 'string' || !validScene(value.scene))
+    fail('This setup contains invalid lighting data.');
+  return copySetup(value, undefined, validLessonIds);
+}
 
 function mergeObservation(existing, incoming) {
   if (!incoming || existing === incoming || existing.startsWith(incoming + START) || existing.includes(START + incoming + END))
@@ -91,10 +121,10 @@ export function mergeNotebook(current, imported, {validLessonIds} = {}) {
   data.completed = [...new Set([...localCompleted, ...imported.completed].filter(id => typeof id === 'string' && validIds.has(id)))];
   stats.completedAdded = data.completed.filter(id => !localCompleted.includes(id)).length;
   data.setups = copy(Array.isArray(current.setups) ? current.setups : []);
-  const known = new Set(data.setups.map(setup => setupIdentity(setup, currentKit)));
+  const known = new Set(data.setups.map(setup => setupIdentity(setup, currentKit, validIds)));
   for (const value of imported.setups) {
-    const setup = checkedSetup(value, incomingKit);
-    const identity = setupIdentity(setup, incomingKit);
+    const setup = checkedSetup(value, incomingKit, validIds);
+    const identity = setupIdentity(setup, incomingKit, validIds);
     if (known.has(identity)) { stats.setupsSkipped++; continue; }
     if (data.setups.length >= NOTEBOOK_LIMITS.mergedSetups)
       fail('Adding these setups would exceed the saved-setup limit. Nothing was imported; export your current notebook and keep this backup separately.');

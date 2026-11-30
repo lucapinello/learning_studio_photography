@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeNotebook, NOTEBOOK_LIMITS} from '../dist/notebook-merge.js';
+import {readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS} from '../dist/notebook-merge.js';
 import {defaultKit} from '../dist/kit.js';
 import {presets} from '../dist/course.js';
 
@@ -126,4 +126,68 @@ test('all import caps reject the whole operation, including merged size and tota
   const addition = notebook({notes:{'first-observation':'b'.repeat(50_000)}});
   assert.throws(()=>mergeNotebook(large,addition,ids),/notebook size limit/);
   assert.equal(large.notes['first-observation'],undefined);
+});
+
+
+test('version-1 setups preserve an edited scene and an independent additive reset baseline', () => {
+  const validIds = new Set(ids.validLessonIds);
+  const start = structuredClone(presets.find(preset => preset.id === 'three-light'));
+  start.camera.iso = 400;
+  const edited = structuredClone(start);
+  edited.lights.find(light => light.id === 'D').ev = -2.4;
+  const study = {lessonId:'third-light', selected:'B', start:{scene:start, focus:'D', addition:true}};
+  const original = setup({scene:edited, study});
+  const stored = notebook({setups:[readStandaloneSetup(original, validIds)]});
+  const restored = mergeNotebook(notebook(), JSON.parse(JSON.stringify(stored)), ids).data.setups[0];
+  assert.deepEqual(restored.study, study);
+  assert.deepEqual(restored.scene, edited);
+  assert.notEqual(restored.study.start.scene.lights[3].ev, restored.scene.lights[3].ev);
+  original.study.start.scene.camera.iso = 100;
+  assert.equal(stored.setups[0].study.start.scene.camera.iso, 400);
+});
+
+test('deduplication distinguishes lesson, selected source and reset baseline while repeat imports stay idempotent', () => {
+  const start = {scene:structuredClone(presets[0]), focus:'A', addition:false};
+  const study = {lessonId:'first-observation', selected:'A', start};
+  const differentStart = structuredClone(start);
+  differentStart.scene.camera.aperture = 11;
+  const setups = [
+    setup(), setup({study}), setup({study:{...study, selected:'B'}}),
+    setup({study:{...study, lessonId:'third-light'}}), setup({study:{...study, start:differentStart}})
+  ];
+  const merged = mergeNotebook(notebook(), notebook({setups}), ids);
+  assert.equal(merged.stats.setupsAdded, setups.length);
+  const duplicate = mergeNotebook(merged.data, notebook({setups}), ids);
+  assert.equal(duplicate.stats.setupsSkipped, setups.length);
+  assert.deepEqual(duplicate.data, merged.data);
+});
+
+test('invalid and retired lesson bookmarks keep usable lighting in both import paths', () => {
+  const validIds = new Set(ids.validLessonIds);
+  const scene = structuredClone(presets[0]);
+  const start = {scene, focus:'A', addition:false};
+  const study = {lessonId:'first-observation', selected:'B', start};
+  for (const invalid of [
+    undefined, {...study,lessonId:'retired-lesson'}, {...study,selected:'Z'}, {...study,start:null},
+    {...study,start:{...start,focus:'Z'}}, {...study,start:{...start,addition:'true'}},
+    {...study,start:{...start,scene:{...scene,lights:[]}}}, {...study,start:{...start,scene:{...scene,camera:{iso:0,aperture:4}}}}
+  ]) {
+    const source = setup({scene,study:invalid});
+    assert.equal(normalizeSetupStudy(source.study, validIds), null);
+    for (const restored of [readStandaloneSetup(source,validIds),
+      mergeNotebook(notebook(),notebook({setups:[source]}),ids).data.setups[0]]) {
+      assert.deepEqual(restored.scene, scene);
+      assert.equal(Object.hasOwn(restored,'study'), false);
+    }
+  }
+});
+
+test('standalone setups keep their previous file-level validation and preserve a long filename', () => {
+  const validIds = new Set(ids.validLessonIds);
+  const name = 'A'.repeat(NOTEBOOK_LIMITS.setupName + 1);
+  const legacy = readStandaloneSetup(setup({name}),validIds);
+  assert.equal(legacy.name,name);
+  assert.equal(Object.hasOwn(legacy,'kit'), false);
+  assert.equal(Object.hasOwn(legacy,'study'), false);
+  assert.throws(()=>readStandaloneSetup(setup({scene:{lights:[]}}),validIds),/invalid lighting data/);
 });
