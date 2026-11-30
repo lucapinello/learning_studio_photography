@@ -251,6 +251,55 @@ export const lessonComparisons = {
 
 export const visualStudies = [
   {
+    id: 'bounce-surface', title: 'Choose the bounce surface for a portrait',
+    eyebrow: 'One-speedlight field exercise', duration: '20 min', presetId: 'single-light',
+    labView: 'detail', labPose: 'neutral', labFocus: 'A', labShortcut: 'azimuth',
+    labLights: [{id:'A', x:0, y:-1.4, z:1.55, modifier:'bare', size:0.08, beam:90, grid:false}],
+    labPreparation: 'Rehearse reading the nose shadow with one bare flash on a stand. Use the camera and a real room for the bounce comparison.',
+    relatedLessonIds: ['exposure-control', 'passive-card-fill'],
+    summary: 'Keep one speedlight on the camera. Compare direct flash, a side-wall bounce and a ceiling bounce at matched face exposure. Choose the surface that gives the eyes and cheeks the light you want.',
+    studyBrief: {
+      lookFor: 'Trace the nose shadow. Compare detail under each brow and the tone of the wall beside the same shoulder.',
+      change: 'In the lab, move stand A from 0° to −60° to practise reading direction. In the room, leave the flash mounted and swivel or tilt its head toward each surface.',
+      keepFixed: 'Keep sitter, camera, framing, exposure, flash head zoom and white balance fixed. Adjust manual flash power to match the same matte patch beside the face.'
+    },
+    sections: [
+      {
+        heading: 'Find the patch that lights the face',
+        text: 'Swivel the head toward a matte neutral side wall or tilt it toward a neutral ceiling. The area the flash lights becomes a source as seen by the sitter. A patch off to one side can move the nose shadow sideways. A patch almost overhead can leave deep shadows under the brows. Look at the actual eyes and shadow edge before choosing a surface.',
+        illustration: {
+          src: './assets/lessons/speedlight-bounce.svg', width: 400, height: 575,
+          alt: 'Camera and sitter stay fixed. Direct flash faces the sitter. An overhead plan shows a swiveling head lighting a side-wall patch. A side view shows a tilted head lighting a ceiling patch. Light spreads from each patch toward the sitter and elsewhere.',
+          caption: 'Follow the flash head to the lit patch, then follow light from that patch to the face. A distant or dark surface may return too little light to match the direct frame, even at full flash power.'
+        }
+      },
+      {
+        heading: 'Set a reference you can match',
+        text: 'Place a small matte neutral or gray target beside the cheek, facing the camera, and keep its angle fixed. Leave room for it in every frame. On the SB-5000, check the zoom value on the flash after each head turn. Its bounce setting can select wide or tele coverage. Use the same displayed zoom for all three flash frames. Use the same RAW processing to compare an unclipped patch on the target. Adjusting flash power to match that patch lets you judge changes in facial shadow and background spill without guessing how much output the bounce cost.'
+      },
+      {
+        heading: 'Rehearse reading direction in the lab',
+        text: 'The reference starts with one bare stand light in front of the face at 0°. In Lights, move A’s Direction around subject to −60°. Keep its floor distance, height and output fixed. Find which side of the nose now carries its shadow. This rehearsal uses a direct stand light. The mounted flash head, illuminated wall or ceiling patch, and resulting exposure belong to the physical test.'
+      }
+    ],
+    exercise: {
+      title: 'Compare four frames from one camera position',
+      steps: [
+        'Seat a sitter near a matte neutral side wall and a low neutral ceiling. Switch off the other flashes. Mount a compatible swiveling speedlight, such as the SB-5000, directly on the Nikon Zf. Use manual flash, a fixed head zoom, manual camera exposure at normal sync and fixed white balance. Mark the camera and sitter. Keep the pose, target and framing fixed for the series.',
+        'Frame 1 · Flash off. Make an ambient-only frame. If the face is already strongly lit, lower the room light or choose a new camera exposure and repeat this frame before proceeding.',
+        'Frame 2 · Direct. Point the flash head toward the sitter. Set a manual power that leaves the target and lit cheek below clipping. Record the power and the target reading. Note the nose shadow, both eye sockets and the wall beside the shoulder.',
+        'Frame 3 · Side wall. Swivel the head toward a patch of neutral wall to one side of the sitter. Allow the flash to recycle, test, and adjust only manual flash power until the target matches frame 2. Record the wall patch and final power. Compare the same facial and background details.',
+        'Frame 4 · Ceiling. Tilt or swivel the head toward a ceiling patch in front of the sitter. Match the target again using flash power. Record the patch and power, then pick the frame that gives you the eye detail and shadow direction you want. If full power cannot reach the reference, record the shortfall. To try a different room position or camera exposure, begin a fresh series.'
+      ],
+      success: 'Your notes identify the patch and power for each flash frame, including any exposure match you could not reach. Point to the sitter’s nose shadow or eye detail to explain why you chose one direction for this portrait.'
+    },
+    quiz: {
+      question: 'The ceiling-bounce frame is darker than the side-wall frame and the eyes look deeply shaded. What would make the comparison fair?',
+      options: ['Raise manual flash power to match the fixed face-level target, then compare the shadows under both brows.', 'Move the target closer to the speedlight until it reads the same.', 'Change the camera angle until the nose shadow disappears.'],
+      answer: 0, explanation: 'Matching the target separates an overall exposure change from a change in direction. If the eyes remain too dark at matched exposure, try a different bounce patch or use the wall.'
+    }
+  },
+  {
     id: 'hand-shadow-study',
     title: 'Place a hand near the temple',
     eyebrow: 'One-light posing study',

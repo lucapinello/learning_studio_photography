@@ -89,6 +89,19 @@ test('the rim flare exercise links its Hough assignment and shares the reviewed 
   assert.ok(nikon[0].lessonIds.includes('third-light'));
 });
 
+test('bounce practice has one Tuck assignment and preserves the earlier Jade and Nikon lesson links', () => {
+  const books = filterResources(allResources, { lessonId: 'bounce-surface', status: 'book' });
+  const tuck = books.find(item => item.bookId === 'tuck-studio');
+  assert.equal(tuck.id, 'book-tuck-studio-tuck-bounce-surface');
+  assert.match(tuck.pageLocator, /68–69.*Practical Example, p\. 69/);
+  const jade = books.find(item => item.bookId === 'jade-light-guide');
+  assert.equal(jade.pageLocator, 'Guide p. 29');
+  assert.deepEqual(jade.lessonIds, ['feathering', 'bounce-surface']);
+  const nikon = filterResources(allResources, { lessonId: 'bounce-surface', status: 'reviewed', query: 'Neil Freeman' });
+  assert.deepEqual(nikon.map(item => item.id), ['nikon-school-on-camera-flash']);
+  assert.ok(nikon[0].lessonIds.includes('exposure-control'));
+});
+
 test('pending references do not silently become reviewed material', () => {
   const pending = allResources.filter(resource => resource.status === 'reference');
   assert.ok(pending.length > 0);

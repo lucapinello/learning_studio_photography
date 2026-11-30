@@ -33,6 +33,16 @@ export const minimalistBook = {
       kitNote: 'Use one physical flash, two seat marks and one matte card. Both readings come from the same camera position.'
     },
     {
+      id: 'tuck-bounce-surface',
+      title: 'Compare a direct flash with wall and ceiling bounce',
+      pages: 'Printed and PDF pp. 68–69 · Practical Example, p. 69',
+      lessonId: 'bounce-surface',
+      takeaway: 'Tuck compares a flash aimed at the subject with the same flash aimed at a nearby white wall. The illuminated patch of wall becomes the source the sitter sees.',
+      exercise: 'Make a flash-off reference. From the same camera mark, aim one Speedlight directly at the sitter, then at a neutral side wall, then at a neutral ceiling. Keep camera exposure fixed and adjust only flash power to match a matte patch by the face in the three flash frames. Compare the nose shadow and the shadow under the brows.',
+      fit: 'Adaptable',
+      kitNote: 'Use the Zf and SB-5000 in a room with suitable bounce surfaces. Record the surface color and each flash setting.'
+    },
+    {
       id: 'tuck-passive-fill',
       title: 'Turn a white card over to change the shadow cheek',
       pages: 'Printed pp. 68–71',

@@ -1,7 +1,7 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn } from './visual-studies.js?v=0.7.16';
+import { visualStudies, lessonComparisons, fixedShoulderTurn } from './visual-studies.js?v=0.7.17';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.15';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.6';
@@ -118,7 +118,7 @@ const coreLessons = [
     sections: [
       { heading: 'Read the transition across a surface', text: 'The reference opens in Upper body framing with one softbox in front of the subject, aimed at the upper body. Moving the key to the side shows where the shirt curves away from the light. Look for the same transition across a cheek or around a shoulder. Light grazing across a surface can make small changes in relief or fabric texture more visible. Choose whether to emphasize or soften a contour according to the portrait’s intention and the subject’s preference.' },
       { heading: 'Separate direction from softness', text: 'First move the key around the subject at a steady distance and height. Then keep the chosen direction and increase the softbox’s apparent size for a separate comparison. A larger apparent source broadens shadow transitions; it can still leave a deeply shaded side. Moving the box closer also changes falloff across the body, so match brightness at one chosen area and inspect the other areas separately. More output brightens the result without making the source larger.' },
-      { heading: 'Let pose and viewpoint have their own test', text: 'Keep the light fixed and compare the app’s Neutral and Three-quarter poses; notice which surfaces catch light. In a real shoot, refine the head or torso turn in small, comfortable steps. Return to the reference pose before changing camera viewpoint. The app offers approximate preset poses; rotating the studio plan does not move its portrait camera. Test fabric, skin reflections, and individual proportions with your subject. Describe a clearer edge or a gentler gradient, rather than judging a body against an ideal.' }
+      { heading: 'Let pose and viewpoint have their own test', text: 'Keep the light fixed and compare Straight-on reference with Three-quarter turn. Notice which surfaces catch light. In a real shoot, refine the head or torso turn in small, comfortable steps. Return to the reference pose before changing camera viewpoint. The app offers approximate preset poses; rotating the studio plan does not move its portrait camera. Test fabric, skin reflections, and individual proportions with your subject. Describe a clearer edge or a gentler gradient, rather than judging a body against an ideal.' }
     ],
     exercise: { title: 'Make a contour contact sheet', steps: ['Load the reference. With A at 0° and aimed at Upper body, compare the two sides of the shirt just above the waistband. Save the frame.', 'Move only A’s Direction around subject to −75°. Compare the tones between the sleeve hems and across the waist. Try an intermediate angle, then repeat the pair on the other study character.', 'Return to one angle, move the same softbox closer along that direction, and adjust only output to match the chosen area’s brightness; inspect transition width and torso falloff.', 'In the room, repeat the chosen setup with a small subject turn; restore the pose before making a separate camera-viewpoint comparison.', 'Record which placement emphasizes the chosen contour and which gives a gentler transition, with one reason for each.'], success: 'You can distinguish a change in contour visibility from a change in shadow softness, and reproduce each with one light.' },
     quiz: { question: 'You like the side-lit shape but want a gentler transition into shadow. What should you test first?', options: ['Increase the key’s apparent size while keeping its direction', 'Raise flash output without moving anything', 'Add three more lights at once'], answer: 0, explanation: 'Apparent source size controls transition softness. Keep direction steady to preserve the basic shape, and compensate brightness separately.' },
@@ -526,6 +526,10 @@ const pathway = [
   ['distance-falloff', 1, references.distance],
   ['two-seat-falloff', 1, minimalistPractice[1].references],
   ['exposure-control', 1, references.two],
+  ['bounce-surface', 1, [
+    { label: 'Kirk Tuck, Minimalist Lighting · printed pp. 68–69', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' },
+    { label: 'Neil Freeman / Nikon School · Your essential guide to Nikon on-camera flash', url: 'https://nikonschool.co.uk/hints-and-tips/your-essential-guide-to-nikon-on-camera-flash' }
+  ]],
   ['window-flash-balance', 1, references.window],
   ['classic-shaping', 1, references.classic],
   ['passive-card-fill', 1, [{ label: 'Kirk Tuck, Minimalist Lighting · printed pp. 68–71', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }]],

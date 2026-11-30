@@ -452,3 +452,21 @@ test('successive fill, accent and backdrop illustrations share the preceding ful
     assert.equal(file.toString('ascii', 8, 12), 'WEBP');
   }
 });
+
+test('the bounce field study opens with a direct frontal stand light for the direction rehearsal', () => {
+  const lesson = lessons.find(item => item.id === 'bounce-surface');
+  const preset = presetById.get(lesson.presetId);
+  const original = structuredClone(preset);
+  const scene = createReferenceScene(preset, lesson);
+  assert.deepEqual(scene.lights.filter(light => light.on).map(light => light.id), ['A']);
+  const key = scene.lights.find(light => light.id === 'A');
+  assert.equal(key.modifier, 'bare');
+  assert.equal(Math.atan2(key.x, -key.y), 0);
+  assert.equal(Math.hypot(key.x, key.y), 1.4);
+  assert.equal(lesson.labShortcut, 'azimuth');
+  assert.deepEqual(preset, original);
+  const diagram = lesson.sections.find(section => section.illustration)?.illustration;
+  assert.ok(diagram);
+  const svg = readFileSync(new URL('../dist/' + diagram.src, import.meta.url), 'utf8');
+  assert.ok(svg.includes(`viewBox="0 0 ${diagram.width} ${diagram.height}"`));
+});
