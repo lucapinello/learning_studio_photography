@@ -8,16 +8,16 @@ import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.33';
-import { renderPortrait, disposePortraits, capturePortrait, retryGpuPreview } from './portrait-renderer.js?v=0.7.33';
+import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.7.44';
 import { attachPlan } from './studio-plan.js?v=0.7.33';
-import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.22';
+import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
 import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.43';
 
-import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.35';
-import { keptFrameMetadata } from './kept-frames.js?v=0.7.35';
+import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.44';
+import { keptFrameMetadata } from './kept-frames.js?v=0.7.44';
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.28';
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -236,7 +236,7 @@ function labPage(){
   <aside class="lab-inspector" aria-label="Studio controls"><div class="inspector-tabs" role="tablist" aria-label="Edit your setup">${[['lights','Lights'],['camera','Camera'],['room','Room & windows'],['backdrop','Backdrop']].map(([id,label])=>`<button id="tab-${id}" role="tab" data-action="inspector-tab" data-tab="${id}" aria-selected="${inspectorTab===id}" aria-controls="inspector-panel" tabindex="${inspectorTab===id?'0':'-1'}">${label}</button>`).join('')}</div><div id="inspector-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-${inspectorTab}"><section id="light-controls" class="lab-controls" aria-label="Light controls">${lightControls()}</section><section id="studio-controls" class="studio-controls-panel"></section><section id="ambient-controls" class="ambient-controls"><label class="control-field">Room ambient fill<input type="range" min="0" max=".25" step=".005" value="${scene.ambient||0}" data-scene="ambient" aria-label="Room ambient fill"></label><p class="small">Broad continuous fill. Shutter speed changes it along with daylight.</p></section><section id="backdrop-controls" class="backdrop-controls"><h3>Your backdrop</h3><div class="control-pair"><label class="control-field">Material<select id="backdrop-select" data-backdrop="preset">${option('custom','Preset / custom tone',scene.backdropPreset||'custom')}${Object.entries(BACKDROPS).map(([id,b])=>option(id,b.label,scene.backdropPreset||'custom')).join('')}</select></label><label class="control-field">Reflectance <output id="background-value" aria-hidden="true">${Math.round(Number(scene.background??.18)*100)}%</output><input type="range" min=".01" max=".9" step=".005" value="${scene.background??.18}" data-scene="background" aria-label="Backdrop reflectance"></label></div><p class="small">Light controls how bright a backdrop appears. Texture is an illustrative material, not a photograph or a calibrated fabric sample.</p></section></div></aside></div>
   <div class="lab-study-notes"><section class="lab-info">${saved.kit.useCustom?'<p class="small">The recipe below describes the example kit. Your assigned lights replace its units in the lab; modifier fit and triggering need your own check.</p>':''}<h3>${esc(currentPreset.name)}</h3><p>${esc(currentPreset.description)}</p><p>${esc(currentPreset.why)}</p><ol>${(currentPreset.steps||[]).map(v=>`<li>${esc(v)}</li>`).join('')}</ol><p class="small" id="accessory-note"></p></section><p class="model-note">Normal-sync flash and diffuse window daylight. Shutter changes continuous light; aperture and ISO change all light. The GPU preview refines area shadows and approximate room reflections. The software preview uses the same detailed models with direct light and sampled shadows. The perspective camera uses a full-frame crop. Materials and exposure are educational approximations; direct sun, measured skin optics, clipping, depth of field and HSS are not simulated. <a href="#about">Understand the model</a></p></div>`;
   if(retainedPortrait)$('#portrait').replaceWith(retainedPortrait);
-  mountKeptFrames($('.preview-pane'), () => capturePortrait($('#portrait')), () => {
+  mountKeptFrames($('.preview-pane'), () => capturePortraitFrame($('#portrait')), () => {
     const subject = subjectSettings();
     const pose = Object.hasOwn(poseStudies, subject.pose) ? poseStudies[subject.pose] : poseStudies.neutral;
     return keptFrameMetadata({
@@ -650,9 +650,9 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
     const subject = subjectSettings();
     const pose = Object.hasOwn(poseStudies, subject.pose) ? poseStudies[subject.pose] : poseStudies.neutral;
     const studyId = lessonsById.get(activeLessonId)?.id || currentPreset.id;
-    const name = portraitFilename(studyId, subject.form, pose.label, comparisonMode, selected);
-    capturePortrait($('#portrait')).then(blob=>{
-      if(blob)downloadBlob(blob,name);
+    const mode = comparisonMode, source = selected, capturedAt = new Date();
+    capturePortraitFrame($('#portrait')).then(frame=>{
+      if(frame)downloadBlob(frame.blob,portraitFilename(studyId,subject.form,pose.label,mode,source,capturedAt,frame.render));
       else toast('The portrait is updating. Try saving again after the image appears.');
     }).catch(()=>toast('The browser could not save the portrait image.'));
   }

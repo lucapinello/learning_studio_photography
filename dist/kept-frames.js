@@ -1,5 +1,6 @@
 import {getCameraPose} from './camera.js';
 import {normalizeWindows} from './room.js';
+import {describePortraitRender} from './study-state.js?v=0.7.44';
 
 const sourceIds = ['A', 'B', 'C', 'D'];
 const modifierLabels = {softbox: 'softbox', bare: 'bare flash', grid: 'grid', snoot: 'snoot'};
@@ -143,17 +144,20 @@ export function createKeptFrames(urls = URL) {
     checkSlot(slot);
     if (disposed) return 'cancelled';
     if (pending[slot]) return 'busy';
-    const capturedFacts = Object.freeze({...facts});
+    const capturedFacts = {...facts};
     const request = {cancelled: false};
     pending[slot] = request;
     try {
       // Invoke capture in the click handler's turn, with its labels already copied.
-      const blob = await getBlob();
+      const capture = await getBlob();
       if (request.cancelled) return 'cancelled';
+      const blob = capture instanceof Blob ? capture : capture?.blob;
       if (!(blob instanceof Blob) || !blob.size) return 'unavailable';
+      const renderFacts = describePortraitRender(capture?.render).facts;
+      const frameDetail = [detail, ...Object.values(renderFacts)].filter(Boolean).join(' · ');
       const previewUrl = urls.createObjectURL(blob);
       const replaced = frames[slot];
-      frames[slot] = Object.freeze({previewUrl, label, detail, facts: capturedFacts});
+      frames[slot] = Object.freeze({previewUrl, label, detail: frameDetail, facts: Object.freeze({...capturedFacts, ...renderFacts})});
       if (replaced) urls.revokeObjectURL(replaced.previewUrl);
       return 'saved';
     } catch {

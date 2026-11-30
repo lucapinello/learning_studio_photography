@@ -243,7 +243,8 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
     // WebGL's default framebuffer may be cleared after presentation. Replay the
     // same display quad against the current accumulation without tracing a sample.
     composite(tracer.target, renderer, captureQuad);
-    return true;
+    // With tiled tracing this is the frame-wide average, including a partial pass.
+    return {samples: tracer.samples};
   }
   function invalidateCapture() {
     if (captureQuad) onCaptureReady(false);

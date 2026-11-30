@@ -119,6 +119,41 @@ test('PNG capture follows the current drawable comparison across pending updates
  assert.equal(await renderer.capturePortrait(replacement),null);
 });
 
+test('captured sampling evidence belongs to the composited image while async PNG encoding is pending',async()=>{
+ const canvas=canvasFixture().parent.current;
+ let signals,finish,accumulated=16.25;
+ const renderer=createPortraitRenderer({loadGpu:async()=>({createMeshPortraitRenderer:(_canvas,callbacks)=>{
+  signals=callbacks;
+  return {update(){return {cancelled:false};},redrawForCapture(){return {samples:accumulated};},dispose(){}};
+ }})});
+ await renderer.renderPortrait(canvas,{render:{targetSamples:64}});
+ signals.onCaptureReady(true);
+ canvas.toBlob=callback=>{finish=callback;};
+ const snapshot=renderer.capturePortraitFrame(canvas);
+ const png=new Blob(['first']);
+ accumulated=32;
+ finish(png);
+ assert.deepEqual(await snapshot,{blob:png,render:{path:'gpu',samples:16.25}});
+ const later=renderer.capturePortraitFrame(canvas);finish(png);
+ assert.deepEqual((await later).render,{path:'gpu',samples:32});
+ canvas.dataset.drawPending='true';
+ assert.equal(await renderer.capturePortraitFrame(canvas),null);
+ renderer.disposePortraits();
+});
+
+test('software fallback to the simplified mannequin records its actual path without a sample target',async()=>{
+ const fixture=canvasFixture();
+ const renderer=createPortraitRenderer({
+  loadCpu:async()=>{throw Error('Could not load the detailed character');},
+  renderCompatibility:async()=>({cancelled:false})
+ });
+ await renderer.renderPortrait(fixture.parent.current,{render:{targetSamples:64}},{engine:'software'});
+ const current=fixture.parent.current;
+ const png=new Blob(['compatibility']);current.toBlob=callback=>callback(png);
+ assert.deepEqual(await renderer.capturePortraitFrame(current),{blob:png,render:{path:'basic'}});
+ renderer.disposePortraits();
+});
+
 function workingCpu(canvas, signals) {
  return {
   update() {
@@ -159,6 +194,7 @@ test('one manual retry retains a working fallback until the latest comparison ha
  assert.equal(software.dataset.gpuRetry,'pending');
  assert.equal(fixture.parent.current,software);
  assert.equal(await renderer.capturePortrait(software),png);
+ assert.deepEqual((await renderer.capturePortraitFrame(software)).render,{path:'cpu'},'the visible software image owns its evidence during GPU retry');
  await renderer.renderPortrait(software,{id:'without B'});
  factory.resolve();await flush();
  assert.deepEqual(seen,['without B']);
@@ -173,6 +209,8 @@ test('one manual retry retains a working fallback until the latest comparison ha
  assert.equal(await attempt,true);
  const gpu=fixture.parent.current;
  assert.notEqual(gpu,software);assert.equal(gpu.id,'portrait');
+ gpu.toBlob=callback=>callback(png);
+ assert.deepEqual((await renderer.capturePortraitFrame(gpu)).render,{path:'gpu'},'a controller without an actual count supplies only its path after takeover');
  assert.equal(fixture.parent.staged,null);
  assert.deepEqual([gpu.dataset.renderer,gpu.dataset.gpuRetry,gpu.dataset.captureReady],['gpu','unavailable','true']);
  assert.equal(fixture.reason.hidden,true);

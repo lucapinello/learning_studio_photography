@@ -3,7 +3,7 @@ import {preloadCharacter} from './character-source.js?v=0.5.0';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
-export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.33'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.33'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.44'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.33'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
 function loadModule(mode){
@@ -190,16 +190,25 @@ function retryGpuPreview(canvas){
   updateTrial(trial,owner.state,owner.revision);
   return trial.completion;
 }
-async function capturePortrait(canvas){
+async function capturePortraitFrame(canvas){
   const record=records.get(canvas);
   if(!record||record.canvas!==canvas||record.disposed||!record.canCapture||canvas.dataset.drawPending)return null;
-  if(record.mode==='gpu'&&!record.controller?.redrawForCapture())return null;
-  // toBlob snapshots the bitmap when invoked, before another frame can replace it.
-  return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  const render={path:record.mode};
+  if(record.mode==='gpu'){
+    const composite=record.controller?.redrawForCapture();
+    if(!composite)return null;
+    if(Number.isFinite(composite.samples)&&composite.samples>=1)render.samples=composite.samples;
+  }
+  // Capture the evidence and snapshot the bitmap before yielding to another frame.
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  return blob?{blob,render}:null;
+}
+async function capturePortrait(canvas){
+  return (await capturePortraitFrame(canvas))?.blob??null;
 }
 function disposePortraits({except}={}){
   for(const record of active)if(record.canvas!==except)disposeRecord(record);
 }
-return {renderPortrait,disposePortraits,capturePortrait,retryGpuPreview};
+return {renderPortrait,disposePortraits,capturePortrait,capturePortraitFrame,retryGpuPreview};
 }
-export const {renderPortrait,disposePortraits,capturePortrait,retryGpuPreview}=createPortraitRenderer();
+export const {renderPortrait,disposePortraits,capturePortrait,capturePortraitFrame,retryGpuPreview}=createPortraitRenderer();

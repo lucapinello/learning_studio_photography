@@ -9,8 +9,27 @@ export function comparisonScene(scene, mode = '', selected = 'A') {
   }))};
 }
 
+export function describePortraitRender(render) {
+  const formats = {
+    gpu: ['WebGL path tracing', 'webgl'],
+    cpu: ['Direct-light software', 'software'],
+    basic: ['Compatibility preview', 'compatibility']
+  };
+  if (!render || !Object.hasOwn(formats, render.path)) return {facts: {}, suffix: ''};
+  const [renderer, slug] = formats[render.path];
+  const facts = {renderer};
+  let suffix = '-' + slug;
+  if (render.path === 'gpu' && Number.isFinite(render.samples) && render.samples >= 1) {
+    const count = render.samples;
+    facts.samples = count + (count === 1 ? ' sample' : ' samples');
+    if (!Number.isInteger(count)) facts.samples += ' (frame average during a tiled pass)';
+    suffix += '-' + count + 'spp';
+  }
+  return {facts, suffix};
+}
+
 // The caller supplies the stock study ID and displayed pose label, including for imported setups.
-export function portraitFilename(studyId, form, poseLabel, mode, selected, capturedAt = new Date()) {
+export function portraitFilename(studyId, form, poseLabel, mode, selected, capturedAt = new Date(), render) {
   const model = form === 'feminine' ? 'female' : 'male';
   const pose = poseLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const source = selected.toLowerCase();
@@ -18,7 +37,7 @@ export function portraitFilename(studyId, form, poseLabel, mode, selected, captu
   if (mode === 'solo') comparison = `only-${source}`;
   if (mode === 'without') comparison = `without-${source}`;
   const timestamp = capturedAt.toISOString().replace(/[-:.]/g, '');
-  return `portrait-${studyId}-${model}-${pose}-${comparison}-${timestamp}.png`;
+  return `portrait-${studyId}-${model}-${pose}-${comparison}${describePortraitRender(render).suffix}-${timestamp}.png`;
 }
 
 export const BACKDROPS = {

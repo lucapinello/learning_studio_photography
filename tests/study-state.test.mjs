@@ -79,3 +79,16 @@ test('a portrait download identifies the study, pictured pose, model and compari
   assert.equal(portraitFilename('single-light', 'masculine', 'Hand on hip', '', 'D', next),
     'portrait-single-light-male-hand-on-hip-full-setup-20261130T091625124Z.png');
 });
+
+test('downloads name the captured renderer and the actual accumulated WebGL samples when known', () => {
+  const when = new Date('2026-11-30T10:02:22.040Z');
+  const name = render => portraitFilename('two-light-fill', 'feminine', 'Neutral', 'without', 'B', when, render);
+  for (const [render, expected] of [
+    [{path: 'gpu', samples: 32}, '-webgl-32spp-'],
+    [{path: 'gpu', samples: 16.25}, '-webgl-16.25spp-'],
+    [{path: 'gpu'}, '-webgl-'],
+    [{path: 'cpu', samples: 64}, '-software-'],
+    [{path: 'basic'}, '-compatibility-'],
+    [undefined, '-']
+  ]) assert.equal(name(render), 'portrait-two-light-fill-female-neutral-without-b' + expected + '20261130T100222040Z.png');
+});

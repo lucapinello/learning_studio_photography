@@ -242,3 +242,24 @@ test('a cancelled capture finishing after its successor keeps the successor’s 
   assert.equal(created.length, 1);
   assert.deepEqual(revoked, []);
 });
+
+test('otherwise matched kept frames distinguish captured sampling and actual renderer paths', async () => {
+  const {store} = fixture();
+  const base = keptFrameMetadata(jade());
+  const keep = (slot, render) => store.keep(slot, () => ({blob: png(), render}), base);
+  await keep(0, {path: 'gpu', samples: 16});
+  await keep(1, {path: 'gpu', samples: 32.5});
+  assert.deepEqual(keptFrameSummary(store.frames).labels, [
+    base.label + ' · 16 samples', base.label + ' · 32.5 samples (frame average during a tiled pass)'
+  ]);
+  assert.match(store.frames[1].detail, /WebGL path tracing · 32.5 samples/);
+  await keep(0, {path: 'cpu', samples: 64});
+  assert.deepEqual(keptFrameSummary(store.frames).labels, [
+    base.label + ' · Direct-light software', base.label + ' · WebGL path tracing'
+  ]);
+  assert.equal(store.frames[0].facts.samples, undefined);
+  await store.keep(1, png, base);
+  assert.equal(store.frames[1].detail, base.detail);
+  assert.deepEqual(store.frames[1].facts, base.facts);
+  store.dispose();
+});
