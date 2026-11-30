@@ -60,6 +60,17 @@ const broadShort = {
   ]
 };
 
+const cheekBalance = {
+  title: 'Which softbox lights each cheek?',
+  caption: 'Use the solo frames to find the area below each outer eye. In the two Full setup frames, raising B brings up the cheek on image right. The cheek on image left stays nearly the same brightness. Both softboxes stay at their marked positions for all four pictures.',
+  images: [
+    image('cheek-balance-a-only.webp', 'A only · A at 0 EV', 'The 65 cm softbox lights the image-left cheek. The nose casts a shadow toward the image-right cheek.'),
+    image('cheek-balance-b-only.webp', 'B only · B at +0.1 EV', 'The 80 cm softbox lights the image-right cheek and the nose shadow falls toward image left.'),
+    image('cheek-balance-weak-b.webp', 'Full setup · B at −2 EV', 'Both cheeks are visible. The cheek below the eye on image right is noticeably darker than the one on image left.'),
+    image('cheek-balance-matched-b.webp', 'Full setup · B at +0.1 EV', 'The two cheeks are now close in brightness. The skin below the eye on image right is lighter than in the previous frame.')
+  ]
+};
+
 const keyAndFill = {
   title: 'Watch the shadow cheek as fill comes on',
   caption: 'These renders use the Soft loop reference with the female model, Straight-on reference pose and Head and shoulders framing. In the lab, compare Without B with Full setup while keeping the key and camera fixed. For a closer look, compare the same patch of cheek below the eye on image right.',
@@ -284,6 +295,7 @@ export const lessonComparisons = {
   'broad-short-study': broadShort,
   'mood-brief': keyAndFill,
   'two-light-fill': keyAndFill,
+  'balance-both-cheeks': cheekBalance,
   'clamshell-beauty': clamshellFill,
   'third-light': hairAccent,
   'rim-flare-test': shoulderRim,

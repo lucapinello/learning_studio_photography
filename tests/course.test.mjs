@@ -350,6 +350,23 @@ test('camera study starts at its near 85 mm frame and its far 170 mm view matche
   assert.equal(lesson.comparison.images.length, 3);
 });
 
+test('the cheek-balance assignment follows fill direction and keeps its shared preset reusable', () => {
+  const index = lessons.findIndex(lesson => lesson.id === 'balance-both-cheeks');
+  const fillIndex = lessons.findIndex(lesson => lesson.id === 'fill-shadow-direction');
+  const clamshellIndex = lessons.findIndex(lesson => lesson.id === 'clamshell-beauty');
+  assert.ok(fillIndex >= 0 && fillIndex < index && index < clamshellIndex);
+  const lesson = lessons[index];
+  const preset = presetById.get(lesson.presetId);
+  const baseline = structuredClone(preset);
+  const opening = createReferenceScene(preset, lesson);
+  const original = structuredClone(opening);
+  const fill = opening.lights.find(light => light.id === 'B');
+  fill.ev = .1;
+  fill.target[0] = .5;
+  assert.deepEqual(createReferenceScene(preset, lesson), original);
+  assert.deepEqual(preset, baseline);
+});
+
 test('the hip-lean gallery opens with the upright subject at its oblique camera and front softbox', () => {
   const lesson = lessons.find(item => item.id === 'lean-from-hips');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);

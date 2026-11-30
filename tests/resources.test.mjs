@@ -128,3 +128,14 @@ test('the forward-lean lesson links once to the written Hurley recap with its re
   assert.match(source.kitNote, /embedded video was not watched/);
   assert.equal(allResources.filter(item => canonicalResourceUrl(item.url) === canonicalResourceUrl(source.url)).length, 1);
 });
+
+test('Jade symmetry study uses the p. 18 text and preserves the separate key-and-fill assignment', () => {
+  const [symmetry] = filterResources(allResources, { lessonId: 'balance-both-cheeks', status: 'book', query: 'Jade Symmetry' });
+  assert.equal(symmetry.id, 'book-jade-light-guide-symmetry-cheeks');
+  assert.equal(symmetry.pageLocator, 'Guide p. 18 · Symmetry');
+  assert.deepEqual(symmetry.lessonIds, ['balance-both-cheeks']);
+  const fill = allResources.find(item => item.id === 'book-jade-light-guide-fill-contribution');
+  assert.equal(fill.pageLocator, 'Guide pp. 16–18');
+  assert.deepEqual(fill.lessonIds, ['two-light-fill']);
+  assert.equal(symmetry.url, fill.url);
+});

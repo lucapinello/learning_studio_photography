@@ -7,6 +7,7 @@ export const lightGuideBook = {
   topicMap: [
     { topic: "Translate a brief into a lighting choice", pages: "Guide pp. 7–9 and 22", note: "Read for how an intended mood changes the first setup, then use the prelighting passage to plan a test before the sitter arrives." },
     { topic: "Read source size, fill and aim", pages: "Guide pp. 15–16 and 29", note: "The visible passages discuss the source as the subject sees it, what fill contributes, and how angling a modifier changes its effect." },
+    { topic: "Balance two sides of a face", pages: "Guide p. 18 · Symmetry", note: "Jade considers two sources with equal roles. Compare their separate contributions before deciding how evenly to light the cheeks." },
     { topic: "Approach a lighting diagram", pages: "Guide p. 45", note: "The visible introduction gives a way to question a setup before trying it. The assignments here cover that introduction; the individual diagrams that follow were outside the preview review." }
   ],
   readings: [
@@ -22,6 +23,10 @@ export const lightGuideBook = {
       takeaway:'Identify light roles by comparing their effects on the subject.',
       exercise:'Label an A-only, B-only and combined frame. Which source sets the nose-shadow direction, and which makes its dark side easier to read?',
       kitNote:'Use the two softboxes. Camera position and exposure should agree across the three frames.'},
+    {id:'symmetry-cheeks',title:'Give each light one cheek to illuminate',pages:'Guide p. 18 · Symmetry',lessonId:'balance-both-cheeks',fit:'Current kit',
+      takeaway:'Jade describes lighting both sides of a subject evenly as a reason to give two sources equal roles.',
+      exercise:'With two softboxes on opposite sides, compare the lit cheek from each source alone. Make two combined portraits with different right-side output. Choose one after checking the nose shadows and both eye sockets.',
+      kitNote:'The 65 cm and 80 cm softboxes can make this test. Adjust manual power by the cheek photographs. The angles and lab settings are a workshop adaptation of the text on p. 18.'},
     {id:'prelight',title:'Rehearse before the sitting',pages:'Guide p. 22',lessonId:'creative-capstone',fit:'Current kit',
       takeaway:'A stand-in lets the photographer evaluate the light before the subject arrives.',
       exercise:'Give yourself two test frames with a stand-in. Record the problem after the first and the single adjustment you made for the second.',

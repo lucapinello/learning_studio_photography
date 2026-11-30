@@ -77,6 +77,10 @@ const castShadowStudy = { openingLesson: 'place-cast-shadow',
 // Register all three poses to the same hip-level crop of the oblique camera.
 const leanStudy = { openingLesson: 'lean-from-hips', samples: 32,
   crop: { fullWidth: 576, fullHeight: 720, left: 84, top: 50 } };
+// Keep both cheekbones, outer eyes and jaw at the same scale in all four frames.
+const cheekBalanceStudy = { openingLesson: 'balance-both-cheeks', samples: 32,
+  crop: { fullWidth: 576, fullHeight: 720, left: 88, top: 106 } };
+const balancedB = [{ id: 'B', ev: 0.1 }];
 const classicKey = presets.find(preset => preset.id === 'single-rembrandt').lights[0];
 const classicRadius = Math.hypot(classicKey.x, classicKey.y);
 const classicSide = -57 * Math.PI / 180;
@@ -105,6 +109,10 @@ const frames = [
   ['feather-aim-plus120.webp', 'neutral', { target: [1.20, 0, 1.25] }, 'portrait', 'single-light', { openingLesson: 'feathering' }],
   ['feather-aim-minus120.webp', 'neutral', { target: [-1.20, 0, 1.25] }, 'portrait', 'single-light', { openingLesson: 'feathering' }],
   ['fill-on.webp', 'neutral', {}, 'portrait', 'soft-loop'],
+  ['cheek-balance-a-only.webp', 'neutral', {}, 'detail', 'soft-loop', { ...cheekBalanceStudy, comparison: { mode: 'solo', source: 'A' } }],
+  ['cheek-balance-b-only.webp', 'neutral', {}, 'detail', 'soft-loop', { ...cheekBalanceStudy, lightChanges: balancedB, comparison: { mode: 'solo', source: 'B' } }],
+  ['cheek-balance-weak-b.webp', 'neutral', {}, 'detail', 'soft-loop', cheekBalanceStudy],
+  ['cheek-balance-matched-b.webp', 'neutral', {}, 'detail', 'soft-loop', { ...cheekBalanceStudy, lightChanges: balancedB }],
   ['fill-side-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 65, crop: fillDirectionCrop }],
   ['fill-front-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 0, crop: fillDirectionCrop }],
   ['clamshell-upper.webp', 'neutral', {}, 'portrait', 'clamshell', { openingLesson: 'clamshell-beauty', crop: clamshellCrop }],

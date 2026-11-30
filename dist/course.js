@@ -1,11 +1,11 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.21';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.23';
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.21';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
-import { moodPractice } from './mood-practice.js';
+import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { normalizeRoom, normalizeWindow } from './room.js';
 import { skinColorPractice } from './skin-color-practice.js?v=0.7.10';
@@ -539,6 +539,7 @@ const pathway = [
   ['two-light-fill', 2, references.two],
   [flashMeterPractice.id, 2, flashMeterPractice.references],
   ['fill-shadow-direction', 2, studioArtPractice[0].references],
+  ['balance-both-cheeks', 2, cheekBalancePractice.references],
   ['clamshell-beauty', 2, references.clamshell],
   ['third-light', 3, [...references.roles, bookReference('Hair-light placement and spill', '50–55')]],
   ['rim-flare-test', 2, studioArtPractice[2].references],
@@ -674,7 +675,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {
