@@ -83,6 +83,8 @@ The cheek-balance exercise draws on the written Symmetry passage on guide p. 18 
 
 Fick’s printed pp. 61–62 (PDF pp. 62–63) show one portrait and its lighting plan. A bent arm casts a shadow across a bright circular field. The plan identifies a spotlight head on the camera axis. The workshop’s two rendered portraits use a bare flash on a stand and a plain wall. Moving the taking camera from −15° to +10° reveals a different part of the same cast shadow. The circle in Fick’s photograph would require a suitable optical spotlight. [Author’s book page](https://www.johnfickphotography.com/studio-lighting-decoded).
 
+In the combined-flash exercise, simultaneous independent flash contributions at a fixed meter mark give an expected aperture of √(A² + B²), where A and B are the two solo f-numbers. The learner can compare a separate prediction and a real joint reading with this value. The Sekonic L-758 manual distinguishes the base aperture and fractional-stop digit on printed p. 21 and describes selectable increments on printed p. 44 (PDF pp. 27 and 50). The diagram is an original explanation of the units. [Sekonic L-758 series operating manual](https://sekonic.com/content/Files/manual/L-758/l-758_operating_manual_en.pdf#page=27).
+
 ## Posing and book-based studies
 
 In her guide for Ginny Filer Photography, Ginny Thomas describes relaxing the shoulder nearest the camera in section 6. The workshop’s original head-and-shoulders portraits compare that rest position with a gentle lift of the same shoulder. Both use the same oblique 85 mm view, softbox and level chin. [Posing guide by Ginny Thomas](https://ginnyfilerphotography.com/family-blog/2023/2/17/posing-tips-how-to-stand-in-photos).

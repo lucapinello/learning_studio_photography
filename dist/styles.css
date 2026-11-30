@@ -535,3 +535,13 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
   .print-lesson .sources span { display: block; }
   .print-lesson .sources a::after { content: attr(href); display: block; font-size: 8pt; overflow-wrap: anywhere; text-decoration: none; }
 }
+
+@media print {
+  .print-lesson[data-lesson-id="combined-flash-reading"] :is(p, li) { line-height: 1.3; }
+  .print-lesson[data-lesson-id="combined-flash-reading"] .lesson-section { margin: 5pt 0; }
+  .print-only .lesson-detail-figure img[src$="/meter-stop-tenths.svg"] { width: 83mm; height: auto; }
+  .print-field-record { width: 100%; margin: 4mm 0; border-collapse: collapse; table-layout: fixed; break-inside: avoid; color: #111; }
+  .print-field-record caption { text-align: left; padding: 0 0 2mm; font-weight: 700; }
+  .print-field-record th, .print-field-record td { color: #111; background: #fff; border: .25mm solid #777; padding: 1.8mm; text-align: left; vertical-align: middle; }
+  .print-field-record tbody th, .print-field-record td { height: 9mm; }
+}

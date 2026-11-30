@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="226" viewBox="0 0 360 226" role="img" aria-labelledby="title desc">
+  <title id="title">Read a meter set to tenths of a stop</title>
+  <desc id="desc">The large f/8 gives the base aperture. A smaller digit 3 beside it adds three tenths of a stop. Multiply 8 by 2 to the power of 0.3 divided by 2. The result is approximately 8.88. Enter 8.9 as the decimal f-number.</desc>
+  <rect width="360" height="226" rx="8" fill="#f4f5f0"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1d282b">
+    <text x="18" y="30" font-size="21" font-weight="bold">Read a meter set to tenths</text>
+
+    <text x="20" y="58" font-size="15">Base f-number</text>
+    <path d="M61 64v8" fill="none" stroke="#596561" stroke-width="1.5"/>
+    <text x="20" y="122" font-size="58" font-weight="bold">f/8</text>
+    <text x="98" y="122" font-size="31" font-weight="bold" fill="#215a54">3</text>
+    <path d="M121 112h16l15-14h16" fill="none" stroke="#36655e" stroke-width="1.5"/>
+    <text x="178" y="92" font-size="15">Fractional digit</text>
+    <text x="178" y="118" font-size="23" font-weight="bold" fill="#215a54">+0.3 stop</text>
+
+    <path d="M18 139h324" stroke="#87958e"/>
+    <text x="18" y="170" font-size="21" aria-label="8 times 2 to the power of 0.3 divided by 2 is approximately 8.88"><tspan>8 × 2</tspan><tspan dy="-9" font-size="15">0.3/2</tspan><tspan dy="9"> ≈ 8.88</tspan></text>
+    <text x="18" y="207" font-size="17">Decimal f-number to enter</text>
+    <text x="340" y="208" text-anchor="end" font-size="29" font-weight="bold" fill="#215a54">8.9</text>
+  </g>
+</svg>

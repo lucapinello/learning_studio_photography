@@ -1,5 +1,5 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.34';
-import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.8';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.36';
+import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.36';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
 import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.0';
@@ -14,7 +14,7 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portrai
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.34';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.36';
 
 import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.35';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.35';
@@ -445,7 +445,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.34').then(module => {
+  import('./reading-room.js?v=0.7.36').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -469,6 +469,15 @@ function printSourceList(readings) {
     <a href="${esc(ref.url)}">${esc(ref.label || ref.title)}</a>${(ref.pages || []).map(pages => `<span>${esc(pages)}</span>`).join('')}</li>`).join('')}</ul>`;
 }
 
+function printFieldRecord(record) {
+  if (!record) return '';
+  const headings = record.columns.map(label => `<th scope="col">${esc(label)}</th>`).join('');
+  const rows = record.rows.map(([label, ...cells]) => `<tr><th scope="row">${esc(label)}</th>
+    ${cells.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('');
+  return `<table class="print-field-record"><caption>${esc(record.caption)}</caption>
+    <thead><tr>${headings}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function printLessonSection(lesson, focused) {
   const exercise = `<h2>${esc(lesson.exercise.title)}</h2>
     <ol>${lesson.exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
@@ -479,6 +488,7 @@ function printLessonSection(lesson, focused) {
     ${studyBrief(lesson)}
     ${lesson.sections.map(section => lessonSection(section, true)).join('')}
     ${focused ? `<div class="print-field-exercise">${exercise}</div>` : exercise}
+    ${printFieldRecord(lesson.exercise.fieldRecord)}
     <div class="print-review">
       <h3>Check your understanding</h3>
       <p>${esc(lesson.quiz.question)}</p>
@@ -496,6 +506,7 @@ function preparePrintPacket(lesson) {
   if (existing?.dataset.scope === scope) return existing;
   const node = document.createElement('div');
   node.className = lesson ? 'print-only print-lesson' : 'print-only';
+  if (lesson) node.dataset.lessonId = lesson.id;
   node.dataset.scope = scope;
   node.innerHTML = lesson ? printLessonSection(lesson, true) : `<h1>Learning Studio Photography</h1>
     <p>One light at a time · original lessons and practical exercises</p>

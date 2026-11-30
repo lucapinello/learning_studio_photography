@@ -12,7 +12,7 @@ import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.7.34';
 import { shoulderPractice } from './shoulder-practice.js?v=0.7.33';
 import { normalizeRoom, normalizeWindow } from './room.js';
 import { skinColorPractice } from './skin-color-practice.js?v=0.7.32';
-import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.5';
+import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.36';
 
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
