@@ -1,6 +1,8 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
+import { visualStudies, lessonComparisons } from './visual-studies.js?v=0.6.0';
+
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
 const hair = [0.04, 0.02, 1.37];
@@ -165,13 +167,13 @@ const coreLessons = [
     id: 'window-flash-balance', title: 'Balance a window with one flash', eyebrow: 'Continuous light and flash', duration: '25 min',
     summary: 'Begin with diffuse daylight alone, then add one flash only for the contribution the portrait needs.',
     sections: [
-      { heading: 'Read the window before adding flash', text: 'This study uses one flash plus a diffuse window; the lesson’s light count counts flashes. Switch A off first. A window can light the front, side, or back of a subject depending on its position relative to the subject and camera. Compare window walls before changing exposure, then choose one direction. Hold window size, warmth, and daylight strength steady while learning the balance. A larger window can change both softness and contribution, so test its size separately.' },
+      { heading: 'Read the window before adding flash', text: 'This study uses one flash plus a diffuse window; the lesson’s light count counts flashes. The lab opens with the window on and all flashes off. A window can light the front, side, or back of a subject depending on its position relative to the subject and camera. Compare window walls before changing exposure, then choose one direction. Hold window size, warmth, and daylight strength steady while learning the balance. A larger window can change both softness and contribution, so test its size separately.' },
       { heading: 'Use shutter speed within normal sync', text: 'With aperture, ISO, and manual flash output fixed, a longer exposure records more continuous window light. Changing from 1/160 s to 1/80 s records twice that contribution, including daylight falling on the face. A short flash pulse fully captured within normal sync contributes approximately the same exposure at both settings. Aperture and ISO change both contributions. This separation does not apply unchanged in HSS; keep the exercise below normal sync and judge real motion blur in actual photographs.' },
       { heading: 'Add a specific contribution', text: 'After choosing the window-only exposure, switch A on and use its position and output to add the face illumination you want. Compare window-only and combined views before adding another flash. If the window already gives the intended shape, the flash may only need a quiet supporting role. The app models a uniform diffuse window with relative strength; it does not predict actual daylight, direct sun, weather, glass transmission, or room reflections. Settle the final balance with a test photograph.' }
     ],
-    exercise: { title: 'Make a daylight-and-flash comparison', steps: ['Keep the added window enabled, switch all flashes off, and set uniform ambient to zero so the window’s direction is clear.', 'Choose the window wall, size, and daylight strength; hold them fixed and save a window-only reference at ISO 100, f/5.6, and 1/160 s.', 'Compare 1/160 s with 1/80 s at unchanged aperture and ISO, then choose the window exposure that supports your intended portrait.', 'Switch only A on. Adjust its aim and manual output in separate steps until its added contribution is useful; leave B, C, and D off.', 'Keep the flash output fixed and repeat the shutter comparison. Notice changes wherever daylight falls, then reproduce the balance beside a real window.'], success: 'You can identify the continuous-light and flash contributions separately and choose which control changes their balance at normal sync.' },
+    exercise: { title: 'Make a daylight-and-flash comparison', steps: ['Open the window-only starting frame. Look for the direction of the nose shadow before changing the window.', 'Choose the window wall, size, and daylight strength; hold them fixed and save a window-only reference at ISO 100, f/5.6, and 1/160 s.', 'Compare 1/160 s with 1/80 s at unchanged aperture and ISO, then choose the window exposure that supports your intended portrait.', 'Switch only A on. Adjust its aim and manual output in separate steps until its added contribution is useful; leave B, C, and D off.', 'Keep the flash output fixed and repeat the shutter comparison. Notice changes wherever daylight falls, then reproduce the balance beside a real window.'], success: 'You can identify the continuous-light and flash contributions separately and choose which control changes their balance at normal sync.' },
     quiz: { question: 'At normal sync, with aperture, ISO, and manual flash output fixed, a slower shutter mainly increases…', options: ['Only the background, never the face', 'The continuous daylight contribution wherever it reaches the scene', 'The fixed short flash pulse’s energy'], answer: 1, explanation: 'Window light accumulates throughout the exposure and can illuminate the face as well as the background. A fully captured short flash pulse is approximately unchanged.' },
-    presetId: 'single-light', labFocus: 'A', labView: 'portrait', labPose: 'neutral', labWindows: true
+    presetId: 'single-light', labFocus: 'A', labView: 'portrait', labPose: 'neutral', labWindows: true, labStartingFlashes: []
   },
   {
     id: 'classic-shaping', title: 'Shape a classic portrait', eyebrow: 'Loop and Rembrandt', duration: '30 min',
@@ -190,12 +192,12 @@ const coreLessons = [
     summary: 'Balance upper and lower light without losing facial dimension or lighting upward too strongly.',
     sections: [
       { heading: 'Let the upper source lead', text: 'Place the AD300 with the 80 cm softbox above the camera axis, tilted down toward a seated subject. Use the V100 with the 65 cm softbox below the lens and tilt it up. Keep a clear shooting gap between them. A slight lateral offset can make the supports practical, but large offsets introduce a different left-to-right lighting pattern.' },
-      { heading: 'Add lower fill slowly', text: 'Begin with the lower light off and inspect the shadows beneath the nose, lower lip, and chin. Turn it on weakly and raise it until those shadows open. If the lower source becomes too strong, it can create upward shadows, bright nostrils, or two competing directions. The two catchlights are expected, but their position and brightness should look intentional. Watch eyeglass reflections and change light height or angle before sacrificing the whole lighting pattern.' },
+      { heading: 'Add lower fill slowly', text: 'The lab opens with only upper key A on. With lower fill B selected, inspect the shadows beneath the nose, lower lip, and chin. Switch B on at its starting output of −2 EV, then increase its output until those shadows open. If the lower source becomes too strong, it can create upward shadows, bright nostrils, or two competing directions. With a sitter, check for a second catchlight as the lower source comes on. Inspect its position and any reflections in glasses in the actual photograph. A small change in light height or angle can move a reflection away from the pupil.' },
       { heading: 'Explore a crisper variant', text: 'Your S65T deflector plate offers a beauty-dish-style option when assembled according to its instructions. Compare it with the diffused box using the same position and similar face exposure. Removing diffusion can change both brightness and character, so re-meter or retest. Do not assume a plate exactly duplicates a dedicated rigid beauty dish. A background or hair light is optional; this setup can succeed with just two sources.' }
     ],
-    exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Add the lower fill at a clearly weak level.', 'Increase it in small steps, then deliberately make it too strong.', 'Compare the nose, chin, eyes, and catchlights; choose the last natural-looking balance.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },
+    exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Switch on lower fill B at its starting output of −2 EV.', 'Increase B in small steps, watching for a shadow that starts to fall upward.', 'Compare the nose, chin and eye-socket shadows and return to your preferred balance. With a sitter, check the catchlights in the final photograph.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },
     quiz: { question: 'In a conventional clamshell starting setup, which light should usually lead?', options: ['The lower light', 'The upper light', 'Both must always have identical output'], answer: 1, explanation: 'The upper source establishes the primary direction. A weaker lower source opens its shadows.' },
-    presetId: 'clamshell'
+    presetId: 'clamshell', labFocus: 'B', labStartingFlashes: ['A']
   },
   {
     id: 'four-light-separation', title: 'Give four lights four jobs', eyebrow: 'Complete studio portrait', duration: '35 min',
@@ -438,9 +440,17 @@ const pathway = [
   ['first-observation', 1, references.first],
   ['know-your-lights', 1, references.gear],
   ['shadow-direction', 1, references.roles],
+  ['key-height-study', 1, [
+    { label: 'Neil van Niekerk: Key position and nose shadows in loop and butterfly lighting', url: 'https://neilvn.com/tangents/portrait-lighting-patterns-loop-lighting-butterfly-lighting/' },
+    { label: 'Christopher Grey: Nose-shadow control (printed pp. 74–75)', url: 'https://www.greensville.net/brian/photography/studiolighting.pdf#page=76' }
+  ]],
   ['relative-size', 1, references.size],
   ['face-body-contours', 1, [...references.roles, ...references.size]],
   ['posing-and-light', 1, references.posing],
+  ['broad-short-study', 1, [
+    { label: 'Hannah Couzens / Profoto: Broad lighting', url: 'https://www.profoto.com/gb/en/still-photography/tips-tricks/how-to-create-broad-lighting/ImportedBlogPage' },
+    { label: 'Hannah Couzens / Profoto: Short lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-short-lighting' }
+  ]],
   ['camera-perspective', 1, references.perspective],
   ['feathering', 1, references.feathering],
   ['distance-falloff', 1, references.distance],
@@ -529,7 +539,7 @@ const studyBriefs = {
   },
   'clamshell-beauty': {
     lookFor: 'Compare chin and nose shadows as lower fill increases; notice when upward illumination begins competing with the upper key.',
-    change: 'Raise only the lower fill’s output in small steps, deliberately try too much, then return to the last useful balance.',
+    change: 'Inspect the upper key alone, enable lower fill B, then raise only its output in small steps. Return to the last balance you liked.',
     keepFixed: 'Keep the upper key, camera, head position, and both softboxes stationary; judge each comparison at the same camera exposure.'
   },
   'third-light': {
@@ -579,11 +589,24 @@ const studyBriefs = {
   }
 };
 
-export const lessons = pathway.map(([id, lightCount, sources]) => ({
-  ...[...coreLessons, ...additionalLessons].find(lesson => lesson.id === id),
-  lightCount,
-  studyBrief: studyBriefs[id],
-  references: sources
-}));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies].map(lesson => [lesson.id, lesson]));
+export const lessons = pathway.map(([id, lightCount, sources]) => {
+  const lesson = lessonById.get(id);
+  return {
+    ...lesson,
+    lightCount,
+    studyBrief: lesson.studyBrief || studyBriefs[id],
+    comparison: lessonComparisons[id],
+    references: sources
+  };
+});
+
+export function createReferenceScene(preset, lesson) {
+  const scene = structuredClone(preset);
+  if (lesson?.labStartingFlashes) {
+    for (const light of scene.lights) light.on = lesson.labStartingFlashes.includes(light.id);
+  }
+  return scene;
+}
 
 presets.forEach(preset => { preset.lightCount = preset.lights.filter(light => light.on).length; });

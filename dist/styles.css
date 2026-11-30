@@ -354,3 +354,40 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 .render-settings-grid input,.render-settings-grid select{width:100%;min-width:0}
 .render-settings-grid output{color:var(--muted);font-variant-numeric:tabular-nums}
 .render-span{grid-column:1/-1}
+
+.course-browse-link,.lesson-page-nav>a{color:var(--cyan);text-decoration:underline;text-underline-offset:.25em}
+#catalogue-heading{scroll-margin-top:1rem}
+.course-filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:1rem 1.25rem;padding:1rem 1.25rem;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.course-filters label{font-size:.875rem}
+.course-search{flex:1 1 16rem}
+.course-filters input[type=search],.course-filters select{display:block;margin-top:.35rem;min-height:2.65rem}
+.course-filters input[type=search]{width:100%;padding:.65rem .8rem;border:1px solid #485565;border-radius:6px;background:#0e151d;color:var(--text)}
+.course-illustrated{display:flex;align-items:center;gap:.5rem;min-height:2.65rem}
+.course-illustrated input{margin:0}
+.course-results-meta{display:flex;align-items:center;gap:1rem;min-height:3.4rem}
+.course-results-meta p{margin:.4rem 0}
+.course-results-meta button{font-size:.85rem;padding:.3rem .6rem}
+.course-results-meta button[hidden]{display:none}
+.course-filters .course-search input::placeholder{color:#9eacba}
+#course-results .card-bottom{gap:1rem;align-items:end;flex-wrap:wrap}
+.lesson-page-nav{margin-bottom:1.25rem}
+.lesson-page-nav>a{font-size:.875rem}
+.lesson-jump{display:none}
+.comparison-study{margin:2rem 0}
+.comparison-study h2{font-size:1.45rem;margin-bottom:.9rem}
+.comparison-study-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.45rem,1.5vw,1rem)}
+.comparison-study-frame{margin:0;min-width:0}
+.comparison-study img{display:block;width:100%;height:auto;border-radius:8px;background:var(--panel)}
+.comparison-study figcaption{padding:.55rem 0 0;font-size:.9375rem;font-weight:600;line-height:1.35}
+.comparison-study>p{margin-top:.65rem;max-width:70ch}
+@media(max-width:720px){
+  .lesson-jump{display:flex;gap:.5rem;align-items:flex-end;margin-top:.7rem}
+  .lesson-jump label{min-width:0;flex:1;font-size:.8125rem}
+  .lesson-jump select{display:block;max-width:100%;margin-top:.3rem}
+  .lesson-jump button{min-height:2.7rem}
+  .course-filters{gap:.6rem .9rem}
+  .course-filters .course-search{flex-basis:100%}
+  #course-results .lesson-card{min-height:0}
+  #course-results .card-meta{margin-bottom:.9rem}
+}
+@media print{.comparison-study{break-inside:avoid}.comparison-study img{max-height:55mm;object-fit:contain}}

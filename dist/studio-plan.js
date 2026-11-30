@@ -1,4 +1,5 @@
-import {LIGHT_COLORS} from './simulator.js';
+import {poseFacing} from './pose-directions.js?v=0.6.0';
+import {LIGHT_COLORS} from './simulator.js?v=0.6.0';
 import {getCameraPose} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
@@ -52,7 +53,8 @@ export function subjectPlanGeometry(subject={}) {
   subject=subject||{};
   const feminine=subject.form==='feminine',pose=subject.pose||'neutral';
   // Keep these pose values aligned with createMannequin; tests verify the head transform.
-  const bodyYaw=pose==='three-quarter'?.4363:0,headYaw=pose==='three-quarter'?.2618:0,headRoll=pose==='head-tilt'?.174533:0;
+  const {bodyYaw,headYaw}=poseFacing(pose);
+  const headRoll=pose==='head-tilt'?.174533:0;
   const pitch=pose==='chin-down'?.09:0,pivot=[0,0,1.08],shift=pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
   const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),.985+(z-.985)*.663];
   const headPoint=([x,y,z])=>{

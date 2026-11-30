@@ -14,13 +14,13 @@ Shadow BVHs build in a bundled worker, while same-lab preset changes reuse the r
 
 ## What is included
 
-- Twenty-three progressive lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Foundation studies cover contours, posing, camera perspective, and balancing a window with flash.
+- Twenty-five searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. Six lessons include paired portraits rendered in the lab. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
 - Thirteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.
 - A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.
 - Adjustable room dimensions and up to four diffuse windows, with wall position, size, height, strength, and color controls. Room walls block light from outside; enabled window openings admit it.
 - Two clothed, rigged MakeHuman/MPFB study characters with detailed facial geometry, textured skin and clothing, selectable hair tones, body framing for contour studies, and a detail crop for inspecting hair accents. The female character has fuller proportions and a long ponytail; both bodies have subdivided skin geometry. Compare the full setup, the setup without the selected light, and that light alone, then restore the original lighting state.
-- Seven selectable poses for either form: Neutral, Three-quarter, Chin down, Hand on hip, Arms crossed, Gentle head tilt, and Hand near chin. Compare their geometry and shadows while the lights stay fixed.
+- Nine poses are available for either form, including Side profile and Over the shoulder. The two new studies turn the actual rig, with independent body and face angles. Compare their geometry and shadows while the lights stay fixed.
 - Progressive GPU path tracing for area shadows and approximate room reflections. Browsers without the required graphics support use the same character meshes in a software renderer with direct lighting; the status below the portrait identifies the active renderer.
 - Controls for modifiers, size, relative output, color, and camera exposure. Black, gray, white, canvas, and plaster backdrops receive the scene's lighting in the renderer.
 - A browser-local kit editor: add your own flashes, record descriptive ratings and notes, assign up to four lab sources, and export/import a kit profile. Custom softbox diameters use metres; missing assignments stay off.

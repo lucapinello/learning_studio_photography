@@ -182,6 +182,16 @@ test('schematic facing direction matches the rendered head rotation',()=>{
   assert.ok(g.nose[0]>0,'turned face should point to the right of the straight-on reference');
   near(g.headYaw,.2618);near(g.bodyYaw,.4363);
 });
+for (const [pose, bodyDegrees, headDegrees] of [['side-profile',-65,-88], ['over-shoulder',106,43]]) {
+  test(`${pose} aligns head and shoulders between the setup view and simplified portrait`,()=>{
+    const subject={pose}, plan=subjectPlanGeometry(subject);
+    const head=createMannequin(subject).find(shape=>shape.z===1.247);
+    const nose=transformPoint([0,-.22,1.25],head.transform);
+    nose.forEach((coordinate,index)=>near(plan.nose[index],coordinate));
+    near(plan.bodyYaw,bodyDegrees*Math.PI/180);
+    near(plan.headYaw,headDegrees*Math.PI/180);
+  });
+}
 test('chin-down schematic head uses the same pivot and shift as the portrait',()=>{
   const subject={pose:'chin-down'},g=subjectPlanGeometry(subject),head=createMannequin(subject).find(s=>s.z===1.247);
   const expected=transformPoint([0,0,1.25],head.transform);expected.forEach((n,i)=>near(g.head[i],n));

@@ -1,3 +1,4 @@
+import {poseFacing} from './pose-directions.js?v=0.6.0';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
@@ -131,7 +132,7 @@ export function createMannequin(subject={}){
     ellipsoid(-.143,.025,1.285,.029,.105,.119,4,-.045,'hair'),
     ellipsoid(.145,.035,1.285,.026,.10,.105,4,.04,'hair')
   );
-  const bodyYaw=pose==='three-quarter'?.4363:0,headYaw=pose==='three-quarter'?.2618:0;
+  const {bodyYaw,headYaw}=poseFacing(pose);
   // A partial clothed study figure ending at the upper thighs, above the room
   // floor. The face keeps its familiar eye height while its proportions improve.
   body.forEach(s=>scaleShape(s,[1,1,.663],[0,0,.985]));

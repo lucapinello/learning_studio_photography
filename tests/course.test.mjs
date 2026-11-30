@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lessons, presets } from '../dist/course.js';
+import { lessons, presets, createReferenceScene } from '../dist/course.js';
 import { equipment } from '../dist/equipment.js';
 
 const knownUnits = new Set(equipment.map(unit => unit.id));
@@ -70,6 +70,21 @@ test('camera and window foundations keep one flash before the second-flash stage
   const windowLesson = lessons.find(lesson => lesson.id === 'window-flash-balance');
   assert.equal(windowLesson.labView, 'portrait');
   assert.equal(windowLesson.labWindows, true, 'The window exercise needs its diffuse daylight source on entry');
+});
+
+test('daylight and clamshell lessons open at their first comparison frame', () => {
+  for (const [lessonId, active, focus] of [
+    ['window-flash-balance', [], 'A'],
+    ['clamshell-beauty', ['A'], 'B'],
+  ]) {
+    const lesson = lessons.find(item => item.id === lessonId);
+    const preset = presetById.get(lesson.presetId);
+    const scene = createReferenceScene(preset, lesson);
+    assert.deepEqual(scene.lights.filter(light => light.on).map(light => light.id), active);
+    assert.equal(lesson.labFocus, focus);
+    assert.equal(scene.lights.find(light => light.id === focus).on, false);
+    assert.equal(preset.lights.find(light => light.id === focus).on, true);
+  }
 });
 
 test('presets use four distinct known flashes and finite geometry', () => {

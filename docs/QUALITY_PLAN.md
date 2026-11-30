@@ -4,7 +4,7 @@ Build a useful learning experience around visible, controlled experiments. A mor
 
 ## Release checkpoint
 
-The current upgrade replaces the primary ellipsoid mannequin with two rigged MakeHuman/MPFB characters. The female character has fuller proportions, fitted clothing and a long ponytail. Both bodies have one subdivision level, seven authored poses, a common eye-height anchor and optional hair. Assets and rebuild inputs are recorded in `ASSET_LICENSES.md` and the character manifest.
+The current upgrade replaces the primary ellipsoid mannequin with two rigged MakeHuman/MPFB characters. The female character has fuller proportions, fitted clothing and a long ponytail. Both bodies have one subdivision level, seven embedded poses, two additional poses built from the rig, a common eye-height anchor and optional hair. Assets and rebuild inputs are recorded in `ASSET_LICENSES.md` and the character manifest.
 
 The GPU path tracer supports sampled area shadows and approximate room reflections. Browsers without suitable WebGL use the same posed meshes in a progressive software renderer with direct light. Neither path is a calibrated flash meter or a photographic skin model. Keep these distinctions clear in lessons and UI.
 
@@ -64,3 +64,12 @@ The fill, accent and background lessons now offer Add to my setup separately fro
 Software rendering now preserves a pending refinement or completed image when only GPU sample/bounce settings change. Real scene, shadow detail, resolution, canvas size and pixel ratio changes still redraw. Status replay keeps rebuilt loading UI synchronized with a retained image. A real-controller regression covers pending model loading, all three refinement passes, status replay and invalidating changes. Catalogue documentation now reflects the existing 143 resources (102 reviewed, 16 indexed, 12 references, 13 book pointers).
 
 All 182 automated tests, JavaScript syntax and whitespace checks passed. GPU visual validation still requires WebGL-capable hardware. Next priorities: GPU image review, software neck/shoulder shading investigation, and exact reading-room scroll/focus restoration.
+
+
+### Illustrated lessons and virtual review · Release 0.6.0
+
+The course now has 25 lessons. Six use paired workshop renders. The two new lessons cover key elevation and broad versus short lighting. Eight WebP files total 65,976 bytes. The browser loads them as each figure approaches the viewport. Side profile and Over the shoulder bring the studio to nine poses on both rigs.
+
+Agents reviewed the app as a first-time learner, a returning learner and a working portrait photographer. The learner reviews led to fixes for keyboard skip navigation, the “posing” search, narrow-screen lesson navigation and the key-height reading list. In a 390 × 844 browser viewport, a reviewer filtered the catalogue to two-flash illustrated lessons, ran the fill experiment, switched lessons with the keyboard and returned to the original filtered result.
+
+The photographer reviewed the actual rendered pairs and all four new pose/model combinations. The daylight exercise now starts with its window on and flash off. The clamshell exercise starts with the upper light on and the lower fill selected at −2 EV, ready to switch on. The captions name the settings used for each comparison, and the clamshell exercise distinguishes shadows visible in the software renderer from catchlights to check with a camera. GPU appearance still needs a check on a device with WebGL.

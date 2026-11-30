@@ -221,19 +221,30 @@ function sampledVertices(asset){
   return vertices;
 }
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and seven distinct skinned poses`,async()=>{
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and nine distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
   let vertices=0;asset.source.traverse(node=>{if(node.isSkinnedMesh)vertices+=node.geometry.attributes.position.count;});
   assert.ok(vertices>20000,'Detailed model must retain the production mesh');
   const neutral=sampledVertices(asset);
-  for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin']){
+  const rotation = name => asset.source.getObjectByName(name).getWorldQuaternion(new THREE.Quaternion());
+  const neutralBody = rotation('Root'), neutralHead = rotation('head');
+  const facingAngles = {'side-profile': [-65,-88], 'over-shoulder': [106,43]};
+  for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);
     const changed=posed.filter((value,index)=>Math.abs(value-neutral[index])>.001).length;
     assert.ok(changed>30,`${pose} must move actual mesh vertices, found ${changed}`);
+    if (Object.hasOwn(facingAngles, pose)) {
+      const [bodyYaw, headYaw] = facingAngles[pose];
+      for (const [bone, baseRotation, yaw] of [['Root',neutralBody,bodyYaw], ['head',neutralHead,headYaw]]) {
+        const target = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), yaw*Math.PI/180).multiply(baseRotation);
+        const error = rotation(bone).normalize().angleTo(target.normalize());
+        assert.ok(error<1e-5, `${pose} should turn ${bone} ${yaw} degrees in world coordinates (error ${error} rad)`);
+      }
+    }
   }
   applyCharacterPose(asset,{pose:'neutral'});
   sampledVertices(asset).forEach((value,index)=>near(value,neutral[index]));

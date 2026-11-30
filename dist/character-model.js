@@ -1,4 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
+import {facingStudies} from './pose-directions.js?v=0.6.0';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -41,7 +42,40 @@ export function prepareCharacter(gltf){
     }
   });
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
-  applyCharacterPose(asset,{pose:'neutral'});return asset;
+  applyCharacterPose(asset,{pose:'neutral'});
+  asset.animations = [...asset.animations, ...createFacingClips(asset)];
+  return asset;
+}
+
+/** Compose the study clips on each imported rig's own neutral skeleton.
+ * Parent-local axes let the two rigs retain their individual bind rotations.
+ * Share the neutral animation tracks for bones which do not turn. */
+function createFacingClips(asset) {
+  const neutral = asset.animations.find(clip => clip.name === 'neutral');
+  if (!neutral) return [];
+  const joints = ['Root', 'neck_01', 'head'];
+  const axes = new Map();
+  for (const name of joints) {
+    const bone = asset.source.getObjectByName(name);
+    if (!bone?.isBone) return [];
+    const parentRotation = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    axes.set(name + '.quaternion', new THREE.Vector3(0, 1, 0).applyQuaternion(parentRotation.invert()));
+  }
+  return Object.entries(facingStudies).map(([name, {bodyYaw, headYaw}]) => {
+    const neckTurn = headYaw - bodyYaw;
+    const turns = {'Root.quaternion': bodyYaw, 'neck_01.quaternion': neckTurn * .5, 'head.quaternion': neckTurn * .5};
+    const tracks = neutral.tracks.map(track => {
+      if (!axes.has(track.name)) return track;
+      const turn = new THREE.Quaternion().setFromAxisAngle(axes.get(track.name), turns[track.name]);
+      const adjusted = track.clone();
+      const rotation = new THREE.Quaternion();
+      for (let offset = 0; offset < adjusted.values.length; offset += 4) {
+        rotation.fromArray(track.values, offset).premultiply(turn).normalize().toArray(adjusted.values, offset);
+      }
+      return adjusted;
+    });
+    return new THREE.AnimationClip(name, neutral.duration, tracks);
+  });
 }
 
 export function applyCharacterPose(asset,subject={}){
