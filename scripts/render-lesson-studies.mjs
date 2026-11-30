@@ -61,6 +61,10 @@ const sideAngle = -75 * Math.PI / 180;
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
 // Keep the collar, sleeve hems and waistband in the same upper-body crop.
 const torsoCrop = { fullWidth: 900, fullHeight: 1125, left: 250, top: 310 };
+// Move the key from −45° to +45° at its existing radius, then aim at Upper body.
+const hipKey = { x: -referenceKey.x, target: [0, 0, .8] };
+const hipStudy = { openingLesson: 'posing-and-light', samples: 32,
+  crop: { fullWidth: 880, fullHeight: 1100, left: 350, top: 383 } };
 // Retain both raised fingertips and the near eye from the detail camera.
 const raisedHandStudy = { openingLesson: 'motion-duration', withWindow: true, shutter: 30, samples: 64,
   crop: { fullWidth: 880, fullHeight: 1100, left: 52, top: 214 } };
@@ -80,6 +84,8 @@ const frames = [
   ['key-direction-minus75.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }],
   ['key-height-230.webp', 'neutral', { z: 2.30 }],
   ['cheek-minus45.webp', 'three-quarter', {}],
+  ['hip-arm-neutral.webp', 'neutral', hipKey, 'body', 'single-light', hipStudy],
+  ['hip-arm-bent.webp', 'hand-hip', hipKey, 'body', 'single-light', hipStudy],
   ['face-turn-female.webp', 'three-quarter-turn-back', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light' }],
   ['face-turn-male-start.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light', form: 'masculine' }],
   ['face-turn-male.webp', 'three-quarter-turn-back', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light', form: 'masculine' }],

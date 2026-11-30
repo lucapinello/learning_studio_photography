@@ -29,6 +29,19 @@ test('the posing lesson retains its chin and front/profile studies alongside two
   }
 });
 
+test('the arm posing section keeps its own gallery and starts from the one-light upper-body reset', () => {
+  const lesson = lessons.find(item => item.id === 'posing-and-light');
+  const section = lesson.sections.find(item => item.heading === 'Give the arms a deliberate shape');
+  assert.deepEqual([lesson.labForm, lesson.labPose, lesson.labView], ['feminine', 'neutral', 'body']);
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  const [key] = scene.lights.filter(light => light.on);
+  assert.deepEqual([key.id, key.size, key.x, key.y, key.target], ['A', .65, -.8, -.8, [0, 0, 1.25]]);
+  assert.deepEqual(section.comparison.images.map(i => i.label), ['Straight-on reference', 'Hand on hip']);
+  for (const frame of section.comparison.images) {
+    assert.equal(readFileSync(new URL('../dist/' + frame.src, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
 test('the feathering reference opens on a fixed stand with its horizontal aim centred on the face', () => {
   const lesson = lessons.find(item => item.id === 'feathering');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);

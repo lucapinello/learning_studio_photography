@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.18';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.19';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.8';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -8,13 +8,13 @@ import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.12';
-import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.13';
+import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.19';
 import { attachPlan } from './studio-plan.js?v=0.7.12';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from './study-state.js?v=0.7.2';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.18';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.19';
 
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.12';
 
@@ -385,7 +385,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.18').then(module => {
+  import('./reading-room.js?v=0.7.19').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {

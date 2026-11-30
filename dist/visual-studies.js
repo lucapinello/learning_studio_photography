@@ -78,6 +78,16 @@ const frontAndProfile = {
   ]
 };
 
+export const hipArmShape = {
+  id: 'hand-on-hip',
+  title: 'Follow the space inside the elbow',
+  caption: 'These matching crops show the arm on image right. Look at the sliver of gray wall beside the hanging arm, then find the triangle of wall inside the bent elbow. Follow the hand down to the waistband to see where the fingertips overlap the trousers.',
+  images: [
+    image('hip-arm-neutral.webp', 'Straight-on reference', 'An arm hangs beside a teal shirt. A narrow strip of gray wall shows between the arm and the waist, and the hand hangs beside the trousers.'),
+    image('hip-arm-bent.webp', 'Hand on hip', 'The elbow extends toward image right around a triangle of gray wall. The thumb lies across the teal shirt and the fingers rest against the dark trousers.')
+  ]
+};
+
 export const fixedShoulderTurn = {
   id: 'fixed-shoulder-turn',
   title: 'Follow the nose shadow above the collar',

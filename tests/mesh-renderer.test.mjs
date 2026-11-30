@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {THREE,GLTFLoader,PhysicalPathTracingMaterial} from '../dist/vendor/mesh-vendor.js';
+import {THREE,GLTFLoader,MeshBVH,StaticGeometryGenerator,PhysicalPathTracingMaterial} from '../dist/vendor/mesh-vendor.js';
 import {meshRoomPanels,toMeshCoordinates,disposeMeshPathTracer,patchMeshCoverageTraversal} from '../dist/mesh-renderer.js';
 import {prepareCharacter,applyCharacterPose,disposeCharacter} from '../dist/character-model.js';
 
@@ -220,6 +220,73 @@ function sampledVertices(asset){
   });
   return vertices;
 }
+
+function leftHandSurface(skin) {
+  const {position, skinWeight, skinIndex} = skin.geometry.attributes;
+  const isHand = new Uint8Array(position.count), world = new Float32Array(position.count * 3);
+  const point = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    let strongest = 0;
+    for (let k = 1; k < 4; k++) {
+      if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, strongest)) strongest = k;
+    }
+    const bone = skin.skeleton.bones[skinIndex.getComponent(i, strongest)];
+    if (!/^(hand|wrist|thumb|index|middle|ring|pinky).*_l$/.test(bone.name)) continue;
+    isHand[i] = 1;
+    skin.getVertexPosition(i, point).applyMatrix4(skin.matrixWorld).toArray(world, i * 3);
+  }
+  const triangles = [], source = skin.geometry.index;
+  for (let i = 0; i < source.count; i += 3) {
+    const a = source.getX(i), b = source.getX(i + 1), c = source.getX(i + 2);
+    if (isHand[a] && isHand[b] && isHand[c]) triangles.push(a, b, c);
+  }
+  assert.ok(triangles.length / 3 > 12_000, 'The hand check includes the palm and individual fingers');
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(world, 3));
+  geometry.setIndex(triangles);
+  geometry.boundsTree = new MeshBVH(geometry);
+  return geometry;
+}
+
+for (const form of ['female', 'male']) test(`production ${form} hand on hip rests just outside both garments and restores cleanly`, async () => {
+  const gltf = await geometryOnlyGlb(form), sourceClip = gltf.animations.find(clip => clip.name === 'hand-hip');
+  const asset = prepareCharacter(gltf), fitted = asset.animations.filter(clip => clip.name === 'hand-hip');
+  assert.equal(fitted.length, 1);
+  const changed = fitted[0].tracks.filter((track, i) => track !== sourceClip.tracks[i]);
+  assert.deepEqual(changed.map(track => track.name).sort(), ['hand_l.quaternion', 'lowerarm_l.quaternion', 'upperarm_l.quaternion']);
+
+  const neutral = sampledVertices(asset);
+  applyCharacterPose(asset, {pose: 'hair-tuck'});
+  const temple = sampledVertices(asset);
+  applyCharacterPose(asset, {pose: 'hand-hip'});
+  const hip = sampledVertices(asset);
+  const point = name => asset.source.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+  const wrist = point('hand_l'), elbow = point('lowerarm_l');
+  assert.ok(wrist.distanceTo(new THREE.Vector3(.136, .800, .086)) < 1e-6, 'The wrist reaches the front of the hip');
+  assert.ok(elbow.x > wrist.x + .11 && elbow.y > wrist.y + .10, 'The elbow opens away from the waist');
+
+  const garments = [];
+  let skin;
+  asset.source.traverse(node => {
+    if (!node.isSkinnedMesh) return;
+    if (/portrait_skin/.test(node.material.name)) skin = node;
+    if (/fabric_(shirt|trousers)/.test(node.material.name)) garments.push(node);
+  });
+  assert.equal(garments.length, 2);
+  const generator = new StaticGeometryGenerator(garments);
+  generator.attributes = ['position'];
+  const clothes = generator.generate(), tree = new MeshBVH(clothes), hand = leftHandSurface(skin);
+  const gap = tree.closestPointToGeometry(hand, new THREE.Matrix4(), {}, {}).distance;
+  assert.ok(gap > .0005 && gap < .005, `The hand should clear the garments by less than 5 mm; found ${gap * 1000} mm`);
+  hand.dispose();
+  clothes.dispose();
+
+  for (const [pose, expected] of [['hand-hip', hip], ['hair-tuck', temple], ['hand-hip', hip], ['neutral', neutral]]) {
+    applyCharacterPose(asset, {pose});
+    assert.deepEqual(sampledVertices(asset), expected, `Reapplying ${pose} restores the original skinned surface`);
+  }
+  disposeCharacter(asset);
+});
 
 for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and twelve distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');

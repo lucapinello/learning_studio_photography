@@ -43,7 +43,8 @@ export function prepareCharacter(gltf){
   });
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
-  asset.animations = [...asset.animations, ...createOrientationClips(asset), ...createTempleClip(asset)];
+  const extraClips = [...createOrientationClips(asset), ...createTempleClip(asset)];
+  asset.animations = [...asset.animations.map(clip => clip.name === 'hand-hip' ? fitHandToHip(asset, clip) : clip), ...extraClips];
   return asset;
 }
 
@@ -89,52 +90,83 @@ function createOrientationClips(asset) {
   });
 }
 
-// Pose the right arm on each rig's own skeleton. The normalized studio places
-// both sitters' eyes at 1.25 m. Solve the elbow from the actual limb lengths
-// so the wrist reaches the same point beside the cheek on either figure.
-function createTempleClip(asset) {
-  const neutral = asset.animations.find(clip => clip.name === 'neutral');
-  const [upper, lower, hand] = ['upperarm_r', 'lowerarm_r', 'hand_r'].map(name => asset.source.getObjectByName(name));
-  if (!neutral || !upper?.isBone || !lower?.isBone || !hand?.isBone) return [];
-  const position = bone => bone.getWorldPosition(new THREE.Vector3());
+const position = bone => bone.getWorldPosition(new THREE.Vector3());
+const worldRotation = bone => bone.getWorldQuaternion(new THREE.Quaternion());
+
+function applyWorldRotation(bone, rotation) {
+  bone.quaternion.copy(worldRotation(bone.parent).invert().multiply(rotation));
+  bone.updateWorldMatrix(false, true);
+}
+
+// Use the two actual limb lengths to reach the wrist target. The elbow hint
+// chooses the plane of the bend without stretching the skinned arm.
+function placeArm(upper, lower, hand, wristTarget, elbowHint) {
   const shoulder = position(upper), elbow = position(lower), wrist = position(hand);
-  const wristTarget = new THREE.Vector3(-0.084, 1.181, 0.148);
   const axis = wristTarget.clone().sub(shoulder);
   const distance = axis.length(), upperLength = elbow.distanceTo(shoulder), lowerLength = wrist.distanceTo(elbow);
   axis.normalize();
   const along = (distance ** 2 + upperLength ** 2 - lowerLength ** 2) / (2 * distance);
-  const elbowDirection = new THREE.Vector3(-0.27, 0.99, 0.15).sub(shoulder);
+  const elbowDirection = elbowHint.clone().sub(shoulder);
   elbowDirection.addScaledVector(axis, -elbowDirection.dot(axis)).normalize();
   const elbowTarget = shoulder.clone().addScaledVector(axis, along)
     .addScaledVector(elbowDirection, Math.sqrt(Math.max(0, upperLength ** 2 - along ** 2)));
-
-  const original = [upper, lower, hand].map(bone => bone.quaternion.clone());
-  const worldRotation = bone => bone.getWorldQuaternion(new THREE.Quaternion());
-  const applyWorldRotation = (bone, rotation) => {
-    bone.quaternion.copy(worldRotation(bone.parent).invert().multiply(rotation));
-    bone.updateWorldMatrix(false, true);
-  };
   const pointBone = (bone, child, target) => {
     const pivot = position(bone);
     const turn = new THREE.Quaternion().setFromUnitVectors(position(child).sub(pivot).normalize(), target.clone().sub(pivot).normalize());
     applyWorldRotation(bone, turn.multiply(worldRotation(bone)));
   };
-  const raisedHand = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.38)
-    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI - 0.38)).multiply(worldRotation(hand));
   pointBone(upper, lower, elbowTarget);
   pointBone(lower, hand, wristTarget);
-  applyWorldRotation(hand, raisedHand);
-  const rotations = new Map([upper, lower, hand].map(bone => [bone.name + '.quaternion', bone.quaternion.clone()]));
-  [upper, lower, hand].forEach((bone, index) => bone.quaternion.copy(original[index]));
-  asset.group.updateMatrixWorld(true);
-  const tracks = neutral.tracks.map(track => {
+}
+
+function armClip(base, name, bones) {
+  const rotations = new Map(bones.map(bone => [bone.name + '.quaternion', bone.quaternion]));
+  const tracks = base.tracks.map(track => {
     const rotation = rotations.get(track.name);
     if (!rotation) return track;
     const adjusted = track.clone();
     for (let offset = 0; offset < adjusted.values.length; offset += 4) rotation.toArray(adjusted.values, offset);
     return adjusted;
   });
-  return [new THREE.AnimationClip('hair-tuck', neutral.duration, tracks)];
+  return new THREE.AnimationClip(name, base.duration, tracks);
+}
+
+function createTempleClip(asset) {
+  const neutral = asset.animations.find(clip => clip.name === 'neutral');
+  const bones = ['upperarm_r', 'lowerarm_r', 'hand_r'].map(name => asset.source.getObjectByName(name));
+  if (!neutral || bones.some(bone => !bone?.isBone)) return [];
+  const [upper, lower, hand] = bones;
+  const original = bones.map(bone => bone.quaternion.clone());
+  const raisedHand = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.38)
+    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI - 0.38)).multiply(worldRotation(hand));
+  placeArm(upper, lower, hand, new THREE.Vector3(-0.084, 1.181, 0.148), new THREE.Vector3(-0.27, 0.99, 0.15));
+  applyWorldRotation(hand, raisedHand);
+  const clip = armClip(neutral, 'hair-tuck', bones);
+  bones.forEach((bone, index) => bone.quaternion.copy(original[index]));
+  asset.group.updateMatrixWorld(true);
+  return [clip];
+}
+
+// Both figures have a 1.25 m eye anchor. Place the left hand over the front
+// of the hip and register the finger direction and palm to the rig's knuckles.
+function fitHandToHip(asset, base) {
+  const bones = ['upperarm_l', 'lowerarm_l', 'hand_l', 'middle_01_l', 'index_01_l', 'pinky_01_l'].map(name => asset.source.getObjectByName(name));
+  if (bones.some(bone => !bone?.isBone)) return base;
+  const [upper, lower, hand, middle, index, pinky] = bones;
+  applyCharacterPose(asset, {pose: base.name});
+  placeArm(upper, lower, hand, new THREE.Vector3(0.136, 0.800, 0.086), position(lower));
+  const handBasis = (along, palm) => {
+    along.normalize();
+    palm.addScaledVector(along, -along.dot(palm)).normalize();
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, palm, along.clone().cross(palm)));
+  };
+  const fingers = position(middle).sub(position(hand));
+  const palm = fingers.clone().cross(position(index).sub(position(pinky)));
+  const target = handBasis(new THREE.Vector3(-0.24, -0.95, 0.58), new THREE.Vector3(-1, 0.12, -0.8));
+  applyWorldRotation(hand, target.multiply(handBasis(fingers, palm).invert()).multiply(worldRotation(hand)));
+  const clip = armClip(base, base.name, [upper, lower, hand]);
+  applyCharacterPose(asset, {pose: 'neutral'});
+  return clip;
 }
 
 export function applyCharacterPose(asset,subject={}){
