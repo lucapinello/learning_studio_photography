@@ -221,7 +221,7 @@ function sampledVertices(asset){
   return vertices;
 }
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and ten distinct skinned poses`,async()=>{
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and eleven distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
@@ -229,14 +229,25 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   assert.ok(vertices>20000,'Detailed model must retain the production mesh');
   const neutral=sampledVertices(asset);
   const rotation = name => asset.source.getObjectByName(name).getWorldQuaternion(new THREE.Quaternion());
-  const neutralBody = rotation('Root'), neutralHead = rotation('head');
+  const neutralBody = rotation('Root'), neutralHead = rotation('head'), neutralNeck = rotation('neck_01');
+  const rigPosition = name => asset.source.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+  const fixedBones = ['Root','upperarm_l','upperarm_r','hand_l','hand_r'];
+  const restPoints = fixedBones.map(rigPosition);
   const facingAngles = {'side-profile': [-65,-88], 'over-shoulder': [106,43]};
-  for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck']){
+  for(const pose of ['three-quarter','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);
     const changed=posed.filter((value,index)=>Math.abs(value-neutral[index])>.001).length;
     assert.ok(changed>30,`${pose} must move actual mesh vertices, found ${changed}`);
+    if (pose === 'chin-up') {
+      for (const [name, neutralRotation, degrees] of [['neck_01',neutralNeck,-4], ['head',neutralHead,-10]]) {
+        const lift = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), degrees * Math.PI / 180);
+        assert.ok(rotation(name).normalize().angleTo(lift.multiply(neutralRotation.clone()).normalize()) < 1e-5);
+      }
+      fixedBones.forEach((name,i) => assert.ok(rigPosition(name).distanceTo(restPoints[i]) < 1e-6, name + ' stays fixed'));
+      assert.ok(rotation('Root').normalize().angleTo(neutralBody.clone().normalize()) < 1e-5);
+    }
     if (pose === 'hair-tuck') {
       const position = name => asset.source.getObjectByName(name).getWorldPosition(new THREE.Vector3());
       const wrist = position('hand_r'), fingertip = position('index_03_r'), elbow = position('lowerarm_r');

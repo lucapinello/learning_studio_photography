@@ -8,7 +8,7 @@ import { applyCharacterPose, disposeCharacter } from '../dist/character-model.js
 import { createCpuScene } from '../dist/mesh-cpu-renderer.js';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
 import { comparisonScene } from '../dist/study-state.js';
-import { editStudioCamera } from '../dist/studio-controls.js';
+import { editStudioCamera, resizeStudioRoom } from '../dist/studio-controls.js';
 
 const width = 400;
 const height = 500;
@@ -17,7 +17,7 @@ mkdirSync(output, { recursive: true });
 
 const character = await loadStudyCharacter();
 
-function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, lightChanges = [] } = {}) {
+function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, crop, shutter, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
   let setup = createReferenceScene(presets.find(item => item.id === preset), lesson);
@@ -36,6 +36,7 @@ function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'singl
   }
   if (comparison) setup = comparisonScene(setup, comparison.mode, comparison.source);
   for (const [key, value] of Object.entries(cameraEdits || {})) setup = editStudioCamera(setup, key, value);
+  if (roomEdits) setup = resizeStudioRoom(setup, roomEdits).scene;
   applyCharacterPose(character, setup.subject);
 
   const scene = createCpuScene(character.group, setup, { samples });
@@ -81,6 +82,8 @@ const frames = [
   ['gel-full.webp', 'neutral', {}, 'portrait', 'color-four'],
   ['high-key-one-wall-light.webp', 'neutral', {}, 'portrait', 'high-key', { comparison: { mode: 'without', source: 'D' } }],
   ['high-key-two-wall-lights.webp', 'neutral', {}, 'portrait', 'high-key'],
+  ['low-key-wall-180.webp', 'neutral', {}, 'portrait', 'low-key', { openingLesson: 'low-key', samples: 32 }],
+  ['low-key-wall-070.webp', 'neutral', {}, 'portrait', 'low-key', { openingLesson: 'low-key', roomEdits: { backdropY: 0.70 }, samples: 32 }],
   ['wall-grid.webp', 'neutral', {}, 'body', 'rembrandt', { openingLesson: 'narrow-beams' }],
   ['wall-snoot.webp', 'neutral', {}, 'body', 'rembrandt', { openingLesson: 'narrow-beams', lightChanges: [{ id: 'C', modifier: 'snoot', beam: 14, size: 0.08 }] }],
   ['window-only-80.webp', 'neutral', {}, 'portrait', 'single-light', { openingLesson: 'window-flash-balance', shutter: 80 }],

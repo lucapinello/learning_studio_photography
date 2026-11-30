@@ -136,6 +136,15 @@ const wallBalance = {
   ]
 };
 
+const lowKeyWall = {
+  title: 'The nearer wall brightens while the lit cheek holds its tone',
+  caption: 'Look just outside the ear on image right. With the wall 1.80 m behind the subject, it is almost black there. At 0.70 m the same dark surface catches more of the key and appears gray. The bright cheek under the image-left eye stays in place at the same brightness. Both software renders use only the gridded AD300 with the 65 cm softbox. In your room, check how much light the wall also reflects back onto the face.',
+  images: [
+    image('low-key-wall-180.webp', 'Starting setup · wall at 1.80 m', 'The wall beside the shadow-side ear is nearly black. Light from image left describes the opposite cheek.'),
+    image('low-key-wall-070.webp', 'Wall at 0.70 m', 'A charcoal-gray patch now outlines the ear on image right. The bright cheek and forehead retain their earlier tones.')
+  ]
+};
+
 const classicShadows = {
   title: 'Follow the nose shadow into the cheek',
   caption: 'Trace the nose shadow toward image right. At −45° a strip of lit skin separates its tip from the cheek shadow. At −57° the shadows meet and a triangular patch of light remains below the eye. Both pictures are the same crop of the female model in Straight-on reference. Move only A’s Direction around subject; the gridded 65 cm box stays at 1.12 m on the floor and 1.70 m high, aimed at Face.',
@@ -155,6 +164,7 @@ const beamCoverage = {
 };
 
 export const lessonComparisons = {
+  'low-key': lowKeyWall,
   'narrow-beams': beamCoverage,
   'classic-shaping': classicShadows,
   'high-key': wallBalance,

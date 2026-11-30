@@ -1,5 +1,5 @@
-import {poseFacing,templeArm} from './pose-directions.js?v=0.7.0';
-import {LIGHT_COLORS} from './simulator.js?v=0.7.0';
+import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.7';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.7';
 import {getCameraPose} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
@@ -55,7 +55,7 @@ export function subjectPlanGeometry(subject={}) {
   // Keep these pose values aligned with createMannequin; tests verify the head transform.
   const {bodyYaw,headYaw}=poseFacing(pose);
   const headRoll=pose==='head-tilt'?.174533:0;
-  const pitch=pose==='chin-down'?.09:0,pivot=[0,0,1.08],shift=pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
+  const pitch=mannequinHeadPitch(pose),pivot=[0,0,1.08],shift=pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
   const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),.985+(z-.985)*.663];
   const headPoint=([x,y,z])=>{
     x*=.72;y*=.72;z=1.25+(z-1.25)*.72;

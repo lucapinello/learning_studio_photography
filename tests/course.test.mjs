@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lessons, presets, createReferenceScene } from '../dist/course.js';
 import { equipment } from '../dist/equipment.js';
-import { editStudioCamera } from '../dist/studio-controls.js';
+import { editStudioCamera, resizeStudioRoom } from '../dist/studio-controls.js';
+import { normalizeRoom } from '../dist/room.js';
 import { getCameraPose, makeCameraRay } from '../dist/camera.js';
 import { comparisonScene } from '../dist/study-state.js';
 import { allResources, filterResources } from '../dist/resources.js';
@@ -38,6 +39,27 @@ test('the classic pattern comparison opens at its illustrated loop angle with on
   assert.equal(Math.atan2(key.x, -key.y) * 180 / Math.PI, -45);
   assert.ok(Math.abs(Math.hypot(key.x, key.y) - Math.hypot(preset.lights[0].x, preset.lights[0].y)) < 1e-12);
   assert.deepEqual([lesson.labForm, lesson.labPose, lesson.labView], ['feminine', 'neutral', 'detail']);
+  assert.equal(lesson.comparison.images.length, 2);
+  for (const frame of lesson.comparison.images) {
+    const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
+test('the low-key wall comparison keeps the gridded key and camera fixed at both wall distances', () => {
+  const lesson = lessons.find(item => item.id === 'low-key');
+  const reference = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  reference.view = lesson.labView;
+  assert.deepEqual([lesson.labView, lesson.labForm, lesson.labPose], ['portrait', 'feminine', 'neutral']);
+  const active = scene => scene.lights.filter(light => light.on);
+  assert.deepEqual(active(reference).map(light => [light.id, light.size, light.grid]), [['A', 0.65, true]]);
+  assert.equal(normalizeRoom(reference.room).backdropY, 1.8);
+  const near = resizeStudioRoom(reference, { backdropY: 0.7 }).scene;
+  assert.equal(near.room.backdropY, 0.7);
+  assert.deepEqual(active(near), active(reference));
+  assert.deepEqual(getCameraPose(near), getCameraPose(reference));
+  assert.deepEqual(near.camera, reference.camera);
+  assert.equal(near.background, reference.background);
   assert.equal(lesson.comparison.images.length, 2);
   for (const frame of lesson.comparison.images) {
     const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));

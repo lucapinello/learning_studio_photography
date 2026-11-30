@@ -197,6 +197,17 @@ test('chin-down schematic head uses the same pivot and shift as the portrait',()
   const expected=transformPoint([0,0,1.25],head.transform);expected.forEach((n,i)=>near(g.head[i],n));
   assert.ok(g.nose[2]<g.head[2]);
 });
+test('chin-up raises the schematic nose and matches the simplified model with shoulders at rest',()=>{
+  for(const form of ['feminine','masculine']){
+    const subject={form,pose:'chin-up'}, plan=subjectPlanGeometry(subject), neutral=subjectPlanGeometry({form});
+    const head=createMannequin(subject).find(shape=>shape.z===1.247);
+    const nose=transformPoint([0,-.22,1.25],head.transform);
+    nose.forEach((coordinate,index)=>near(plan.nose[index],coordinate));
+    assert.ok(plan.nose[2]>neutral.nose[2]);
+    assert.deepEqual(plan.shoulders,neutral.shoulders);
+    assert.deepEqual(plan.arms,neutral.arms);
+  }
+});
 test('head-tilt schematic uses the rendered head roll and moves its crown sideways',()=>{
   const subject={pose:'head-tilt'},g=subjectPlanGeometry(subject),head=createMannequin(subject).find(s=>s.z===1.247);
   for(const [key,point] of [['head',[0,0,1.25]],['headTop',[0,0,1.44]],['nose',[0,-.22,1.25]]]){

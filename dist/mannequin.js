@@ -1,4 +1,4 @@
-import {poseFacing,templeArm} from './pose-directions.js?v=0.7.0';
+import {poseFacing,templeArm,mannequinHeadPitch} from './pose-directions.js?v=0.7.7';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
@@ -143,7 +143,7 @@ export function createMannequin(subject={}){
     head.forEach(s=>transformed(s,m,offset));
   }
   body.forEach(s=>poseTransform(s,bodyYaw,0,[0,0,.55]));
-  head.forEach(s=>poseTransform(s,headYaw,pose==='chin-down'?.09:0,[0,0,1.08],pose==='chin-down'?[0,-.018,-.006]:[0,0,0]));
+  head.forEach(s=>poseTransform(s,headYaw,mannequinHeadPitch(pose),[0,0,1.08],pose==='chin-down'?[0,-.018,-.006]:[0,0,0]));
   return [...body,...head].map(setBound);
 }
 export function hairline(x,y){

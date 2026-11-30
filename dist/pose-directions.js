@@ -1,5 +1,11 @@
 // Absolute facing angles, measured around the upright subject from front view.
 const radians = degrees => degrees * Math.PI / 180;
+// Negative pitch lifts the face around the left-to-right world axis.
+export const upwardChinPitch = radians(-10);
+export function mannequinHeadPitch(pose) {
+  if (pose === 'chin-up') return upwardChinPitch;
+  return pose === 'chin-down' ? 0.09 : 0;
+}
 export const facingStudies = {
   'side-profile': {bodyYaw: radians(-65), headYaw: radians(-88)},
   'over-shoulder': {bodyYaw: radians(106), headYaw: radians(43)}

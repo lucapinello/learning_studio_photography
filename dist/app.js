@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.6';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.7';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
 import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.0';
@@ -6,14 +6,14 @@ import { mergeNotebook } from './notebook-merge.js';
 import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
-import { LIGHT_COLORS } from './simulator.js?v=0.7.0';
-import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.2';
-import { attachPlan } from './studio-plan.js?v=0.7.0';
+import { LIGHT_COLORS } from './simulator.js?v=0.7.7';
+import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.7';
+import { attachPlan } from './studio-plan.js?v=0.7.7';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from './study-state.js?v=0.7.2';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.0';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.6';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.7';
 
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.1';
 
@@ -54,6 +54,7 @@ const poseStudies={
   neutral:{label:'Straight-on reference',cue:'Start square to the camera. Establish a reference before changing either the pose or the light.'},
   'three-quarter':{label:'Three-quarter turn',cue:'Angle the body and face to the camera. Compare the near and far cheek, shoulder outline, and nose shadow.'},
   'chin-down':{label:'Chin forward and down',cue:'Bring the chin gently forward, then a little down. Watch the jaw shadow and keep the eyes connected to the camera.'},
+  'chin-up':{label:'Slight chin lift',cue:'Keep the shoulders still and lift the chin a little. Look at the underside of the nose, then trace the jaw above the collar.'},
   'side-profile':{label:'Side profile',cue:'Keep the camera still and compare the edge of the forehead, nose and lips against the background.'},
   'over-shoulder':{label:'Over the shoulder',cue:'Follow the nearer shoulder up to the turned face. Compare the shadow at the jaw and the light along the hair.'},
   'hand-hip':{label:'Hand on hip',cue:'Use Upper body framing. Leave space between the arm and waist, and compare the outline and arm shadow.'},
@@ -95,6 +96,11 @@ function lessonNavigation(lesson) {
     <form class="lesson-jump"><label>Jump to lesson<select name="lesson">${choices}</select></label>
     <button type="submit" class="quiet">Go</button></form></div>`;
 }
+function lessonSection(section, print = false) {
+  const image = section.illustration;
+  const figure = image ? `<figure class="lesson-detail-figure"><a href="${esc(image.src)}" target="_blank" rel="noopener" title="Open the full-size comparison in a new tab"><img src="${esc(image.src)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" loading="${print ? 'eager' : 'lazy'}"></a><figcaption>${esc(image.caption)}</figcaption></figure>` : '';
+  return `<section class="lesson-section"><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p>${figure}</section>`;
+}
 function relatedLessonLinks(lesson) {
   const ids = lesson.relatedLessonIds || [];
   if (!ids.length) return '';
@@ -108,7 +114,7 @@ function lessonPage(id){
   const returnLink = returnRoute || readingRoom?.hasReadingVisit()
     ? `<p class="small"><a class="lesson-reading-return" href="${esc(returnRoute || '#reading')}"${returnRoute ? ' data-reading-return' : ''}>← Return to your reading results</a></p>`
     : '';
-  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${completed(v.id)?'✓':String(i+1).padStart(2,'0')} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1>${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p>${lessonLabActions(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>`<section class="lesson-section"><h2>${esc(s.heading)}</h2><p>${esc(s.text)}</p></section>`).join('')}<section class="exercise"><div class="eyebrow">Make it real</div><h3>${esc(l.exercise.title)}</h3><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p></section>${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div></article></div>`;
+  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${completed(v.id)?'✓':String(i+1).padStart(2,'0')} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1>${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p>${lessonLabActions(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>lessonSection(s)).join('')}<section class="exercise"><div class="eyebrow">Make it real</div><h3>${esc(l.exercise.title)}</h3><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p></section>${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div></article></div>`;
   mountComparisonViewer(main, l.comparison);
   main.querySelector('[data-reading-return]')?.addEventListener('click', event => {
     if (!event.defaultPrevented && event.button === 0 && !event.metaKey &&
@@ -160,7 +166,7 @@ function labLessonGuide(){
   const lesson=lessons.find(l=>l.id===activeLessonId);if(!lesson)return '';
   const continuation=experimentStart?.addition?`<p class="small">Built on your setup by adding source ${esc(experimentStart.focus)}. Reset restores this starting setup. Select ${esc(experimentStart.focus)} and compare Full setup with Without ${esc(experimentStart.focus)}.</p>`:'';
   const source = esc(experimentStart?.focus || lesson.labFocus || 'A');
-  const shortcutLabels = {solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, modifier: `Find ${source}’s modifier`};
+  const shortcutLabels = {solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, modifier: `Find ${source}’s modifier`, backdropY: 'Find subject-to-wall distance'};
   const shortcut = shortcutLabels[lesson.labShortcut]
     ? `<button type="button" class="quiet lab-control-shortcut" data-action="find-lab-control" data-target="${lesson.labShortcut}" data-source="${source}">${shortcutLabels[lesson.labShortcut]}</button>` : '';
   return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Your experiment</span><strong>${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a></div>${continuation}${studyBrief(lesson)}${shortcut}</section>`;
@@ -230,7 +236,8 @@ function selectLight(id){
   requestDraw();
 }
 function findLabControl(target, source){
-  if(selected !== source) selectLight(source);
+  const roomControl = target === 'backdropY';
+  if(!roomControl && selected !== source) selectLight(source);
   if(target === 'solo' || target === 'without'){
     if (mobileView !== 'portrait') selectWorkspace('portrait');
     const button = document.querySelector(`#comparison-bar [data-mode="${target}"]:enabled`) || $('#comparison-bar [data-mode=""]');
@@ -239,8 +246,10 @@ function findLabControl(target, source){
     button.scrollIntoView({block:'nearest'});
     return;
   }
-  selectInspector('lights');
-  const field = document.querySelector(`#light-controls [data-control="${target}"]`);
+  selectInspector(roomControl ? 'room' : 'lights');
+  const field = roomControl
+    ? document.querySelector('[data-studio-scope="room"][data-studio-key="backdropY"]')
+    : document.querySelector(`#light-controls [data-control="${target}"]`);
   if(field){
     field.focus({preventScroll:true});
     field.scrollIntoView({block:'center'});
@@ -268,7 +277,7 @@ function requestDraw({controls}={}){const portrait=$('#portrait');if(portrait)po
 function openLab(){
   if(location.hash==='#lab'){plan?.destroy();plan=null;labPage();}else location.hash='lab';
 }
-function lessonInspector(id){return id==='camera-perspective'?'camera':id==='window-flash-balance'?'room':'lights';}
+function lessonInspector(id){return id==='camera-perspective'?'camera':['window-flash-balance','low-key'].includes(id)?'room':'lights';}
 function loadPreset(id,focus='A',study={}){
   const p=presets.find(x=>x.id===id);if(!p)return;
   const previousSubject=subjectSettings();currentPreset=p;activeLessonId=study.lessonId||'';
@@ -337,7 +346,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.6').then(module => {
+  import('./reading-room.js?v=0.7.7').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -355,7 +364,7 @@ function readingPage(id, restore) {
 function aboutPage(){const refs=new Map();lessons.forEach(l=>(l.references||[]).forEach(r=>refs.set(r.url,r)));equipment.forEach(e=>e.sources.forEach(r=>refs.set(r.url,r)));
   main.innerHTML=`<article class="about"><div class="eyebrow">About the workshop</div><h1>Learn the principle.<br>Verify the photograph.</h1><p>This is an original learning journey built for an AD300Pro II, V100N, SB-5000, and Sigma EF-530 DG SUPER, with two softboxes and a shared accessory kit. The lessons combine established lighting principles with exercises tailored to that equipment.</p><h2>What the simulator models</h2><p>Light falls with distance, surfaces receive light according to their angle, and a larger area source creates broader shadow transitions. The detailed portrait renderer uses rigged male and female MakeHuman characters, optional hair, mesh geometry, and materials that respond to light. A progressive GPU path tracer refines area shadows and approximate room reflections; the first image is noisy and becomes cleaner while you hold the setup still. Browsers without WebGL use the same detailed characters in a software renderer with direct light and sampled shadows. A simplified compatibility mannequin appears only if the detailed assets cannot load. The clothed upper-body view shows torso contours; both study figures are scaled to a shared 1.25 m face anchor so changing the model preserves the lighting setup. This is a teaching scale, not a life-size body calibration; adapt stand and camera heights to your real subject. Selectable poses turn the head or body and reposition arms to show changes in contour and cast shadows. Hair tones and procedural canvas or plaster textures demonstrate material differences; they are not measured optical models. Colored source contributions mix before display rendering.</p><p>Output is expressed as relative EV. One additional EV doubles the modeled source strength. Sources are normalized to an educational reference rather than derived from their watt-seconds or guide numbers. At the same EV, two labeled units have the same modeled strength; this is not a claim that the real flashes have equal output.</p><h2>Window light and room scale</h2><p>Windows are continuous rectangular area sources that emit diffuse light into the room. Position, size, tint and strength change their contribution; shutter speed changes it while normal-sync flash stays constant. Room geometry constrains placement and determines the visible walls and background. The GPU renderer includes approximate indirect wall reflections; the software renderer models direct light only. GPU window openings show a dark exterior; the software preview shows their emitted color. Neither draws an outdoor scene. Room ambient fill represents a broad ceiling source and follows shutter speed; it is an optional teaching approximation. It does not model weather, direct sunlight or calibrated daylight values. The current rendering mode is shown below the portrait.</p><h2>What needs a real test</h2><ul><li>Actual softbox transmission, zoom-head coverage, gel transmission, measured wall and skin reflectance, and flash-to-flash calibration.</li><li>Exact exposure or a measured key-to-fill ratio. The camera controls demonstrate exposure relationships, not a light-meter prediction.</li><li>Depth of field, motion blur, HSS output, flash duration, recycling, thermal limits, and optical-trigger reliability. The relevant lessons discuss these, but the preview does not simulate them.</li><li>Stand reach, stability, physical collisions, and exact accessory mounting. The lab allows experiments that may need supports or attachments beyond the preset kit.</li></ul><p>The studio view uses an orthographic 3D projection to show stand heights, room dimensions, windows, floor positions and aim. Drag equipment to change its floor position; use its Height handle to raise or lower it. Dragging empty space orbits the diagram without moving equipment. The portrait uses a separate perspective camera with a 36 × 24 mm full-frame sensor cropped to the displayed aspect ratio. Orbiting this diagram changes only the planning view. Move the camera itself with its floor handle or position controls to change the portrait’s perspective. Lens focal length changes framing; camera position changes perspective. Poses are authored skeletal starting points; individual anatomy, expression, joint movement and clothing folds need a real photograph. Hair highlights are illustrative: real strand scattering, transparency, skin response and camera clipping are not predicted.</p><h2>Learning approach</h2><p>Every added light should solve a visible problem. A one-light portrait can be complete. Progression to four lights teaches independent control, not a rule that more is better. Make one change, predict its effect, take a test photograph, and record what you observed.</p><h2>Privacy and portability</h2><p>The app is static and uses no account, analytics, or server database. Notes and progress are stored locally in this browser. Export the notebook to make a backup. The example equipment list contains no purchase records or personal email data. Your custom kit is stored locally and travels with notebook or kit exports. The source is prepared for GitHub Pages.</p><h2>Character assets and renderer</h2><p>The study characters are derived from MakeHuman/MPFB assets released under CC0. Hair and clothing are checked separately in the asset record. Rendering uses locally bundled Three.js, three-mesh-bvh, and three-gpu-pathtracer with their license notices. Anatomy, hair, skin and clothing remain approximations, with no claim to reproduce a particular real person.</p><p><a href="./assets/characters/manifest.json" target="_blank" rel="noopener">Character provenance</a> · <a href="./vendor/LICENSES.txt" target="_blank" rel="noopener">Renderer licenses</a></p><h2>Reading and source material</h2><p>Manufacturer specifications and tutorials were reviewed on November 29, 2026. Linked tutorials are further reading. This site does not reproduce their photographs or lesson text.</p>${sourceLinks([...refs.values()])}</article>`;
 }
-async function printCourse(){const node=document.createElement('div');node.className='print-only';node.innerHTML=`<h1>Learning Studio Photography</h1><p>One light at a time · original lessons and practical exercises</p>${lessons.map(l=>`<section><h1>${esc(l.title)}</h1><p>${esc(l.summary)}</p>${comparisonFigure(l.comparison, esc, {print:true})}${studyBrief(l)}${l.sections.map(s=>`<h2>${esc(s.heading)}</h2><p>${esc(s.text)}</p>`).join('')}<h2>${esc(l.exercise.title)}</h2><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>Look for: ${esc(l.exercise.success)}</p><h3>Check your understanding</h3><p>${esc(l.quiz.question)}</p><p>${esc(l.quiz.options[l.quiz.answer])} ${esc(l.quiz.explanation)}</p>${sourceLinks(l.references)}</section>`).join('')}`;main.append(node);await Promise.allSettled([...node.querySelectorAll('img')].map(image=>image.decode()));window.print();setTimeout(()=>node.remove(),1000);}
+async function printCourse(){const node=document.createElement('div');node.className='print-only';node.innerHTML=`<h1>Learning Studio Photography</h1><p>One light at a time · original lessons and practical exercises</p>${lessons.map(l=>`<section><h1>${esc(l.title)}</h1><p>${esc(l.summary)}</p>${comparisonFigure(l.comparison, esc, {print:true})}${studyBrief(l)}${l.sections.map(s=>lessonSection(s,true)).join('')}<h2>${esc(l.exercise.title)}</h2><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>Look for: ${esc(l.exercise.success)}</p><h3>Check your understanding</h3><p>${esc(l.quiz.question)}</p><p>${esc(l.quiz.options[l.quiz.answer])} ${esc(l.quiz.explanation)}</p>${sourceLinks(l.references)}</section>`).join('')}`;main.append(node);await Promise.allSettled([...node.querySelectorAll('img')].map(image=>image.decode()));window.print();setTimeout(()=>node.remove(),1000);}
 function download(data,name){downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name);}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function importNotebook(e){

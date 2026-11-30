@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {facingStudies} from './pose-directions.js?v=0.7.0';
+import {facingStudies,upwardChinPitch} from './pose-directions.js?v=0.7.7';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -43,30 +43,35 @@ export function prepareCharacter(gltf){
   });
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
-  asset.animations = [...asset.animations, ...createFacingClips(asset), ...createTempleClip(asset)];
+  asset.animations = [...asset.animations, ...createOrientationClips(asset), ...createTempleClip(asset)];
   return asset;
 }
 
 /** Compose the study clips on each imported rig's own neutral skeleton.
  * Parent-local axes let the two rigs retain their individual bind rotations.
  * Share the neutral animation tracks for bones which do not turn. */
-function createFacingClips(asset) {
+function createOrientationClips(asset) {
   const neutral = asset.animations.find(clip => clip.name === 'neutral');
   if (!neutral) return [];
-  const joints = ['Root', 'neck_01', 'head'];
-  const axes = new Map();
-  for (const name of joints) {
+  const parents = new Map();
+  for (const name of ['Root', 'neck_01', 'head']) {
     const bone = asset.source.getObjectByName(name);
     if (!bone?.isBone) return [];
-    const parentRotation = bone.parent.getWorldQuaternion(new THREE.Quaternion());
-    axes.set(name + '.quaternion', new THREE.Vector3(0, 1, 0).applyQuaternion(parentRotation.invert()));
+    parents.set(name, bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert());
   }
-  return Object.entries(facingStudies).map(([name, {bodyYaw, headYaw}]) => {
-    const neckTurn = headYaw - bodyYaw;
-    const turns = {'Root.quaternion': bodyYaw, 'neck_01.quaternion': neckTurn * .5, 'head.quaternion': neckTurn * .5};
+  const studies = Object.entries(facingStudies).map(([name, {bodyYaw, headYaw}]) => ({
+    name, axis: [0, 1, 0], turns: { Root: bodyYaw, neck_01: (headYaw - bodyYaw) / 2, head: (headYaw - bodyYaw) / 2 }
+  }));
+  studies.push({name: 'chin-up', axis: [1, 0, 0], turns: {neck_01: upwardChinPitch * 0.4, head: upwardChinPitch * 0.6}});
+  return studies.map(({name, axis, turns}) => {
+    const rotations = new Map();
+    for (const [bone, angle] of Object.entries(turns)) {
+      const localAxis = new THREE.Vector3(...axis).applyQuaternion(parents.get(bone));
+      rotations.set(bone + '.quaternion', new THREE.Quaternion().setFromAxisAngle(localAxis, angle));
+    }
     const tracks = neutral.tracks.map(track => {
-      if (!axes.has(track.name)) return track;
-      const turn = new THREE.Quaternion().setFromAxisAngle(axes.get(track.name), turns[track.name]);
+      const turn = rotations.get(track.name);
+      if (!turn) return track;
       const adjusted = track.clone();
       const rotation = new THREE.Quaternion();
       for (let offset = 0; offset < adjusted.values.length; offset += 4) {
