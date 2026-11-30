@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.8';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.9';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.8';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -14,7 +14,7 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from '
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.0';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.8';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.9';
 
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.1';
 
@@ -84,7 +84,7 @@ function nextLesson(){return lessons.find(l=>!completed(l.id))||lessons[0];}
 function progress(){const n=lessons.filter(l=>completed(l.id)).length;return `<div class="progress-block"><div class="progress-label"><span>Your learning journey</span><span>${n} / ${lessons.length}</span></div><div class="progress-track" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${n}"><span style="width:${100*n/lessons.length}%"></span></div></div>`;}
 function coursePage(){
   disposePortraits();
-  main.innerHTML=`<section class="hero"><div><div class="eyebrow">Your portrait lighting workshop</div><h1>Learn to<br>see light.</h1><p>Start with a single source. Shape a face, understand a shadow, then add another light with a purpose. Learn with your gear, experiment here, and make the photograph in your studio.</p><div class="actions"><a class="button primary" href="#lesson/${nextLesson().id}">${saved.completed.length?'Continue learning':'Start with one light'}</a><a class="button quiet" href="#lab">Explore the light lab</a><a class="course-browse-link" href="#learn/library">Browse lessons ↓</a></div></div><div class="hero-art"><span class="hero-label">ONE SOURCE. MANY POSSIBILITIES.</span><img class="hero-portrait" src="./assets/portrait-preview.webp" width="640" height="520" alt="Detailed study character lit from the side by one softbox" fetchpriority="high"><div class="hero-caption"><span>Direction · softness · contrast</span><a href="#lab">Open interactive study</a></div></div></section>
+  main.innerHTML=`<section class="hero"><div><div class="eyebrow">Your portrait lighting workshop</div><h1>Learn to<br>see light.</h1><p>Start with a single source. Shape a face, understand a shadow, then add another light with a purpose. Learn with your gear, experiment here, and make the photograph in your studio.</p><div class="actions"><a class="button primary" href="#lesson/${nextLesson().id}">${saved.completed.length?'Continue learning':'Start with one light'}</a><a class="button quiet" href="#lab">Explore the light lab</a><a class="course-browse-link" href="#learn/library">Browse lessons ↓</a></div></div><div class="hero-art"><span class="hero-label">ONE SOURCE. MANY POSSIBILITIES.</span><img class="hero-portrait" src="./assets/one-light-female.webp" width="640" height="520" alt="Front-facing female model with swept-back brown hair. One softbox lights the image-left cheek and casts a shadow below the nose and along the opposite jaw." fetchpriority="high"><div class="hero-caption"><span>Direction · softness · contrast</span><a href="#lab">Open interactive study</a></div></div></section>
   <section id="learn/library" aria-labelledby="catalogue-heading"><div class="section-head"><h2 id="catalogue-heading" tabindex="-1">Browse lessons</h2>${progress()}</div><div id="lesson-library"></div><div class="actions"><button data-action="print" class="quiet">Print the course</button><a class="button quiet" href="#equipment">Compare your four flashes</a></div></section>`;
   mountLessonLibrary($('#lesson-library'), lessons, { completed, escape: esc });
 }
@@ -348,7 +348,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.8').then(module => {
+  import('./reading-room.js?v=0.7.9').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -366,7 +366,32 @@ function readingPage(id, restore) {
 function aboutPage(){const refs=new Map();lessons.forEach(l=>(l.references||[]).forEach(r=>refs.set(r.url,r)));equipment.forEach(e=>e.sources.forEach(r=>refs.set(r.url,r)));
   main.innerHTML=`<article class="about"><div class="eyebrow">About the workshop</div><h1>Learn the principle.<br>Verify the photograph.</h1><p>This is an original learning journey built for an AD300Pro II, V100N, SB-5000, and Sigma EF-530 DG SUPER, with two softboxes and a shared accessory kit. The lessons combine established lighting principles with exercises tailored to that equipment.</p><h2>What the simulator models</h2><p>Light falls with distance, surfaces receive light according to their angle, and a larger area source creates broader shadow transitions. The detailed portrait renderer uses rigged male and female MakeHuman characters, optional hair, mesh geometry, and materials that respond to light. A progressive GPU path tracer refines area shadows and approximate room reflections; the first image is noisy and becomes cleaner while you hold the setup still. Browsers without WebGL use the same detailed characters in a software renderer with direct light and sampled shadows. A simplified compatibility mannequin appears only if the detailed assets cannot load. The clothed upper-body view shows torso contours; both study figures are scaled to a shared 1.25 m face anchor so changing the model preserves the lighting setup. This is a teaching scale, not a life-size body calibration; adapt stand and camera heights to your real subject. Selectable poses turn the head or body and reposition arms to show changes in contour and cast shadows. Hair tones and procedural canvas or plaster textures demonstrate material differences; they are not measured optical models. Colored source contributions mix before display rendering.</p><p>Output is expressed as relative EV. One additional EV doubles the modeled source strength. Sources are normalized to an educational reference rather than derived from their watt-seconds or guide numbers. At the same EV, two labeled units have the same modeled strength; this is not a claim that the real flashes have equal output.</p><h2>Window light and room scale</h2><p>Windows are continuous rectangular area sources that emit diffuse light into the room. Position, size, tint and strength change their contribution; shutter speed changes it while normal-sync flash stays constant. Room geometry constrains placement and determines the visible walls and background. The GPU renderer includes approximate indirect wall reflections; the software renderer models direct light only. GPU window openings show a dark exterior; the software preview shows their emitted color. Neither draws an outdoor scene. Room ambient fill represents a broad ceiling source and follows shutter speed; it is an optional teaching approximation. It does not model weather, direct sunlight or calibrated daylight values. The current rendering mode is shown below the portrait.</p><h2>What needs a real test</h2><ul><li>Actual softbox transmission, zoom-head coverage, gel transmission, measured wall and skin reflectance, and flash-to-flash calibration.</li><li>Exact exposure or a measured key-to-fill ratio. The camera controls demonstrate exposure relationships, not a light-meter prediction.</li><li>Depth of field, motion blur, HSS output, flash duration, recycling, thermal limits, and optical-trigger reliability. The relevant lessons discuss these, but the preview does not simulate them.</li><li>Stand reach, stability, physical collisions, and exact accessory mounting. The lab allows experiments that may need supports or attachments beyond the preset kit.</li></ul><p>The studio view uses an orthographic 3D projection to show stand heights, room dimensions, windows, floor positions and aim. Drag equipment to change its floor position; use its Height handle to raise or lower it. Dragging empty space orbits the diagram without moving equipment. The portrait uses a separate perspective camera with a 36 × 24 mm full-frame sensor cropped to the displayed aspect ratio. Orbiting this diagram changes only the planning view. Move the camera itself with its floor handle or position controls to change the portrait’s perspective. Lens focal length changes framing; camera position changes perspective. Poses are authored skeletal starting points; individual anatomy, expression, joint movement and clothing folds need a real photograph. Hair highlights are illustrative: real strand scattering, transparency, skin response and camera clipping are not predicted.</p><h2>Learning approach</h2><p>Every added light should solve a visible problem. A one-light portrait can be complete. Progression to four lights teaches independent control, not a rule that more is better. Make one change, predict its effect, take a test photograph, and record what you observed.</p><h2>Privacy and portability</h2><p>The app is static and uses no account, analytics, or server database. Notes and progress are stored locally in this browser. Export the notebook to make a backup. The example equipment list contains no purchase records or personal email data. Your custom kit is stored locally and travels with notebook or kit exports. The source is prepared for GitHub Pages.</p><h2>Character assets and renderer</h2><p>The study characters are derived from MakeHuman/MPFB assets released under CC0. Hair and clothing are checked separately in the asset record. Rendering uses locally bundled Three.js, three-mesh-bvh, and three-gpu-pathtracer with their license notices. Anatomy, hair, skin and clothing remain approximations, with no claim to reproduce a particular real person.</p><p><a href="./assets/characters/manifest.json" target="_blank" rel="noopener">Character provenance</a> · <a href="./vendor/LICENSES.txt" target="_blank" rel="noopener">Renderer licenses</a></p><h2>Reading and source material</h2><p>Manufacturer specifications and tutorials were reviewed on November 29, 2026. Linked tutorials are further reading. This site does not reproduce their photographs or lesson text.</p>${sourceLinks([...refs.values()])}</article>`;
 }
-async function printCourse(){const node=document.createElement('div');node.className='print-only';node.innerHTML=`<h1>Learning Studio Photography</h1><p>One light at a time · original lessons and practical exercises</p>${lessons.map(l=>`<section><h1>${esc(l.title)}</h1><p>${esc(l.summary)}</p>${comparisonFigure(l.comparison, esc, {print:true})}${studyBrief(l)}${l.sections.map(s=>lessonSection(s,true)).join('')}<h2>${esc(l.exercise.title)}</h2><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>Look for: ${esc(l.exercise.success)}</p><h3>Check your understanding</h3><p>${esc(l.quiz.question)}</p><p>${esc(l.quiz.options[l.quiz.answer])} ${esc(l.quiz.explanation)}</p>${sourceLinks(l.references)}</section>`).join('')}`;main.append(node);await Promise.allSettled([...node.querySelectorAll('img')].map(image=>image.decode()));window.print();setTimeout(()=>node.remove(),1000);}
+async function printCourse() {
+  const node = document.createElement('div');
+  node.className = 'print-only';
+  node.innerHTML = `<h1>Learning Studio Photography</h1>
+    <p>One light at a time · original lessons and practical exercises</p>
+    ${lessons.map(lesson => `<section>
+      <h1>${esc(lesson.title)}</h1><p>${esc(lesson.summary)}</p>
+      ${comparisonFigure(lesson.comparison, esc, { print: true })}
+      ${studyBrief(lesson)}
+      ${lesson.sections.map(section => lessonSection(section, true)).join('')}
+      <h2>${esc(lesson.exercise.title)}</h2>
+      <ol>${lesson.exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+      <p>Look for: ${esc(lesson.exercise.success)}</p>
+      <div class="print-review">
+        <h3>Check your understanding</h3>
+        <p>${esc(lesson.quiz.question)}</p>
+        <p><strong>${esc(lesson.quiz.options[lesson.quiz.answer])}</strong></p>
+        <p>${esc(lesson.quiz.explanation)}</p>
+        ${sourceLinks(lesson.references)}
+      </div>
+    </section>`).join('')}`;
+  main.append(node);
+  await Promise.allSettled([...node.querySelectorAll('img')].map(image => image.decode()));
+  window.print();
+  setTimeout(() => node.remove(), 1000);
+}
 function download(data,name){downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name);}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function importNotebook(e){

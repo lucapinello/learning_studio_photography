@@ -403,18 +403,20 @@ additionalLessons.push(
   {
     id: 'ambient-hss', title: 'Balance flash with the world outside', eyebrow: 'Ambient light and HSS', duration: '30 min', lightCount: 1,
     summary: 'Choose the ambient exposure first, then decide whether normal sync or high-speed sync best serves the portrait.',
+    labPreparation: 'Compare the shutter’s effect on a window and a 65 cm flash softbox at normal sync. Test Auto FP and available HSS output with your camera and transmitter.',
     sections: [
       { heading: 'Make two exposure decisions', text: 'Start near a window or in open shade with a static subject. Switch the flash off and choose the background brightness using camera exposure. Add one soft key to bring the face to the intended level. Below normal sync, a slower shutter admits more ambient without similarly increasing a fixed short flash pulse. Aperture and ISO affect both contributions. Keep track of which part of the picture you are trying to change.' },
-      { heading: 'Use HSS for a specific reason', text: 'The Zf’s normal sync limit is 1/200 s. Selecting 1/200 s (Auto FP) enables HSS above that speed with a compatible flash and trigger chain. With mechanical shutter, the camera supports up to 1/8000 s; electronic front-curtain shutter limits this to 1/2000 s. HSS can preserve a wide aperture in bright conditions, but it costs usable flash output. A closer light, open shade, or a smaller aperture may be more effective than asking a distant softbox for maximum output.' },
+      { heading: 'Use HSS for a specific reason', text: 'The Zf’s normal sync limit is 1/200 s. In Custom Setting e1 (Flash sync speed), selecting 1/200 s (Auto FP) enables high-speed sync above that speed with a compatible flash and trigger chain. With mechanical shutter, the camera supports up to 1/8000 s. Electronic front-curtain shutter limits this to 1/2000 s. HSS can preserve a wide aperture in bright conditions, but it costs usable flash output. A closer light, open shade, or a smaller aperture may be more effective than asking a distant softbox for maximum output.' },
       { heading: 'Keep simulation and testing distinct', text: 'Your AD300 and V100 support HSS; verify that the selected transmitter mode and camera settings engage it. The Sigma’s successful firing does not establish HSS through its current trigger method, and its simple optical slave is not an HSS control link. Begin this exercise with one verified Godox source. The lab only models normal-sync ambient balance: it does not calculate HSS efficiency, curtain travel, or banding. Complete the faster-shutter comparison with the real camera.' }
     ],
     exercise: { title: 'Choose a background-to-face balance', steps: ['Photograph a static subject without flash and predict the effect of a one-stop slower shutter below sync.', 'Make that change, then restore the original shutter and add one flash to the face.', 'Change only flash output to make three different face-to-background balances.', 'If bright conditions require a wide aperture, test HSS on one confirmed Godox source and compare the available output against normal sync.'], success: 'You can explain whether each adjustment changes ambient, flash, or both, and identify the reason for using HSS.' },
     quiz: { question: 'What is a useful reason to choose HSS for a static portrait?', options: ['To preserve a wide aperture in bright light when shutter speed must exceed sync', 'To obtain more flash output at the subject', 'To make an ordinary optical slave gain radio TTL'], answer: 0, explanation: 'HSS permits faster shutter speeds with a compatible chain, usually at a cost in usable flash output. It does not add radio control.' },
-    presetId: 'single-light'
+    presetId: 'single-light', labWindows: true, labFocus: 'A', labView: 'portrait', labPose: 'neutral', labShortcut: 'without'
   },
   {
     id: 'motion-duration', title: 'Freeze movement or let it leave a trace', eyebrow: 'Flash duration and slow shutter', duration: '30 min', lightCount: 1,
     summary: 'Learn when the flash pulse controls motion sharpness and when ambient exposure creates a second, blurred image.',
+    labPreparation: 'Check whether daylight alone registers on the stationary raised hand. Photograph a moving hand in your room to judge sharpness and any trail.',
     sections: [
       { heading: 'A short exposure can come from the light', text: 'In a room where ambient records very dark, a brief flash pulse can define how long a moving subject is visibly illuminated. A shutter at 1/160 s can therefore record a sharp hand if the flash pulse is short enough. These electronically controlled flashes generally shorten the pulse at lower manual output, but duration depends on the unit, mode, and power setting. Increasing flash power is not automatically the best way to stop motion.' },
       { heading: 'Read duration specifications carefully', text: 'The AD300Pro II lists normal-mode durations as long as 1/220 s using the t0.1 measurement, and provides a separate Freeze mode with a shorter published duration range. Do not assume the shortest advertised value applies at maximum output. The t0.1 value includes more of the pulse tail than t0.5, so figures using different methods are not directly comparable. HSS spreads illumination across shutter travel rather than behaving like one brief normal-sync pulse; it is a different motion-control situation.' },
@@ -422,7 +424,7 @@ additionalLessons.push(
     ],
     exercise: { title: 'Compare a frozen hand and a motion trace', steps: ['Use a safely seated subject and a gentle hand movement, with the camera held steady or supported.', 'Make an ambient-only frame at 1/160 s and ensure the hand records very dark before the flash test.', 'Use one flash at modest manual output and inspect sharpness; change only output for a comparison, compensating exposure separately afterward.', 'Allow some room light and try 1/30 s or slower with similar hand movement; compare the blur around the flash-lit position.'], success: 'You can identify whether an unwanted blur comes from flash duration or from the continuous ambient exposure.' },
     quiz: { question: 'A sharp flash-lit hand has a blurred ghost beside it. What is the likely contributor?', options: ['Ambient light recording the hand during the rest of the shutter interval', 'The flash’s brand name', 'A narrow snoot automatically lengthening the shutter exposure'], answer: 0, explanation: 'Flash and ambient can both record the moving subject. Reducing ambient or deliberately using its trace changes that result.' },
-    presetId: 'single-light'
+    presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'hair-tuck', labShortcut: 'without'
   }
 );
 
@@ -474,7 +476,7 @@ const references = {
   ],
   creative: [{ label: 'Sarah Edmunds / Godox: Creative lighting progression', url: 'https://godox.com/solutions-photography/1682.html' }],
   sync: [
-    { label: 'Nikon Zf reference: Flash sync speed and Auto FP', url: 'https://onlinemanual.nikonimglib.com/zf/en/csme_flash_sync_speed_236.html' },
+    { label: 'Nikon Z f reference guide · e1 Flash Sync Speed and Auto FP', url: 'https://onlinemanual.nikonimglib.com/zf/en/csme_flash_sync_speed_236.html' },
     { label: 'Godox: Balancing ambient with off-camera flash', url: 'https://www.godox.com/solutions-photography/5009.html' }
   ],
   duration: [
@@ -633,14 +635,14 @@ const studyBriefs = {
     keepFixed: 'Keep white balance, camera exposure, subject position, and the chosen gel unchanged during each comparison; change background and rim arrangements separately.'
   },
   'ambient-hss': {
-    lookFor: 'Separate background brightness from flash-lit face brightness; decide what the added light contributes before choosing faster-than-sync camera settings.',
-    change: 'Compare normal-sync shutter speeds with fixed flash output; test HSS on the real camera only when a wide aperture requires it.',
-    keepFixed: 'Keep a static subject, framing, modifier, and flash position steady; verify compatibility using one known Godox source before expanding the setup.'
+    lookFor: 'Watch the cheek on image left and the wall beside it. Without A shows what the left-wall window lights. A only shows the flash contribution.',
+    change: 'Choose Without A. Under the portrait, change Shutter from 1/160 s to 1/80 s. Choose A only and return to 1/160 s. Compare both shutter speeds again in Full setup.',
+    keepFixed: 'Leave the window, A’s output, f/5.6 and ISO 100 fixed. The window exposure changes with shutter speed. Take the faster-than-sync test to your real camera.'
   },
   'motion-duration': {
-    lookFor: 'Inspect whether a moving hand has one sharp flash-lit position, a continuous blurred trace, or both in the same photograph.',
-    change: 'Test a lower flash output in a dark ambient frame, then deliberately admit more room light for a separate motion-trace comparison.',
-    keepFixed: 'Keep the camera supported, movement gentle and repeatable, and flash position unchanged; the simulator remains static, so evaluate actual photographs.'
+    lookFor: 'Find the fingers beside the temple. Choose Without A at 1/160 s. With the room dark, the fingers disappear. If daylight makes them visible, it could also record their movement in a real exposure.',
+    change: 'In Room & windows, under Windows and daylight, choose Add window once. This brings back Full setup. Select Without A again and compare the fingers at 1/160 s and 1/30 s using Shutter beneath the portrait. Choose Full setup to add the flash.',
+    keepFixed: 'Leave A’s output, f/5.6, ISO 100 and the pose fixed. Use Reset starting setup to repeat from a dark room. Compare pulse duration and motion trails with a moving hand on camera.'
   },
   'creative-capstone': {
     lookFor: 'Identify the strongest visual choice in each portrait, and explain why every active source improves that intended mood or shape.',

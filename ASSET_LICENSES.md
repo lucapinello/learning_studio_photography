@@ -113,4 +113,4 @@ contact shadows, cloth deformation, and hand contact remain approximate.
 
 ## Landing-page preview
 
-`dist/assets/portrait-preview.webp` is a rendered still of this project's CC0 male character using the one-light starting recipe and the software renderer. It is an original simulation output, not a third-party photograph. The still keeps course navigation lightweight; the interactive renderer starts only in the lab.
+`dist/assets/one-light-female.webp` is an original workshop render of the CC0 female character described above, with its long ponytail, chestnut hair material and straight-on pose. It uses the **Meet one light** detail camera and its single 65 cm softbox at camera left. Rebuild it with `node scripts/render-landing-portrait.mjs` (Python and Pillow required). The script renders at twice the output dimensions with the lab’s software renderer, then downsamples to a 640 × 520 WebP. The home page displays this still before any interactive renderer loads.

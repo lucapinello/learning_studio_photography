@@ -4,6 +4,8 @@ Equipment and catalogue checks: **2026-11-29**. Renderer scope updated for **v0.
 
 ## Manufacturer sources
 
+- [Nikon Z f reference guide, e1 Flash Sync Speed](https://onlinemanual.nikonimglib.com/zf/en/csme_flash_sync_speed_236.html). The normal-sync setting tops out at 1/200 s. Auto FP above sync requires compatible equipment; the fastest shutter depends on shutter type. The field exercise uses the Z f guide and asks learners to check their complete flash and receiver combination.
+
 - [Godox AD300Pro II](https://godox.com/product-e/AD300ProII.html): output, recycle range, manual adjustment, modeling lamp, wireless modes and mount.
 - [Godox V100](https://www.godox.com/product-b/Flash/V100.html): manual-mode maximum, zoom, recycling, manual range, modeling lamp, native Godox X and accessory compatibility.
 - [Nikon SB-5000 specifications](https://www.nikonusa.com/p/sb-5000-af-speedlight/4815/overview): coverage, battery-qualified recycling and native wireless systems.

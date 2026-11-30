@@ -128,7 +128,36 @@ nav.kit-inventory{display:flex;flex-direction:column;align-items:stretch;justify
 @media(max-width:420px){.kit-assignments{grid-template-columns:1fr}.kit-actions button{flex-basis:100%}}
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-@media print{body{background:white;color:black}.site-header,footer,.toast,main>*,button,.actions,.lesson-aside{display:none!important}main .print-only{display:block!important}.print-only{color:black}.print-only p,.print-only li{color:#222}.print-only>section{break-before:page}.print-only .study-brief{break-before:auto;background:white;border-color:#aaa}.print-only .study-brief dt,.print-only .study-brief dd,.print-only .study-brief-head{color:#222}.print-only .study-brief-grid{display:block}.print-only h1{font-size:30px}.print-only h2{font-size:22px;margin-top:25px}.print-only h3{margin-top:20px}.print-only a{color:#222;text-decoration:underline}main{padding:0}.print-only ol{line-height:1.7}}
+@media print {
+  :root { color-scheme: light; background: white; }
+  body { background: white; color: black; }
+  .site-header, footer, .toast, main > *, button, .actions, .lesson-aside { display: none !important; }
+  main { padding: 0; }
+  main .print-only { display: block !important; }
+  .print-only { color: black; font-family: Arial, sans-serif; }
+  .print-only p, .print-only li { color: #222; }
+  .print-only > section + section > h1 {
+    border-top: 1pt solid #777;
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    break-after: avoid;
+  }
+  .print-only h1 { font-size: 30px; }
+  .print-only h2 { font-size: 22px; margin-top: 25px; }
+  .print-only h3 { margin-top: 20px; }
+  .print-only ol { line-height: 1.7; }
+  .print-only a { color: #222; text-decoration: underline; }
+  .print-only .study-brief { break-before: auto; background: white; border-color: #aaa; }
+  .print-only .study-brief dt, .print-only .study-brief dd, .print-only .study-brief-head { color: #222; }
+  .print-only .study-brief-head { break-after: avoid; }
+  .print-only .study-brief-grid { display: block; }
+  .print-only .study-brief-grid > div, .print-review { break-inside: avoid; }
+  .print-only .lesson-section { margin: 1.25rem 0; }
+  .print-only .lesson-section p { max-width: none; line-height: 1.5; }
+  .print-only .lesson-detail-figure figcaption { color: #333; }
+  .print-only .comparison-study img { background: transparent; }
+}
+
 
 .comparison-bar .actions{margin:0;width:100%;gap:.4rem}.comparison-bar .small{margin:0;line-height:1.5}.backdrop-controls{width:100%}
 
