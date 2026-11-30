@@ -159,6 +159,16 @@ const softboxDistance = {
   ]
 };
 
+const wallOrCheek = {
+  title: 'Choose what to match when the light moves',
+  caption: 'Look at the gray wall just left of the image-left ear and the lit cheek below the eye on that side. In both far portraits A is 2.25 m away on the floor and 2.05 m high. At +0.9 EV the wall patch nearly matches the near reference. At +2 EV the cheek recovers and the wall is lighter.',
+  images: [
+    { ...softboxDistance.images[0], label: 'Near reference · 1.13 m · 0 EV', alt: 'The tilted face has a bright cheek below the image-left eye. A patch of dark gray wall sits just left of the ear on that side.' },
+    image('softbox-225-wall-match.webp', 'Far · match the wall · +0.9 EV', 'The wall beside the image-left ear stays close to the near reference. The cheek below the eye and the teal shirt are darker.'),
+    { ...softboxDistance.images[1], label: 'Far · match the cheek · +2 EV', alt: 'The image-left cheek is bright again. The gray wall beside the ear is visibly lighter than in the near reference.' }
+  ]
+};
+
 const windowAndFlash = {
   title: 'Separate the shutter change from the flash change',
   caption: 'Follow the cheek on image left and the wall beside it across the two window-only frames. Both darken at 1/160 s. At that same shutter speed, adding A makes the eye on image right visible and brightens the wall too. All three frames use the same left-wall window, female model with Chestnut hair on, Straight-on reference and Head and shoulders framing.',
@@ -290,6 +300,7 @@ export const lessonComparisons = {
   'shadow-direction': keyHeight,
   'key-height-study': keyHeight,
   'softbox-distance-study': softboxDistance,
+  'distance-falloff': wallOrCheek,
   'posing-and-light': frontAndProfile,
   'hand-shadow-study': handShadow,
   'broad-short-study': broadShort,

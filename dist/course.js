@@ -1,7 +1,7 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.23';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.25';
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.21';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
@@ -166,15 +166,25 @@ const coreLessons = [
   },
   {
     id: 'distance-falloff', title: 'Use distance to control falloff', eyebrow: 'Light in space', duration: '20 min',
-    summary: 'Distance changes brightness, softness, and how independently you can light the backdrop.',
+    summary: 'Back the key away from a sitter on a fixed mark. Find the flash setting that restores the wall, then the one that restores the cheek.',
     sections: [
-      { heading: 'A useful approximation', text: 'For a compact source in free space, illumination follows an inverse-square relationship. Doubling distance gives roughly one quarter of the light, a loss of two stops. Increasing distance by about 1.4× costs roughly one stop. A large softbox close to a face is not a perfect point source, so treat these as planning estimates rather than exact predictions at every distance.' },
-      { heading: 'Near light, fast relative falloff', text: 'A close key can make the face bright while allowing a more distant background to go dark. As the key moves farther from both, their distances become more similar in proportion, so exposure is more even across the scene. This is why a distant source can help with groups and why close light is useful in a compact room when you want a dark backdrop.' },
-      { heading: 'Distance changes more than exposure', text: 'Moving your softbox farther away also makes it smaller in apparent size. Raising power recovers brightness but does not recover softness. To compare falloff alone, use a small source or increase modifier size as distance increases. For actual portraits, choose the look first, then compensate exposure. Keep the subject’s distance from the background separate from the key’s distance from the subject; those two adjustments solve different problems.' }
+      { heading: 'Keep the sitter on one mark', text: 'In David Hobby’s Strobist distance study, the sitter stays in place in front of the same wall while the light moves. In the near frame, find the lit cheek below the eye on image left and the plain wall just left of the ear on that side. Compare those same two patches in each frame. The lab’s subject-to-wall distance is 1.80 m throughout.' },
+      { heading: 'Keep the same lighting direction', text: 'Distance on floor measures horizontally. When the softbox moves from 1.13 m to 2.25 m on the floor, raise its centre from 1.65 m to 2.05 m. The Face aim point is 1.25 m high, so the box sits about twice as far away and twice as far above the face. For a compact source, doubling the distance gives roughly one quarter of the illumination, a two-stop loss. With a real diffuser, use that estimate to get close, then check the cheek.' },
+      { heading: 'Choose which patch to restore', text: 'Backing up nearly doubles the key-to-face distance. The key-to-wall distance grows by a smaller proportion, so the wall receives more light relative to the cheek. Once the stand reaches the far mark, increasing output brightens both patches together. The diffuser also looks smaller to the sitter at the far mark. Compare the lower nose-shadow edge in the near and far cheek-matched portraits to see that separate effect.' }
     ],
-    exercise: { title: 'Make one wall look lighter and darker', steps: ['Put the subject comfortably in front of a wall and start with a close key.', 'Photograph the face and wall, then move the key farther away.', 'Increase flash power to restore a similar face exposure.', 'Compare the wall tone and shadow-edge quality; record both changes.'], success: 'You can darken a backdrop without assuming you need a black backdrop.' },
-    quiz: { question: 'Under the point-source approximation, doubling distance changes illumination by…', options: ['−1 stop', '−2 stops', '+2 stops'], answer: 1, explanation: 'Twice the distance gives 1/4 the illumination. One quarter equals two stops less.' },
-    presetId: 'single-light'
+    exercise: {
+      title: 'Match the wall, then match the cheek',
+      steps: [
+        'Open the reference. It uses the female model, Gentle head tilt and Hair and face detail framing. The illustrations use Hair on and Chestnut. Only A is on, with the ungridded 65 cm softbox at −45° and Aim at set to Face. At 1.13 m on the floor, 1.65 m high and 0.0 EV, note the wall and cheek tones.',
+        'In Lights, set Distance on floor to 2.25 m and Light centre height to 2.05 m. Set Relative output to +0.9 EV. Compare the wall beside the ear with the near reference. Its tone is close. How much darker is the lit cheek?',
+        'At the same far position, set Relative output to +2.0 EV. The lit cheek now comes close to its near-frame brightness. Compare the wall with the near reference again.',
+        'In the room, mark the sitter, camera and both stand positions. Photograph the cheek and wall with the close key. Keep pose, framing, wall and manual camera exposure fixed. At the far mark, adjust manual flash output until the original wall tone returns and make a photograph. Then match the original cheek and make another. Record the settings your modifier and room need.'
+      ],
+      success: 'You can choose a key distance for the wall tone you want, then set flash output for the face.'
+    },
+    quiz: { question: 'At the far stand position, the cheek matches the near frame but the wall is lighter. What happens if you lower flash output to match the wall?', options: ['The cheek also darkens.', 'The cheek keeps its brightness.', 'The wall shadow moves to the other side.'], answer: 0, explanation: 'Both patches receive light from A. Moving the stand changed their relative illumination. Lowering power at that position reduces the light reaching both.' },
+    presetId: 'single-light', labFocus: 'A', labShortcut: 'distance', labView: 'detail', labForm: 'feminine', labPose: 'head-tilt', labRoom: {backdropY: 1.80},
+    relatedLessonIds: ['softbox-distance-study', 'low-key']
   },
   {
     id: 'exposure-control', title: 'Make exposure repeatable', eyebrow: 'Power and synchronization', duration: '25 min',
@@ -599,9 +609,9 @@ const studyBriefs = {
     keepFixed: 'Keep Direction around subject at −45°, Distance on floor at 1.13 m and Light centre height at 1.65 m. Leave the 65 cm softbox ungridded and Relative output at 0.0 EV.'
   },
   'distance-falloff': {
-    lookFor: 'Compare the face and backdrop at similar face exposure; the background can change even when the face looks equally bright.',
-    change: 'Alter the key’s distance from the subject, observe the brightness change, then compensate only output before comparing the backdrop.',
-    keepFixed: 'Keep subject and backdrop positions, camera exposure, modifier, and source direction steady; note that apparent softness also changes with distance.'
+    lookFor: 'Compare the wall just left of the ear on image left and the lit cheek below the eye on that side. Use the near frame as the reference for both patches.',
+    change: 'Move A from 1.13 m to 2.25 m on the floor and raise its centre from 1.65 m to 2.05 m. At that far mark, try +0.9 EV for the wall, then +2.0 EV for the cheek.',
+    keepFixed: 'Keep the 65 cm softbox at −45° aimed at Face. Leave the sitter, 1.80 m wall gap, pose, camera and exposure fixed. Leave B, C and D off.'
   },
   'exposure-control': {
     lookFor: 'Watch the lit cheek below the image-left eye darken and recover. Trace the edge of the nose shadow in all three frames.',

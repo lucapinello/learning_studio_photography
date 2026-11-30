@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lessons, presets, createReferenceScene } from '../dist/course.js';
 import { equipment } from '../dist/equipment.js';
-import { editStudioCamera, resizeStudioRoom } from '../dist/studio-controls.js';
+import { editStudioCamera, lightFloorDistanceLimit, resizeStudioRoom } from '../dist/studio-controls.js';
 import { normalizeRoom } from '../dist/room.js';
 import { getCameraPose, makeCameraRay } from '../dist/camera.js';
 import { comparisonScene } from '../dist/study-state.js';
@@ -308,6 +308,27 @@ test('the illustrated distance exercise opens at the near frame and includes its
   assert.ok(!files[0].equals(files[1]), 'The distance comparison needs two distinct renders');
   const readings = filterResources(allResources, { lessonId: lesson.id });
   assert.deepEqual(new Set(readings.map(item => item.status)), new Set(['book', 'reviewed']));
+});
+
+test('the falloff reference starts at the near cheek and wall exposure and can reach the far stand mark', () => {
+  const lesson = lessons.find(item => item.id === 'distance-falloff');
+  assert.equal(lesson.labShortcut, 'distance');
+  const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  assert.deepEqual([lesson.labFocus, lesson.labForm, lesson.labPose, lesson.labView], ['A', 'feminine', 'head-tilt', 'detail']);
+  const active = scene.lights.filter(light => light.on);
+  assert.deepEqual(active.map(light => light.id), ['A']);
+  const [key] = active;
+  const nearFloor = Math.hypot(key.x, key.y), direction = Math.atan2(key.x, -key.y) * 180 / Math.PI;
+  assert.deepEqual([key.modifier, key.grid, key.size, key.target], ['softbox', false, .65, [0, 0, 1.25]]);
+  assert.deepEqual([nearFloor.toFixed(2), direction, key.z, key.ev], ['1.13', -45, 1.65, 0]);
+  assert.deepEqual([scene.camera.iso, scene.camera.aperture, scene.camera.shutter], [100, 5.6, 160]);
+  assert.equal(scene.ambient, 0);
+  const room = normalizeRoom(scene.room);
+  assert.equal(room.backdropY, 1.80);
+  assert.ok(lightFloorDistanceLimit(room, direction) >= 2.25 && room.height - .1 >= 2.05);
+  const elevation = (distance, height) => Math.atan2(height - key.target[2], distance) * 180 / Math.PI;
+  assert.ok(Math.abs(elevation(nearFloor, key.z) - elevation(2.25, 2.05)) < .15);
+  assert.ok(lesson.relatedLessonIds.includes('softbox-distance-study'));
 });
 
 test('the hand-shadow comparison opens at its hand-down reference',()=>{

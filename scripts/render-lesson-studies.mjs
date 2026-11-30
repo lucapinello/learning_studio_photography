@@ -56,6 +56,7 @@ async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 
 // Match the lab's Direction around subject slider, which preserves floor distance.
 const referenceKey = presets.find(preset => preset.id === 'single-light').lights.find(light => light.id === 'A');
 const keyDistance = Math.hypot(referenceKey.x, referenceKey.y);
+const farSoftbox = { x: -2.25 / Math.sqrt(2), y: -2.25 / Math.sqrt(2), z: 2.05 };
 const sideAngle = -75 * Math.PI / 180;
 // Two identical 400 × 500 crops from the reference head-and-shoulders camera.
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
@@ -149,7 +150,8 @@ const frames = [
   ['hand-down.webp', 'neutral', {}, 'detail', 'single-light', { samples: 64 }],
   ['hand-temple.webp', 'hair-tuck', {}, 'detail', 'single-light', { samples: 64 }],
   ['softbox-113.webp', 'head-tilt', {}],
-  ['softbox-225.webp', 'head-tilt', { x: -2.25 / Math.sqrt(2), y: -2.25 / Math.sqrt(2), z: 2.05, ev: 2 }]
+  ['softbox-225-wall-match.webp', 'head-tilt', { ...farSoftbox, ev: 0.9 }],
+  ['softbox-225.webp', 'head-tilt', { ...farSoftbox, ev: 2 }]
 ];
 const requested = new Set(process.argv.slice(2));
 for (const frame of frames) {
