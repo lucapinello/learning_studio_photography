@@ -71,6 +71,9 @@ const raisedHandStudy = { openingLesson: 'motion-duration', withWindow: true, sh
 const rimSleeveCrop = { fullWidth: 1100, fullHeight: 1375, left: 600, top: 570 };
 const fillDirectionCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 225 };
 const classicCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 245 };
+// Keep the crown, waist and separate elbow opening on the wall in both views.
+const castShadowStudy = { openingLesson: 'place-cast-shadow',
+  crop: { fullWidth: 480, fullHeight: 600, left: 80, top: 24 } };
 const classicKey = presets.find(preset => preset.id === 'single-rembrandt').lights[0];
 const classicRadius = Math.hypot(classicKey.x, classicKey.y);
 const classicSide = -57 * Math.PI / 180;
@@ -123,6 +126,8 @@ const frames = [
   ['camera-near-85.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', samples: 64 }],
   ['camera-far-85.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', cameraEdits: { distance: 2.10 }, samples: 64 }],
   ['camera-far-170.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', cameraEdits: { distance: 2.10, focalLength: 170 }, samples: 64 }],
+  ['cast-shadow-camera-minus15.webp', 'hand-hip', {}, 'body', 'single-light', castShadowStudy],
+  ['cast-shadow-camera-plus10.webp', 'hand-hip', {}, 'body', 'single-light', { ...castShadowStudy, cameraEdits: { azimuth: 10 } }],
   ['rebuild-180.webp', 'neutral', { ...rebuildFootprint, z: 1.80 }, 'detail', 'single-light', { samples: 64 }],
   ['rebuild-150.webp', 'neutral', { ...rebuildFootprint, z: 1.50 }, 'detail', 'single-light', { samples: 64 }],
   ['stationary-hand-window.webp', 'hair-tuck', {}, 'detail', 'single-light', { ...raisedHandStudy, comparison: { mode: 'without', source: 'A' } }],

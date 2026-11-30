@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.19';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.20';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.8';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -14,7 +14,7 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from '
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.19';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.20';
 
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.12';
 
@@ -178,7 +178,7 @@ function labLessonGuide(){
   const lesson=lessons.find(l=>l.id===activeLessonId);if(!lesson)return '';
   const continuation=experimentStart?.addition?`<p class="small">Built on your setup by adding source ${esc(experimentStart.focus)}. Reset restores this starting setup. Select ${esc(experimentStart.focus)} and compare Full setup with Without ${esc(experimentStart.focus)}.</p>`:'';
   const source = esc(experimentStart?.focus || lesson.labFocus || 'A');
-  const shortcutLabels = {solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, aimX: `Find ${source}’s horizontal aim offset`, modifier: `Find ${source}’s modifier`, backdropY: 'Find subject-to-wall distance'};
+  const shortcutLabels = {solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, aimX: `Find ${source}’s horizontal aim offset`, modifier: `Find ${source}’s modifier`, backdropY: 'Find subject-to-wall distance', cameraDirection: 'Find camera direction'};
   const shortcut = shortcutLabels[lesson.labShortcut]
     ? `<button type="button" class="quiet lab-control-shortcut" data-action="find-lab-control" data-target="${lesson.labShortcut}" data-source="${source}">${shortcutLabels[lesson.labShortcut]}</button>` : '';
   return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Your experiment</span><strong>${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a></div>${continuation}${studyBrief(lesson)}${shortcut}</section>`;
@@ -248,8 +248,9 @@ function selectLight(id){
   requestDraw();
 }
 function findLabControl(target, source){
+  const cameraControl = target === 'cameraDirection';
   const roomControl = target === 'backdropY';
-  if(!roomControl && selected !== source) selectLight(source);
+  if (!cameraControl && !roomControl && selected !== source) selectLight(source);
   if(target === 'solo' || target === 'without'){
     if (mobileView !== 'portrait') selectWorkspace('portrait');
     const button = document.querySelector(`#comparison-bar [data-mode="${target}"]:enabled`) || $('#comparison-bar [data-mode=""]');
@@ -258,10 +259,19 @@ function findLabControl(target, source){
     button.scrollIntoView({block:'nearest'});
     return;
   }
-  selectInspector(roomControl ? 'room' : 'lights');
-  const field = roomControl
-    ? document.querySelector('[data-studio-scope="room"][data-studio-key="backdropY"]')
-    : document.querySelector(`#light-controls [data-control="${target}"]`);
+  let field;
+  if (cameraControl) {
+    cameraSelected = true;
+    selectInspector('camera');
+    plan?.redraw();
+    field = $('[data-studio-scope="camera"][data-studio-key="azimuth"]');
+  } else if (roomControl) {
+    selectInspector('room');
+    field = $('[data-studio-scope="room"][data-studio-key="backdropY"]');
+  } else {
+    selectInspector('lights');
+    field = $(`#light-controls [data-control="${target}"]`);
+  }
   if(field){
     field.focus({preventScroll:true});
     field.scrollIntoView({block:'center'});
@@ -289,7 +299,10 @@ function requestDraw({controls}={}){const portrait=$('#portrait');if(portrait)po
 function openLab(){
   if(location.hash==='#lab'){plan?.destroy();plan=null;labPage();}else location.hash='lab';
 }
-function lessonInspector(id){return id==='camera-perspective'?'camera':['window-flash-balance','low-key'].includes(id)?'room':'lights';}
+function lessonInspector(id) {
+  if (id === 'camera-perspective' || lessonsById.get(id)?.labShortcut === 'cameraDirection') return 'camera';
+  return ['window-flash-balance','low-key'].includes(id) ? 'room' : 'lights';
+}
 function loadPreset(id,focus='A',study={}){
   const p=presets.find(x=>x.id===id);if(!p)return;
   const previousSubject=subjectSettings();currentPreset=p;activeLessonId=study.lessonId||'';
@@ -385,7 +398,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.19').then(module => {
+  import('./reading-room.js?v=0.7.20').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {

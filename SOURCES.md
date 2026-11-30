@@ -32,14 +32,14 @@ No private email, receipt, account or address data is included.
 
 ## Reading-map scope
 
-The deduplicated catalogue in `dist/resources.js` contains **175 entries** covering 130 web resources and 45 book assignments. The review states below describe how each entry was checked.
+The deduplicated catalogue in `dist/resources.js` contains **176 entries** covering 130 web resources and 46 book assignments. The review states below describe how each entry was checked.
 
 | Review state | Entries | Meaning |
 | --- | ---: | --- |
 | Written article reviewed | 102 | Accessible article or written video companion inspected |
 | Index verified | 16 | Public video listing or introduction checked; video not claimed as watched |
 | Course reference · review pending | 12 | Linked by a lesson, without expanded-catalogue review |
-| Book reading pointer | 45 | Selected reading with its edition-specific locator and an original practice prompt |
+| Book reading pointer | 46 | Selected reading with its edition-specific locator and an original practice prompt |
 
 “Current kit” refers to the original four-flash example; “Adaptable” identifies a transferable principle, and “Extra equipment” identifies additional requirements. Each resource links to lessons and a practical comparison. The coverage objects record indexes, exclusions, and review limits.
 
@@ -56,20 +56,22 @@ The deduplicated catalogue in `dist/resources.js` contains **175 entries** cover
 
 ## Books added November 30, 2026
 
-The book view connects 32 reading assignments from the four additional books to workshop exercises. The original 13 Christopher Grey assignments are also available. Each of the four book pages offers a topic map with its own page locators. The broader routes were checked against the contents and selected passages. The Jade map covers only the available preview extracts. Click a study link to try an assignment. The portrait illustrations use the workshop’s own models. The scale and placement diagrams were drawn for the exercises.
+The book view connects 33 reading assignments from the four additional books to workshop exercises. The original 13 Christopher Grey assignments are also available. Each of the four book pages offers a topic map with its own page locators. The broader routes were checked against the contents and selected passages. The Jade map covers only the available preview extracts. Click a study link to try an assignment. The portrait illustrations use the workshop’s own models. The scale and placement diagrams were drawn for the exercises.
 
 | Book | Selection and locator | Original workshop application |
 | --- | --- | --- |
 | Christian Hough, *Studio Photography and Lighting: Art and Techniques* | Nine readings across the six chapters of the 2013 Crowood ebook. Its supplied 300-page file uses PDF viewer positions. Chapter and figure numbers provide a second locator. [Publisher](https://www.crowood.com/book/studio-photography-and-lighting/) | Isolate an off-axis fill and inspect its nose shadow before restoring the key. |
 | Kirk Tuck, *Minimalist Lighting: Professional Techniques for Studio Photography* | Eight readings in the 2009 Amherst Media edition. Printed and one-based viewer numbers agree in the supplied 128-page PDF. [Book listing](https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ) | Compare direct flash with wall bounce at similar face exposure. In a separate exercise, alternate a shadow-side card with one fixed key. |
 | Lara Jade, *The Light Guide* | Six assignments from selected visible passages through guide p. 45 in the supplied preview. Coverage excludes the individual setups in the later diagram collection. [Author](https://www.larajadeeducation.com/pdf-guides/light-guide) | Turn an editorial brief into two observable features and evaluate them on a matched portrait pair. |
-| John Fick, *Lighting for Studio Photography DECODED* | Nine assignments from selected text, diagrams, and plates in the 2012 edition. The one-based PDF viewer is one page ahead of print. [Author](https://www.johnfickphotography.com/studio-lighting-decoded) | Reconstruct a key from its footprint and elevation, then introduce a height error and compare the brow and nose shadows. |
+| John Fick, *Lighting for Studio Photography DECODED* | Ten assignments from selected text, diagrams, and plates in the 2012 edition. The one-based PDF viewer is one page ahead of print. [Author](https://www.johnfickphotography.com/studio-lighting-decoded) | Rebuild a key from its floor mark and height. In a separate study, use camera position to place a cast shadow in the frame. |
 
 The portrait-series color exercise connects Hough's RAW examples (PDF pp. 261–265) with Tuck's discussion of mixed sources (printed pp. 26–27). Learners hold one neutral reference fixed, isolate each source, and check one cheek for reflected color. The lab rehearses source isolation. For studio flash, Nikon describes Flash and Preset manual in the [Z f white balance guide](https://onlinemanual.nikonimglib.com/zf/en/white_balance_36.html).
 
 The rim-flare field exercise draws on Hough’s troubleshooting on PDF pp. 137 and 166. Figure 3.1 appears on p. 134. Figure 3.8 appears on p. 163, with its caption on p. 164. The four-frame sequence and overhead drawing are original workshop material. They test whether a matte card can shade the lens while the rim still reaches the shoulder. Nikon’s written Tejada example illustrates a separate control at the flash, where a honeycomb grid restricts spill. [Simple Two-Flash Set-up](https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/simple-two-flash-set-up).
 
 The bounce-surface exercise starts with Tuck’s direct-flash and white-wall comparison on printed and PDF pp. 68–69, especially the practical example on p. 69. Page 29 of the available Jade preview describes wall and ceiling bounce as potential key or fill sources. The workshop adds a flash-off frame and a matched-brightness comparison with ceiling bounce. Neil Freeman’s written Nikon School guide explains how the surface redirects the light and can tint the portrait. [Your essential guide to Nikon on-camera flash](https://nikonschool.co.uk/hints-and-tips/your-essential-guide-to-nikon-on-camera-flash).
+
+Fick’s printed pp. 61–62 (PDF pp. 62–63) show one portrait and its lighting plan. A bent arm casts a shadow across a bright circular field. The plan identifies a spotlight head on the camera axis. The workshop’s two rendered portraits use a bare flash on a stand and a plain wall. Moving the taking camera from −15° to +10° reveals a different part of the same cast shadow. The circle in Fick’s photograph would require a suitable optical spotlight. [Author’s book page](https://www.johnfickphotography.com/studio-lighting-decoded).
 
 ## Posing and book-based studies
 

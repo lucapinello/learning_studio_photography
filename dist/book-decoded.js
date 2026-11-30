@@ -41,6 +41,13 @@ export const decodedBook = {
       kitNote: 'Use the V100N with a compatible snoot, or explore the beam in the lab.'
     },
     {
+      id: 'fick-cast-shadow', title: 'Choose where the cast shadow appears in the frame',
+      pages: 'Printed pp. 61–62 · PDF pp. 62–63', lessonId: 'place-cast-shadow', fit: 'Adaptable',
+      takeaway: 'On p. 61, a dark shadow follows the bent elbow against a bright circular field. The facing plan places one spotlight head on the camera axis.',
+      exercise: 'Use a plain wall for this variation. Keep the sitter and a small flash on fixed marks. Make two frames from different angles on the same camera-to-sitter arc. In which frame does the head largely hide its shadow? Compare the wall visible inside the bent elbow too.',
+      kitNote: 'One bare flash on a stand casts the shadow. The two camera marks are an original workshop exercise. The source photograph’s sharply outlined circle requires a suitable optical spotlight.'
+    },
+    {
       id: 'fick-crosslight', title: 'Trace two directions on a boxer', pages: 'Printed pp. 69–70 · PDF pp. 70–71',
       lessonId: 'face-body-contours', fit: 'Adaptable',
       takeaway: 'A side softbox and a second flash across the figure reveal different planes of the boxer’s arms and torso.',

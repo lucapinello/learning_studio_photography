@@ -108,3 +108,12 @@ test('pending references do not silently become reviewed material', () => {
   assert.ok(pending.every(resource => resource.checkedOn === null && resource.takeaway.includes('not been reviewed')));
   assert.ok(allResources.filter(resource => resource.status === 'indexed').every(resource => resource.verified === 'indexed'));
 });
+
+test('the Fick camera-mark study has its own plate and plan beside the existing snoot exercise', () => {
+  const [castShadow] = filterResources(allResources, { lessonId: 'place-cast-shadow', status: 'book', query: 'Fick' });
+  assert.equal(castShadow.id, 'book-fick-decoded-fick-cast-shadow');
+  assert.equal(castShadow.pageLocator, 'Printed pp. 61–62 · PDF pp. 62–63');
+  const [smallPool] = filterResources(allResources, { lessonId: 'narrow-beams', status: 'book', query: 'Fick' });
+  assert.equal(smallPool.id, 'book-fick-decoded-fick-one-pool');
+  assert.equal(smallPool.pageLocator, 'Printed pp. 55–56 · PDF pp. 56–57');
+});

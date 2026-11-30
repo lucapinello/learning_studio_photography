@@ -350,6 +350,40 @@ test('camera study starts at its near 85 mm frame and its far 170 mm view matche
   assert.equal(lesson.comparison.images.length, 3);
 });
 
+test('cast-shadow study changes only camera direction between its two viewpoints', () => {
+  const lesson = lessons.find(item => item.id === 'place-cast-shadow');
+  const preset = presetById.get(lesson.presetId);
+  const originalPreset = structuredClone(preset);
+  const originalLesson = structuredClone(lesson);
+  const start = createReferenceScene(preset, lesson);
+  const finish = editStudioCamera(start, 'azimuth', 10);
+  const startingPose = getCameraPose(start);
+  const endingPose = getCameraPose(finish);
+  for (const [pose, angle] of [[startingPose, -15], [endingPose, 10]]) {
+    const [x, y, z] = pose.position;
+    assert.deepEqual(pose.target, [0, 0, .89]);
+    assert.ok(Math.abs(Math.atan2(x, -y) * 180 / Math.PI - angle) < 1e-8);
+    assert.ok(Math.abs(Math.hypot(x, y) - 25 / 12) < 1e-8);
+    assert.equal(z, .89);
+    assert.equal(pose.focalLength, 50);
+  }
+  const active = start.lights.filter(light => light.on);
+  assert.deepEqual(active.map(light => light.id), ['A']);
+  const [key] = active;
+  assert.deepEqual([key.modifier, key.x, key.y, key.z, key.size, key.ev, key.beam], ['bare', -.22, -1.4, 1.45, .07, .2, 95]);
+  assert.deepEqual(key.target, [0, 0, 1.25]);
+  assert.equal(start.room.backdropY, .7);
+  assert.equal(start.background, .55);
+  assert.equal(start.ambient, 0);
+  assert.equal(start.windows?.length || 0, 0);
+  assert.equal(lesson.labShortcut, 'cameraDirection');
+  assert.deepEqual({...finish, camera:start.camera}, start);
+  assert.deepEqual({...finish.camera, position:start.camera.position}, start.camera);
+  assert.deepEqual(createReferenceScene(preset, lesson), start);
+  assert.deepEqual(preset, originalPreset);
+  assert.deepEqual(lesson, originalLesson);
+});
+
 test('camera and window foundations keep one flash before the second-flash stage', () => {
   const twoLightPosition = lessons.findIndex(lesson => lesson.lightCount === 2);
   for (const id of ['camera-perspective', 'window-flash-balance']) {

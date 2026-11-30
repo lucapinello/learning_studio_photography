@@ -158,6 +158,15 @@ const windowAndFlash = {
   ]
 };
 
+const castShadowView = {
+  title: 'Find the head outline on the wall',
+  caption: 'Follow the backdrop beside the shoulders. At −15°, the sitter hides most of the cast head. At +10°, its rounded outline appears on image right. Farther down that side, gray wall shows through the opening inside the shadow of the bent arm. Both crops use the same bare flash, Hand on hip pose and camera distance.',
+  images: [
+    image('cast-shadow-camera-minus15.webp', 'Camera at −15°', 'A sitter in a teal shirt stands with a hand on the hip. A dark sliver peeks past the neck on image left. Lit gray wall shows inside the bent elbow on image right.'),
+    image('cast-shadow-camera-plus10.webp', 'Camera at +10°', 'A rounded head shadow appears beside the sitter’s image-right shoulder. Farther right, a triangle of lit wall shows inside the shadow of the arm.')
+  ]
+};
+
 const stationaryHand = {
   title: 'Can the window alone expose the raised fingers?',
   caption: 'Find the two highest fingertips and the eye beside them. The window lights the fingers while the eye sits in deep shadow. The 65 cm softbox lights both. These are matching crops of a stationary hand at 1/30 s, f/5.6 and ISO 100. Try the same flash-off check on the part of your sitter that will move.',
@@ -254,6 +263,7 @@ export const lessonComparisons = {
   'color-spill': gelSpill,
   'window-flash-balance': windowAndFlash,
   'motion-duration': stationaryHand,
+  'place-cast-shadow': castShadowView,
   'first-observation': keyDirection,
   'shadow-direction': keyHeight,
   'key-height-study': keyHeight,

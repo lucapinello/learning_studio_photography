@@ -1,7 +1,8 @@
-// An original reconstruction exercise inspired by the two diagram views in
-// John Fick's Lighting for Studio Photography DECODED, printed pages 15–16.
+import { cameraPositionFromOrbit } from './camera.js';
+
 const referenceDirection = -60 * Math.PI / 180;
 const referenceFloorDistance = 1.40;
+const castShadowTarget = [0, 0, 0.89];
 export const decodedPractice = [
   {
     id: 'rebuild-key-from-two-views',
@@ -47,6 +48,44 @@ export const decodedPractice = [
       question: 'The stand is back at the correct floor direction and distance, but the brow shadow now extends lower. Which record helps find a possible placement error?',
       options: ['The softbox centre height relative to the eyes and its aim.', 'The floor sketch alone.', 'The flash manufacturer’s maximum power rating.'],
       answer: 0, explanation: 'The overhead measurements leave source elevation undetermined. With pose and camera fixed, compare the recorded height and aim to restore the direction seen by the face.'
+    }
+  },
+  {
+    id: 'place-cast-shadow', title: 'Move the camera to place the cast shadow',
+    eyebrow: 'Camera position and shadows', duration: '12 min',
+    summary: 'One flash casts the sitter’s shadow on a plain wall. Choose a camera position that tucks the head shadow behind the sitter or reveals it beside the shoulder.',
+    presetId: 'single-light', labView: 'body', labPose: 'hand-hip', labForm: 'feminine', labFocus: 'A', labShortcut: 'cameraDirection',
+    labRoom: { backdropY: 0.70 }, labBackground: 0.55,
+    labCamera: {
+      position: cameraPositionFromOrbit({ azimuth: -15, distance: 25 / 12, height: 0.89, target: castShadowTarget }),
+      target: castShadowTarget, focalLength: 50
+    },
+    labLights: [{ id: 'A', x: -0.22, y: -1.40, z: 1.45, modifier: 'bare', size: 0.07, beam: 95, ev: 0.2, target: [0, 0, 1.25] }],
+    references: [{ label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 61–62, PDF pp. 62–63', url: 'https://www.johnfickphotography.com/studio-lighting-decoded' }],
+    relatedLessonIds: ['camera-perspective', 'posing-and-light'],
+    studyBrief: {
+      lookFor: 'At −15°, the head shadow mostly hides behind the sitter. A dark sliver shows left of the neck and gray wall shows inside the bent elbow. At +10°, a rounded head shadow appears above the image-right shoulder and the real elbow opening darkens.',
+      change: 'In Camera, change Camera direction from −15° to +10°. This moves the taking camera around the sitter. The Direction around subject control in Lights moves the flash.',
+      keepFixed: 'Leave the sitter in Hand on hip, the bare flash on its stand, and the wall at 0.70 m. Keep the 50 mm lens, camera height, distance and aim point fixed.'
+    },
+    sections: [
+      { heading: 'Find the second outline', text: 'A head or elbow can hide part of its own shadow from the camera. Start at the edge of the hair and trace the wall beside it. Then look through the opening between the arm and the waist. Stepping sideways changes which part of the wall you see through that opening. The light and sitter keep casting the same shadow in the same place.' },
+      { heading: 'Read the photograph beside its plan', text: 'On printed p. 61, Fick places a bent arm against a bright circular field. A dark cast shadow follows the elbow. The plan on p. 62 shows one spotlight head in line with the camera. Our two camera marks are a workshop variation using bare flash and a plain wall. Making Fick’s sharply defined circle would require a suitable optical spotlight.' }
+    ],
+    exercise: {
+      title: 'Choose a camera mark for the shadow',
+      steps: [
+        'Open the lab at −15° Camera direction. The pictured frames use the female model with Chestnut hair on, Hand on hip and Upper body framing. Find the edge of the head shadow and note what shows between the elbow and waist. Predict which side of the head will reveal more shadow from the second mark.',
+        'Use the guide button to reach Camera direction. Set it to +10°. Keep the 50 mm lens, Distance to aim point on floor and Camera height unchanged. Compare the head and the elbow opening again. Return to −15° to check the first composition.',
+        'In the room, stand a sitter near a plain matte wall and place one bare flash on a stand slightly to the side of the camera axis. Mark the feet and stand. Choose a comfortable bent-arm pose and keep it through both frames.',
+        'Mark two camera positions on an arc at the same distance from the sitter. From each mark use the same lens, camera height and exposure, and aim at the same point on the sitter. Choose the frame that best hides or reveals the shadow. Point to one place where the sitter’s outline and its shadow meet or separate.'
+      ],
+      success: 'You can show how two camera positions change the overlap between a sitter and a shadow without moving either the sitter or the light.'
+    },
+    quiz: {
+      question: 'The shadow of the head shows beside the sitter in your second frame. Only the taking camera changed position. What changed?',
+      options: ['The flash cast its shadow on a different part of the wall.', 'The camera now sees a part of the shadow that the sitter hid from the first mark.', 'The flash became a smaller source.'],
+      answer: 1, explanation: 'The flash and sitter determine where the shadow falls. The taking position determines which part of it the sitter hides in the frame.'
     }
   }
 ];

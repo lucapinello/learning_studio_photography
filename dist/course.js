@@ -1,10 +1,10 @@
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.19';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.20';
 import { studioArtPractice } from './studio-art-practice.js?v=0.7.15';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
-import { decodedPractice } from './decoded-practice.js?v=0.7.6';
+import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice } from './mood-practice.js';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { normalizeRoom, normalizeWindow } from './room.js';
@@ -522,6 +522,7 @@ const pathway = [
     { label: 'Hannah Couzens / Profoto: Short lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-short-lighting' }
   ]],
   ['camera-perspective', 1, references.perspective],
+  ['place-cast-shadow', 1],
   ['feathering', 1, references.feathering],
   ['portrait-prop-reflection', 1, reflectionPractice[0].references],
   ['distance-falloff', 1, references.distance],
@@ -680,13 +681,18 @@ export const lessons = pathway.map(([id, lightCount, sources]) => {
     lightCount,
     studyBrief: lesson.studyBrief || studyBriefs[id],
     comparison: lessonComparisons[id] || lesson.comparison,
-    references: sources
+    references: sources ?? lesson.references
   };
 });
 
 export function createReferenceScene(preset, lesson) {
   const scene = structuredClone(preset);
   if (lesson?.labCamera) Object.assign(scene.camera, structuredClone(lesson.labCamera));
+  if (lesson?.labRoom) scene.room = normalizeRoom({...scene.room, ...lesson.labRoom});
+  if (lesson?.labBackground !== undefined) {
+    scene.background = lesson.labBackground;
+    delete scene.backdropPreset;
+  }
   for (const { id, ...settings } of lesson?.labLights || []) {
     const light = scene.lights.find(source => source.id === id);
     if (light) Object.assign(light, structuredClone(settings));
