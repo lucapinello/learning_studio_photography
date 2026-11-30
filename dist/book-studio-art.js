@@ -9,6 +9,7 @@ export const studioArtBook = {
   topicMap: [
     { topic: "Choose a source and modifier", pages: "PDF pp. 11–75 · ch. 1", note: "Use the modifier examples on pp. 69–74 to distinguish a narrow beam from a small light source." },
     { topic: "Build the face before adding lights", pages: "PDF pp. 76–183 · chs. 2–3", note: "Start with the facial shadow patterns on p. 76. From p. 133, look for what a third source contributes to the subject or background." },
+    { topic: "Read the shadow edge from a softbox", pages: "PDF viewer pp. 171–174 · ch. 3, fig. 3.10", note: "Look at the portrait on p. 171, then find Hough’s reason for removing the front diffuser on p. 173. The exercise uses one light to test that choice." },
     { topic: "Separate a figure from its background", pages: "PDF pp. 184–208 · ch. 4", note: "These figure studies include artistic nudity. The lighting decisions around pp. 198–203 also apply to a clothed sitter against a bright or graduated wall." },
     { topic: "Control the reflection seen from the camera", pages: "PDF pp. 209–259 · ch. 5", note: "The product examples show why a change in camera angle, background or modifier can change the shape reflected in a surface." },
     { topic: "Keep the result consistent across a series", pages: "PDF pp. 260–283 · ch. 6", note: "The RAW examples separate capture choices from later changes to exposure, highlights and skin color. Compare the original frames before adjusting a series." }
@@ -48,6 +49,13 @@ export const studioArtBook = {
       takeaway: 'The tone of the receiving background affects the appearance of a gelled light.',
       exercise: 'Place light and dark neutral paper side by side against the wall. With a single gel on B, compare the two colors at one exposure. Then add the neutral key and check which sample changes most.',
       fit: 'Adaptable', kitNote: 'Use the gel holder on the V100. Two neutral paper samples provide a low-cost comparison.'
+    },
+    {
+      id: 'hough-front-diffuser', title: 'Test what the front diffusion panel changes',
+      pages: 'PDF viewer pp. 171–174 · chapter 3, fig. 3.10 · front panel p. 173', lessonId: 'front-diffuser-test',
+      takeaway: 'Figure 3.10 shows one finished portrait. In the setup on pp. 172–174, Hough describes using a medium softbox with its front diffuser removed to give the shadows more definition.',
+      exercise: 'Photograph a sitter with both panels fitted. Remove only the front panel and adjust flash output until the same cheek patch matches the first frame. Photograph the result and compare the edge below the nose. Refit the front panel and restore the original output for a third frame.',
+      fit: 'Current kit', kitNote: 'Godox’s English lighting catalogue, 40th edition, shows the S65T’s removable inner and front diffusers on printed pp. 169–170 (PDF viewer p. 86). Leave the inner panel fitted and the grid off for this original one-light exercise.'
     },
     {
       id: 'hough-separate-meter-readings', title: 'Turn two individual readings into a prediction',

@@ -1,11 +1,11 @@
-import { lessons } from './course.js?v=0.7.26';
+import { lessons } from './course.js?v=0.7.27';
 import { readingList, readingReviewedOn } from './reading.js';
 import { nikonExtraReadingList } from './nikon-extra-reading.js';
-import { godoxReadingList } from './godox-reading.js';
+import { godoxReadingList } from './godox-reading.js?v=0.7.27';
 import { educatorReadingList } from './educator-reading.js?v=0.7.21';
 import { portraitReadingList } from './portrait-reading.js';
 import { bookStudies, bookCoverage } from './book-reading.js';
-import { studioBooks } from './studio-book-map.js?v=0.7.23';
+import { studioBooks } from './studio-book-map.js?v=0.7.27';
 
 // Keep meaningful video queries and PDF page anchors; remove URL presentation differences.
 export function canonicalResourceUrl(value) {

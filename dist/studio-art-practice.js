@@ -128,6 +128,49 @@ export const studioArtPractice = [{
     options: ['Increase the rear flash power', 'Move the card clear of the path to the shoulder while keeping the lens shaded', 'Open the aperture until the shoulder brightens again'],
     answer: 1, explanation: 'The shoulder is a control for light reaching the sitter. Restore that edge with the card outside the picture, then compare the same dark fold with and without the card.'
   }
+}, {
+  id: 'front-diffuser-test', title: 'Test the front diffuser on your softbox',
+  eyebrow: 'One-light field study', duration: '15 min',
+  summary: 'Keep the 65 cm softbox on its mark. After matching the lit cheek, can you see a change in the nose-shadow edge when the front fabric comes off?',
+  presetId: 'single-light', labFocus: 'A', labShortcut: 'ev', labView: 'detail', labForm: 'feminine', labPose: 'neutral', lightCount: 1,
+  relatedLessonIds: ['know-your-lights', 'softbox-distance-study'],
+  labPreparation: 'Locate the two skin patches and rehearse matching the lit cheek with A’s Relative output. Fit and remove the actual S65T front panel for the three photographs.',
+  references: [
+    { label: 'Christian Hough, Studio Photography and Lighting (2013) · chapter 3, fig. 3.10, PDF viewer pp. 171–174, especially p. 173', url: publisherUrl },
+    { label: 'Godox ST/SW Series · Inner and Front Diffusers and S65T box contents', url: 'https://www.godox.com/product-d/ST-Series.html' }
+  ],
+  studyBrief: {
+    lookFor: 'Find a matte patch below the eye on image left. Then follow the lower edge of the nose shadow toward image right, where shadow gives way to lit skin.',
+    change: 'In the lab, lower A’s Relative output from 0 to −1 EV and return to 0 EV. In the room, remove just the front diffuser, match the cheek, then refit the panel for a confirming frame.',
+    keepFixed: 'Keep the inner diffuser fitted and the grid off. Keep the light, sitter and camera on their marks, with camera exposure and framing fixed.'
+  },
+  comparison: {
+    title: 'Which panel comes off?',
+    caption: 'These side views show the physical S65T. The flash, shell and inner diffuser stay in place for all three photographs.',
+    images: [
+      { src: './assets/lessons/front-diffuser-fitted.svg', width: 320, height: 280, label: 'Front fitted · first and confirming frames', alt: 'Side cutaway of the AD300 at the rear of the 65 cm box. The inner diffuser stays in place. Front fabric spans the rim in the first photograph and is refitted for the last.' },
+      { src: './assets/lessons/front-diffuser-removed.svg', width: 320, height: 280, label: 'Front removed · middle frame', alt: 'The same rear flash and 65 cm shell, with the inner diffuser still in place. The front opening is uncovered for the middle photograph.' }
+    ]
+  },
+  sections: [
+    { heading: 'What can change inside one box?', text: 'For figure 3.10, Christian Hough describes using a medium softbox with the front diffuser removed to give shadows more definition. On your S65T, the front panel can change both light output and the distribution of brightness across the opening. The inner diffuser still spreads light. Match the cheek first, then judge how gradual the shadow edge looks.' },
+    { heading: 'Find the two landmarks in the lab', text: 'Open the reference with the female model in Straight-on reference and Hair and face detail. Only A is on, with the ungridded 65 cm softbox at −45°, 1.13 m on the floor and 1.65 m high, aimed at Face. Lower Relative output to −1 EV and return to 0 EV to recover the lit cheek. The lab has no separate diffusion-panel controls. Selecting Bare replaces the whole softbox.' }
+  ],
+  exercise: {
+    title: 'Keep three portraits from the same marks',
+    steps: [
+      'Frame 1 · Front fitted. With both diffusers fitted and the grid off, pose the sitter and mark the stand and camera. Fix focus, camera exposure and white balance. Set manual flash output for a clear, unclipped matte cheek patch. Take the portrait and record the power.',
+      'Frame 2 · Front removed. Leave the inner diffuser fitted and the shell in place. Take test photographs, adjusting only manual flash output until the same cheek patch matches frame 1. Use the same processing and display brightness to compare them. Keep the matching photograph as frame 2.',
+      'Frame 3 · Front refitted. Return the front panel and flash power to their original settings. Take a confirming portrait. If the first and last frames differ, check the pose, aim and exposure before judging the panel.',
+      'View all three files at the same magnification and with the same processing. At the lower nose-shadow edge, compare the width of the transition from shadow to lit skin. Record “no visible difference” if the transitions look alike after the cheek match.'
+    ],
+    success: 'You can report the power needed to match the cheek and describe any change you can see at the same shadow edge.'
+  },
+  quiz: {
+    question: 'The cheek matches in all three frames. The first and last agree, and the nose-shadow edge looks much the same with the front panel off. What can you conclude?',
+    options: ['Removing the panel always narrows a shadow edge.', 'This setup showed no clear change at that edge.', 'An extra stop of camera exposure would make the test conclusive.'],
+    answer: 1, explanation: 'The comparison applies to this box, its fitted inner diffuser, this distance and this face. A panel can affect the power needed for a match without producing a visible difference at the chosen edge.'
+  }
 }];
 
 const leanCameraTarget = [0, 0, 0.89];

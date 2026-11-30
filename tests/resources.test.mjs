@@ -139,3 +139,18 @@ test('Jade symmetry study uses the p. 18 text and preserves the separate key-and
   assert.deepEqual(fill.lessonIds, ['two-light-fill']);
   assert.equal(symmetry.url, fill.url);
 });
+
+test('Hough’s front-diffuser card maps one plate and preserves the separate indexed Godox viewing prompt', () => {
+  const book = studioBooks.find(item => item.id === 'hough-studio-art');
+  assert.equal(book.readings.length, 10);
+  assert.ok(book.topicMap.some(item => item.pages.includes('171–174') && item.note.includes('p. 173')));
+  const [chapter] = filterResources(allResources, { lessonId: 'front-diffuser-test', query: 'Hough 3.10 173', status: 'book' });
+  assert.equal(chapter.id, 'book-hough-studio-art-hough-front-diffuser');
+  assert.equal(chapter.pageLocator, 'PDF viewer pp. 171–174 · chapter 3, fig. 3.10 · front panel p. 173');
+  const [viewing] = filterResources(allResources, { lessonId: 'front-diffuser-test', query: 'Magic of Beauty Dish', status: 'indexed' });
+  assert.deepEqual(viewing.lessonIds, ['clamshell-beauty', 'front-diffuser-test']);
+  assert.match(viewing.reviewScope, /video not watched/);
+  const equipment = 'https://www.godox.com/product-d/ST-Series.html';
+  assert.ok(lessons.find(item => item.id === 'front-diffuser-test').references.some(ref => ref.url === equipment));
+  assert.ok(!allResources.some(item => item.url === equipment));
+});

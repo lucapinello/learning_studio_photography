@@ -1,4 +1,4 @@
-import { studioArtBook } from './book-studio-art.js?v=0.7.15';
+import { studioArtBook } from './book-studio-art.js?v=0.7.27';
 import { minimalistBook } from './book-minimalist.js?v=0.7.17';
 import { lightGuideBook } from './book-light-guide.js?v=0.7.23';
 import { decodedBook } from './book-decoded.js?v=0.7.20';

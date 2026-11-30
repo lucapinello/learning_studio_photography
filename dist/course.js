@@ -2,7 +2,7 @@
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
 import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.26';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.21';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.27';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23';
@@ -520,6 +520,7 @@ const pathway = [
   ]],
   ['rebuild-key-from-two-views', 1, [{ label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 15–16', url: 'https://www.johnfickphotography.com/studio-lighting-decoded' }]],
   ['relative-size', 1, references.size],
+  ['front-diffuser-test', 1],
   ['softbox-distance-study', 1, [
     { label: 'David Tejada / Nikon: Diffusing a light source to make it larger', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/diffusing-a-light-source-to-make-it-larger' },
     { label: 'Christopher Grey: Softbox distance (printed pp. 26–33)', url: 'https://www.greensville.net/brian/photography/studiolighting.pdf#page=28' }

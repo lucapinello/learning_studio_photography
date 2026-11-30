@@ -118,6 +118,7 @@ export const godoxReadingList = [
     "level": "Intermediate",
     "takeaway": "A viewing prompt for beauty portraits: compare catchlights, facial highlights, and nose shadows with your softbox result before deciding which quality suits the subject.",
     "lessonId": "clamshell-beauty",
+    "lessonIds": ["clamshell-beauty", "front-diffuser-test"],
     "format": "Video",
     "verified": "indexed",
     "fit": "Adaptable",
