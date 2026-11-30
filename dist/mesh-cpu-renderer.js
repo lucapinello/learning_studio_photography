@@ -1,0 +1,259 @@
+import {THREE,MeshBVH,StaticGeometryGenerator} from './vendor/mesh-vendor.js';
+import {getCameraPose,makeCameraRay} from './camera.js';
+import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
+import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} from './light-math.js';
+import {rectangleIrradiance} from './daylight-math.js';
+import {backdropReflectance,roomOccludes} from './mannequin.js';
+
+// Direct-light software renderer for browsers without WebGL. The same rigged
+// mesh and textures are used as the GPU view; indirect room bounce is omitted.
+const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const toThree=v=>[v[0],v[2],-v[1]],toStudio=v=>[v.x,-v.z,v.y];
+const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+const texturePixels=new WeakMap();
+// Hair cards can sit less than 0.1mm above skin: a larger continuation
+// step skips that skin and exposes the opposite interior of the head.
+const CONTINUATION_EPSILON=1e-6;
+const DISPLAY_SCALE=2.2;
+export const cpuDisplayChannel=v=>{
+  const x=Math.max(0,v)/(1+Math.max(0,v));
+  return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055));
+};
+function prepareTexture(texture){
+  if(!texture)return null;
+  if(texturePixels.has(texture))return texturePixels.get(texture);
+  const image=texture.image;let result=null;
+  if(image?.data&&image.width&&image.height)result={data:image.data,width:image.width,height:image.height,channels:image.data.length/(image.width*image.height),scale:image.data instanceof Float32Array?1:1/255};
+  else if(image&&typeof document!=='undefined'){
+    try{
+      const canvas=document.createElement('canvas'),w=image.width||image.naturalWidth,h=image.height||image.naturalHeight;
+      const scale=Math.min(1,2048/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      result={data:ctx.getImageData(0,0,canvas.width,canvas.height).data,width:canvas.width,height:canvas.height,channels:4,scale:1/255};
+    }catch{result=null;}
+  }
+  texturePixels.set(texture,result);return result;
+}
+function mipPixels(pixels,lod){
+  if(!pixels||lod<1)return pixels;
+  pixels.mips||=[pixels];const level=Math.min(10,Math.floor(lod));
+  while(pixels.mips.length<=level){
+    const previous=pixels.mips.at(-1);if(previous.width===1&&previous.height===1)return previous;
+    const width=Math.max(1,Math.ceil(previous.width/2)),height=Math.max(1,Math.ceil(previous.height/2)),channels=previous.channels,data=new Float32Array(width*height*channels);
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)for(let c=0;c<channels;c++){
+      let sum=0;for(let j=0;j<2;j++)for(let i=0;i<2;i++)sum+=previous.data[(Math.min(previous.height-1,y*2+j)*previous.width+Math.min(previous.width-1,x*2+i))*channels+c]*previous.scale;
+      data[(y*width+x)*channels+c]=sum/4;
+    }
+    pixels.mips.push({data,width,height,channels,scale:1});
+  }
+  return pixels.mips[level];
+}
+function sampleMap(texture,pixels,uv,lod=0){
+  if(!texture||!pixels||!uv)return [1,1,1,1];
+  pixels=mipPixels(pixels,lod);
+  const point=new THREE.Vector2(uv.x,uv.y);texture.transformUv(point);
+  const x=clamp(point.x,0,1)*(pixels.width-1),y=clamp(point.y,0,1)*(pixels.height-1),x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
+  const result=[0,0,0,0];
+  for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+    const k=(Math.min(pixels.height-1,y0+j)*pixels.width+Math.min(pixels.width-1,x0+i))*pixels.channels,weight=(i?fx:1-fx)*(j?fy:1-fy);
+    for(let c=0;c<4;c++)result[c]+=weight*(c<pixels.channels?pixels.data[k+c]*pixels.scale:1);
+  }
+  return result;
+}
+function prepareMaterials(materials){return materials.map(material=>({material,map:prepareTexture(material.map),alphaMap:prepareTexture(material.alphaMap),normalMap:prepareTexture(material.normalMap)}));}
+function materialColor(info,uv,lod=0){
+  const m=info.material,tex=sampleMap(m.map,info.map,uv,lod),color=m.color||{r:.5,g:.5,b:.5};
+  const decode=m.map?.colorSpace===THREE.SRGBColorSpace;
+  return [color.r,color.g,color.b].map((v,i)=>v*(decode?linear(tex[i]):tex[i]));
+}
+function alphaAt(info,uv,lod=0){
+  const m=info.material;
+  if((m.transmission||0)>.5)return 0; // Corneal glass is omitted; underlying iris remains visible.
+  const tex=sampleMap(m.map,info.map,uv,lod),mask=sampleMap(m.alphaMap,info.alphaMap,uv,lod);
+  return (m.opacity??1)*tex[3]*(m.alphaMap?mask[1]:1);
+}
+function surfaceNormal(hit,geometry,info){
+  const normal=(hit.normal||hit.face.normal).clone().normalize(),m=info.material;
+  if(!m.normalMap||!info.normalMap||!hit.uv)return normal;
+  const p=geometry.attributes.position,uv=geometry.attributes.uv;if(!uv)return normal;
+  const {a,b,c}=hit.face,pa=new THREE.Vector3().fromBufferAttribute(p,a),pb=new THREE.Vector3().fromBufferAttribute(p,b),pc=new THREE.Vector3().fromBufferAttribute(p,c);
+  const ua=new THREE.Vector2().fromBufferAttribute(uv,a),ub=new THREE.Vector2().fromBufferAttribute(uv,b),uc=new THREE.Vector2().fromBufferAttribute(uv,c);
+  const e1=pb.sub(pa),e2=pc.sub(pa),d1=ub.sub(ua),d2=uc.sub(ua),det=d1.x*d2.y-d1.y*d2.x;if(Math.abs(det)<1e-10)return normal;
+  const tangent=e1.clone().multiplyScalar(d2.y).addScaledVector(e2,-d1.y).multiplyScalar(1/det);tangent.addScaledVector(normal,-tangent.dot(normal)).normalize();
+  const bitangent=new THREE.Vector3().crossVectors(normal,tangent).multiplyScalar(det<0?-1:1),tex=sampleMap(m.normalMap,info.normalMap,hit.uv);
+  return normal.multiplyScalar(tex[2]*2-1).addScaledVector(tangent,(tex[0]*2-1)*(m.normalScale?.x??1)).addScaledVector(bitangent,(tex[1]*2-1)*(m.normalScale?.y??1)).normalize();
+}
+function alphaFootprint(hit,geometry,info,pixelCone){
+  if(!pixelCone||(!info.material.alphaTest&&!info.material.userData.coverageHair)||!info.map)return 0;
+  const p=geometry.attributes.position,uv=geometry.attributes.uv,{a,b,c}=hit.face;
+  const e1=[p.getX(b)-p.getX(a),p.getY(b)-p.getY(a),p.getZ(b)-p.getZ(a)],e2=[p.getX(c)-p.getX(a),p.getY(c)-p.getY(a),p.getZ(c)-p.getZ(a)];
+  const aa=dot(e1,e1),bb=dot(e1,e2),cc=dot(e2,e2),det=aa*cc-bb*bb;if(det<1e-20)return 0;
+  const du1=uv.getX(b)-uv.getX(a),du2=uv.getX(c)-uv.getX(a),dv1=uv.getY(b)-uv.getY(a),dv2=uv.getY(c)-uv.getY(a);
+  const gu=Math.sqrt(Math.max(0,(cc*du1*du1-2*bb*du1*du2+aa*du2*du2)/det)),gv=Math.sqrt(Math.max(0,(cc*dv1*dv1-2*bb*dv1*dv2+aa*dv2*dv2)/det));
+  return Math.max(0,Math.log2(Math.max(gu*info.map.width,gv*info.map.height)*pixelCone*hit.distance));
+}
+export function createCpuMesh(root){
+  root.updateMatrixWorld(true);root.traverseVisible(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
+  const generator=new StaticGeometryGenerator(root);generator.attributes=['position','normal','uv'];
+  for(const mesh of generator.meshes){
+    if(!mesh.geometry.attributes.normal)mesh.geometry.computeVertexNormals();
+    if(!mesh.geometry.attributes.uv)mesh.geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(mesh.geometry.attributes.position.count*2),2));
+  }
+  const geometry=generator.generate(),materials=prepareMaterials(generator.getMaterials()),materialIndices=new Uint16Array((geometry.index?.count||geometry.attributes.position.count)/3);
+  for(const group of geometry.groups)materialIndices.fill(group.materialIndex,group.start/3,(group.start+group.count)/3);
+  geometry.clearGroups();
+  const bvh=new MeshBVH(geometry,{indirect:true,maxLeafTris:8}),ray=new THREE.Ray(),origin=new THREE.Vector3(),direction=new THREE.Vector3();
+  function hit(from,vector,max=Infinity,pixelCone=0){
+    origin.set(...toThree(from));direction.set(...toThree(vector));let traveled=0;
+    for(let i=0;i<24;i++){
+      ray.set(origin,direction);const intersection=bvh.raycastFirst(ray,THREE.DoubleSide);if(!intersection||traveled+intersection.distance>=max)return null;
+      const info=materials[materialIndices[intersection.faceIndex]]||materials[0];
+      const lod=alphaFootprint(intersection,geometry,info,pixelCone),alpha=alphaAt(info,intersection.uv,lod);
+      if(alpha>=(info.material.userData.coverageHair?.004:Math.max(.2,info.material.alphaTest||0))){
+        intersection.distance+=traveled;intersection.info=info;intersection.lod=lod;intersection.alpha=info.material.userData.coverageHair?alpha:1;return intersection;
+      }
+      const step=intersection.distance+CONTINUATION_EPSILON;traveled+=step;origin.addScaledVector(direction,step);
+    }
+    return null;
+  }
+  function transmission(from,vector,max=Infinity){
+    let point=from.slice(),remaining=max,amount=1;
+    for(let layer=0;layer<24;layer++){
+      const intersection=hit(point,vector,remaining);if(!intersection)return amount;
+      amount*=1-intersection.alpha;if(amount<.005)return 0;
+      const step=intersection.distance+CONTINUATION_EPSILON;remaining-=step;if(remaining<=0)return amount;
+      point=point.map((v,i)=>v+vector[i]*step);
+    }
+    return 0;
+  }
+  return {geometry,materials,hit,transmission,dispose(){geometry.dispose();}};
+}
+function prepareLights(state,sampleCount){
+  const exp=flashExposure(state.camera);
+  return (state.lights||[]).filter(l=>l.on!==false).map(l=>{
+    const position=[Number.isFinite(Number(l.x))?Number(l.x):0,Number.isFinite(Number(l.y))?Number(l.y):-1,Number.isFinite(Number(l.z))?Number(l.z):1.5],direction=norm((l.target||[0,0,1.25]).map((v,i)=>v-position[i])),u=norm(cross(direction,Math.abs(direction[2])>.95?[0,1,0]:[0,0,1])),v=cross(direction,u),samples=[];
+    const radius=l.modifier==='softbox'?Math.max(.03,(Number.isFinite(Number(l.size))?Number(l.size):.65)/2):0;
+    const count=radius?sampleCount:1;
+    for(let i=0;i<count;i++){
+      const a=i*2.3999632297,r=radius*Math.sqrt((i+.5)/count);
+      samples.push(position.map((n,j)=>n+r*(Math.cos(a)*u[j]+Math.sin(a)*v[j])));
+    }
+    return {...l,position,direction,samples,strength:evToFactor(l.ev)*exp,color:hexToLinear(l.gel),beam:clamp(Number(l.beam)||(l.modifier==='snoot'?14:70),8,175)};
+  });
+}
+function roomIntersection(origin,direction,room,windows){
+  const rear=room.backdropY,front=rear-room.depth,half=room.width/2;
+  const planes=[['back',1,rear,[0,-1,0]],['front',1,front,[0,1,0]],['left',0,-half,[1,0,0]],['right',0,half,[-1,0,0]],['floor',2,0,[0,0,1]],['ceiling',2,room.height,[0,0,-1]]];let best=null;
+  for(const [wall,axis,value,normal] of planes){
+    if(Math.abs(direction[axis])<1e-9)continue;const distance=(value-origin[axis])/direction[axis];if(distance<=.001||best&&distance>=best.distance)continue;
+    const point=origin.map((v,i)=>v+distance*direction[i]);if(point[0]<-half-.001||point[0]>half+.001||point[1]<front-.001||point[1]>rear+.001||point[2]<-.001||point[2]>room.height+.001)continue;
+    const window=windows.find(w=>w.enabled&&w.wall===wall&&Math.abs(dot(point.map((n,i)=>n-w.center[i]),w.tangent))<=w.width/2&&Math.abs(dot(point.map((n,i)=>n-w.center[i]),w.bitangent))<=w.height/2);
+    best={point,normal,distance,wall,window};
+  }return best;
+}
+function ceilingFill(state,room){
+  const width=room.width-.1,height=room.depth-.1,z=room.height-.025,y=room.backdropY-room.depth/2;
+  const corners=[[-width/2,y-height/2,z],[width/2,y-height/2,z],[width/2,y+height/2,z],[-width/2,y+height/2,z]];
+  const samples=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)samples.push([width*((i+.5)/3-.5),y+height*((j+.5)/3-.5),z]);
+  return {corners,samples,normal:[0,0,-1],radiance:Math.max(0,state.ambient||0),color:[1,1,1],width,height,ceiling:true};
+}
+export function createCpuScene(character,state,{samples=6,mesh:existingMesh}={}){
+  const mesh=existingMesh||createCpuMesh(character),room=normalizeRoom(state.room),windows=normalizeWindows(state.windows,room).map(w=>({...w,...windowFrame(w,room),radiance:evToFactor(w.ev),color:hexToLinear(w.color)})),lights=prepareLights(state,samples),daylight=windows.filter(w=>w.enabled);
+  if(state.ambient>0)daylight.push(ceilingFill(state,room));
+  const continuous=ambientExposure(state.camera);
+  function visible(point,normal,source){
+    const offset=point.map((v,i)=>v+normal[i]*.0005),vector=source.map((v,i)=>v-offset[i]),distance=Math.hypot(...vector),direction=vector.map(v=>v/distance);
+    if(roomOccludes(offset,direction,distance,room,windows))return 0;
+    return mesh.transmission(offset,direction,distance-.001);
+  }
+  function trace(origin,direction,pixelCone=0,depth=0,throughput=1){
+    const roomHit=roomIntersection(origin,direction,room,windows),meshHit=mesh.hit(origin,direction,roomHit?.distance||Infinity,pixelCone);
+    let point,normal,color,roughness=.9;
+    if(meshHit){point=toStudio(meshHit.point);normal=toStudio(surfaceNormal(meshHit,mesh.geometry,meshHit.info));color=materialColor(meshHit.info,meshHit.uv,meshHit.lod);roughness=meshHit.info.material.roughness??.7;}
+    else if(roomHit){
+      ({point,normal}=roomHit);
+      if(roomHit.window){const w=roomHit.window;return w.color.map(c=>dot(normal,origin.map((v,i)=>v-point[i]))>0?c*w.radiance*continuous*DISPLAY_SCALE*Math.PI:0);}
+      color=roomHit.wall==='back'?backdropReflectance(state.background,state.backdrop,point[0],point[2]):roomHit.wall==='floor'?[.22,.22,.22]:[.35,.35,.35];
+    }else return [0,0,0];
+    const rgb=[0,0,0],view=norm(origin.map((v,i)=>v-point[i]));
+    for(const light of lights){
+      let diffuse=0,specular=0;
+      for(const source of light.samples){
+        const vector=source.map((v,i)=>v-point[i]),distance=Math.hypot(...vector),wi=norm(vector),incidence=dot(normal,wi);if(incidence<=0)continue;
+        const beam=beamFactor(-dot(wi,light.direction),light.beam,light.modifier,Boolean(light.grid));if(beam<=0)continue;const transmission=visible(point,normal,source);if(transmission<=0)continue;
+        const value=light.strength*beam*transmission/Math.max(.0064,distance*distance)/light.samples.length;diffuse+=value*incidence;
+        if(meshHit){const half=norm(wi.map((v,i)=>v+view[i]));specular+=value*Math.max(0,dot(normal,half))**Math.max(8,2/(roughness*roughness+.015))*.035;}
+      }
+      for(let c=0;c<3;c++)rgb[c]+=(diffuse*color[c]*DISPLAY_SCALE+specular)*light.color[c];
+    }
+    for(const window of daylight){
+      const exact=window.radiance*rectangleIrradiance(point,normal,window.corners,window.normal);if(exact<=0)continue;
+      let total=0,unblocked=0;
+      for(const source of window.samples){
+        const vector=source.map((v,i)=>v-point[i]),d2=Math.max(1e-8,dot(vector,vector)),wi=norm(vector),weight=Math.max(0,dot(normal,wi))*Math.max(0,-dot(window.normal,wi))/d2;
+        total+=weight;if(weight>0)unblocked+=weight*visible(point,normal,source);
+      }
+      // The analytic area integral sets energy. Sampling estimates visibility
+      // only, so nearby finite windows cannot exceed a diffuse hemisphere.
+      let visibility=total>1e-12?unblocked/total:0;
+      if(total<=1e-12){const corner=window.corners.reduce((a,b)=>dot(normal,b.map((v,i)=>v-point[i]))>dot(normal,a.map((v,i)=>v-point[i]))?b:a);visibility=visible(point,normal,corner);}
+      for(let c=0;c<3;c++)rgb[c]+=exact*visibility*continuous*color[c]*window.color[c]*DISPLAY_SCALE;
+    }
+    if(meshHit&&meshHit.alpha<.995&&depth<16&&throughput*(1-meshHit.alpha)>.005){
+      const next=point.map((v,i)=>v+direction[i]*CONTINUATION_EPSILON),under=trace(next,direction,pixelCone,depth+1,throughput*(1-meshHit.alpha));
+      return rgb.map((v,i)=>v*meshHit.alpha+under[i]*(1-meshHit.alpha));
+    }
+    return rgb;
+  }
+  return {mesh,trace,sample(u,v,aspect=.8){const pose=getCameraPose({...state,room},aspect),ray=makeCameraRay(pose,u,v,aspect);return trace(ray.origin,ray.direction);},dispose(){if(!existingMesh)mesh.dispose();}};
+}
+
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{}}={}){
+  const {loadCharacter,applyCharacterPose,disposeCharacter}=await import('./character-model.js');
+  let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
+  const context=canvas.getContext('2d');if(!context)throw Error('A 2D canvas is required for software rendering.');
+  const cache=new Map();
+  async function update(state){
+    const version=++revision;clearTimeout(jobTimer);pendingFirst?.({cancelled:true});pendingFirst=null;if(disposed)return {cancelled:true};const selected=state.subject?.form==='feminine'?'feminine':'masculine';
+    onStatus('Loading detailed model for software rendering…');
+    if(form!==selected){
+      if(!cache.has(selected))cache.set(selected,loadCharacter(selected));
+      const loaded=await cache.get(selected);if(disposed||version!==revision)return {cancelled:true};asset=loaded;form=selected;meshKey='';
+    }
+    const subject={form:selected,...state.subject},key=JSON.stringify(subject);
+    if(key!==meshKey){applyCharacterPose(asset,subject);mesh?.dispose();mesh=createCpuMesh(asset.group);meshKey=key;}
+    const rect=canvas.getBoundingClientRect(),aspect=(rect.width||400)/(rect.height||500),targetHeight=520,targetWidth=Math.max(1,Math.round(targetHeight*aspect));
+    const world=createCpuScene(asset.group,state,{samples:8,mesh}),pose=getCameraPose({...state,room:normalizeRoom(state.room)},aspect),started=performance.now();
+    const passes=[{height:144,width:Math.round(144*aspect)},{height:300,width:Math.round(300*aspect)},{height:targetHeight,width:targetWidth}];
+    let resolveFirst;const firstImage=new Promise(resolve=>{resolveFirst=value=>{resolve(value);if(pendingFirst===resolveFirst)pendingFirst=null;};pendingFirst=resolveFirst;});
+    const backing=document.createElement('canvas'),ctx=backing.getContext('2d');
+    const cssWidth=rect.width||400,cssHeight=rect.height||500,dpr=Math.min(1.5,globalThis.devicePixelRatio||1);
+    const canvasWidth=Math.round(cssWidth*dpr),canvasHeight=Math.round(cssHeight*dpr);if(canvas.width!==canvasWidth)canvas.width=canvasWidth;if(canvas.height!==canvasHeight)canvas.height=canvasHeight;context.imageSmoothingEnabled=true;
+    function pass(index){
+      if(disposed||version!==revision){resolveFirst({cancelled:true});return;}
+      const {width,height}=passes[index];backing.width=width;backing.height=height;const image=ctx.createImageData(width,height);let row=0;
+      onStatus(index?'Refining detailed model · software, direct light':'Rendering detailed model · software, direct light');
+      function chunk(){
+        if(disposed||version!==revision){resolveFirst({cancelled:true});return;}
+        try{
+          const deadline=performance.now()+14;
+          do{
+            for(let x=0;x<width;x++){
+              const ray=makeCameraRay(pose,(x+.5)/width,(row+.5)/height,aspect),rgb=world.trace(ray.origin,ray.direction,pose.sensorHeight/pose.focalLength/height),offset=(row*width+x)*4;
+              image.data[offset]=cpuDisplayChannel(rgb[0]);image.data[offset+1]=cpuDisplayChannel(rgb[1]);image.data[offset+2]=cpuDisplayChannel(rgb[2]);image.data[offset+3]=255;
+            }row++;
+          }while(row<height&&performance.now()<deadline);
+          if(row<height){jobTimer=setTimeout(chunk,0);return;}
+          ctx.putImageData(image,0,0);context.drawImage(backing,0,0,canvas.width,canvas.height);
+          canvas.setAttribute('aria-label',`Detailed ${selected==='feminine'?'female':'male'} MakeHuman model, ${subject.pose||'neutral'} pose. Software rendering with direct light.`);
+          if(index===0)resolveFirst({cancelled:false,milliseconds:performance.now()-started,width,height});
+          if(index<passes.length-1)jobTimer=setTimeout(()=>pass(index+1),80);
+          else onStatus('Detailed model · software, direct light');
+        }catch(error){resolveFirst({cancelled:true});onError(error);}
+      }chunk();
+    }pass(0);return firstImage;
+  }
+  return {supported:true,update,dispose(){disposed=true;revision++;clearTimeout(jobTimer);pendingFirst?.({cancelled:true});pendingFirst=null;mesh?.dispose();for(const promise of cache.values())promise.then(disposeCharacter).catch(()=>{});cache.clear();}};
+}

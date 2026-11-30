@@ -1,0 +1,38 @@
+# Workshop quality plan
+
+Build a useful learning experience around visible, controlled experiments. A more realistic picture is valuable only when the learner can explain which change produced it.
+
+## Release checkpoint
+
+The current upgrade replaces the primary ellipsoid mannequin with two rigged MakeHuman/MPFB characters. The female character has fuller proportions, fitted clothing and a long ponytail. Both bodies have one subdivision level, seven authored poses, a common eye-height anchor and optional hair. Assets and rebuild inputs are recorded in `ASSET_LICENSES.md` and the character manifest.
+
+The GPU path tracer supports sampled area shadows and approximate room reflections. Browsers without suitable WebGL use the same posed meshes in a progressive software renderer with direct light. Neither path is a calibrated flash meter or a photographic skin model. Keep these distinctions clear in lessons and UI.
+
+CPU and shader-mapping regressions cover near-skin hair traversal, fractional coverage, exposure relationships, area-source semantics, finite window energy, real GLB imports and pose restoration. The actual software portrait has been visually checked. The available review browser cannot create a WebGL context, so GPU image quality still needs validation on a supported device.
+
+## Review journeys
+
+1. A beginner opens **Meet one light**, predicts a shadow change, launches the lab, moves only A, returns to the lesson and resumes the same experiment. The experiment's **Look for / Change / Keep fixed** instructions should stay easy to find.
+2. A learner selects the female character and a pose, then studies a hair accent. Model choice should remain predictable, and **full / without / solo** must explain what is compared. Saving and exporting should clearly describe whether they capture the whole setup or the displayed comparison.
+3. A returning learner finds a tutorial, opens its lesson, returns to the filtered catalogue, saves an observation and restores a notebook. No observation or kit should disappear silently.
+4. On a narrow screen, model and pose selection, exposure, light controls and the studio plan should be discoverable without horizontal page overflow. Keyboard focus and labels should work in every inspector panel.
+
+## Priorities for subsequent passes
+
+- Validate the GPU portrait on a browser with actual WebGL support. Check all-off darkness, one-light shadows, softbox size, continuous-light shutter behavior, hair edges, all poses and repeated navigation. Do not present shader unit tests as GPU visual evidence.
+- Investigate remaining neck/shoulder faceting in the software preview. One body subdivision level is already applied. Large ray offsets or hidden fill are not acceptable substitutes for understanding geometry, normals and visibility.
+- Test the redesigned panel layout with concrete beginner tasks. Prefer fewer context switches and clearer experiment instructions over extra visual decoration.
+- Improve progressive lessons so adding fill, an accent or a background source can preserve a learner's chosen baseline when appropriate. Distinguish this from loading a controlled reference recipe.
+- Preserve reading-room filters when returning from a lesson, and make exported setups easy to restore.
+- Continue the tutorial map by filling specific educational gaps. Keep reviewed written pages, indexed/unwatched videos, course references and book reading pointers distinct. Use original summaries, practical kit adaptations and links; do not copy copyrighted photographs or articles.
+- Check long hair and fuller body contours from camera directions as well as different light directions. Preserve the distinction between moving the camera and orbiting the planning diagram.
+
+## Working rules
+
+Read the current repository and check for concurrent edits before changing files. Make one coherent improvement at a time, run relevant checks and verify the affected UI. Preserve notebook formats, personal notes, kit profiles and existing source attributions. Do not force-push or put credentials, email, purchase records or restricted commercial assets into this public project.
+
+Record concrete changes and evidence below as work proceeds. Claims about success should identify the path actually exercised: source review, numerical test, software image, GPU image, browser interaction or deployed-site check.
+
+## Review record
+
+- November 29, 2026: Artist review approved both characters and all seven revised female poses, including side/back hair clearance. Physics review exercised actual software mesh shading and GPU source mappings. A source-based learner audit identified missing lesson context, model-preference resets, unsaved notes and notebook import conflicts; the completed UI pass adds a persistent lesson guide, experiment resume, prominent subject controls, keyboard-accessible inspector tabs, note autosave and conflict-preserving notebook import. Desktop interaction checks covered lesson → experiment → return → resume, comparison state, model preferences, window controls and immediate note navigation. A 390 × 844 iframe check verified mobile view switching, 3D placement and room panels; a configuration-selector overflow was fixed and the content width matches the viewport. The release suite passed 138 tests. GPU visual verification remains outstanding because the review browser lacks WebGL.

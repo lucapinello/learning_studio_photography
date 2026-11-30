@@ -3,6 +3,7 @@ import { readingList, readingReviewedOn } from './reading.js';
 import { nikonExtraReadingList } from './nikon-extra-reading.js';
 import { godoxReadingList } from './godox-reading.js';
 import { educatorReadingList } from './educator-reading.js';
+import { portraitReadingList } from './portrait-reading.js';
 import { bookStudies, bookCoverage } from './book-reading.js';
 
 // Keep meaningful video queries and PDF page anchors; remove URL presentation differences.
@@ -42,6 +43,7 @@ readingList.forEach(item => add(item, { provider: 'Nikon', checkedOn: readingRev
 nikonExtraReadingList.forEach(item => add(item, { provider: 'Nikon' }));
 godoxReadingList.forEach(item => add(item, { provider: 'Godox' }));
 educatorReadingList.forEach(item => add(item));
+portraitReadingList.forEach(item => add(item));
 bookStudies.forEach(item => add({
   ...item, id: `book-${item.id}`, title: item.topic,
   url: `${bookCoverage.sourceUrl}#page=${item.pageStart + 2}`,

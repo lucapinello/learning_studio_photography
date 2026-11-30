@@ -4,8 +4,8 @@ const finiteVector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 export const CAMERA_FRAMING={
-  portrait:{span: .78,target:[0,0,1.115],focalLength:85},
-  detail:{span: .43,target:[0,0,1.265],focalLength:85},
+  portrait:{span: .60,target:[0,0,1.12],focalLength:85},
+  detail:{span: .34,target:[0,0,1.245],focalLength:85},
   body:{span:1.25,target:[0,0,.89],focalLength:50}
 };
 export function getSensorSize(aspect=.8){

@@ -13,17 +13,18 @@ Open the live workshop: [Learning Studio Photography](https://lucapinello.github
 - A rotatable orthographic 3D studio plan that starts overhead. Place and aim lights while keeping the portrait camera independent of the plan view.
 - A movable perspective camera with direction, distance, height, aim, and focal-length controls. The 4:5 portrait uses a centered 24 × 30 mm crop of a portrait-oriented full-frame sensor.
 - Adjustable room dimensions and up to four diffuse windows, with wall position, size, height, strength, and color controls. Room walls block light from outside; enabled window openings admit it.
-- Two stylized, clothed adult mannequin forms, selectable hair tones, body framing for contour studies, and a detail crop for inspecting hair accents. Compare the full setup, the setup without the selected light, and that light alone, then restore the original lighting state.
+- Two clothed, rigged MakeHuman/MPFB study characters with detailed facial geometry, textured skin and clothing, selectable hair tones, body framing for contour studies, and a detail crop for inspecting hair accents. The female character has fuller proportions and a long ponytail; both bodies have subdivided skin geometry. Compare the full setup, the setup without the selected light, and that light alone, then restore the original lighting state.
 - Seven selectable poses for either form: Neutral, Three-quarter, Chin down, Hand on hip, Arms crossed, Gentle head tilt, and Hand near chin. Compare their geometry and shadows while the lights stay fixed.
+- Progressive GPU path tracing for area shadows and approximate room reflections. Browsers without the required graphics support use the same character meshes in a software renderer with direct lighting; the status below the portrait identifies the active renderer.
 - Controls for modifiers, size, relative output, color, and camera exposure. Black, gray, white, canvas, and plaster backdrops receive the scene's lighting in the renderer.
 - A browser-local kit editor: add your own flashes, record descriptive ratings and notes, assign up to four lab sources, and export/import a kit profile. Custom softbox diameters use metres; missing assignments stay off.
 - A source-backed equipment comparison that keeps guide numbers, watt-seconds, and triggering capabilities distinct.
-- A searchable reading room with 132 entries: 91 reviewed written resources, 16 index-verified video resources, 12 course references awaiting expanded-map review, and 13 book reading pointers. It includes all 12 David Tejada workshop studies and 53 Godox selections from the checked Academy and Photography Solutions indexes.
+- A searchable reading room with 143 entries: 102 reviewed written resources, 16 index-verified video resources, 12 course references awaiting expanded-map review, and 13 book reading pointers. It includes all 12 David Tejada workshop studies and 53 Godox selections from the checked Academy and Photography Solutions indexes.
 - Browser-local progress, lesson notes, and saved setups, with notebook and individual setup export and import.
 
 ## Run locally
 
-No package installation or build step is required. Serve the static files over HTTP so the browser can load JavaScript modules:
+The committed `dist/` includes its character assets and renderer bundle, so running the app requires no package installation or build step. Serve the static files over HTTP so the browser can load JavaScript modules and GLB characters:
 
 ```sh
 python3 -m http.server 8000 --directory dist
@@ -38,7 +39,24 @@ node --test tests/*.test.mjs
 npm run check
 ```
 
-The first command checks the lighting relationships and course data. The second checks JavaScript syntax. Browser testing is still needed for visual appearance, dragging, keyboard controls, and saved notebook behavior.
+The first command checks lighting relationships, mesh geometry, renderer mappings, and course data. The second checks JavaScript syntax. Browser testing is still needed for visual appearance, GPU rendering, dragging, keyboard controls, and saved notebook behavior. A passing numerical test does not establish that a graphics device can run the GPU renderer.
+
+### Rebuild renderer and characters
+
+The renderer is bundled locally from pinned versions of Three.js, three-mesh-bvh, and three-gpu-pathtracer. To rebuild it:
+
+```sh
+npm ci
+npm run build:vendor
+```
+
+The asset build uses Blender 4.3 or later, plus system `python3` with Pillow for texture compression. It was developed with Blender 4.3.2. The script downloads a pinned MPFB revision and the official CC0 system asset pack, then generates both GLBs and their metadata:
+
+```sh
+blender -b -t 4 --python scripts/build-characters.py -- --cache /tmp/portrait-characters --output dist/assets/characters --preview
+```
+
+The cache retains downloads for subsequent builds. See [ASSET_LICENSES.md](ASSET_LICENSES.md) for the exact sources, asset selections, and licensing, and [the renderer notices](dist/vendor/LICENSES.txt) for bundled software licenses. MPFB's build-time source license and the exported core assets' CC0 license are separate.
 
 ## GitHub Pages deployment
 
@@ -57,11 +75,13 @@ GitHub Free supports Pages from public repositories. Other plans can support pri
 
 The simulator is a learning aid, not a flash meter or a prediction of a particular photograph. It demonstrates relative output, distance falloff, surface angle, beam restriction, geometric shadows, area-source softness, and approximate color mixing.
 
-Hair, clothing, and textured backdrops help reveal direction, separation, and spill. The seven poses and surface highlights are simplified, with sampled visibility and approximate specular reflection. Individual anatomy, expression, skin and hair optics, and fine hand placement need real photographs. Move the portrait camera to change perspective; orbit the studio plan to inspect placement. These are independent controls. The preview's tone mapping is not a camera histogram or a reliable clipping warning.
+Hair, clothing, and textured backdrops help reveal direction, separation, and spill. The characters use genuine MakeHuman mesh geometry and skinned pose clips, but they are constructed study figures rather than scans of real people. Individual anatomy, expression, skin and hair optics, cloth deformation, and fine hand placement need real photographs. Both figures are scaled to the lesson's 1.25 m eye anchor to preserve existing light aims; that convention is not a claim about adult stature. Adapt stand heights to your real subject's eyes. Move the portrait camera to change perspective; orbit the studio plan to inspect placement. These are independent controls. The preview's tone mapping is not a camera histogram or a reliable clipping warning.
+
+On supported WebGL 2 devices, the GPU renderer progressively traces light paths with a three-bounce limit. Its room reflections are approximate and use assumed surface reflectances. The software renderer traces the same posed triangles, textures, partial hair coverage, and self-shadows, with sampled area-light visibility and direct light only. Its rough highlights are approximations, and it omits transparent corneal layers. The two renderers are not expected to match pixel for pixel. A failed character load can still produce a clearly labeled simplified compatibility mannequin.
 
 Source output is normalized and expressed in relative EV. Two units at the same EV have equal modeled strength; this does not assert equal real output. The software does not convert watt-seconds to guide numbers or claim that an EV slider position corresponds to a flash's power dial. Test actual units through the same modifier when comparing usable output.
 
-The camera controls model ordinary flash synchronization. Shutter speed changes continuous window and ambient exposure; aperture and ISO change continuous light and flash. Windows are uniform diffuse emitters with relative strength, not calibrated daylight. The renderer does not model indirect room bounce or global illumination, direct sun, changing sky/weather, glass transmission, HSS, depth of field, motion blur, or measured gel/modifier efficiency. Actual support stability, accessory fit, triggering, recycling, and thermal behavior require a real setup. [SOURCES.md](SOURCES.md) explains the equations, conventions, and limits.
+The camera controls model ordinary flash synchronization. Shutter speed changes continuous window and ambient exposure; aperture and ISO change continuous light and flash. Windows are uniform diffuse emitters with relative strength, not calibrated daylight. Room ambient fill is an optional broad ceiling source that follows shutter speed. Neither renderer models direct sun, changing sky/weather, window glass transmission, HSS, depth of field, motion blur, or measured gel/modifier efficiency. Actual support stability, accessory fit, triggering, recycling, and thermal behavior require a real setup. [SOURCES.md](SOURCES.md) explains the equations, conventions, and limits.
 
 ## Privacy and notebook backups
 
@@ -77,13 +97,18 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 | `dist/app.js` | Navigation, lessons, lab controls, and local notebook |
 | `dist/styles.css` | Responsive presentation |
 | `dist/course.js` | Original lessons, study briefs, exercises, quizzes, and scene presets |
-| `dist/reading.js`, `dist/nikon-extra-reading.js`, `dist/godox-reading.js`, `dist/educator-reading.js` | Tutorial mappings and bounded review coverage |
+| `dist/reading.js`, `dist/nikon-extra-reading.js`, `dist/godox-reading.js`, `dist/educator-reading.js`, `dist/portrait-reading.js` | Tutorial mappings and bounded review coverage |
 | `dist/book-reading.js` | Thirteen printed-page reading pointers and original exercises |
 | `dist/resources.js`, `dist/reading-room.js`, `dist/reading-room.css` | Deduplicated resource catalogue, review states, search, and filters |
 | `dist/equipment.js` | Specifications, comparisons, and source links |
 | `dist/kit.js`, `dist/kit-ui.js` | Validated custom inventory, source assignments, and local editor |
-| `dist/simulator.js` | Portrait rendering, lighting, and illuminated backdrops |
-| `dist/mannequin.js` | Subject and pose geometry, hair, and surface materials |
+| `dist/portrait-renderer.js` | Renderer lifecycle and GPU/software/compatibility selection |
+| `dist/mesh-renderer.js` | Progressive GPU portrait path tracing and room geometry |
+| `dist/mesh-cpu-renderer.js` | Software triangle tracing, sampled shadows, and direct lighting |
+| `dist/character-model.js`, `dist/assets/characters/` | Shared GLB loading, pose clips, materials, and character metadata |
+| `dist/vendor/`, `scripts/build-vendor.mjs` | Locally bundled renderer dependencies and rebuild script |
+| `scripts/build-characters.py`, `ASSET_LICENSES.md` | Reproducible character build and asset provenance |
+| `dist/simulator.js`, `dist/mannequin.js` | Simplified compatibility renderer and original analytic mannequin |
 | `dist/studio-plan.js` | Rotatable orthographic 3D placement view and light interaction |
 | `dist/camera.js` | Perspective rays, sensor crop, and camera positioning |
 | `dist/room.js`, `dist/studio-controls.js`, `dist/studio-controls.css` | Room and window geometry, validation, and controls |
@@ -92,6 +117,7 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 | `dist/daylight-math.js` | Analytic unoccluded diffuse-rectangle irradiance |
 | `tests/` | Lighting-math and content integrity checks |
 | `SOURCES.md` | Technical evidence and comparison limitations |
+| `docs/QUALITY_PLAN.md` | Review journeys, evidence and priorities for continued improvement |
 | `.github/workflows/pages.yml` | Validation and static GitHub Pages deployment |
 
 ## Extend the workshop

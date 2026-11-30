@@ -11,7 +11,7 @@ export const educatorReadingList = [
     takeaway: 'Small changes in head angle and hand placement offer useful portrait variations.',
     exercise: 'Compare Gentle head tilt and Hand near chin with the key fixed; inspect the eye line, jaw edge, and hand shadow.',
     lessonId: 'posing-and-light', fit: 'Current kit',
-    kitNote: 'Original mannequin studies; the linked guide supplies further pose inspiration.',
+    kitNote: 'Study character poses; the linked guide supplies further pose inspiration.',
     format: 'Illustrated article', verified: 'reviewed', checkedOn
   },
   {
@@ -66,7 +66,7 @@ export const educatorReadingList = [
     takeaway: 'A restrained light behind the subject can separate dark hair or clothing from a similar background without replacing the facial key.',
     exercise: 'Keep your portrait key fixed and photograph a dark shoulder with the accent off, then on at three increasing outputs; choose the lowest setting that gives the desired edge.',
     lessonId: 'third-light', fit: 'Adaptable',
-    kitNote: 'Use a softbox key and a speedlight with the available grid or snoot for a smaller accent. The article’s optional dark side flags are extra equipment; room bounce and flags are not modeled in the lab.',
+    kitNote: 'Use a softbox key and a speedlight with the available grid or snoot for a smaller accent. The article’s optional dark side flags are extra equipment and are not scene objects in the lab. GPU room bounce is approximate; the CPU preview omits indirect bounce.',
     format: 'Article with setup diagram', verified: 'reviewed', checkedOn
   },
   {
@@ -110,7 +110,7 @@ export const educatorReadingList = [
     takeaway: 'A useful home studio starts with enough room for the camera, subject, and light. Wall color, ceiling height, and nearby reflective surfaces affect what reaches the face.',
     exercise: 'Make the same one-light portrait in two positions in your room, one near a pale wall and one farther from it; keep key-to-face distance and camera exposure fixed and compare the shadows.',
     lessonId: 'first-observation', fit: 'Adaptable',
-    kitNote: 'Use your existing softbox and confirmed flash trigger chain. Canon-specific triggering instructions do not apply to your mixed kit. The lab does not model colored-wall bounce or actual ceiling clearance.',
+    kitNote: 'Use your existing softbox and confirmed flash trigger chain. Canon-specific triggering instructions do not apply to your mixed kit. GPU room bounce is approximate; the CPU preview omits indirect bounce. Room dimensions do not validate the clearance or stability of real stands and modifiers.',
     format: 'Article with setup photographs', verified: 'reviewed', checkedOn
   },
   {
@@ -132,7 +132,7 @@ export const educatorReadingList = [
     takeaway: 'An opaque black surface can reduce light returning from the room and deepen a chosen shadow. This gives another way to shape a face without adding a flash.',
     exercise: 'In a pale-walled room, keep one soft key fixed and make a portrait with a securely supported black board far from the shadow cheek, then closer; compare only the shadow-side tone.',
     lessonId: 'low-key', fit: 'Extra equipment',
-    kitNote: 'A black board, flag, or black side of a reflector and suitable support are additional real-studio equipment. The lab does not simulate negative fill or wall reflections. The article teaches through cinematography examples; the light-control principle also applies to still portraits.',
+    kitNote: 'A black board, flag, or black side of a reflector and suitable support are additional real-studio equipment and are not scene objects in the lab. GPU room bounce is approximate; the CPU preview omits indirect bounce. The article teaches through cinematography examples; the light-control principle also applies to still portraits.',
     format: 'Article with before-and-after examples', verified: 'reviewed', checkedOn
   },
   {
@@ -209,7 +209,7 @@ export const educatorReadingList = [
     takeaway: 'A carefully restricted light reflected from above can provide an overhead accent where a large light and modifier would not fit. Placement must control both the outgoing beam and its reflection.',
     exercise: 'With a securely supported reflective panel above a seated mannequin, test only the reflected accent at two subject positions before adding the key; identify any direct upward spill on the face.',
     lessonId: 'third-light', fit: 'Extra equipment',
-    kitNote: 'The complete setup needs reflective Mylar, appropriate supports, an optical spotlight or projection attachment, and additional gel provision. Your ordinary snoot is not an optical projector. Reflections, overhead rigging, and room clearance must be tested in the real studio; they are not simulated.',
+    kitNote: 'The complete setup needs reflective Mylar, appropriate supports, an optical spotlight or projection attachment, and additional gel provision. Your ordinary snoot is not an optical projector. The lab has approximate GPU room bounce and a direct-only CPU preview, but no Mylar panel or projection optics. Test overhead rigging and physical clearance in the real studio.',
     format: 'Article with setup diagram and breakdown', verified: 'reviewed', checkedOn
   },
   {

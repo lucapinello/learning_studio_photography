@@ -1,0 +1,109 @@
+# Character asset provenance
+
+The two characters in `dist/assets/characters/portrait-male.glb` and
+`portrait-female.glb` are original configurations of the genuine MakeHuman
+human base mesh, modeling targets, GameEngine skeleton, and core system assets.
+They are **CC0-1.0** assets, suitable for redistribution with this public project.
+No Renderpeople mesh, texture, photograph, or restricted commercial download is
+included. These are modeled characters, not photogrammetric scans of people.
+
+## Sources and licenses
+
+- [MPFB source and bundled assets](https://github.com/makehumancommunity/mpfb2),
+  pinned revision `d9648f3257a0b9712281d466245f30d656250154`.
+- [MPFB's license statement](https://github.com/makehumancommunity/mpfb2/blob/d9648f3257a0b9712281d466245f30d656250154/LICENSE.md)
+  explicitly separates GPLv3 program code from CC0 base meshes, targets, textures,
+  clothes, rigs, poses, expressions, mesh information, and generated output.
+- [Official MakeHuman system assets pack](https://static.makehumancommunity.org/asset_packs/makehuman_system_assets.html),
+  downloaded from
+  `https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip`.
+  Its `packs/makehuman_system_assets.json` identifies the selected assets as CC0.
+  Individual MHCLO/MHMAT headers also explicitly record their September 2020
+  CC0 release. Named copyright holders at that release are Data Collection AB,
+  Joel Palmius, and Jonas Hauquier; MakeHuman credits the wider MakeHuman team.
+- The complete upstream asset license is included as
+  [`dist/assets/characters/CC0-1.0.txt`](dist/assets/characters/CC0-1.0.txt).
+
+The script uses MPFB as a build dependency; MPFB code is not shipped in the
+browser bundle. The CC0 status of character output does not change MPFB's GPLv3
+source-code license. Project-authored pose, material, and mesh configuration
+modifications in the resulting character files are also dedicated under CC0.
+
+## Selected core assets
+
+| Component | Male character | Female character |
+| --- | --- | --- |
+| Anatomy | `hm08` base mesh and macro targets | `hm08` base mesh and macro targets |
+| Rig | `game_engine`, 53 bones | `game_engine`, 53 bones |
+| Skin | `young_caucasian_male2` | `young_caucasian_female` |
+| Eyes | `high-poly`, brown eye material | `high-poly`, brown eye material |
+| Brows / lashes | `eyebrow001` / `eyelashes01` | `eyebrow001` / `eyelashes01` |
+| Hair | `short04` | `ponytail01` (long ponytail) |
+| Clothing | `male_casualsuit06` | `female_casualsuit01` |
+| Shoes | `shoes04` | `shoes04` |
+| Mouth interior | `teeth_base`, `tongue01` | `teeth_base`, `tongue01` |
+
+Core clothes retain their modeled seams and normal maps. Plain matte shirt and
+trouser materials replace the branded diffuse maps. The bodies are configured
+as adults. The male has short hair; the female has a long ponytail that keeps the
+forehead, eyes, cheeks, and jaw visible for portrait lighting studies. Both actual
+body meshes receive one Catmull-Clark subdivision level before export, refining
+the face and neck surface. The female hair also receives one subdivision level.
+
+The female character has fuller bust and hips with a more defined waist, using
+MakeHuman's actual modeling controls. Clothes and hair are refitted to the changed
+body before rigging/export. Exact settings are recorded in `macroConfiguration`
+and `modelingTargets` in the female sidecar and manifest:
+
+| Control | Earlier female | Current female |
+| --- | ---: | ---: |
+| Weight macro | 0.48 | 0.58 |
+| Muscle macro | 0.45 | 0.42 |
+| Cup-size macro | 0.50 | 0.72 |
+| Firmness macro | 0.50 | 0.60 |
+| Hip horizontal increase target | 0 | 0.25 |
+| Waist circumference decrease target | 0 | 0.18 |
+| Buttock volume increase target | 0 | 0.15 |
+
+These are normalized MakeHuman control values, not body measurements. Adult age,
+height, face configuration and the male body configuration remain unchanged.
+
+## Rebuild
+
+Tested with Blender 4.3.2, MPFB 2.0.18 at the pinned revision, and Python 3 with
+Pillow available to the `python3` executable on PATH. Run from the repository:
+
+```sh
+blender -b -t 4 --python scripts/build-characters.py -- \
+  --cache /tmp/portrait-characters \
+  --output dist/assets/characters \
+  --preview
+```
+
+The script downloads the two official archives, creates each actual MPFB human,
+fits its CC0 clothes and facial assets, bakes helper masks and subdivision,
+sets a relaxed bind pose, adds seven named static pose clips, and exports GLB.
+It then compresses embedded texture images with Pillow while preserving mesh
+accessors, skin weights, skeleton, and animations. `--only male` or
+`--only female` rebuilds one character. Preview renders and editable intermediate
+Blender files remain in the chosen cache directory, outside the repository.
+
+Archive SHA-256 values used for these builds:
+
+- MPFB: `a40865ba247e1a1887df44c7f9f1dfa33c511275581997292d480a71d9144822`
+- System assets: `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107`
+
+## Runtime contract and limitations
+
+GLBs use meters, +Y up, +Z forward, and soles at Y=0. The empty
+`portrait_face_anchor` marks the neutral eye center. Each JSON sidecar and
+`metadata.json` records native height, face anchor, bone names, source components,
+source revision, file size, and archive hashes. The app scales each character
+uniformly to put this anchor at its lesson target height, 1.25 studio meters.
+
+The seven clips are `neutral`, `three-quarter`, `chin-down`, `hand-hip`,
+`arms-crossed`, `head-tilt`, and `hand-chin`. They are static posing references,
+not animated human motion or a cloth simulation. Skin is a portable textured
+PBR approximation; it does not simulate measured skin subsurface transport.
+Hair, eyebrows, eyelashes, and the eye shell use alpha masks. Fine strands,
+contact shadows, cloth deformation, and hand contact remain approximate.
