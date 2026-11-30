@@ -69,6 +69,9 @@ const hipStudy = { openingLesson: 'posing-and-light', samples: 32,
 // One crop keeps the crown, both elbows and the waistband in the two camera views.
 const crossedArmStudy = { openingLesson: 'crossed-arm-view', samples: 32,
   crop: { fullWidth: 720, fullHeight: 900, left: 158, top: 88 } };
+// Register the eyes, jaw and near shoulder in one head-and-shoulders crop.
+const nearShoulderStudy = { openingLesson: 'release-near-shoulder', form: 'masculine', samples: 32,
+  crop: { fullWidth: 600, fullHeight: 750, left: 74, top: 58 } };
 // Retain both raised fingertips and the near eye from the detail camera.
 const raisedHandStudy = { openingLesson: 'motion-duration', withWindow: true, shutter: 30, samples: 64,
   crop: { fullWidth: 880, fullHeight: 1100, left: 52, top: 214 } };
@@ -105,6 +108,8 @@ const frames = [
   ['hip-arm-bent.webp', 'hand-hip', hipKey, 'body', 'single-light', hipStudy],
   ['crossed-arm-left.webp', 'arms-crossed', {}, 'body', 'single-light', crossedArmStudy],
   ['crossed-arm-right.webp', 'arms-crossed', {}, 'body', 'single-light', { ...crossedArmStudy, cameraEdits: { azimuth: 32 } }],
+  ['near-shoulder-lifted.webp', 'shoulder-lift', {}, 'portrait', 'single-light', nearShoulderStudy],
+  ['near-shoulder-relaxed.webp', 'neutral', {}, 'portrait', 'single-light', nearShoulderStudy],
   ['face-turn-female.webp', 'three-quarter-turn-back', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light' }],
   ['face-turn-male-start.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light', form: 'masculine' }],
   ['face-turn-male.webp', 'three-quarter-turn-back', {}, 'detail', 'single-light', { openingLesson: 'posing-and-light', form: 'masculine' }],

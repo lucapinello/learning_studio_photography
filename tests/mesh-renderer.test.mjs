@@ -344,7 +344,58 @@ for (const form of ['female', 'male']) test(`production ${form} leans from the h
   disposeCharacter(asset);
 });
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and thirteen distinct skinned poses`,async()=>{
+for (const form of ['female', 'male']) test(`the ${form} right shoulder lifts while its arm hangs and the head stays level`, async t => {
+  const asset = prepareCharacter(await geometryOnlyGlb(form));
+  t.after(() => disposeCharacter(asset));
+  const neutral = asset.animations.find(clip => clip.name === 'neutral');
+  const lifted = asset.animations.find(clip => clip.name === 'shoulder-lift');
+  assert.ok(lifted);
+  const changed = lifted.tracks.filter((track, i) => track !== neutral.tracks[i]);
+  assert.deepEqual(changed.map(track => track.name).sort(), ['clavicle_r.quaternion', 'upperarm_r.quaternion']);
+
+  const fixed = ['head', 'neck_01', 'spine_03', 'pelvis', 'upperarm_l', 'hand_l', 'foot_r', 'foot_l'];
+  const hanging = ['upperarm_r', 'lowerarm_r', 'hand_r'];
+  const position = name => asset.source.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+  const rotation = name => asset.source.getObjectByName(name).getWorldQuaternion(new THREE.Quaternion()).normalize();
+  const before = new Map([...fixed, ...hanging].map(name => [name, {position: position(name), rotation: rotation(name)}]));
+  const sleeve = [];
+  asset.source.traverse(mesh => {
+    if (!mesh.isSkinnedMesh || !mesh.material.name.includes('fabric_shirt')) return;
+    const {skinWeight, skinIndex} = mesh.geometry.attributes;
+    for (let i = 0; i < skinWeight.count; i++) {
+      const bone = mesh.skeleton.bones[skinIndex.getX(i)];
+      if (skinWeight.getX(i) > .99 && bone.name === 'upperarm_r') {
+        const height = mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld).y;
+        sleeve.push({mesh, i, height});
+      }
+    }
+  });
+  const restingSurface = sampledVertices(asset);
+  applyCharacterPose(asset, {pose: 'shoulder-lift'});
+  const delta = position('upperarm_r').sub(before.get('upperarm_r').position);
+  assert.ok(delta.y > .020 && delta.y < .030 && Math.abs(delta.z) < 1e-6);
+  for (const name of hanging) {
+    assert.ok(position(name).sub(before.get(name).position).distanceTo(delta) < 1e-6, name + ' follows the shoulder');
+    assert.ok(rotation(name).angleTo(before.get(name).rotation) < 1e-6, name + ' keeps its hanging direction');
+  }
+  for (const name of fixed) {
+    assert.ok(position(name).distanceTo(before.get(name).position) < 1e-6, name + ' stays planted');
+    assert.ok(rotation(name).angleTo(before.get(name).rotation) < 1e-6);
+  }
+  assert.ok(sleeve.length > 100);
+  for (const {mesh, i, height} of sleeve) {
+    const rise = mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld).y - height;
+    assert.ok(Math.abs(rise - delta.y) < .001, 'The fitted sleeve rises with the shoulder');
+  }
+  const liftedSurface = sampledVertices(asset);
+  applyCharacterPose(asset, {pose: 'arms-crossed'});
+  applyCharacterPose(asset, {pose: 'shoulder-lift'});
+  assert.deepEqual(sampledVertices(asset), liftedSurface);
+  applyCharacterPose(asset, {pose: 'neutral'});
+  assert.deepEqual(sampledVertices(asset), restingSurface);
+});
+
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and fourteen distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
@@ -359,7 +410,7 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   applyCharacterPose(asset,{pose:'three-quarter'});
   const threeQuarterPoints = fixedBones.map(rigPosition), threeQuarterMesh = sampledVertices(asset);
   const facingAngles = {'three-quarter': [25,13], 'three-quarter-turn-back': [25,-20], 'side-profile': [-65,-88], 'over-shoulder': [106,43]};
-  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up','forward-lean']){
+  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up','forward-lean','shoulder-lift']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);

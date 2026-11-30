@@ -5,6 +5,16 @@ const checkedOn = '2026-11-29';
 
 export const educatorReadingList = [
   {
+    id: 'filer-near-shoulder', title: 'How to Pose for Photos: What to Do With Your Hands, Feet and Body',
+    url: 'https://ginnyfilerphotography.com/family-blog/2023/2/17/posing-tips-how-to-stand-in-photos',
+    provider: 'Ginny Filer Photography', author: 'Ginny Thomas', topic: 'Direct the shoulder nearest the camera', level: 'Beginner',
+    takeaway: 'In section 6, Thomas describes letting the shoulder nearer the camera settle to create a relaxed line through the neck.',
+    exercise: 'Keep the chin still. Photograph a small, comfortable shoulder lift, then the same shoulder at rest. Trace the gap between the chin and the nearby collar in both pictures.',
+    lessonId: 'release-near-shoulder', fit: 'Current kit',
+    kitNote: 'One key light and two portraits from the same 85 mm camera position are enough. The raised reference pose and fixed-chin comparison are original workshop exercises.',
+    format: 'Written posing article', verified: 'reviewed', checkedOn: '2026-11-30'
+  },
+  {
     id: 'canon-laura-tillinghast-canon-posing-tips-for-successful-portraits',
     title: 'Posing Tips for Successful Portraits',
     url: 'https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits',

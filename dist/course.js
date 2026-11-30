@@ -8,6 +8,7 @@ import { decodedPractice } from './decoded-practice.js?v=0.7.20';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.23';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { crossedArmPractice } from './crossed-arm-practice.js?v=0.7.30';
+import { shoulderPractice } from './shoulder-practice.js?v=0.7.33';
 import { normalizeRoom, normalizeWindow } from './room.js';
 import { skinColorPractice } from './skin-color-practice.js?v=0.7.32';
 import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.5';
@@ -144,7 +145,7 @@ const coreLessons = [
     exercise: { title: 'Make a pose-and-light contact sheet', steps: ['Choose one model and Upper body framing. Use only A, set Aim at to Upper body and select Straight-on reference.', 'For the pictured arm pair, set A to +45° and compare Straight-on reference with Hand on hip. Try Three-quarter turn, Chin forward and down and Arms crossed separately, returning to Straight-on reference between poses and keeping the light and exposure fixed.', 'For the two detail studies, use Reset starting setup, choose Hair and face detail and confirm A’s Aim at is Face. Compare Three-quarter turn directly with Three-quarter, face turned back. Check the collar and nose shadow. Then keep the framing and key fixed for the chin study. Compare Chin forward and down, Straight-on reference and Slight chin lift. Trace the shadow under the jaw, then compare how much neck shows between chin and collar. Gentle head tilt and Hand near chin give separate comparisons.', 'For each pose, name one changed shadow and one changed outline or gap. Check the face before deciding whether to adjust the light.', 'In the room, demonstrate one comfortable starting pose and invite small adjustments; check eyes, jaw space, hands, and shoulders together with your subject.', 'Choose one pose, then make a separate light-aim adjustment if needed. Record what the pose changed and what the light adjustment changed.'], success: 'You can explain how pose alone changes visible shape and illumination, then adjust the light deliberately instead of changing everything at once.' },
     quiz: { question: 'The far cheek darkens after a subject turns, while the light stays fixed. What should you consider first?', options: ['The flash must have lost power', 'The face now meets the light at a different angle', 'Every pose needs an extra fill light'], answer: 1, explanation: 'Illumination depends on the orientation of the face toward the source. Read the new pattern before deciding whether any light needs changing.' },
     presetId: 'single-light', labFocus: 'A', labView: 'body', labForm: 'feminine', labPose: 'neutral',
-    relatedLessonIds: ['crossed-arm-view']
+    relatedLessonIds: ['crossed-arm-view', 'release-near-shoulder']
   },
   {
     id: 'camera-perspective', title: 'Choose the viewpoint, then the framing', eyebrow: 'Camera position and lens', duration: '25 min',
@@ -531,6 +532,7 @@ const pathway = [
   ['face-body-contours', 1, [...references.roles, ...references.size]],
   ['posing-and-light', 1, references.posing],
   [crossedArmPractice.id, 1, [canonPosingReference]],
+  [shoulderPractice.id, 1, shoulderPractice.references],
   ['lean-from-hips', 1, leanFromHipsPractice.references],
   ['hand-shadow-study', 1, references.posing],
   ['broad-short-study', 1, [
@@ -690,7 +692,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, ...minimalistPractice, ...decodedPractice, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {

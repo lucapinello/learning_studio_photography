@@ -108,12 +108,13 @@ the left arm and wrist to each rig so the fingers rest along the front of the
 clothing. The source clip provides the torso, head and opposite arm.
 For Arms crossed, each rig has a fitted pair of upper arms, forearms and wrists.
 The source clip supplies its finger curl and the rest of the pose.
-Six additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
+Seven additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
 head. Hand near temple lifts the right arm while holding the head still. Slight
 chin lift rotates the neck and head while keeping the shoulders fixed. Three-quarter,
 face turned back keeps the original three-quarter body and turns the face 33°
 across the camera axis by rotating the neck and head. Lean slightly forward
 tilts the torso from the hips while the head stays level and the feet remain planted.
+The shoulder study rotates the right clavicle and preserves the hanging upper arm’s orientation.
 These poses require no additional model download. Skin is a portable textured
 PBR approximation; it does not simulate measured skin subsurface transport.
 Hair, eyebrows, eyelashes, and the eye shell use alpha masks. Fine strands,

@@ -276,3 +276,22 @@ test('arm poses change the schematic without moving the subject or lights',()=>{
   assert.ok(hip.arms[1][1][0]>neutral.arms[1][1][0]);
   assert.ok(crossed.arms[0][2][0]>0&&crossed.arms[1][2][0]<0);
 });
+
+test('the schematic raises the subject’s right arm and shoulder together at fixed head and hip positions',()=>{
+  for(const [form,rise] of [['feminine',.023],['masculine',.027]]){
+    const neutral=subjectPlanGeometry({form}),raised=subjectPlanGeometry({form,pose:'shoulder-lift'});
+    assert.ok(raised.shoulders[0][0]<0);
+    for(const [before,after] of [
+      [neutral.shoulders[0],raised.shoulders[0]],
+      [neutral.outline[2],raised.outline[2]],
+      ...neutral.arms[0].map((joint,index)=>[joint,raised.arms[0][index]])
+    ]){
+      assert.deepEqual(after.slice(0,2),before.slice(0,2));
+      near(after[2]-before[2],rise);
+    }
+    for(const key of ['neckBase','head','headTop','nose','noseTriangle'])assert.deepEqual(raised[key],neutral[key]);
+    assert.deepEqual(raised.arms[1],neutral.arms[1]);
+    assert.deepEqual(raised.shoulders[1],neutral.shoulders[1]);
+    assert.deepEqual(raised.outline.filter((_,i)=>i!==2),neutral.outline.filter((_,i)=>i!==2));
+  }
+});

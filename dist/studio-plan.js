@@ -1,5 +1,5 @@
-import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset} from './pose-directions.js?v=0.7.21';
-import {LIGHT_COLORS} from './simulator.js?v=0.7.21';
+import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.33';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.33';
 import {getCameraPose} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
@@ -59,9 +59,20 @@ export function subjectPlanGeometry(subject={}) {
   const shift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
   const bodyHeight=z=>.985+(z-.985)*.663;
   const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),bodyHeight(z)];
-  const torsoPoint=p=>leaning?add(bodyPoint(p),schematicLeanOffset(bodyHeight(p[2]))):bodyPoint(p);
+  const shoulder=feminine?.275:.32,waist=feminine?.185:.225,hip=feminine?.285:.245;
+  const lift=rightShoulderLift(pose,subject.form);
+  const torsoPoint=p=>{
+    const point=bodyPoint(p);
+    if(leaning)return add(point,schematicLeanOffset(point[2]));
+    point[2]+=shoulderContourRise(p[0],p[2],shoulder,lift);
+    return point;
+  };
   const shoulderShift=leaning?schematicLeanOffset(bodyHeight(.90)):[0,0,0];
-  const armPoint=p=>add(bodyPoint(p),shoulderShift);
+  const armPoint=p=>{
+    const point=add(bodyPoint(p),shoulderShift);
+    if(p[0]<0)point[2]+=lift;
+    return point;
+  };
   const neckBase=leaning?add([0,.02,.94],schematicLeanOffset(.94)):[0,.02,.94];
   const headPoint=([x,y,z])=>{
     x*=.72;y*=.72;z=1.25+(z-1.25)*.72;
@@ -69,7 +80,6 @@ export function subjectPlanGeometry(subject={}) {
     const xx=x*Math.cos(headRoll)+zz*Math.sin(headRoll),rolledZ=-x*Math.sin(headRoll)+zz*Math.cos(headRoll);
     return [xx*Math.cos(headYaw)-yy*Math.sin(headYaw)+shift[0],xx*Math.sin(headYaw)+yy*Math.cos(headYaw)+shift[1],pivot[2]+rolledZ+shift[2]];
   };
-  const shoulder=feminine?.275:.32,waist=feminine?.185:.225,hip=feminine?.285:.245;
   const outline=[[-hip,.04,.25],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,.25]].map(torsoPoint);
   const arms=[-1,1].map(side=>{
     const a=[side*shoulder,.035,.90];let b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18];

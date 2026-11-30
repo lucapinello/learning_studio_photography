@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.21';
+import {facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.33';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -43,7 +43,9 @@ export function prepareCharacter(gltf){
   });
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
-  const extraClips = [...createOrientationClips(asset), ...createTempleClip(asset), ...createForwardLeanClip(asset)];
+  const extraClips = [
+    ...createOrientationClips(asset), ...createTempleClip(asset), ...createForwardLeanClip(asset), ...createShoulderLiftClip(asset)
+  ];
   const fittedClips = asset.animations.map(clip => {
     if (clip.name === 'hand-hip') return fitHandToHip(asset, clip);
     if (clip.name === 'arms-crossed') return fitCrossedArms(asset, clip);
@@ -170,6 +172,24 @@ function fitCrossedArms(asset, base) {
   const values = new Map(Object.entries(crossedArmRotations[rig]).map(([bone, rotation]) =>
     [bone + '.quaternion', new THREE.Quaternion(...rotation)]));
   return replacePoseTracks(base, base.name, values);
+}
+
+function createShoulderLiftClip(asset) {
+  const neutral = asset.animations.find(clip => clip.name === 'neutral');
+  const clavicle = asset.source.getObjectByName('clavicle_r'), upperArm = asset.source.getObjectByName('upperarm_r');
+  if (!neutral || !clavicle?.isBone || !upperArm?.isBone) return [];
+  const clavicleLocal = clavicle.quaternion.clone(), upperArmLocal = upperArm.quaternion.clone();
+  const hangingArm = worldRotation(upperArm);
+  // Raise the sitter's right shoulder around the forward axis. Restore the
+  // arm's world orientation so the elbow and wrist hang below its new position.
+  const lift = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -12 * Math.PI / 180);
+  applyWorldRotation(clavicle, lift.multiply(worldRotation(clavicle)));
+  applyWorldRotation(upperArm, hangingArm);
+  const clip = fixedPoseClip(neutral, 'shoulder-lift', [clavicle, upperArm]);
+  clavicle.quaternion.copy(clavicleLocal);
+  upperArm.quaternion.copy(upperArmLocal);
+  asset.group.updateMatrixWorld(true);
+  return [clip];
 }
 
 function createForwardLeanClip(asset) {

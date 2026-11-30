@@ -10,6 +10,19 @@ export function schematicLeanOffset(height) {
   return [0, -Math.sin(forwardLeanPitch) * lever, (Math.cos(forwardLeanPitch) - 1) * lever];
 }
 
+export function rightShoulderLift(pose, form) {
+  return pose === 'shoulder-lift' ? (form === 'feminine' ? .023 : .027) : 0;
+}
+
+// Blend the schematic sleeve's rise into the existing neckline and upper torso.
+// x and z use the body profile's original coordinates, before its vertical scale.
+export function shoulderContourRise(x, z, shoulderWidth, lift) {
+  if (!lift || x >= -.08 || z <= .68) return 0;
+  const outward = Math.min(1, (-x - .08) / (shoulderWidth - .08));
+  const upper = Math.min(1, (z - .68) / .20);
+  return lift * outward * outward * (3 - 2 * outward) * upper * upper * (3 - 2 * upper);
+}
+
 export function mannequinHeadPitch(pose) {
   if (pose === 'chin-up') return upwardChinPitch;
   return pose === 'chin-down' ? 0.09 : 0;

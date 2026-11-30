@@ -1,4 +1,4 @@
-import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset} from './pose-directions.js?v=0.7.21';
+import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.33';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
@@ -56,6 +56,7 @@ function profileValues(s,z){
   return [Math.max(.001,vals[0]),Math.max(.001,vals[1]),vals[2],...derivatives];
 }
 function profileField(s,x,y,z){
+  if(s.shoulderLift) z-=shoulderContourRise(x,z,s.shoulderWidth,s.shoulderLift);
   let a=s.segments.at(-1);for(let i=0;i<s.segments.length;i++)if(z<=s.segments[i].end){a=s.segments[i];break;}
   const t=clamp((z-a.z)*a.inv),cx=a.c[0],cr=a.c[1],cc=a.c[2];
   const rx=Math.max(.001,((cx[0]*t+cx[1])*t+cx[2])*t+cx[3]);
@@ -70,9 +71,10 @@ function setBound(s){
   else s.bound={center,radius};return s;
 }
 function intersectProfile(s,ox,oy,oz,dx,dy,dz,max){
-  if(Math.abs(dz)<1e-8){
+  if(Math.abs(dz)<1e-8&&(!s.shoulderLift||Math.abs(dx)<1e-9)){
     if(oz<s.minZ||oz>s.maxZ)return Infinity;
-    const [rx,ry,cy]=profileValues(s,oz),iy=1/(ry*ry),ix=1/(rx*rx),yy=oy-cy;
+    const height=s.shoulderLift?oz-shoulderContourRise(ox,oz,s.shoulderWidth,s.shoulderLift):oz;
+    const [rx,ry,cy]=profileValues(s,height),iy=1/(ry*ry),ix=1/(rx*rx),yy=oy-cy;
     const a=dx*dx*ix+dy*dy*iy,b=ox*dx*ix+yy*dy*iy,c=ox*ox*ix+yy*yy*iy-1,d=b*b-a*c;
     if(d<0)return Infinity;const root=Math.sqrt(d),near=(-b-root)/a,far=(-b+root)/a;
     const t=near>.001?near:far>.001?far:Infinity;return t<max?t:Infinity;
@@ -106,6 +108,8 @@ export function createMannequin(subject={}){
   const torso=profile(posedRows,MATERIAL.CLOTH);torso.selfShadow=true;
   const body=[torso];
   const shoulder=feminine?.275:.32,arm=feminine?.052:.065;
+  const lift=rightShoulderLift(pose,subject.form)/.663;
+  if(lift){torso.shoulderLift=lift;torso.shoulderWidth=shoulder;}
   for(const side of [-1,1]){
     let a=[side*shoulder,.035,.90],b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18],tip=[side*(shoulder+.005),-.055,.065];
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];tip=[.23,-.15,.40];}
@@ -119,7 +123,9 @@ export function createMannequin(subject={}){
       const [,forward,drop]=schematicLeanOffset(.985+(.90-.985)*.663);
       for(const joint of [a,b,c,tip]){joint[1]+=forward;joint[2]+=drop/.663;}
     }
-    body.push(limb(a,b,arm,arm*.95),limb(b,c,arm*.83,arm*.8),limb(c,tip,.034,.032,MATERIAL.CLAY));
+    const armParts=[limb(a,b,arm,arm*.95),limb(b,c,arm*.83,arm*.8),limb(c,tip,.034,.032,MATERIAL.CLAY)];
+    if(lift && side===-1)for(const part of armParts)part.transform.offset[2]+=lift;
+    body.push(...armParts);
     body.push(ellipsoid(side*(feminine?.137:.12),.05,-.13,feminine?.123:.112,.14,.34,MATERIAL.CLOTH));
   }
   const widths=feminine?[.003,.056,.085,.112,.145,.145,.131,.102,.003]:[.003,.070,.110,.127,.143,.147,.137,.105,.003];
@@ -191,7 +197,13 @@ export function intersectShape(s,ox,oy,oz,dx,dy,dz,max=Infinity){
 export function surfaceNormal(s,x,y,z){
   if(s.transform){const t=s.transform;[x,y,z]=mv(t.inverse,[x-t.offset[0],y-t.offset[1],z-t.offset[2]]);}
   let nx,ny,nz;
-  if(s.kind==='profile'){
+  if(s.shoulderLift&&x<-.08&&z>.68){
+    // Differentiate the deformed surface, so the raised slope takes light at its new angle.
+    const h=.0001;
+    nx=profileField(s,x+h,y,z)-profileField(s,x-h,y,z);
+    ny=profileField(s,x,y+h,z)-profileField(s,x,y-h,z);
+    nz=profileField(s,x,y,z+h)-profileField(s,x,y,z-h);
+  }else if(s.kind==='profile'){
     const [rx,ry,cy,drx,dry,dcy]=profileValues(s,z),dy=y-cy;
     nx=2*x/(rx*rx);ny=2*dy/(ry*ry);nz=-2*x*x*drx/(rx**3)-2*dy*dcy/(ry*ry)-2*dy*dy*dry/(ry**3);
   }else{

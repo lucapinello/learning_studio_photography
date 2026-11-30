@@ -113,3 +113,27 @@ test('new head and hand poses render finite radiance on both adult forms',()=>{
     assert.ok(image.materials.some(m=>m===MATERIAL.CLAY));
   }
 });
+
+test('one lifted shoulder raises the cloth contour and relaxed arm, with the neck and other side fixed',()=>{
+  for(const [form,width,rise] of [['feminine',.275,.023],['masculine',.32,.027]]){
+    const neutral=createMannequin({form}),raised=createMannequin({form,pose:'shoulder-lift'});
+    const torso=shapes=>shapes.find(shape=>shape.kind==='profile'&&shape.material===MATERIAL.CLOTH);
+    const height=(shapes,x)=>1.5-intersectShape(torso(shapes),x,.04,1.5,0,0,-1);
+    const change=x=>height(raised,x)-height(neutral,x);
+    assert.ok(Math.abs(change(-width)-rise)<.0003);
+    assert.ok(change(-width*.65)>0 && change(-width*.65)<rise);
+    assert.equal(change(0),0);
+    assert.equal(change(width),0);
+
+    const arm=shapes=>shapes.filter(shape=>shape.bound.center[0]<-width*.85);
+    assert.equal(arm(neutral).length,3);
+    for(const [i,limb] of arm(raised).entries()){
+      const a=limb.bound.center,b=arm(neutral)[i].bound.center;
+      assert.deepEqual(a.slice(0,2),b.slice(0,2));
+      assert.ok(Math.abs(a[2]-b[2]-rise)<1e-9);
+      assert.deepEqual(limb.transform.m,arm(neutral)[i].transform.m);
+    }
+    const fixed=shapes=>shapes.filter(s=>s.bound.center[2]>1 || s.bound.center[0]>width*.85);
+    assert.deepEqual(fixed(raised),fixed(neutral));
+  }
+});

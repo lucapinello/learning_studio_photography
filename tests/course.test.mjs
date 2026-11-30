@@ -417,6 +417,26 @@ test('the folded-arm comparison keeps the key, pose and lens fixed as the camera
   assert.deepEqual(preset, before);
 });
 
+test('the shoulder-release gallery starts raised at an oblique portrait camera with the stock one-light rig', () => {
+  const study = lessons.find(lesson => lesson.id === 'release-near-shoulder');
+  const posing = lessons.find(lesson => lesson.id === 'posing-and-light');
+  assert.ok(posing.relatedLessonIds.includes(study.id));
+  assert.ok(study.relatedLessonIds.includes(posing.id));
+  assert.deepEqual([study.labShortcut, study.labPose, study.labForm, study.labView],
+    ['pose', 'shoulder-lift', 'masculine', 'portrait']);
+  const preset = presetById.get(study.presetId);
+  const startingScene = createReferenceScene(preset, study);
+  assert.deepEqual(startingScene.lights, preset.lights);
+  assert.deepEqual(startingScene.lights.filter(light => light.on).map(light => [light.id, light.size, light.x, light.y, light.target]),
+    [['A', .65, -.8, -.8, [0, 0, 1.25]]]);
+  const {position: [x, y, height], target, focalLength} = getCameraPose(startingScene);
+  assert.ok(Math.abs(Math.atan2(x, -y) * 180 / Math.PI + 35) < 1e-8);
+  assert.ok(Math.abs(Math.hypot(x, y) - 1.70) < 1e-8);
+  assert.deepEqual([height, target, focalLength], [1.12, [0, 0, 1.12], 85]);
+  assert.deepEqual(study.comparison.images.map(image => image.src),
+    ['./assets/lessons/near-shoulder-lifted.webp', './assets/lessons/near-shoulder-relaxed.webp']);
+});
+
 test('the hip-lean gallery opens with the upright subject at its oblique camera and front softbox', () => {
   const lesson = lessons.find(item => item.id === 'lean-from-hips');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);

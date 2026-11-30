@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.32';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.33';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.8';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -7,14 +7,14 @@ import { readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMIT
 import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
-import { LIGHT_COLORS } from './simulator.js?v=0.7.21';
-import { renderPortrait, disposePortraits, capturePortrait, retryGpuPreview } from './portrait-renderer.js?v=0.7.31';
-import { attachPlan } from './studio-plan.js?v=0.7.21';
+import { LIGHT_COLORS } from './simulator.js?v=0.7.33';
+import { renderPortrait, disposePortraits, capturePortrait, retryGpuPreview } from './portrait-renderer.js?v=0.7.33';
+import { attachPlan } from './studio-plan.js?v=0.7.33';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.22';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.32';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.33';
 
 import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.28';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.28';
@@ -56,6 +56,7 @@ let previewEngine=preview.engine;
 let planView = {mode:'top', yaw:-35, pitch:35};
 const poseStudies={
   neutral:{label:'Straight-on reference',cue:'Stand upright with your shoulders square to the forward mark. Establish this reference before changing the pose or light.'},
+  'shoulder-lift':{label:'Right shoulder gently raised',cue:'Lift the right shoulder a little with the head level and chest still. Compare the collar and jaw, then return to Straight-on reference to let the shoulder settle.'},
   'forward-lean':{label:'Lean slightly forward',cue:'Hinge gently at the hips with the chin level and arms relaxed. Compare the ear and near shoulder against the hip.'},
   'three-quarter':{label:'Three-quarter turn',cue:'Angle the body and face to the camera. Compare the near and far cheek, shoulder outline, and nose shadow.'},
   'three-quarter-turn-back':{label:'Three-quarter, face turned back',cue:'Keep the Three-quarter turn at the shoulders and turn the face toward the opposite side. Compare the collar line, visible ear and shadow beside the nose.'},
@@ -444,7 +445,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.32').then(module => {
+  import('./reading-room.js?v=0.7.33').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {

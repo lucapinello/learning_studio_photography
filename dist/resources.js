@@ -1,8 +1,8 @@
-import { lessons } from './course.js?v=0.7.32';
+import { lessons } from './course.js?v=0.7.33';
 import { readingList, readingReviewedOn } from './reading.js';
 import { nikonExtraReadingList } from './nikon-extra-reading.js';
 import { godoxReadingList } from './godox-reading.js?v=0.7.27';
-import { educatorReadingList } from './educator-reading.js?v=0.7.30';
+import { educatorReadingList } from './educator-reading.js?v=0.7.33';
 import { portraitReadingList } from './portrait-reading.js';
 import { bookStudies, bookCoverage } from './book-reading.js';
 import { studioBooks } from './studio-book-map.js?v=0.7.32';
