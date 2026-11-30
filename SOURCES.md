@@ -134,3 +134,11 @@ The neutral female model was lit by one 80 cm softbox from camera left, with win
 Errors use the 0–255 display values across all channels of the 296 × 144 crop at (59, 336). The paths produced byte-identical 77 × 96 first previews using two samples. Three warmed shading runs gave median first-preview times of 63 ms before and 64 ms after the change. The single-process final-pass times above exclude asset loading, mesh preparation, browser scheduling and display. A fresh process running the script below took 170 ms to shade its first preview after mesh preparation. Device and scene complexity affect these timings.
 
 Run `node scripts/benchmark-softbox.mjs` to reproduce the study with Node and Python/Pillow. An optional output directory saves all four images as PPM files. The fixed 64-sample image is a numerical comparison within the software renderer.
+
+## Dotted strands in a software portrait
+
+These original crops show the **Soft loop** setup, **Over the shoulder** pose and chestnut hair on the male model. At 384 × 480, two thin shadows across the hair fell between pixel centres. A single camera ray per pixel drew a row of dark dots. Casting 64 rays toward the light barely changed those dots. Sampling four positions within each affected camera pixel gave the ribbons a more continuous appearance.
+
+![The same scalp crop with one camera ray per pixel, four rays at selected hair pixels, and sixteen rays throughout the comparison crop.](docs/images/software-hair-camera-sampling.png)
+
+The comparison uses the same mesh, exposure, lighting and frame coordinates. The crop starts at (170, 67) and measures 52 × 63 pixels. The selective test samples a hair pixel again if the two neighbouring pixels along either image axis are both at least 16 display-luminance levels brighter. At the 47 originally identified dark pixels, mean absolute channel error against the sixteen-ray reference fell from 15.84 to 2.68 on a 0–255 scale. The algorithm averages light in linear RGB before converting the result for display. Fine strands and silhouettes can still look stepped, and this test describes direct-light software rendering.

@@ -64,7 +64,7 @@ function sampleMap(texture,pixels,uv,lod=0){
   }
   return result;
 }
-function prepareMaterials(materials){return materials.map(material=>({material,map:prepareTexture(material.map),alphaMap:prepareTexture(material.alphaMap),normalMap:prepareTexture(material.normalMap)}));}
+function prepareMaterials(materials){return materials.map(material=>({material,scalpHair:/^portrait_hair(?:\.\d+)?$/.test(material.name),map:prepareTexture(material.map),alphaMap:prepareTexture(material.alphaMap),normalMap:prepareTexture(material.normalMap)}));}
 function materialColor(info,uv,lod=0){
   const m=info.material,tex=sampleMap(m.map,info.map,uv,lod),color=m.color||{r:.5,g:.5,b:.5};
   const decode=m.map?.colorSpace===THREE.SRGBColorSpace;
@@ -183,8 +183,9 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
     if(roomOccludes(offset,direction,distance,room,windows))return 0;
     return mesh.transmission(offset,direction,distance-.001);
   }
-  function trace(origin,direction,pixelCone=0,depth=0,throughput=1){
+  function trace(origin,direction,pixelCone=0,depth=0,throughput=1,primaryHit){
     const roomHit=roomIntersection(origin,direction,room,windows),meshHit=mesh.hit(origin,direction,roomHit?.distance||Infinity,pixelCone);
+    if(primaryHit)primaryHit.scalpHair=meshHit?.info.scalpHair===true;
     let point,normal,color,roughness=.9;
     if(meshHit){point=toStudio(meshHit.point);normal=toStudio(surfaceNormal(meshHit,mesh.geometry,meshHit.info));color=materialColor(meshHit.info,meshHit.uv,meshHit.lod);roughness=meshHit.info.material.roughness??.7;}
     else if(roomHit){
@@ -235,6 +236,27 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
     return rgb;
   }
   return {mesh,trace,sample(u,v,aspect=.8){const pose=getCameraPose({...state,room},aspect),ray=makeCameraRay(pose,u,v,aspect);return trace(ray.origin,ray.direction);},dispose(){if(!existingMesh)mesh.dispose();}};
+}
+
+function displayLuminance(data,pixel){
+  const i=pixel*4;
+  return Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);
+}
+
+// Compare the unrefined center with both opposite neighbors. A single bright
+// neighbor is also present at a clean silhouette and must leave it alone.
+export function isDarkHairTrough(data,pixel,width){
+  const x=pixel%width;
+  if(pixel<width||pixel>=data.length/4-width||x===0||x===width-1)return false;
+  const minimum=displayLuminance(data,pixel)+16;
+  return (displayLuminance(data,pixel-1)>=minimum&&displayLuminance(data,pixel+1)>=minimum)
+    ||(displayLuminance(data,pixel-width)>=minimum&&displayLuminance(data,pixel+width)>=minimum);
+}
+
+function writeDisplayPixel(data,pixel,rgb){
+  const i=pixel*4;
+  for(let channel=0;channel<3;channel++)data[i+channel]=cpuDisplayChannel(rgb[channel]);
+  data[i+3]=255;
 }
 
 export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.12')}={}){
@@ -288,7 +310,36 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
       const {width,height,samples,extraShadowSamples=0}=passes[index],world=createCpuScene(asset.group,state,{samples,extraShadowSamples,mesh});
       backing.width=width;backing.height=height;const image=ctx.createImageData(width,height);let pixel=0,lastProgress=-1;
       const stage=index?'Refining detailed model':'Rendering detailed model';
+      const pixelCone=pose.sensorHeight/pose.focalLength/height;
+      const refineHair=index===passes.length-1&&settings.lightQuality!=='draft'&&mesh.materials.some(info=>info.scalpHair);
+      const previousHair=refineHair?new Uint8Array(width):null,primaryHit=refineHair?{}:null;
+      const troughs=[];
+      const readyStatus=`Detailed model ready · ${width} × ${height} · ${samples}${extraShadowSamples?`–${samples+extraShadowSamples}`:''} softbox samples · software, direct light`;
       reportStatus(`${stage} · ${width} × ${height} · software, direct light`);
+      function paint(){
+        ctx.putImageData(image,0,0);context.drawImage(backing,0,0,canvas.width,canvas.height);
+      }
+      function failed(error){
+        if(disposed||version!==revision)return;
+        lastRenderKey='';lastRenderJob=null;resolveFirst({cancelled:true});onError(error);
+      }
+      function refineChunk(start){
+        if(disposed||version!==revision)return;
+        try{
+          const deadline=performance.now()+8;
+          do{
+            const target=troughs[start++],x=target%width,y=Math.floor(target/width),sum=[0,0,0];
+            for(const dy of [.25,.75])for(const dx of [.25,.75]){
+              const ray=makeCameraRay(pose,(x+dx)/width,(y+dy)/height,aspect);
+              const rgb=world.trace(ray.origin,ray.direction,pixelCone/2);
+              for(let c=0;c<3;c++)sum[c]+=rgb[c]*.25;
+            }
+            writeDisplayPixel(image.data,target,sum);
+          }while(start<troughs.length&&performance.now()<deadline);
+          if(start<troughs.length){jobTimer=setTimeout(()=>refineChunk(start),0);return;}
+          paint();reportStatus(readyStatus);
+        }catch(error){failed(error);}
+      }
       function chunk(){
         if(disposed||version!==revision){resolveFirst({cancelled:true});return;}
         try{
@@ -299,19 +350,28 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
             const end=Math.min(total,pixel+8);
             for(;pixel<end;pixel++){
               const x=pixel%width,row=Math.floor(pixel/width);
-              const ray=makeCameraRay(pose,(x+.5)/width,(row+.5)/height,aspect),rgb=world.trace(ray.origin,ray.direction,pose.sensorHeight/pose.focalLength/height),offset=(row*width+x)*4;
-              image.data[offset]=cpuDisplayChannel(rgb[0]);image.data[offset+1]=cpuDisplayChannel(rgb[1]);image.data[offset+2]=cpuDisplayChannel(rgb[2]);image.data[offset+3]=255;
+              const ray=makeCameraRay(pose,(x+.5)/width,(row+.5)/height,aspect);
+              const rgb=world.trace(ray.origin,ray.direction,pixelCone,0,1,primaryHit);
+              writeDisplayPixel(image.data,pixel,rgb);
+              if(previousHair){
+                // The pixel above now has all four neighbors in the original image.
+                if(previousHair[x]&&isDarkHairTrough(image.data,pixel-width,width))troughs.push(pixel-width);
+                previousHair[x]=primaryHit.scalpHair;
+              }
             }
           }while(pixel<total&&performance.now()<deadline);
           const progress=Math.floor(pixel/total*20)*5;
           if(progress!==lastProgress){lastProgress=progress;reportStatus(`${stage} · ${progress}% · ${width} × ${height} · software, direct light`);}
           if(pixel<total){jobTimer=setTimeout(chunk,0);return;}
-          ctx.putImageData(image,0,0);context.drawImage(backing,0,0,canvas.width,canvas.height);
+          paint();
           canvas.setAttribute('aria-label',`Detailed ${selected==='feminine'?'female':'male'} MakeHuman model, ${subject.pose||'neutral'} pose. Software rendering with direct light.`);
           if(index===0){onCaptureReady(true);resolveFirst({cancelled:false,milliseconds:performance.now()-started,width,height});}
           if(index<passes.length-1)jobTimer=setTimeout(()=>pass(index+1),80);
-          else reportStatus(`Detailed model ready · ${width} × ${height} · ${samples}${extraShadowSamples?`–${samples+extraShadowSamples}`:''} softbox samples · software, direct light`);
-        }catch(error){if(version===revision){lastRenderKey='';lastRenderJob=null;}resolveFirst({cancelled:true});onError(error);}
+          else if(troughs.length){
+            reportStatus(`Refining hair detail · ${width} × ${height} · software, direct light`);
+            yieldForPortraitPaint().then(()=>refineChunk(0));
+          }else reportStatus(readyStatus);
+        }catch(error){failed(error);}
       }chunk();
     }pass(0);return firstImage;
   }

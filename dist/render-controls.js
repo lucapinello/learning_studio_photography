@@ -5,7 +5,8 @@ export function renderDetailNote(lightQuality){
   const detail=RENDER_DETAIL[lightQuality];
   const count=detail.shadowSamples;
   const softbox=detail.extraShadowSamples?`${count} base rays per softbox, up to ${count+detail.extraShadowSamples} at shadow edges`:`${count} rays per softbox`;
-  return `${detail.textureSize} px GPU textures · Software uses ${softbox} in the final pass.`;
+  const hair = lightQuality === 'draft' ? '' : ' It then refines fine dark lines in the hair.';
+  return `${detail.textureSize} px GPU textures · Software uses ${softbox} in the final pass.${hair}`;
 }
 export function renderingControls(input,engine='auto'){
   const s=normalizeRenderSettings(input);

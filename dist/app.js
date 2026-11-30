@@ -8,12 +8,12 @@ import { defaultKit, normalizeKit, applyKitToScene } from './kit.js';
 import { mountKitEditor } from './kit-ui.js';
 import { equipment, comparison, technicalNotes } from './equipment.js';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.12';
-import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.12';
+import { renderPortrait, disposePortraits, capturePortrait } from './portrait-renderer.js?v=0.7.13';
 import { attachPlan } from './studio-plan.js?v=0.7.12';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS } from './study-state.js?v=0.7.2';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
-import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.0';
+import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
 import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.12';
 
 import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.12';
