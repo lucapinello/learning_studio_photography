@@ -34,7 +34,7 @@ export const facingStudies = {
 
 // Right elbow, wrist and fingers in the schematic mannequin's body coordinates.
 // Its vertical body scale is applied by both the studio plan and the fallback.
-export const templeArm = [[-0.23, -0.19, 1.11], [-0.084, -0.148, 1.28], [-0.065, -0.10, 1.46]];
+export const templeArm = [[-0.23, -0.19, 1.11], [-0.090, -0.170, 1.28], [-0.065, -0.125, 1.46]];
 
 const straight = {bodyYaw: 0, headYaw: 0};
 const threeQuarter = {bodyYaw: radians(25), headYaw: radians(13)};

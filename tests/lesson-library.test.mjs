@@ -90,3 +90,21 @@ test('only inline study images load before opening the viewer, and print keeps e
   assert.equal((printed.match(/loading="eager"/g) || []).length, 2);
   assert.match(printed, /alt="Stationary softbox on the floor plan" width="400" height="290"/);
 });
+
+test('equipment searches match the lesson instructions across spelling and unit variants', async () => {
+  const { lessons } = await import('../dist/course.js');
+  const root = libraryFixture();
+  mountLessonLibrary(root, lessons, { completed: () => false, escape: String });
+  const search = root.querySelector('input[type=search]');
+  const results = query => {
+    search.value = query;
+    search.dispatch('input');
+    return root.querySelector('.lesson-grid').innerHTML;
+  };
+  assert.match(results('sn04'), /#lesson\/sn04-spot-size/);
+  for (const spelling of ['SN-04', 'SN 04', 'SN‑04']) assert.equal(results(spelling), results('sn04'));
+  assert.match(results('Lapgood 80cm'), /#lesson\/relative-size/);
+  assert.equal(results('Lapgood 80 cm'), results('Lapgood 80cm'));
+  assert.match(results('S65T Lapgood'), /#lesson\/balance-both-cheeks/);
+  root.querySelector('button').dispatch('click');
+});

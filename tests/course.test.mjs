@@ -114,6 +114,7 @@ test('the feathering viewer presents direct aim before the positive and negative
 
 test('the apparent-size diagrams use the same scale for diameter and distance as the single-light reference', () => {
   const lesson = lessons.find(item => item.id === 'relative-size');
+  assert.equal(lesson.labShortcut, 'size');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
   const [key] = scene.lights.filter(light => light.on);
   assert.deepEqual([key.id, key.modifier, key.size], ['A', 'softbox', 0.65]);
@@ -304,6 +305,9 @@ test('the contour study opens on the frontal shirt crop without changing the sha
 
 test('the first lesson illustrates its direction change with the same reference frame as the height study', () => {
   const lesson = lessons.find(item => item.id === 'first-observation');
+  for (const item of [lesson, lessons.find(entry => entry.id === 'shadow-direction')]) {
+    assert.deepEqual([item.labForm, item.labPose, item.labView, item.labFocus], ['feminine', 'neutral', 'detail', 'A']);
+  }
   const heightStudy = lessons.find(item => item.id === 'key-height-study');
   const [key] = presetById.get(lesson.presetId).lights.filter(light => light.on);
   assert.equal(Math.round(Math.atan2(key.x, -key.y) * 180 / Math.PI), -45);
@@ -360,7 +364,8 @@ test('the falloff reference starts at the near cheek and wall exposure and can r
 test('the hand-shadow comparison opens at its hand-down reference',()=>{
   const lesson=lessons.find(item=>item.id==='hand-shadow-study');
   assert.deepEqual([lesson.presetId,lesson.labForm,lesson.labPose,lesson.labView],['single-light','feminine','neutral','detail']);
-  assert.deepEqual(lesson.comparison.images.map(item=>item.src),['./assets/lessons/hand-down.webp','./assets/lessons/hand-temple.webp']);
+  assert.equal(lesson.labShortcut, 'pose');
+  assert.deepEqual(lesson.comparison.images.map(item=>item.src.split('?')[0]),['./assets/lessons/hand-down.webp','./assets/lessons/hand-temple.webp']);
   assert.ok(filterResources(allResources,{lessonId:lesson.id}).length);
 });
 test('the posing study follows contours with the same one-light reference', () => {

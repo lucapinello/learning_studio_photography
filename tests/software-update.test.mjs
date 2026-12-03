@@ -7,7 +7,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {
 
 test('GPU-only edits retain pending and completed software images while real image changes still render',async t=>{
   const originalDocument=globalThis.document,originalDpr=globalThis.devicePixelRatio;
-  const draws=[],statuses=[],loaded=deferred(),finished=deferred();let width=100,height=500,loadCalls=0;
+  const draws=[],statuses=[],finishedFlags=[],loaded=deferred(),finished=deferred();let width=100,height=500,loadCalls=0;
   const backingContext={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}};
   globalThis.document={visibilityState:'hidden',createElement:()=>({getContext:()=>backingContext})};
   globalThis.devicePixelRatio=1;
@@ -15,7 +15,7 @@ test('GPU-only edits retain pending and completed software images while real ima
   const group=new THREE.Group(),geometry=new THREE.PlaneGeometry(1,1),material=new THREE.MeshStandardMaterial();group.add(new THREE.Mesh(geometry,material));
   const controller=await createMeshCpuPortraitRenderer(canvas,{
     loadCharacterModule:async()=>({loadCharacter:()=>{loadCalls++;return loaded.promise;},applyCharacterPose(){},disposeCharacter(){}}),
-    onStatus:message=>{statuses.push(message);if(message.startsWith('Detailed model ready'))finished.resolve();}
+    onStatus:(message,complete)=>{statuses.push(message);finishedFlags.push(complete);if(message.startsWith('Detailed model ready'))finished.resolve();}
   });
   t.after(()=>{controller.dispose();geometry.dispose();material.dispose();if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;if(originalDpr===undefined)delete globalThis.devicePixelRatio;else globalThis.devicePixelRatio=originalDpr;});
   const state={subject:{form:'feminine',pose:'neutral'},camera:{iso:100,aperture:5.6,shutter:160},lights:[],ambient:0,render:{preset:'fast'}};
@@ -27,10 +27,13 @@ test('GPU-only edits retain pending and completed software images while real ima
   assert.equal(controller.update(gpuOnly),first,'keep the first image and pending finer passes');
   await finished.promise;
   assert.equal(draws.length,3,'all original refinement passes completed');
+  assert.ok(finishedFlags.slice(0,-1).every(flag=>flag===false),'intermediate frames stay drafts');
+  assert.equal(finishedFlags.at(-1),true);
   statuses.length=0;
   assert.equal(controller.update(gpuOnly),first,'completed image also survives GPU-only changes');
   assert.match(statuses.at(-1),/^Detailed model ready/,'a recreated status/loader panel receives the existing image status');
   assert.equal(draws.length,3,'replaying status does not redraw the image');
+  assert.equal(finishedFlags.at(-1),true,'retained images keep their final download label');
 
   const detail={...gpuOnly,render:{...gpuOnly.render,lightQuality:'high'}};
   const moreDetail=controller.update(detail);assert.notEqual(moreDetail,first);assert.equal((await moreDetail).cancelled,false);

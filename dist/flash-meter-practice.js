@@ -46,7 +46,7 @@ export const flashMeterPractice = {
   exercise: {
     title: 'Measure a quarter-strength fill, then an equal fill',
     steps: [
-      'Use the AD300Pro II in the 65 cm S65T and the V100N in the 80 cm softbox, both in manual mode. Mark one face position and let each flash recycle between readings. Set the meter to single-flash measurement at the camera ISO and a normal-sync shutter speed. Make room light negligible for the flash readings.',
+      'Use the AD300Pro II in the 65 cm S65T and the V100N in the Lapgood 80 cm softbox on a Bowens speedlight bracket, both in manual mode. Mark one face position and let each flash recycle between readings. Set the meter to single-flash measurement at the camera ISO and a normal-sync shutter speed. Make room light negligible for the flash readings.',
       'With B off, adjust A until the fixed meter reads f/8. With A off, adjust B until it reads f/4. Write your prediction before the joint reading. Enable both flashes, wait for them to recycle and fire them together once. Record B’s power setting and the measured aperture as displayed.',
       'Leave A unchanged. Meter B alone again and raise its output until B also reads f/8. Write your prediction, then fire both once together and record the joint reading. If a difference persists on a repeat, check the dome position, ambient light and whether both flashes recycled and fired.',
       'Now photograph a sitter with the two fill settings at the same camera exposure. Compare the shadow cheek. Record that visual observation separately from the measured increase at the mark.'

@@ -1,4 +1,4 @@
-import {equipment} from './equipment.js';
+import {equipment} from './equipment.js?v=0.7.46';
 
 export const KIT_SLOTS = ['A','B','C','D'];
 export const KIT_LIMITS = {lights:24,bytes:100000,name:100,type:100,output:240,notes:1200};

@@ -1,9 +1,9 @@
-import {renderPortrait as renderCompatibilityPortrait} from './simulator.js?v=0.7.33';
+import {renderPortrait as renderCompatibilityPortrait} from './simulator.js?v=0.7.46';
 import {preloadCharacter} from './character-source.js?v=0.5.0';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
-export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.44'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.33'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.46'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.46'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
 function loadModule(mode){
@@ -17,7 +17,7 @@ function loadModule(mode){
   });
   return pending;
 }
-function status(record,message){
+function status(record,message,finished=false){
   if(record.disposed)return;
   record.lastStatus=message;
   // A retry renders its first frame beside the visible software canvas.
@@ -28,7 +28,13 @@ function status(record,message){
   record.canvas.dataset.renderStatus=message;
   record.canvas.dataset.renderer=record.mode;
   const output=record.canvas.parentElement?.querySelector('[data-portrait-status]');
-  if(output)output.textContent=message;
+  // Software previews are drawable before all shadow and hair passes finish.
+  // Keep those frames available for comparison and name early exports explicitly.
+  const draft=record.mode==='cpu'&&!finished;
+  const download=record.canvas.parentElement?.querySelector('[data-action="save-portrait"]');
+  const label=draft?'Save draft PNG':'Save portrait PNG';
+  if(download&&download.textContent!==label)download.textContent=label;
+  if(output)output.textContent=message+(draft&&record.canCapture?' · Wait for a sharper PNG.':'');
   const loading=/Loading|Preparing|Rendering detailed/.test(message)||record.mode==='gpu'&&/Refining light · 0 samples/.test(message);
   if(!loading)record.hasImage=true;
   record.canvas.setAttribute('aria-busy',String(loading));
@@ -97,7 +103,7 @@ async function initialize(record,mode){
     const factory=mode==='gpu'?module.createMeshPortraitRenderer:module.createMeshCpuPortraitRenderer;
     const controller=await factory(record.canvas,{
       onCaptureReady:ready=>{if(!record.disposed&&record.mode===mode)captureReady(record,ready);},
-      onStatus:message=>{if(record.mode===mode)status(record,message);},
+      onStatus:(message,finished)=>{if(record.mode===mode)status(record,message,finished);},
       onError:error=>{if(record.mode===mode&&!record.disposed){record.ready=recover(record,error);record.ready.then(()=>draw(record,record.revision));}}
     });
     if(record.disposed||record.mode!==mode){controller?.dispose();return;}

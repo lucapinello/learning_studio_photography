@@ -12,7 +12,7 @@ export const equipment = [
     range: '1/512–1/1; 0.1-stop adjustment',
     control: 'Built-in Godox X receiver; TTL, manual and HSS with a compatible transmitter',
     strengths: [
-      'A useful default key light through either softbox.',
+      'Use the 65 cm Godox S65T or 80 cm Lapgood through a compatible Bowens bracket, or fit the SN-04 with the AD-AS adapter for a small spot.',
       '12 W modeling lamp with adjustable 2800–6000 K color temperature.',
       'Low manual output and fine adjustments help balance several lights.'
     ],
@@ -21,6 +21,7 @@ export const equipment = [
       'Bowens modifiers need the appropriate bracket or adapter; the native mount is Godox.'
     ],
     sources: [
+      { label: 'Godox lighting catalogue · AD300Pro II attachments, printed p. 42', url: 'https://www.godox.com/Downloads/Godox_Photography_Lighting_Catalogue_EN.pdf#page=22' },
       { label: 'Godox: AD300Pro II specifications', url: 'https://godox.com/product-e/AD300ProII.html' }
     ]
   },
@@ -81,7 +82,7 @@ export const equipment = [
     strengths: [
       'A confirmed fourth source for background, fill or an accent.',
       'Output ratings are close to the SB-5000 at matching zoom settings.',
-      'The owner confirms the SR adapter fits, so the snoot can move onto this flash.'
+      'The owner confirms the SR adapter fits, so the AK-R1 magnetic snoot can move onto this flash.'
     ],
     limits: [
       'Longer published recycling favors a low-output role when shooting quickly.',
@@ -114,12 +115,20 @@ export const technicalNotes = [
     text: 'At matching zoom, the published guide numbers imply about 0.31 stop more exposure from Nikon at 35 mm, almost no difference at 50 mm, and 0.17 stop more from Sigma at 105 mm. This is a calculation from ratings, not a laboratory comparison or a softbox test.'
   },
   {
+    title: 'Two softboxes, two mounts',
+    text: 'The Godox S65T (65 cm) and Lapgood (32 inches, 80 cm) both use Bowens fittings in their standard configuration. For two lights at once, each box needs its own compatible mounting arrangement. Start with the S65T on the AD300Pro II and the Lapgood on the V100. A Bowens speedlight bracket holds the flash behind the box. The SR magnetic adapter serves a different purpose.'
+  },
+  {
+    title: 'Choose the snoot by the flash',
+    text: 'The Godox SN-04 goes on the AD300Pro II with the AD-AS adapter. To use it behind the sitter, move the soft key to the V100 in the Lapgood. If the AD300 is already lighting the face, use the small AK-R1 snoot on the V100 or on one rectangular flash with the SR adapter. Test the patch on a wall at the working distance.'
+  },
+  {
     title: 'Assign roles by the photograph',
-    text: 'Choose the flash for its modifier, coverage, recycle time and convenient controls. The SB-5000 need not always carry the snoot. Keep the Sigma’s proven firing method when moving it to a new role.'
+    text: 'Choose the flash for its modifier, coverage, recycle time and convenient controls. The SB-5000 can pass the AK-R1 snoot to another speedlight. Keep the Sigma’s proven firing method when moving it to a new role.'
   },
   {
     title: 'One adapter, several separate attachments',
-    text: 'The owner confirms that the SR adapter fits both Nikon and Sigma. One adapter equips one rectangular head at a time. The V100 takes AK-R1 pieces directly, so its gel holder and grid can be used while the separate snoot is on the adapted Sigma or Nikon.'
+    text: 'The owner confirms that the SR adapter fits both Nikon and Sigma. One adapter equips one rectangular head at a time. The V100 takes AK-R1 pieces directly, so its gel holder and grid can be used while the AK-R1 snoot is on the adapted Sigma or Nikon.'
   },
   {
     title: 'Flash labels are not a promise of radio groups',
@@ -138,3 +147,37 @@ export const technicalNotes = [
     text: 'Manufacturer pages and manuals were checked on 2026-11-29. Recycling figures are published estimates under different battery conditions, not guaranteed shot intervals. The Sigma data assumes the EF-530 DG SUPER Nikon NA-iTTL version.'
   }
 ];
+
+// Names describe the example hardware. Beam angles remain adjustable model inputs.
+export function modifierFit(light) {
+  const ad300 = light.unit === 'ad300';
+  if (light.modifier === 'softbox') {
+    const box = Number(light.size) === .8 ? 'Lapgood 32″ / 80 cm' : 'Godox S65T 65 cm';
+    const mount = ad300 ? 'Use a compatible Bowens mount such as the S3 bracket.' : 'Use a Bowens bracket that fits this speedlight.';
+    return box + ' · ' + mount;
+  }
+  if (light.modifier === 'snoot') {
+    if (ad300) return 'Godox SN-04 · Fit the AD-AS adapter on the AD300Pro II. Check the actual spot on the wall. The beam angle here is illustrative.';
+    return light.unit === 'v100' ? 'AK-R1 magnetic snoot · Fits the round V100 head.' : 'AK-R1 magnetic snoot · Fit the SR adapter to this speedlight.';
+  }
+  return '';
+}
+
+export function accessoryAdvice(lights) {
+  const active = lights.filter(light => light.on);
+  const magnetic = active.filter(light => light.unit !== 'ad300');
+  const needsAdapter = magnetic.filter(light => ['nikon', 'sigma'].includes(light.unit)
+    && (['snoot', 'grid'].includes(light.modifier) || (light.gel && light.gel !== '#ffffff')));
+  const boxes = active.filter(light => light.modifier === 'softbox');
+  const advice = [];
+  if (needsAdapter.length > 1) advice.push('Two rectangular flashes need the one SR adapter. Move one magnetic attachment to the V100 or use another mounting option.');
+  if (magnetic.filter(light => light.modifier === 'grid').length > 1) advice.push('Two flashes need the same AK-R1 grid. Use one at a time or fit another compatible grid.');
+  if (magnetic.filter(light => light.modifier === 'snoot').length > 1) {
+    advice.push('Two flashes need the same AK-R1 snoot. For a second snoot, use the SN-04 on a free AD300Pro II with the AD-AS adapter.');
+  }
+  if (active.filter(light => light.gel && light.gel !== '#ffffff').length > 1) advice.push('Multiple gelled lights need a secure holder on each source.');
+  if (active.some(light => light.unit === 'ad300' && light.modifier === 'grid')) advice.push('A grid on the AD300 needs a compatible reflector or modifier.');
+  if (new Set(boxes.map(light => Number(light.size))).size < boxes.length) advice.push('There is one S65T and one Lapgood. Assign one 65 cm box and one 80 cm box, or free a softbox first.');
+  else if (boxes.length === 2) advice.push('Each softbox needs its own compatible mount. Check the position of both diffuser faces before measuring.');
+  return advice.join(' ') || 'Check the actual shadow in a test photograph at your working distance.';
+}

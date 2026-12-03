@@ -34,7 +34,7 @@ export const fickEarlyStudies = [{
   },
   sections: [
     { heading: 'Read the fabric from the sitter’s mark', text: 'Fick’s umbrella page suggests watching the illuminated area as the spacing changes. An umbrella can look enormous beside a face while most of its fabric receives little light. A wider bright area at the same distance can soften a shadow edge. A patch of light on the wall beside the umbrella is spill and adds no area to the glowing fabric itself.' },
-    { heading: 'Rehearse the portrait observation', text: 'Open the lab on the male model. In Lights, A starts with the 65 cm S65T softbox. Change Softbox diameter to 80 cm and compare the nose-shadow edge at the same exposure. Both modeled boxes emit across their faces. To find out how much of a particular umbrella your flash actually fills, do the fabric test below.' }
+    { heading: 'Rehearse the portrait observation', text: 'Open the lab on the male model. In Lights, A starts with the 65 cm S65T softbox. Change Softbox diameter to 80 cm · Lapgood and compare the nose-shadow edge at the same exposure. Both modeled boxes emit across their faces. To find out how much of a particular umbrella your flash actually fills, do the fabric test below.' }
   ],
   exercise: {
     title: 'Photograph the fabric, then photograph the sitter',
@@ -113,5 +113,5 @@ export const fickEarlyReadings = [{
   lessonId: 'read-both-sides-of-an-edge', fit: 'Current kit',
   takeaway: 'Two sets of portraits and plans assign a snooted flash to different surfaces while retaining the same listed key and fill readings.',
   exercise: 'Keep one rear stand parked. Try the snoot on the wall and then on the hair. Remove that source from each setup and point to the part of the contour it lit.',
-  kitNote: 'Use the S65T on A, the 80 cm box on B, and the shared SR adapter and snoot on D with the usual manual triggering arrangement.'
+  kitNote: 'Use the S65T on A, the Lapgood 80 cm on B with its own bracket, and the shared SR adapter and AK-R1 snoot on D with the usual manual triggering arrangement.'
 }];

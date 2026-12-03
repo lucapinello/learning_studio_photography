@@ -221,9 +221,9 @@ function sampledVertices(asset){
   return vertices;
 }
 
-function leftHandSurface(skin) {
+function skinnedSurface(skin, bonePattern) {
   const {position, skinWeight, skinIndex} = skin.geometry.attributes;
-  const isHand = new Uint8Array(position.count), world = new Float32Array(position.count * 3);
+  const included = new Uint8Array(position.count), world = new Float32Array(position.count * 3);
   const point = new THREE.Vector3();
   for (let i = 0; i < position.count; i++) {
     let strongest = 0;
@@ -231,22 +231,42 @@ function leftHandSurface(skin) {
       if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, strongest)) strongest = k;
     }
     const bone = skin.skeleton.bones[skinIndex.getComponent(i, strongest)];
-    if (!/^(hand|wrist|thumb|index|middle|ring|pinky).*_l$/.test(bone.name)) continue;
-    isHand[i] = 1;
+    if (!bonePattern.test(bone.name)) continue;
+    included[i] = 1;
     skin.getVertexPosition(i, point).applyMatrix4(skin.matrixWorld).toArray(world, i * 3);
   }
   const triangles = [], source = skin.geometry.index;
   for (let i = 0; i < source.count; i += 3) {
     const a = source.getX(i), b = source.getX(i + 1), c = source.getX(i + 2);
-    if (isHand[a] && isHand[b] && isHand[c]) triangles.push(a, b, c);
+    if (included[a] && included[b] && included[c]) triangles.push(a, b, c);
   }
-  assert.ok(triangles.length / 3 > 12_000, 'The hand check includes the palm and individual fingers');
+  assert.ok(triangles.length > 0, `No skinned surface for ${bonePattern}`);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(world, 3));
   geometry.setIndex(triangles);
   geometry.boundsTree = new MeshBVH(geometry);
   return geometry;
 }
+
+for (const form of ['female', 'male']) test(`raised fingertips and thumb clear the ${form} face and hair`, async t => {
+  const asset = prepareCharacter(await geometryOnlyGlb(form));
+  t.after(() => disposeCharacter(asset));
+  const skin = asset.source.getObjectByName('Portrait_' + form + '_skin');
+  const hair = asset.source.getObjectByName('Portrait_' + form + '_hair');
+  for (const pose of ['hand-chin', 'hair-tuck']) {
+    applyCharacterPose(asset, {pose});
+    // Joint centres can stay outside the cheek even when fingertips pass through it.
+    const hand = skinnedSurface(skin, /^(hand|wrist|thumb|index|middle|ring|pinky).*_r$/);
+    assert.ok(hand.index.count / 3 > 12_000, 'Test the palm and all five digits');
+    const head = skinnedSurface(skin, /^(head|neck)/);
+    const strands = skinnedSurface(hair, /./);
+    const gap = other => hand.boundsTree.closestPointToGeometry(other, new THREE.Matrix4(), {}, {}).distance;
+    const faceGap = gap(head), hairGap = gap(strands);
+    assert.ok(faceGap > .002 && faceGap < .035, `${pose} hand-to-head clearance: ${faceGap * 1000} mm`);
+    assert.ok(hairGap > .002, `${pose} hand-to-hair clearance: ${hairGap * 1000} mm`);
+    for (const geometry of [hand, head, strands]) geometry.dispose();
+  }
+});
 
 for (const form of ['female', 'male']) test(`production ${form} hand on hip rests just outside both garments and restores cleanly`, async () => {
   const gltf = await geometryOnlyGlb(form), sourceClip = gltf.animations.find(clip => clip.name === 'hand-hip');
@@ -275,7 +295,9 @@ for (const form of ['female', 'male']) test(`production ${form} hand on hip rest
   assert.equal(garments.length, 2);
   const generator = new StaticGeometryGenerator(garments);
   generator.attributes = ['position'];
-  const clothes = generator.generate(), tree = new MeshBVH(clothes), hand = leftHandSurface(skin);
+  const clothes = generator.generate(), tree = new MeshBVH(clothes);
+  const hand = skinnedSurface(skin, /^(hand|wrist|thumb|index|middle|ring|pinky).*_l$/);
+  assert.ok(hand.index.count / 3 > 12_000, 'The hand check includes the palm and individual fingers');
   const gap = tree.closestPointToGeometry(hand, new THREE.Matrix4(), {}, {}).distance;
   assert.ok(gap > .0005 && gap < .005, `The hand should clear the garments by less than 5 mm; found ${gap * 1000} mm`);
   hand.dispose();

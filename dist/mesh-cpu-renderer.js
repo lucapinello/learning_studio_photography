@@ -3,7 +3,7 @@ import {getCameraPose,makeCameraRay} from './camera.js';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} from './light-math.js';
 import {rectangleIrradiance} from './daylight-math.js';
-import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.33';
+import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.46';
 import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.7.0';
 import {yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';
 
@@ -259,11 +259,15 @@ function writeDisplayPixel(data,pixel,rgb){
   data[i+3]=255;
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.33')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.46')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;
-  let lastStatus='';const reportStatus=message=>{lastStatus=message;onStatus(message);};
+  let lastStatus;
+  const reportStatus=(message,finished=false)=>{
+    lastStatus={message,finished};
+    onStatus(message,finished);
+  };
   const context=canvas.getContext('2d');if(!context)throw Error('A 2D canvas is required for software rendering.');
   const cache=new Map();
   function update(state){
@@ -276,7 +280,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
     if(key===lastRenderKey&&lastRenderJob){
       // The canvas can be retained while surrounding status/loader DOM is
       // replaced. Resynchronize that UI without restarting the image.
-      if(lastStatus)onStatus(lastStatus);
+      if(lastStatus)onStatus(lastStatus.message,lastStatus.finished);
       return lastRenderJob;
     }
     lastRenderKey=key;
@@ -337,7 +341,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
             writeDisplayPixel(image.data,target,sum);
           }while(start<troughs.length&&performance.now()<deadline);
           if(start<troughs.length){jobTimer=setTimeout(()=>refineChunk(start),0);return;}
-          paint();reportStatus(readyStatus);
+          paint();reportStatus(readyStatus,true);
         }catch(error){failed(error);}
       }
       function chunk(){
@@ -370,7 +374,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
           else if(troughs.length){
             reportStatus(`Refining hair detail · ${width} × ${height} · software, direct light`);
             yieldForPortraitPaint().then(()=>refineChunk(0));
-          }else reportStatus(readyStatus);
+          }else reportStatus(readyStatus,true);
         }catch(error){failed(error);}
       }chunk();
     }pass(0);return firstImage;

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {createPortraitRenderer} from '../dist/portrait-renderer.js';
 
 function canvasFixture(){
- const output={textContent:''},stage={textContent:''},overlay={hidden:false,style:{},querySelector:()=>stage},reason={hidden:true,textContent:''};
- const parent={current:null,querySelector:s=>s==='[data-portrait-status]'?output:s==='[data-portrait-loader]'?overlay:s==='[data-renderer-reason]'?reason:null};
+ const output={textContent:''},download={textContent:'Save portrait PNG'},stage={textContent:''},overlay={hidden:false,style:{},querySelector:()=>stage},reason={hidden:true,textContent:''};
+ const parent={current:null,querySelector:s=>s==='[data-action="save-portrait"]'?download:s==='[data-portrait-status]'?output:s==='[data-portrait-loader]'?overlay:s==='[data-renderer-reason]'?reason:null};
  const make=()=>({
   parentElement:parent,dataset:{},style:{},id:'portrait',offsetTop:40,clientHeight:400,
   getAttribute(){return null;},setAttribute(){},removeAttribute(key){if(key==='id')this.id='';},
@@ -12,7 +12,7 @@ function canvasFixture(){
   after(next){parent.staged=next;},remove(){if(parent.staged===this)parent.staged=null;},
   replaceWith(next){parent.current=next;if(parent.staged===next)parent.staged=null;}
  });
- parent.current=make();return {parent,output,overlay,stage,reason};
+ parent.current=make();return {parent,output,overlay,stage,reason,download};
 }
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -154,11 +154,38 @@ test('software fallback to the simplified mannequin records its actual path with
  renderer.disposePortraits();
 });
 
+test('software draft downloads stay available until the last shadow and hair pass',async()=>{
+ const {parent,output,download}=canvasFixture();
+ const canvas=parent.current,png=new Blob(['frame']);
+ canvas.toBlob=callback=>callback(png);
+ let signals;
+ const renderer=createPortraitRenderer({loadCpu:async()=>({createMeshCpuPortraitRenderer:(_canvas,callbacks)=>{
+   signals=callbacks;
+   return {update(){signals.onCaptureReady(false);signals.onStatus('Rendering detailed model');},dispose(){}};
+ }})});
+ await renderer.renderPortrait(canvas,{},{engine:'software'});
+ signals.onCaptureReady(true);
+ assert.equal(download.textContent,'Save draft PNG');
+ for(const progress of ['Refining detailed model','Refining hair detail']){
+   signals.onStatus(progress,false);
+   assert.match(output.textContent,/Wait for a sharper PNG/);
+   assert.equal(download.textContent,'Save draft PNG');
+   assert.equal((await renderer.capturePortraitFrame(canvas)).blob,png,'Keep frame can use the visible draft');
+ }
+ signals.onStatus('Detailed model ready',true);
+ assert.equal(download.textContent,'Save portrait PNG');
+ assert.doesNotMatch(output.textContent,/Wait for/);
+ await renderer.renderPortrait(canvas,{id:'next'},{engine:'software'});
+ assert.equal(download.textContent,'Save draft PNG','a new comparison starts a fresh refinement');
+ assert.equal(await renderer.capturePortraitFrame(canvas),null);
+ renderer.disposePortraits();
+});
+
 function workingCpu(canvas, signals) {
  return {
   update() {
    signals.onCaptureReady(true);
-   signals.onStatus('Detailed model ready · software, direct light');
+   signals.onStatus('Detailed model ready · software, direct light',true);
    return {cancelled:false};
   },
   dispose() {}

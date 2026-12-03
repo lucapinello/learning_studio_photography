@@ -44,7 +44,8 @@ export const cheekBalancePractice = {
     keepFixed: 'Leave A at 0 EV. Keep both stands, their Face aim, the straight-on pose, camera and exposure fixed.'
   },
   sections: [
-    { heading: 'Give each cheek its own light', text: 'In the Symmetry passage on guide p. 18, Lara Jade describes using sources on opposite sides to wrap light evenly around a subject. This workshop tries that idea with a 65 cm softbox on image left and an 80 cm softbox on image right. The stand marks, four frames and output settings are original to this exercise.' },
+    { heading: 'Give each cheek its own light', text: 'In the Symmetry passage on guide p. 18, Lara Jade describes using sources on opposite sides to wrap light evenly around a subject. This workshop tries that idea with the Godox S65T 65 cm on image left and the Lapgood 80 cm on image right, each on its own compatible Bowens mount. The stand marks, four frames and output settings are original to this exercise.' },
+    { heading: 'Try exchanging the boxes', text: 'After the four frames below, mark both front diffuser positions. Swap just the S65T and Lapgood, keeping each flash on its original side. Return the diffuser faces to the marks, then match each cheek again with its own light. Compare the two balanced portraits. Does the softer nose-shadow edge follow the larger box? If the difference is hard to see, compare the solo frames. Record that result too.' },
     { heading: 'Check the center of the face', text: 'One softbox alone leaves a strong shadow on the far side of the nose. The other produces a shadow in the opposite direction. When both cheeks look similarly bright, small shadows can still sit on either side beneath the nose and under the brows. Compare the eyes and nose in the two combined frames before choosing between them.' }
   ],
   exercise: {

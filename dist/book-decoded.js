@@ -1,4 +1,4 @@
-import { fickEarlyReadings } from './fick-early-studies.js?v=0.7.45';
+import { fickEarlyReadings } from './fick-early-studies.js?v=0.7.46';
 import { fickMiddleReadings } from './fick-middle-studies.js?v=0.7.43';
 import { fickLateReadings } from './fick-late-studies.js?v=0.7.41';
 
@@ -46,7 +46,7 @@ export const decodedBook = {
       lessonId: 'narrow-beams', fit: 'Current kit',
       takeaway: 'The seated portrait and its single-snoot diagram show how a narrow lit area can isolate a face and leave a visible wall shadow.',
       exercise: 'Aim a narrow beam at one cheek, then move its aim toward the jacket. Mark where the pool ends in each frame.',
-      kitNote: 'Use the V100N with a compatible snoot, or explore the beam in the lab.'
+      kitNote: 'Try the AD300Pro II with the SN-04 via AD-AS, or the V100N with the AK-R1 snoot. Test each spot on the wall before bringing in the sitter.'
     },
     {
       id: 'fick-cast-shadow', title: 'Choose where the cast shadow appears in the frame',
@@ -68,7 +68,7 @@ export const decodedBook = {
       lessonId: 'third-light', fit: 'Adaptable',
       takeaway: 'The cover portrait separates dark curls from a dark wall with two softboxes, a background snoot and a white reflector.',
       exercise: 'Read the bright curls, the cheek and the wall as three separate landmarks. Predict which changes when each active source is removed.',
-      kitNote: 'The lab can isolate the flashes. Use a physical white card to test passive fill.'
+      kitNote: 'Use the S65T and Lapgood on separate mounts. With the AD300Pro II in a box, use the AK-R1 snoot on an adapted speedlight for the wall. Use a physical white card to test passive fill.'
     },
     fickMiddleReadings[1],
     {

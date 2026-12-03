@@ -200,10 +200,10 @@ const castShadowView = {
 
 const stationaryHand = {
   title: 'Can the window alone expose the raised fingers?',
-  caption: 'Find the two highest fingertips and the eye beside them. The window lights the fingers while the eye sits in deep shadow. The 65 cm softbox lights both. These are matching crops of a stationary hand at 1/30 s, f/5.6 and ISO 100. Try the same flash-off check on the part of your sitter that will move.',
+  caption: 'Find the two highest fingertips and the eye beside them. Daylight alone records the raised fingers. With the 65 cm softbox alone, more of the iris shows and the thumb casts a narrow shadow beside the eye. These are matching crops of a stationary hand at 1/30 s, f/5.6 and ISO 100. Try the same flash-off check on the part of your sitter that will move.',
   images: [
-    image('stationary-hand-window.webp', 'Without A · window only', 'Two fingertip edges catch daylight beside the temple. The eye on the right of the crop is deeply shaded, with little visible detail in the iris.'),
-    image('stationary-hand-flash.webp', 'A only · 65 cm softbox', 'The same fingertips catch the flash, and the eye beside them is clearly visible. The raised fingers cast shadows across the face.')
+    image('stationary-hand-window.webp?v=0.7.46', 'Without A · window only', 'Two fingertip edges catch daylight beside the temple. The eye to their right is visible, with a dark iris and a streak of shadow across the brow.'),
+    image('stationary-hand-flash.webp?v=0.7.46', 'A only · 65 cm softbox', 'Flash lights the fingertips and shows the brown iris. A narrow shadow runs down the cheek beside the eye.')
   ]
 };
 
@@ -212,7 +212,7 @@ const handShadow = {
   caption: 'The female model faces the camera in both portraits. Raising the hand beside the image-left temple adds a dark strip down the outside of the lit cheek toward the jaw. The nose keeps its original shadow on image right. Look at visible skin below the eye, clear of the fingers.',
   images: [
     image('hand-down.webp', 'Hand down · straight-on reference', 'The image-left cheek is lit from below the outer eye down to the jaw. The nose casts a shadow to image right.'),
-    image('hand-temple.webp', 'Hand near temple · same key', 'Fingers sit beside the image-left hairline. The outer cheek beneath them turns darker, with a strip of shadow continuing toward the jaw. The nose shadow stays on the same side.')
+    image('hand-temple.webp?v=0.7.46', 'Hand near temple · same key', 'Fingers sit beside the image-left hairline. The outer cheek beneath them turns darker, with a strip of shadow continuing toward the jaw. The nose shadow stays on the same side.')
   ]
 };
 
@@ -369,10 +369,10 @@ export const visualStudies = [
     eyebrow: 'One-light posing study',
     duration: '8 min',
     summary: 'Raise one hand and follow its cast shadow across the cheek while the head, key and camera hold still.',
-    presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'neutral',
+    presetId: 'single-light', labFocus: 'A', labShortcut: 'pose', labView: 'detail', labForm: 'feminine', labPose: 'neutral',
     studyBrief: {
       lookFor: 'Trace the lit outer cheek from below the image-left eye toward the jaw. Watch the same patch of skin as the hand comes up.',
-      change: 'Switch Pose from Straight-on reference to Hand near temple.',
+      change: 'Choose Find the pose control, then switch from Straight-on reference to Hand near temple.',
       keepFixed: 'Keep Hair and face detail framing, the face direction, A’s 65 cm softbox, its height and position, and the camera exposure fixed.'
     },
     sections: [
@@ -383,7 +383,7 @@ export const visualStudies = [
       title: 'Keep the key still and change the hand',
       steps: [
         'Open the reference. The comparison uses the female model with Chestnut hair on, Hair and face detail framing and a single softbox on image left.',
-        'Compare Straight-on reference with Hand near temple using Pose in the lab. Watch the outer cheek beneath the image-left eye, then check the nose shadow. Return to Straight-on reference to verify which shadow disappears.',
+        'Choose Find the pose control and switch from Straight-on reference to Hand near temple. Watch the outer cheek beneath the image-left eye, then check the nose shadow. Return to Straight-on reference to verify which shadow disappears.',
         'Choose the male model and repeat the same two poses. Describe the change using a facial landmark you can find on both sitters.',
         'In the studio, take a frame with the hand lowered, then one with relaxed fingers near the temple. Hold head angle, key and camera fixed. Move the hand if its shadow distracts from the eye.'
       ],

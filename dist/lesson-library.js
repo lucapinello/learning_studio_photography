@@ -9,15 +9,19 @@ function comparisonTopics(comparison) {
   return [comparison?.title, ...(comparison?.images || []).map(image => image.label)];
 }
 
+function searchable(text) {
+  return text.toLowerCase().replace(/\bsn[\s‑–-]*04\b/g, 'sn04').replace(/(\d+)\s+cm\b/g, '$1cm');
+}
+
 function lessonMatches(lesson, queryWords, flashes, illustrated) {
   if (flashes && String(lesson.lightCount) !== flashes) return false;
   if (illustrated && !hasIllustration(lesson)) return false;
-  const topics = [
+  const topics = searchable([
     lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.eyebrow,
-    ...comparisonTopics(lesson.comparison),
-    ...lesson.sections.flatMap(section => [section.heading, ...comparisonTopics(section.comparison),
+    ...comparisonTopics(lesson.comparison), ...(lesson.exercise?.steps || []),
+    ...lesson.sections.flatMap(section => [section.heading, section.text, ...comparisonTopics(section.comparison),
       section.illustration?.caption, section.illustration?.alt])
-  ].join(' ').toLowerCase();
+  ].join(' '));
   return queryWords.every(word => topics.includes(word));
 }
 
@@ -26,7 +30,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
   root.innerHTML = `
     <div class="course-filters">
       <label class="course-search">Search lessons
-        <input type="search" placeholder="Try shadows, posing or fill" value="${escape(filters.query)}" aria-controls="course-results">
+        <input type="search" placeholder="Try shadows, Lapgood or SN-04" value="${escape(filters.query)}" aria-controls="course-results">
       </label>
       <label>Flash count
         <select aria-controls="course-results">
@@ -55,7 +59,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
     filters.query = search.value;
     filters.flashes = flashSelect.value;
     filters.illustrated = illustratedOnly.checked;
-    const words = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const words = searchable(filters.query.trim()).split(/\s+/).filter(Boolean);
     const visible = lessons.filter(lesson => lessonMatches(lesson, words, filters.flashes, filters.illustrated));
     clear.hidden = !filters.query && !filters.flashes && !filters.illustrated;
     status.textContent = visible.length === 0

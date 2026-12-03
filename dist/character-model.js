@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.33';
+import {facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.46';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -225,14 +225,18 @@ function createForwardLeanClip(asset) {
 
 function createTempleClip(asset) {
   const neutral = asset.animations.find(clip => clip.name === 'neutral');
-  const bones = ['upperarm_r', 'lowerarm_r', 'hand_r'].map(name => asset.source.getObjectByName(name));
+  const bones = ['upperarm_r', 'lowerarm_r', 'hand_r', 'thumb_01_r'].map(name => asset.source.getObjectByName(name));
   if (!neutral || bones.some(bone => !bone?.isBone)) return [];
-  const [upper, lower, hand] = bones;
+  const [upper, lower, hand, thumb] = bones;
   const original = bones.map(bone => bone.quaternion.clone());
   const raisedHand = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.38)
-    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI - 0.38)).multiply(worldRotation(hand));
-  placeArm(upper, lower, hand, new THREE.Vector3(-0.084, 1.181, 0.148), new THREE.Vector3(-0.27, 0.99, 0.15));
+    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI - 0.34)).multiply(worldRotation(hand));
+  placeArm(upper, lower, hand, new THREE.Vector3(-0.090, 1.181, 0.170), new THREE.Vector3(-0.27, 0.99, 0.15));
   applyWorldRotation(hand, raisedHand);
+  // Fold the extended thumb toward the palm so it clears the cheek without
+  // pushing the whole hand outside the detail crop.
+  const fold = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 2).normalize(), 0.5);
+  applyWorldRotation(thumb, fold.multiply(worldRotation(thumb)));
   const clip = fixedPoseClip(neutral, 'hair-tuck', bones);
   bones.forEach((bone, index) => bone.quaternion.copy(original[index]));
   asset.group.updateMatrixWorld(true);

@@ -1,4 +1,4 @@
-import {defaultKit,normalizeKit,serializeKit,parseKitJSON,KIT_SLOTS,KIT_LIMITS} from './kit.js';
+import {defaultKit,normalizeKit,serializeKit,parseKitJSON,KIT_SLOTS,KIT_LIMITS} from './kit.js?v=0.7.46';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const option=(id,name,current)=>`<option value="${esc(id)}"${id===current?' selected':''}>${esc(name)}</option>`;

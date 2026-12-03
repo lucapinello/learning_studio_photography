@@ -141,3 +141,12 @@ The original comparison images in `dist/assets/lessons/` accompany five assignme
 | `fick-cards-baseline.webp`, `fick-side-card.svg`, `fick-low-card.svg` | One software portrait with a side key, plus original front-view drawings of the two reflector placements for a physical test. |
 | `fick-mono-*.webp` | A single software color render and two lossless monochrome conversions of its encoded RGB values. |
 | `fick-hair-*.webp`, `fick-gel-hair-plan.svg` | Workshop portraits isolating the colored hair accents and an original overhead plan. |
+
+## SN-04 wall spot and raised-hand studies
+
+The workshop produced `sn04-near.webp`, `sn04-far.webp` and `sn04-matched.webp`
+with `scripts/render-sn04-study.mjs` using the female CC0 character and the
+direct-light software renderer. The spot is an illustrative beam model.
+The corrected `hand-temple.webp` and `stationary-hand-{window,flash}.webp`
+use the same character and the revised temple pose in
+`scripts/render-lesson-studies.mjs`. No product photos or book images are used.

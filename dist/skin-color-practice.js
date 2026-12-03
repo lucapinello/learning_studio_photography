@@ -22,7 +22,7 @@ export const skinColorPractice = {
   sections: [
     {
       heading: 'See where each softbox reaches',
-      text: 'In the Soft loop portrait setup, B is the V100N fill in the 80 cm softbox. Choose Find “B only”, then activate B only under the portrait. Under Lights select A, the AD300Pro II key in the 65 cm softbox, then choose A only. Compare the cheek on image left with the cheek on image right. Choose Full setup to see the contributions together.'
+      text: 'In the Soft loop portrait setup, B is the V100N fill in the Lapgood 80 cm softbox on a Bowens speedlight bracket. Choose Find “B only”, then activate B only under the portrait. Under Lights select A, the AD300Pro II key in the 65 cm softbox, then choose A only. Compare the cheek on image left with the cheek on image right. Choose Full setup to see the contributions together.'
     },
     {
       heading: 'Place the card and cloth on opposite sides',
