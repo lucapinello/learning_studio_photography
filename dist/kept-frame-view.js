@@ -1,5 +1,5 @@
 import {createKeptFrames, keptFrameSummary} from './kept-frames.js?v=0.7.44';
-import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.7.46';
+import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.7.47';
 
 const store = createKeptFrames();
 let message = '';
@@ -35,6 +35,14 @@ function refresh() {
   const clear = panel.querySelector('[data-action="clear-frames"]');
   const count = store.frames.filter(Boolean).length;
   const focused = document.activeElement;
+  const quick=panel.parentElement.querySelector('[data-action="live-frames"]');
+  if(quick){
+    quick.textContent=busy?'Keeping…':full?'Compare frames':count?'Keep second':'Keep frame';
+    quick.setAttribute('aria-disabled',String(busy));
+    if(full) quick.setAttribute('aria-haspopup','dialog');
+    else quick.removeAttribute('aria-haspopup');
+    if(!busy && message.startsWith('The portrait is updating')) quick.textContent='Updating · retry';
+  }
   keep.hidden = full;
   keep.setAttribute('aria-disabled', String(busy));
   summary.hidden = !count && !busy;
@@ -60,13 +68,17 @@ function refresh() {
 
 export function mountKeptFrames(pane, capture, metadata) {
   const panel = pane.querySelector('#kept-frames');
-  mountFrameViewer(panel, () => pending() ? [] : store.frames.filter(Boolean).map(frame => ({
+  const openViewer = mountFrameViewer(panel, () => pending() ? [] : store.frames.filter(Boolean).map(frame => ({
     src:frame.previewUrl, label:frame.label, detail:frame.detail, alt:`Kept portrait. ${frame.label}`
   })));
   pane.addEventListener('click', async event => {
     const button = event.target.closest('[data-action]');
     if (!button) return;
-    const action = button.dataset.action;
+    let action = button.dataset.action;
+    if (action === 'live-frames') {
+      if (nextSlot() === -1) return openViewer(button);
+      action = 'keep-frame';
+    }
     if (action === 'clear-frames') {
       store.clear(0);
       store.clear(1);

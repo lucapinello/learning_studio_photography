@@ -1,24 +1,25 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.46';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.47';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.36';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
 import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.0';
-import { readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.7.46';
-import { defaultKit, normalizeKit, applyKitToScene } from './kit.js?v=0.7.46';
-import { mountKitEditor } from './kit-ui.js?v=0.7.46';
+import { readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.7.47';
+import { lightMeasurement, quickReadout } from './studio-feedback.js?v=0.7.47';
+import { assignmentAdvice, sizeExercise, referenceLight, kitModifierName, defaultKit, normalizeKit, applyKitToScene } from './kit.js?v=0.7.47';
+import { mountKitEditor } from './kit-ui.js?v=0.7.47';
 import { equipment, comparison, technicalNotes, accessoryAdvice, modifierFit } from './equipment.js?v=0.7.46';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.46';
-import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.7.46';
+import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.7.47';
 import { attachPlan } from './studio-plan.js?v=0.7.46';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.46';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.47';
 
-import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.46';
+import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.47';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.44';
-import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.46';
+import { mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.47';
 
 const $ = (s, root = document) => root.querySelector(s);
 const main = $('#main');
@@ -44,6 +45,7 @@ let preview;
 try{preview=normalizePreviewPreferences(JSON.parse(localStorage.getItem(PREVIEW_STORE)||'{}'));}catch{preview=normalizePreviewPreferences();}
 let renderSettings=preview.render;
 let scene = {...clone(currentPreset),subject:preview.subject};
+scene.lights=scene.lights.map(light=>referenceLight(light,saved.kit));
 let selected = 'A';
 let comparisonMode = '';
 let inspectorTab='lights';
@@ -68,7 +70,7 @@ const poseStudies={
   'hand-hip':{label:'Hand on hip',cue:'Use Upper body framing. Leave space between the arm and waist, and compare the outline and arm shadow.'},
   'head-tilt':{label:'Gentle head tilt',cue:'Tilt gently with a comfortable neck. Compare the eye line and the shadows beneath the jaw.'},
   'hair-tuck':{label:'Hand near temple',cue:'Find the fingers beside the temple. Trace the shadow below the outer eye and compare it with the other cheek.'},
-  'hand-chin':{label:'Hand near chin',cue:'Keep the fingers relaxed and the face visible. Watch where the hand casts a shadow.'},
+  'hand-chin':{label:'Hand near collarbone',cue:'Keep the fingers relaxed and the face visible. Watch where the hand casts a shadow.'},
   'arms-crossed':{label:'Arms crossed',cue:'Use Upper body framing. Keep the shoulders relaxed and compare how the arms overlap and cast shadows.'}
 };
 function kitScene(){return applyKitToScene(scene,saved.kit);}
@@ -98,8 +100,8 @@ function nextLesson(){return lessons.find(l=>!completed(l.id))||lessons[0];}
 function progress(){const n=lessons.filter(l=>completed(l.id)).length;return `<div class="progress-block"><div class="progress-label"><span>Your learning journey</span><span>${n} / ${lessons.length}</span></div><div class="progress-track" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${n}"><span style="width:${100*n/lessons.length}%"></span></div></div>`;}
 function coursePage(){
   disposePortraits();
-  main.innerHTML=`<section class="hero"><div><div class="eyebrow">Your portrait lighting workshop</div><h1>Learn to<br>see light.</h1><p>Start with a single source. Shape a face, understand a shadow, then add another light with a purpose. Learn with your gear, experiment here, and make the photograph in your studio.</p><div class="actions"><a class="button primary" href="#lesson/${nextLesson().id}">${saved.completed.length?'Continue learning':'Start with one light'}</a><a class="button quiet" href="#lab">Explore the light lab</a><a class="course-browse-link" href="#learn/library">Browse lessons ↓</a></div></div><div class="hero-art"><span class="hero-label">ONE SOURCE. MANY POSSIBILITIES.</span><img class="hero-portrait" src="./assets/one-light-female.webp" width="640" height="520" alt="Front-facing female model with swept-back brown hair. One softbox lights the image-left cheek and casts a shadow below the nose and along the opposite jaw." fetchpriority="high"><div class="hero-caption"><span>Direction · softness · contrast</span><a href="#lab">Open interactive study</a></div></div></section>
-  <section id="learn/library" aria-labelledby="catalogue-heading"><div class="section-head"><h2 id="catalogue-heading" tabindex="-1">Browse lessons</h2>${progress()}</div><div id="lesson-library"></div><div class="actions"><button data-action="print" class="quiet">Print the course</button><a class="button quiet" href="#equipment">Compare your four flashes</a></div></section>`;
+  main.innerHTML=`<section class="hero"><div><div class="eyebrow">Your portrait lighting workshop</div><h1>Learn to<br>see light.</h1><p>Start with a single source. Shape a face, understand a shadow, then add another light with a purpose. Learn with your gear, experiment here, and make the photograph in your studio.</p><div class="actions"><a class="button primary" href="#lesson/${nextLesson().id}">${saved.completed.length?'Continue learning':'Start with one light'}</a><a class="button quiet" href="#lab">${activeLessonId?'Resume your experiment':'Explore the light lab'}</a><a class="course-browse-link" href="#learn/library">Browse lessons ↓</a><a class="course-browse-link" href="#equipment">${saved.kit.useCustom?"Edit my kit":"Set up my equipment"}</a></div></div><div class="hero-art"><span class="hero-label">ONE SOURCE. MANY POSSIBILITIES.</span><img class="hero-portrait" src="./assets/one-light-female.webp" width="640" height="520" alt="Front-facing female model with swept-back brown hair. One softbox lights the image-left cheek and casts a shadow below the nose and along the opposite jaw." fetchpriority="high"><div class="hero-caption"><span>Direction · softness · contrast</span><a href="#lab">Open interactive study</a></div></div></section>
+  <section id="learn/library" aria-labelledby="catalogue-heading"><div class="section-head"><h2 id="catalogue-heading" tabindex="-1">Browse lessons</h2>${progress()}</div><div id="lesson-library"></div><div class="actions"><button data-action="print" class="quiet">Print the course</button><a class="button quiet" href="#equipment">Explore equipment and edit your kit</a></div></section>`;
   mountLessonLibrary($('#lesson-library'), lessons, { completed, escape: esc });
 }
 function lessonNavigation(lesson) {
@@ -133,7 +135,7 @@ function lessonPage(id){
   const returnLink = returnRoute || readingRoom?.hasReadingVisit()
     ? `<p class="small"><a class="lesson-reading-return" href="${esc(returnRoute || '#reading')}"${returnRoute ? ' data-reading-return' : ''}>← Return to your reading results</a></p>`
     : '';
-  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${completed(v.id)?'✓':String(i+1).padStart(2,'0')} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1>${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p>${lessonLabActions(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>lessonSection(s)).join('')}<section class="exercise"><div class="eyebrow">Make it real</div><h3>${esc(l.exercise.title)}</h3><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p>${equipmentLink}</section>${l.fieldPhotos ? '<div class="field-photo-target" data-field-photos tabindex="-1" role="region" aria-label="Compare your camera photos"></div>' : ''}${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div></article></div>`;
+  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${completed(v.id)?'✓':String(i+1).padStart(2,'0')} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1 id="lesson-heading" tabindex="-1">${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p>${lessonLabActions(l)}${lessonKit(l)}${challengeBrief(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>lessonSection(s)).join('')}<section class="exercise"><div class="eyebrow">Make it real</div><h3>${esc(l.exercise.title)}</h3><ol>${l.exercise.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p>${equipmentLink}</section>${l.fieldPhotos ? '<div class="field-photo-target" data-field-photos tabindex="-1" role="region" aria-label="Compare your camera photos"></div>' : ''}${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${challengeDebrief(l)}${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div></article></div>`;
   preparePrintPacket(l);
   if (id === 'combined-flash-reading') mountFlashMeterCheck(main.querySelector('.study-brief'));
   if (l.fieldPhotos) {
@@ -171,6 +173,50 @@ function lessonPage(id){
     aside.scrollTop = active.offsetTop - (aside.clientHeight - active.offsetHeight) / 2;
   }
 }
+const challenges={
+  'release-near-shoulder':{
+    title:'An approachable author portrait',
+    brief:'The publisher wants a relaxed jacket portrait. Keep the eyes level and the lighting fixed. Make two versions with different shoulder positions. Which would you send, and what would you say to the sitter?',
+    solution:'Try the straight-on frame. Look for space between jaw and collar and a less compressed neckline. If the raised shoulder gives the portrait character, keep it and explain why. Ask the sitter to breathe out and let that shoulder settle, without moving their chin.'
+  },
+  'low-key':{
+    title:'A silhouette with a readable face',
+    brief:'A musician wants a quiet portrait against black. Keep the wall at 1.80 m and the lit cheek steady. Make two frames that differ only at the hair edge. Where does your eye land first?',
+    solution:'Compare A alone with A plus D at −2 EV. Look above the image-right ear. If that edge pulls your eye before the face, lower D or leave it off. A lost edge can help the portrait feel quieter. With only A, judge the two 1.80 m pictures in the gallery.'
+  },
+  'color-spill':{
+    title:'Blue behind the sitter, natural skin',
+    brief:'An album cover needs a deep blue wall and a readable shadow cheek. Keep the gelled source fixed. Make a pair changing just one neutral light. Which trade-off would you accept?',
+    solution:'Compare Full setup with Without C. Look at the blue beside the head and then the shadow cheek. If removing the fill costs too much facial detail, put it back and try aiming it away from the wall in the studio. With just A and B, compare B only with Full setup to find white spill from A.'
+  }
+};
+function challengeBrief(lesson){
+  const task=challenges[lesson.id];if(!task)return '';
+  return `<details class="portrait-challenge"><summary>Portrait challenge · ${esc(task.title)}</summary>
+    <p>${esc(task.brief)}</p><p class="small">Keep two frames in the lab or use the lesson pictures. Return here to record your choice before opening one possible solution.</p>
+    <button type="button" class="quiet" data-action="challenge-note">Explain my choice</button></details>`;
+}
+function challengeDebrief(lesson){
+  const task=challenges[lesson.id];if(!task)return '';
+  return `<details class="portrait-challenge"><summary>One possible solution · ${esc(task.title)}</summary><p>${esc(task.solution)}</p></details>`;
+}
+function referenceSources(lesson){
+  const starting=createReferenceScene(presets.find(p=>p.id===lesson.presetId),lesson);
+  const later={'high-key':'D','low-key':'D','narrow-beams':'A'};
+  return starting.lights.filter(l=>l.on||lesson.labFocus===l.id||later[lesson.id]===l.id);
+}
+function lessonKit(lesson){
+  if(!saved.kit.useCustom)return '';
+  const lights=referenceSources(lesson);
+  if(!lights.length)return '';
+  const mapping=applyKitToScene({lights},saved.kit).lights.map(light=>{
+    const mod=kitModifierName(referenceLight(light,saved.kit),saved.kit);
+    return `<li><strong>${light.id} · ${esc(light.role)}</strong> — ${light.kitMissing?'Unassigned, stays off':esc(light.name)+' / '+esc(mod)}</li>`;
+  }).join('');
+  const advice=assignmentAdvice(lights,saved.kit);
+  const guidance=advice?`<p>${esc(advice)}</p>`:'';
+  return `<details class="lesson-kit" ${advice?'open':''}><summary>Your kit for this reference</summary><ul>${mapping}</ul>${guidance}<p>The pictures and field examples use the workshop gear. Match the light roles and check modifier fit. <a href="#equipment">Edit your kit</a></p></details>`;
+}
 function lessonLabActions(lesson){
   const resume=activeLessonId===lesson.id,step=progressiveLessonPlan(scene,lesson.id,{kit:saved.kit});
   const attributes=`data-lesson="${esc(lesson.id)}" data-id="${esc(lesson.presetId)}" data-focus="${esc(lesson.labFocus||'A')}" data-view="${esc(lesson.labView||'')}" data-form="${esc(lesson.labForm||'')}" data-pose="${esc(lesson.labPose||'')}"`;
@@ -190,18 +236,28 @@ function lessonLabActions(lesson){
 }
 function studyBrief(lesson){
   const brief=lesson.studyBrief;if(!brief)return'';
-  return `<section class="study-brief" aria-label="Experiment guide"><div class="study-brief-head eyebrow">Your experiment at a glance</div><dl class="study-brief-grid">${[['lookFor','Look for'],['change','Change'],['keepFixed','Keep fixed']].map(([key,label])=>`<div><dt>${label}</dt><dd>${esc(brief[key])}</dd></div>`).join('')}</dl></section>`;
+  let change=lesson.id==='relative-size'?sizeExercise(saved.kit):'';
+  const {useCustom,assignments}=saved.kit;
+  if(lesson.id==='color-spill'&&useCustom&&assignments.A&&assignments.B){
+    const remaining=['A','C','D'].filter(id=>assignments[id]);
+    change=`B is selected. Try Without B (${remaining.join(' + ')}), B only, then Full setup. Watch the blue wall on both sides of the head.`;
+  }
+  return `<section class="study-brief" aria-label="Experiment guide"><div class="study-brief-head eyebrow">Your experiment at a glance</div><dl class="study-brief-grid">${[['lookFor','Look for'],['change','Change'],['keepFixed','Keep fixed']].map(([key,label])=>`<div><dt>${label}</dt><dd>${esc(key==='change'&&change?change:brief[key])}</dd></div>`).join('')}</dl></section>`;
 }
 function currentLight(){return scene.lights.find(l=>l.id===selected)||scene.lights[0];}
 function range(name,label,value,min,max,step,unit){return `<div class="control-field"><label for="ctl-${name}" class="label-line"><span>${label}</span><output id="value-${name}">${Number(value).toFixed(name==='ev'?1:2)}${unit}</output></label><input id="ctl-${name}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-control="${name}"></div>`;}
 function option(value,label,current){return `<option value="${value}" ${String(value)===String(current)?'selected':''}>${label}</option>`;}
 function targetValue(l){if(Math.abs((l.target?.[1]||0)-normalizeRoom(scene.room).backdropY)<.1)return'background';if((l.target?.[2]||1.25)>1.35)return'hair';if((l.target?.[2]||1.25)<.87)return'body';if((l.target?.[2]||1.25)<1.12)return'shoulder';return'face';}
 function modifierLabel(type, light) {
+  if(type==='snoot'&&saved.kit.useCustom){
+    const label=kitModifierName({...light,modifier:type},saved.kit);
+    return label==='Snoot'?label:'Snoot · '+esc(label);
+  }
   if (type === 'snoot' && !saved.kit.useCustom) return light.unit === 'ad300' ? 'Snoot · SN-04' : 'Snoot · AK-R1';
   return type[0].toUpperCase() + type.slice(1);
 }
 function lightControls(){const room=normalizeRoom(scene.room);const l=currentLight(),r=Math.hypot(l.x,l.y),az=Math.atan2(l.x,-l.y)*180/Math.PI;const maxDistance=lightFloorDistanceLimit(room,az).toFixed(2);const assigned=kitScene().lights.find(v=>v.id===l.id),missing=saved.kit.useCustom&&!saved.kit.assignments[l.id];const equipmentName=saved.kit.useCustom?assigned.name:(equipment.find(e=>e.id===l.unit)?.name||l.name);
-  return `<div class="source-tabs" role="group" aria-label="Select a light">${kitScene().lights.map(v=>`<button data-action="select-light" data-id="${v.id}" style="--source-color:${lightColors[v.id]}" class="${v.id===selected?'active':''}" aria-pressed="${v.id===selected}" aria-label="Source ${v.id}, ${esc(v.role||v.name)}, ${v.on?'on':'off'}"><strong>${v.id}</strong><span>${esc(v.role||v.name)}</span><small>${v.on?'On':'Off'}</small></button>`).join('')}</div><div class="source-head"><h3>${esc(equipmentName)}</h3><label class="toggle"><input type="checkbox" data-control="on" ${assigned.on?'checked':''} ${missing?'disabled':''}>On</label></div><p class="small">${esc(l.role||l.name||'Light source')} · source ${l.id}${missing?' · assign a light in Your kit':''}</p><div class="actions"><button class="quiet" data-action="solo" ${missing?'disabled':''}>${comparisonMode==='solo'?'Restore full setup':'View this light only'}</button><button class="quiet" data-action="all-on">${saved.kit.useCustom?'All assigned lights on':'All 4 flashes on'}</button><button class="quiet" data-action="all-off">Flashes off</button></div>${range('ev','Relative output',l.ev,-6,2,.1,' EV')}<p class="ev-help">+1 EV doubles this source. −1 EV halves it.</p>${range('azimuth','Direction around subject',az,-180,180,1,'°')}${range('distance','Distance on floor',r,.1,maxDistance,.01,' m')}${range('height','Light centre height',l.z,.1,room.height-.1,.01,' m')}<div class="control-pair"><label class="control-field">Modifier<select data-control="modifier">${['softbox','bare','grid','snoot'].map(v=>option(v,modifierLabel(v,l),l.modifier)).join('')}</select></label><label class="control-field">Aim at<select data-control="target">${option('face','Face',targetValue(l))}${option('hair','Hair / crown',targetValue(l))}${option('shoulder','Shoulder',targetValue(l))}${option('body','Upper body',targetValue(l))}${option('background','Backdrop',targetValue(l))}</select></label></div><p class="small" data-modifier-fit hidden></p>${range('aimX','Horizontal aim offset',l.target?.[0]||0,-1.5,1.5,.01,' m')}${range('aimZ','Aim height',l.target?.[2]||1.25,.6,1.7,.01,' m')}${l.modifier==='softbox'?`<label class="control-field">Softbox diameter${saved.kit.useCustom?`<input type="number" min=".1" max="2.4" step=".05" value="${l.size}" data-control="size" aria-label="Softbox diameter in metres"><span class="small">metres · 0.1–2.4</span>`:`<select data-control="size">${option(.65,'65 cm · S65T',l.size)}${option(.8,'80 cm · Lapgood',l.size)}</select>`}</label><label class="toggle"><input type="checkbox" data-control="grid" ${l.grid?'checked':''}> Fabric grid</label>${l.grid?range('beam','Grid beam spread',l.beam||60,20,100,1,'°'):''}`:range('beam','Beam spread',l.beam||70,8,120,1,'°')}<label class="control-field">Gel color<select data-control="gel">${option('#ffffff','Neutral',l.gel||'#ffffff')}${option('#50a5ff','Blue',l.gel)}${option('#ff6554','Red',l.gel)}${option('#ffae55','Warm orange',l.gel)}${option('#c178ff','Violet',l.gel)}${option('#65dfba','Green / cyan',l.gel)}</select></label><p class="small">EV is a relative model setting, not a flash power fraction or TTL compensation. Changing a modifier or unit needs a fresh real-world test.</p>`;
+  return `<div class="source-tabs" role="group" aria-label="Select a light">${kitScene().lights.map(v=>`<button data-action="select-light" data-id="${v.id}" style="--source-color:${lightColors[v.id]}" class="${v.id===selected?'active':''}" aria-pressed="${v.id===selected}" aria-label="Source ${v.id}, ${esc(v.role||v.name)}, ${v.on?'on':'off'}"><strong>${v.id}</strong><span>${esc(v.role||v.name)}</span><small>${v.on?'On':'Off'}</small></button>`).join('')}</div><div class="source-head"><h3>${esc(equipmentName)}</h3><label class="toggle"><input type="checkbox" data-control="on" ${assigned.on?'checked':''} ${missing?'disabled':''}>On</label></div><p class="small">${esc(l.role||l.name||'Light source')} · source ${l.id}${missing?' · assign a light in Your kit':''}</p><div class="actions"><button class="quiet" data-action="solo" ${missing?'disabled':''}>${comparisonMode==='solo'?'Restore full setup':'View this light only'}</button><button class="quiet" data-action="all-on">${saved.kit.useCustom?'All assigned lights on':'All 4 flashes on'}</button><button class="quiet" data-action="all-off">Flashes off</button></div>${range('ev','Relative output',l.ev,-6,2,.1,' EV')}<p class="ev-help">+1 EV doubles this source. −1 EV halves it.</p>${range('azimuth','Direction around subject',az,-180,180,1,'°')}${range('distance','Distance on floor · from sitter',r,.1,maxDistance,.01,' m')}<p class="distance-guide" data-distance-guide></p>${range('height','Light centre height',l.z,.1,room.height-.1,.01,' m')}<div class="control-pair"><label class="control-field">Modifier<select data-control="modifier">${['softbox','bare','grid','snoot'].map(v=>option(v,modifierLabel(v,l),l.modifier)).join('')}</select></label><label class="control-field">Aim at<select data-control="target">${option('face','Face',targetValue(l))}${option('hair','Hair / crown',targetValue(l))}${option('shoulder','Shoulder',targetValue(l))}${option('body','Upper body',targetValue(l))}${option('background','Backdrop',targetValue(l))}</select></label></div><p class="small" data-modifier-fit hidden></p>${range('aimX','Horizontal aim offset',l.target?.[0]||0,-1.5,1.5,.01,' m')}${range('aimZ','Aim height',l.target?.[2]||1.25,.6,1.7,.01,' m')}${l.modifier==='softbox'?`<label class="control-field">Softbox diameter${saved.kit.useCustom?`<input type="number" min=".1" max="2.4" step=".01" value="${l.size}" data-control="size" aria-label="Softbox diameter in metres"><span class="small">metres · 0.1–2.4</span>`:`<select data-control="size">${option(.65,'65 cm · S65T',l.size)}${option(.8,'80 cm · Lapgood',l.size)}</select>`}</label>${saved.kit.useCustom&&saved.kit.modifiers?`<div class="box-choices">${['box65','box80'].map(key=>{const box=saved.kit.modifiers[key];return `<button type="button" class="quiet" data-action="use-box" data-box="${key}">${esc(box.name||'Box')} · ${box.cm} cm</button>`;}).join('')}</div>`:''}<label class="toggle"><input type="checkbox" data-control="grid" ${l.grid?'checked':''}> Fabric grid</label>${l.grid?range('beam','Grid beam spread',l.beam||60,20,100,1,'°'):''}`:range('beam','Beam spread',l.beam||70,8,120,1,'°')}<label class="control-field">Gel color<select data-control="gel">${option('#ffffff','Neutral',l.gel||'#ffffff')}${option('#50a5ff','Blue',l.gel)}${option('#ff6554','Red',l.gel)}${option('#ffae55','Warm orange',l.gel)}${option('#c178ff','Violet',l.gel)}${option('#65dfba','Green / cyan',l.gel)}</select></label><p class="small">EV is a relative model setting, not a flash power fraction or TTL compensation. Changing a modifier or unit needs a fresh real-world test.</p>`;
 }
 function comparisonControls(){
   const light=kitScene().lights.find(l=>l.id===selected);
@@ -212,10 +268,14 @@ function labLessonGuide(){
   const lesson=lessons.find(l=>l.id===activeLessonId);if(!lesson)return '';
   const continuation=experimentStart?.addition?`<p class="small">Built on your setup by adding source ${esc(experimentStart.focus)}. Reset restores this starting setup. Select ${esc(experimentStart.focus)} and compare Full setup with Without ${esc(experimentStart.focus)}.</p>`:'';
   const source = esc(experimentStart?.focus || lesson.labFocus || 'A');
-  const shortcutLabels = {solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, distance: `Find ${source}’s floor distance`, ev: `Find ${source}’s relative output`, aimX: `Find ${source}’s horizontal aim offset`, modifier: `Find ${source}’s modifier`, size: `Find ${source}’s softbox diameter`, backdropY: 'Find subject-to-wall distance', cameraDirection: 'Find camera direction', pose: 'Find the pose control'};
-  const shortcut = shortcutLabels[lesson.labShortcut]
+  const shortcutLabels = {on: `Find ${source}’s On switch`,solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, distance: `Find ${source}’s floor distance`, ev: `Find ${source}’s relative output`, aimX: `Find ${source}’s horizontal aim offset`, modifier: `Find ${source}’s modifier`, size: `Find ${source}’s softbox diameter`, backdropY: 'Find subject-to-wall distance', cameraDirection: 'Find camera direction', pose: 'Find the pose control'};
+  const advice=saved.kit.useCustom?assignmentAdvice(referenceSources(lesson),saved.kit):'';
+  const warning=advice?`<p class="small kit-warning">${esc(advice)} <a href="#equipment">Edit my kit</a></p>`:'';
+  const needsLight=!['pose','backdropY','cameraDirection'].includes(lesson.labShortcut);
+  const missing=needsLight&&saved.kit.useCustom&&!saved.kit.assignments[source];
+  const shortcut = !missing&&shortcutLabels[lesson.labShortcut]
     ? `<button type="button" class="quiet lab-control-shortcut" data-action="find-lab-control" data-target="${lesson.labShortcut}" data-source="${source}">${shortcutLabels[lesson.labShortcut]}</button>` : '';
-  return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Your experiment</span><strong>${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a></div>${continuation}${studyBrief(lesson)}${shortcut}</section>`;
+  return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Your experiment</span><strong>${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a><button class="quiet" data-action="save-setup">Save setup</button></div><p class="save-tip">Resume lasts in this tab. Save setup to reopen it later from Field notes.</p>${continuation}${warning}${studyBrief(lesson)}${shortcut}</section>`;
 }
 function subjectControls(subject){return `<section class="subject-bar" aria-label="Model, pose and framing">
   <label for="subject-form">Model<select id="subject-form" data-subject="form">${option('feminine','Female · curves & long hair',subject.form)}${option('masculine','Male model',subject.form)}</select></label>
@@ -228,12 +288,12 @@ function labPage(){
   const retainedPortrait=$('#portrait');
   disposePortraits({except:retainedPortrait});
   const subject=subjectSettings();
-  main.innerHTML=`<div class="page-intro lab-intro"><div><div class="eyebrow">The light lab</div><h1>Change one thing. See what it does.</h1><p>Choose your subject, place a light, and read the shadow.</p></div><div class="actions"><button data-action="save-setup" class="quiet">Save setup</button><button data-action="export-scene" class="quiet">Export setup</button><a class="button quiet" href="#journal" aria-label="Import setup from Field notes">Import</a></div></div>
+  main.innerHTML=`<div class="page-intro lab-intro"><div><div class="eyebrow">The light lab</div><h1>Change one thing. See what it does.</h1><p>Choose your subject, place a light, and read the shadow.</p></div><div class="actions">${activeLessonId?'':'<button data-action="save-setup" class="quiet">Save setup</button>'}<button data-action="export-scene" class="quiet">Export setup</button><a class="button quiet" href="#journal" aria-label="Import setup from Field notes">Import</a></div></div>
   <div class="lab-toolbar"><label>Reference recipe<select id="preset-select">${presets.map(p=>option(p.id,`${p.name} · ${activeCount(p)} light${activeCount(p)===1?'':'s'}`,currentPreset.id)).join('')}</select></label><button data-action="reset" class="quiet">Reset starting setup</button><a class="button quiet" href="#equipment">${saved.kit.useCustom?'Edit my kit':'Use your own lights'}</a></div>
   ${labLessonGuide()}${subjectControls(subject)}
   <div class="workspace-view-switch" role="group" aria-label="Workspace view"><button data-action="workspace-view" data-view="portrait" aria-pressed="${mobileView==='portrait'}">Portrait</button><button data-action="workspace-view" data-view="studio" aria-pressed="${mobileView==='studio'}">Studio placement</button></div>
   <div class="lab-workspace" data-mobile-view="${mobileView}"><div class="lab-visuals"><div class="lab-stage">
-    <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet keep-frame" data-action="keep-frame">Keep frame</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div>${keptFramePanel(esc)}<details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p><button type="button" class="quiet" data-action="retry-gpu" hidden>Retry GPU preview</button> <span class="small" role="status" data-gpu-retry-status></span></details>
+    <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><div class="live-study"><div class="live-canvas"><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div></div><div class="live-actions"><strong data-live-label></strong><span data-live-label></span><span data-live-label></span><span data-live-label></span><button type="button" class="quiet" data-action="live-frames">Keep frame</button><button type="button" class="quiet" data-action="live-expand" aria-expanded="false">Enlarge</button></div></div><p data-shadow-tip hidden class="small">Judging finger shadows? For smoother software shadows choose Balanced under Advanced rendering.</p><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet keep-frame" data-action="keep-frame">Keep frame</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div>${keptFramePanel(esc)}<details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p><button type="button" class="quiet" data-action="retry-gpu" hidden>Retry GPU preview</button> <span class="small" role="status" data-gpu-retry-status></span></details>
     <div class="camera-controls" aria-label="Exposure settings"><label>Aperture<select data-camera="aperture">${[1.8,2.8,4,5.6,8,11].map(v=>option(v,`f/${v}`,scene.camera.aperture)).join('')}</select></label><label>ISO<select data-camera="iso">${[100,200,400,800].map(v=>option(v,v,scene.camera.iso)).join('')}</select></label><label>Shutter<select data-camera="shutter">${[30,60,80,125,160,200].map(v=>option(v,`1/${v} s`,scene.camera.shutter)).join('')}</select></label></div></section>
     <section class="plan-pane"><div class="pane-head"><span>Studio placement</span><span id="plan-mode-label">Top view</span></div><div class="plan-tools"><div class="plan-view-tabs" role="group" aria-label="Studio view"><button data-action="plan-view" data-mode="top">Top view</button><button data-action="plan-view" data-mode="3d">3D view</button></div><button class="quiet" data-action="camera-settings">Move camera</button><div id="orbit-controls" class="orbit-controls" hidden><label for="plan-yaw">Rotation <output id="plan-yaw-value" aria-hidden="true"></output><input id="plan-yaw" aria-label="Studio rotation" type="range" min="-180" max="180" step="1" data-plan="yaw" value="${planView.yaw}"></label><label for="plan-pitch">Elevation <output id="plan-pitch-value" aria-hidden="true"></output><input id="plan-pitch" aria-label="Studio elevation" type="range" min="10" max="80" step="1" data-plan="pitch" value="${planView.pitch}"></label><button class="quiet" data-action="reset-view">Reset view</button></div></div><canvas id="plan" class="plan-canvas" width="480" height="600" aria-label="Studio placement plan"></canvas><div id="plan-help" class="pane-foot"></div></section>
   </div><div id="source-summary" class="source-summary"></div><details class="posing-guide"><summary>Pose &amp; framing guidance</summary><p class="pose-note"><span id="pose-note">${esc((poseStudies[subject.pose]||poseStudies.neutral).cue)}</span> <a href="#lesson/posing-and-light">Study posing and light</a>.</p><p class="small">Framing presets reset the camera position and lens. Two rigged MakeHuman study characters; individual faces and bodies vary. Check hair highlights and body contours in a test photograph.</p></details></div>
@@ -324,13 +384,18 @@ function findLabControl(target, source){
     if (target === 'size' && !field) field = $('#light-controls [data-control="modifier"]');
   }
   if(field){
+    if(!poseControl&&matchMedia('(max-width:720px)').matches){
+      if(mobileView!=='portrait')selectWorkspace('portrait');
+      const expand=$('[data-action="live-expand"]');
+      if(expand?.getAttribute('aria-expanded')==='true')expand.click();
+    }
     field.focus({preventScroll:true});
     field.scrollIntoView({block:'center'});
   }
 }
 // A renderer can replace the canvas when it changes engines.
 const gpuRetryObserver = new MutationObserver(changes => {
-  if (changes.some(change => change.target.id === 'portrait' || change.target.classList?.contains('preview-pane'))) updateGpuRetryControl();
+  if (changes.some(change => change.target.id === 'portrait' || change.target.classList?.contains('live-canvas'))) updateGpuRetryControl();
 });
 function updateGpuRetryControl() {
   const canvas = $('#portrait'), button = $('[data-action="retry-gpu"]');
@@ -365,9 +430,16 @@ function requestDraw({controls}={}){const portrait=$('#portrait');if(portrait)po
   const c=$('#portrait');if(!c)return;updateRefineGrainButton();if(pendingControlRefresh==='lights')refreshControls();else if(pendingControlRefresh==='camera')studioEditor?.redraw();pendingControlRefresh=null;const shown=displayScene();$('#render-status').textContent=comparisonMode==='without'?`Without ${selected}`:comparisonMode==='solo'?`${selected} only`:`${activeCount(shown)} flash${activeCount(shown)===1?'':'es'} · ${normalizeWindows(shown.windows,normalizeRoom(shown.room)).filter(w=>w.enabled).length} window${normalizeWindows(shown.windows,normalizeRoom(shown.room)).filter(w=>w.enabled).length===1?'':'s'}`;
   renderPortrait(c,shown,{engine:previewEngine});plan?.redraw();
   $('#source-summary').innerHTML=shown.lights.map(l=>`<span class="${l.on?'':'off'}"><i class="source-dot" style="background:${lightColors[l.id]}"></i>${l.id} · ${esc(l.role||l.name)} ${l.on?'':'(off)'}</span>`).join('');
+  const current=currentLight(),wallY=normalizeRoom(scene.room).backdropY;
+  const guide=$('[data-distance-guide]');
+  if(guide)guide.textContent=lightMeasurement(current,wallY);
+  const quick=quickReadout(kitScene().lights.find(light=>light.id===current.id),wallY,comparisonMode);
+  document.querySelectorAll('[data-live-label]').forEach((node,i)=>{if(node.textContent!==quick[i])node.textContent=quick[i];});
+  const hint=$('[data-shadow-tip]');
+  if(hint)hint.hidden=!(subjectSettings().pose==='hair-tuck'&&renderSettings.preset==='fast');
   const fit = $('[data-modifier-fit]');
   if (fit) {
-    const text = saved.kit.useCustom ? '' : modifierFit(currentLight());
+    const text = saved.kit.useCustom ? kitModifierName(current,saved.kit) : modifierFit(current);
     if (fit.textContent !== text) fit.textContent = text;
     fit.hidden = !text;
   }
@@ -386,6 +458,8 @@ function loadPreset(id,focus='A',study={}){
   const p=presets.find(x=>x.id===id);if(!p)return;
   const previousSubject=subjectSettings();currentPreset=p;activeLessonId=study.lessonId||'';
   scene=createReferenceScene(p,lessons.find(lesson=>lesson.id===activeLessonId));
+  scene.lights=scene.lights.map(light=>referenceLight(light,saved.kit));
+  mobileView='portrait';
   scene.subject={...scene.subject,form:previousSubject.form,hair:previousSubject.hair,hairTone:previousSubject.hairTone};
   if(study.view)scene.view=study.view;if(study.form)scene.subject={...subjectSettings(),form:study.form};if(study.pose)scene.subject={...subjectSettings(),pose:study.pose};
   if(activeLessonId)inspectorTab=lessonInspector(activeLessonId);
@@ -404,7 +478,24 @@ function resetExperiment(){
   else {const lesson=lessons.find(l=>l.id===activeLessonId);loadPreset(currentPreset.id,lesson?.labFocus||'A',lessonStudy(activeLessonId));}
 }
 
-function equipmentPage(){main.innerHTML=`<div class="page-intro"><div><div class="eyebrow">Know your instruments</div><h1>Your lights.<br>Flexible roles.</h1><p>Choose a flash for the beam, modifier, output, and recycling the photograph needs. Match the SN-04 to the AD300Pro II with AD-AS, or use the AK-R1 snoot on a compatible speedlight.</p></div></div><section id="kit-editor"></section><section class="section-head"><div><div class="eyebrow">Course reference</div><h2>The example kit</h2><p>These verified specifications describe the original four flashes. Your inventory above is separate.</p></div></section><div class="gear-grid">${equipment.map(e=>`<article class="gear-card"><div class="eyebrow">${esc(e.type)}</div><h2 style="font-size:1.65rem">${esc(e.name)}</h2><dl>${[['Output',e.output],['Zoom',e.zoom],['Recycle',e.recycle],['Power range',e.range],['Control',e.control]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><h3>Useful strengths</h3><ul>${e.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p class="small">${e.limits.map(esc).join(' ')}</p>${sourceLinks(e.sources)}</article>`).join('')}</div><section class="section-head"><div><div class="eyebrow">A fair comparison</div><h2 id="equipment/guide-numbers" tabindex="-1">Nikon and Sigma guide numbers</h2><p>Manufacturer guide numbers at ISO 100, in metres. Nikon uses FX standard illumination; both flashes are bare at full output.</p></div></section><div class="table-wrap"><table aria-labelledby="equipment/guide-numbers"><thead><tr><th>Zoom coverage</th><th>Nikon SB-5000</th><th>Sigma EF-530</th><th>Rated exposure difference</th></tr></thead><tbody>${comparison.map(r=>{const stops=2*Math.log2(r.nikon/r.sigma);return `<tr><td>${r.zoom} mm</td><td>GN ${r.nikon}</td><td>GN ${r.sigma}</td><td>${stops>=0?'Nikon':'Sigma'} +${Math.abs(stops).toFixed(2)} stop</td></tr>`;}).join('')}</tbody></table></div><p>These ratings are not a measured comparison through your softboxes. The Nikon’s faster quoted recycling and wider zoom range are clearer advantages than a blanket claim of greater power.</p><p><a class="button quiet" href="#lesson/know-your-lights">Try the output comparison</a></p><div class="note-grid">${technicalNotes.map(n=>`<section class="note-block"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></section>`).join('')}</div>`;kitEditor=mountKitEditor($('#kit-editor'),{getKit:()=>saved.kit,onChange:kit=>{saved.kit=normalizeKit(kit);persist();},onNotice:toast});}
+function equipmentPage(origin){
+  const fromLesson=lessonsById.get(origin.split('#lesson/')[1]);
+  main.innerHTML=`<div class="page-intro"><div><div class="eyebrow">Know your instruments</div><h1>Your lights.<br>Flexible roles.</h1><p>Start with the example gear or bring your own. Give each light a role, match your modifiers and save your kit in this browser.</p></div></div><section id="kit-editor"></section><section class="section-head"><div><div class="eyebrow">Course reference</div><h2>The example kit</h2><p>These verified specifications describe the original four flashes. Your inventory above is separate.</p></div></section><div class="gear-grid">${equipment.map(e=>`<article class="gear-card"><div class="eyebrow">${esc(e.type)}</div><h2 style="font-size:1.65rem">${esc(e.name)}</h2><dl>${[['Output',e.output],['Zoom',e.zoom],['Recycle',e.recycle],['Power range',e.range],['Control',e.control]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><h3>Useful strengths</h3><ul>${e.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p class="small">${e.limits.map(esc).join(' ')}</p>${sourceLinks(e.sources)}</article>`).join('')}</div><section class="section-head"><div><div class="eyebrow">A fair comparison</div><h2 id="equipment/guide-numbers" tabindex="-1">Nikon and Sigma guide numbers</h2><p>Manufacturer guide numbers at ISO 100, in metres. Nikon uses FX standard illumination; both flashes are bare at full output.</p></div></section><div class="table-wrap"><table aria-labelledby="equipment/guide-numbers"><thead><tr><th>Zoom coverage</th><th>Nikon SB-5000</th><th>Sigma EF-530</th><th>Rated exposure difference</th></tr></thead><tbody>${comparison.map(r=>{const stops=2*Math.log2(r.nikon/r.sigma);return `<tr><td>${r.zoom} mm</td><td>GN ${r.nikon}</td><td>GN ${r.sigma}</td><td>${stops>=0?'Nikon':'Sigma'} +${Math.abs(stops).toFixed(2)} stop</td></tr>`;}).join('')}</tbody></table></div><p>These ratings are not a measured comparison through your softboxes. The Nikon’s faster quoted recycling and wider zoom range are clearer advantages than a blanket claim of greater power.</p><p><a class="button quiet" href="#lesson/know-your-lights">Try the output comparison</a></p><div class="note-grid">${technicalNotes.map(n=>`<section class="note-block"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></section>`).join('')}</div>`;kitEditor=mountKitEditor($('#kit-editor'),{getKit:()=>saved.kit,onChange:kit=>{
+  const old=saved.kit;
+  saved.kit=normalizeKit(kit);
+  // Keep manual edits. Update a reference diameter only if the learner has left it alone.
+  const ref=createReferenceScene(currentPreset,lessonsById.get(activeLessonId));
+  for(const l of scene.lights){
+    const original=ref.lights.find(r=>r.id===l.id);
+    if(original?.modifier!=='softbox')continue;
+    const previous=referenceLight(original,old).size;
+    const start=experimentStart?.scene.lights.find(r=>r.id===l.id);
+    const next=referenceLight(original,saved.kit).size;
+    if(start?.modifier==='softbox'&&start.size===previous)start.size=next;
+    if(l.modifier==='softbox'&&l.size===previous)l.size=next;
+  }
+  persist();
+},onNotice:toast,returnLesson:fromLesson});}
 function importReport(){return lastImportResult?`<section class="import-report" aria-label="Import result"><h2>Import complete</h2>${lastImportResult.notices.map(message=>`<p>${esc(message)}</p>`).join('')}${lastImportResult.importedKit?'<button data-action="export-imported-kit" class="quiet">Export imported kit</button>':''}<p class="small">Export your notebook to keep a backup of the merged work.</p></section>`:'';}
 function setupUndoNotice() {
   const last = removedSetups.at(-1);
@@ -477,7 +568,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.46').then(module => {
+  import('./reading-room.js?v=0.7.47').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -617,6 +708,20 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
   else if(action==='lesson-reference'){const lesson=lessons.find(l=>l.id===b.dataset.lesson);if(lesson)loadPreset(lesson.presetId,progressiveLessonPlan(scene,lesson.id)?.slot||lesson.labFocus||'A',lessonStudy(lesson.id));}
   else if(action==='print')printHandout(null,b);
   else if(action==='print-lesson')printHandout(currentPrintLesson(),b);
+  else if(action==='use-box'){
+    const input=$('[data-control="size"]');
+    input.value=saved.kit.modifiers[b.dataset.box].cm/100;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  else if(action==='live-expand'){
+    const study=$('.live-study');
+    const expanded=!study.classList.contains('expanded');
+    if(expanded)study.dataset.previousScroll=String(window.scrollY);
+    study.classList.toggle('expanded',expanded);
+    b.setAttribute('aria-expanded',String(expanded));b.textContent=expanded?'Compact':'Enlarge';
+    if(expanded)study.scrollIntoView({block:'start',behavior:'instant'});
+    else window.scrollTo({top:Number(study.dataset.previousScroll)||0,behavior:'instant'});
+  }
   else if(action==='select-light')selectLight(id);
   else if(action==='find-lab-control')findLabControl(b.dataset.target,b.dataset.source);
   else if(action==='compare-mode'){comparisonMode=b.dataset.mode;refreshControls();requestDraw();}
@@ -639,6 +744,11 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
   }
   else if(action==='reset')resetExperiment();
   else if(action==='quiz'){const l=lessons.find(x=>x.id===b.dataset.lesson),answer=Number(b.dataset.answer);b.closest('.quiz-options').querySelectorAll('button').forEach(x=>x.classList.remove('correct','incorrect'));b.classList.add(answer===l.quiz.answer?'correct':'incorrect');$('.quiz-feedback').textContent=(answer===l.quiz.answer?'Yes. ':'Try again. ')+l.quiz.explanation;}
+  else if(action==='challenge-note'){
+    const note=$('#lesson-note');
+    note.focus({preventScroll:true});
+    note.scrollIntoView({block:'center'});
+  }
   else if(action==='save-note'){saved.notes[id]=$('#lesson-note').value;if(persist())toast('Observation saved.');}
   else if(action==='complete'){if(!completed(id))saved.completed.push(id);if($('#lesson-note'))saved.notes[id]=$('#lesson-note').value;persist();b.textContent='Completed ✓';toast('Lesson completed. Keep experimenting.');}
   else if(action==='save-setup'){
@@ -690,8 +800,10 @@ function updateControl(e){const t=e.target,l=currentLight(),key=t.dataset.contro
   }
   else if (key === 'modifier') {
     l.modifier = t.value;
-    const otherUses65 = !saved.kit.useCustom && scene.lights.some(other => other !== l && other.on && other.modifier === 'softbox' && Number(other.size) === .65);
-    l.size = t.value === 'softbox' ? (otherUses65 ? .8 : .65) : .08;
+    const first=saved.kit.useCustom&&saved.kit.modifiers?saved.kit.modifiers.box65.cm/100:.65;
+    const second=saved.kit.useCustom&&saved.kit.modifiers?saved.kit.modifiers.box80.cm/100:.80;
+    const taken=scene.lights.some(other=>other!==l&&other.on&&other.modifier==='softbox'&&other.size===first);
+    l.size=t.value==='softbox'?(taken?second:first):.08;
     l.beam = t.value === 'snoot' ? 14 : t.value === 'grid' ? 40 : 70;
     l.grid = false;
     refreshControls();
@@ -719,7 +831,9 @@ function navigate(event){
   const oldHash = event?.oldURL ? new URL(event.oldURL).hash : '';
   const readingOrigin = readingRoom?.enterReadingRoute(oldHash, location.hash, history.state, activeLessonId);
   let restoredReading = false;
-  if($('#lesson-note')){clearTimeout(noteTimer);saved.notes[$('#lesson-note').dataset.lesson]=$('#lesson-note').value;persist();}disposePortraits();studioEditor?.destroy();studioEditor=null;kitEditor?.destroy();kitEditor=null;plan?.destroy();plan=null;cancelAnimationFrame(drawFrame);const hash=location.hash.slice(1)||'learn';const [page,id]=hash.split('/');document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='lesson'?'learn':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(page==='lesson')lessonPage(id);else if(page==='lab')labPage();else if(page==='equipment')equipmentPage();else if(page==='journal')journalPage();else if(page==='reading')restoredReading=readingPage(hash.slice('reading/'.length),readingOrigin);else if(page==='about')aboutPage();else coursePage();
+  if($('#lesson-note')){clearTimeout(noteTimer);saved.notes[$('#lesson-note').dataset.lesson]=$('#lesson-note').value;persist();}disposePortraits();studioEditor?.destroy();studioEditor=null;kitEditor?.destroy();kitEditor=null;plan?.destroy();plan=null;cancelAnimationFrame(drawFrame);const hash=location.hash.slice(1)||'learn';const [page,id]=hash.split('/');document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='lesson'?'learn':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(page==='lesson')lessonPage(id);else if(page==='lab')labPage();else if(page==='equipment')equipmentPage(oldHash);else if(page==='journal')journalPage();else if(page==='reading')restoredReading=readingPage(hash.slice('reading/'.length),readingOrigin);else if(page==='about')aboutPage();else coursePage();
+  const lessonHeading=$('#lesson-heading');
+  if(lessonHeading)lessonHeading.focus({preventScroll:true});
   const heading = hash === 'learn/library' ? $('#catalogue-heading') :
     hash === 'equipment/guide-numbers' ? document.getElementById(hash) : null;
   if(heading){
@@ -728,8 +842,9 @@ function navigate(event){
 }else if(!restoredReading) window.scrollTo({top:0,behavior:'instant'});}
 $('.skip').addEventListener('click', event => {
   event.preventDefault();
-  main.tabIndex = -1;
-  main.focus();
-  main.scrollIntoView({block:'start'});
+  const target=$('#lesson-heading')||main;
+  target.tabIndex=-1;
+  target.focus();
+  target.scrollIntoView({block:'start'});
 });
 window.addEventListener('hashchange',navigate);navigate();

@@ -150,3 +150,9 @@ direct-light software renderer. The spot is an illustrative beam model.
 The corrected `hand-temple.webp` and `stationary-hand-{window,flash}.webp`
 use the same character and the revised temple pose in
 `scripts/render-lesson-studies.mjs`. No product photos or book images are used.
+
+The face-light baseline in `high-key-face-only.webp` and the restrained edge
+in `low-key-hair.webp` are original workshop renders made by
+`scripts/render-lesson-studies.mjs` with the female CC0 MakeHuman character
+and the direct-light software renderer. The labels describe the workshop
+reference scenes. Neither asset uses a publisher's illustration or photograph.

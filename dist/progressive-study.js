@@ -1,4 +1,5 @@
-import {presets} from './course.js?v=0.7.46';
+import {referenceLight} from './kit.js?v=0.7.47';
+import {presets} from './course.js?v=0.7.47';
 import {normalizeRoom} from './room.js';
 
 const steps={
@@ -33,7 +34,7 @@ export function addProgressiveLessonSource(scene,lessonId,options={}){
   const plan=progressiveLessonPlan(scene,lessonId,options);
   if(!plan?.available)return {...plan,available:false,scene:null};
   const reference=presets.find(preset=>preset.id===plan.presetId).lights.find(light=>light.id===plan.slot);
-  const room=normalizeRoom(scene.room),next=structuredClone(scene),light=structuredClone(reference);
+  const room=normalizeRoom(scene.room),next=structuredClone(scene),light=structuredClone(referenceLight(reference,options.kit));
   light.on=true;
   light.x=clamp(light.x,-room.width/2+.1,room.width/2-.1);
   light.y=clamp(light.y,room.backdropY-room.depth+.1,room.backdropY-.1);

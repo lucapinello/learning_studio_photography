@@ -1,4 +1,4 @@
-import {defaultKit, normalizeKit} from './kit.js?v=0.7.46';
+import {defaultKit, normalizeKit} from './kit.js?v=0.7.47';
 
 export const NOTEBOOK_LIMITS = Object.freeze({
   bytes: 2_000_000, notes: 200, noteChars: 200_000, mergedNoteChars: 200_000,

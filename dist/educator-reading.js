@@ -51,7 +51,7 @@ export const educatorReadingList = [
     url: 'https://shotkit.com/portrait-poses/', provider: 'Shotkit', author: 'Ana Mireles',
     topic: 'Pose variations and relaxed hands', level: 'Beginner',
     takeaway: 'Small changes in head angle and hand placement offer useful portrait variations.',
-    exercise: 'Compare Gentle head tilt and Hand near chin with the key fixed; inspect the eye line, jaw edge, and hand shadow.',
+    exercise: 'Compare Gentle head tilt and Hand near collarbone with the key fixed; inspect the eye line, jaw edge, and hand shadow.',
     lessonId: 'posing-and-light', fit: 'Current kit',
     kitNote: 'Study character poses; the linked guide supplies further pose inspiration.',
     format: 'Illustrated article', verified: 'reviewed', checkedOn

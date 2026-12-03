@@ -6,6 +6,14 @@ The course is tailored to an AD300Pro II, V100N, Nikon SB-5000, and Sigma EF-530
 
 Open the live workshop: [Learning Studio Photography](https://lucapinello.github.io/learning_studio_photography/).
 
+## Try the workshop with your own equipment
+
+Open [Your kit](https://lucapinello.github.io/learning_studio_photography/#equipment). Start a blank kit with one to four lights or edit the example inventory. Assign each flash to one source, name the modifiers, enter the two front diffuser widths in whole centimetres and choose **Save kit** with **Use my kit** on. If you have one softbox, enter its width twice and use it on one light at a time. Turning off **Use my kit** and saving restores the examples without deleting your inventory.
+
+[Compare apparent size](https://lucapinello.github.io/learning_studio_photography/#lesson/relative-size) adapts the instructions and the reference scene to your diameters. The gallery and field examples keep the original gear. Missing sources stay off. The workshop can suggest moving an unused flash to the needed slot. Check physical mounts, triggering and the beam angle of your own snoot. The model uses relative output, so measure exposure again with the actual modifier.
+
+On phones, keep two frames while adjusting the light beside the live preview. **Enlarge** shows the larger portrait and **Compact** returns to the controls. Three optional briefs in lessons 12, 38 and 40 ask for a portrait choice. Use the usual lesson observation to defend it before opening a possible solution.
+
 ## Startup and renderer status
 
 The course home uses a small rendered still; the interactive renderer loads only in the lab. A loading overlay names the current preparation stage, and the status beneath the portrait explicitly identifies GPU or Software. Open **Advanced rendering** to choose the direct-light software preview. If Automatic falls back to software, **Retry GPU preview** makes one fresh WebGL 2 attempt. You can keep adjusting or saving the software portrait while the GPU prepares the current scene.

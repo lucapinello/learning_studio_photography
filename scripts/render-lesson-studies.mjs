@@ -135,6 +135,8 @@ const frames = [
   ['gel-without-b.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'without', source: 'B' } }],
   ['gel-b-only.webp', 'neutral', {}, 'portrait', 'color-four', { comparison: { mode: 'solo', source: 'B' } }],
   ['gel-full.webp', 'neutral', {}, 'portrait', 'color-four'],
+  ['high-key-face-only.webp', 'neutral', {}, 'portrait', 'high-key', { openingLesson: 'high-key' }],
+  ['low-key-hair.webp', 'neutral', {}, 'portrait', 'low-key', { samples: 32 }],
   ['high-key-one-wall-light.webp', 'neutral', {}, 'portrait', 'high-key', { comparison: { mode: 'without', source: 'D' } }],
   ['high-key-two-wall-lights.webp', 'neutral', {}, 'portrait', 'high-key'],
   ['low-key-wall-180.webp', 'neutral', {}, 'portrait', 'low-key', { openingLesson: 'low-key', samples: 32 }],

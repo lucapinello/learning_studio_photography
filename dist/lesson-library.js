@@ -148,11 +148,14 @@ export function mountFrameViewer(root, getFrames) {
       label.append(detail);
     }
   }
-  trigger.addEventListener('click', () => {
+  let opener = trigger;
+  function open(button) {
     if (!getFrames().length) return;
+    opener = button;
     show(0);
     dialog.showModal();
-  });
+  }
+  trigger.addEventListener('click', () => open(trigger));
   dialog.querySelector('[data-compare-close]').addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-compare-previous]').addEventListener('click', () => show(index - 1));
   dialog.querySelector('[data-compare-next]').addEventListener('click', () => show(index + 1));
@@ -165,6 +168,7 @@ export function mountFrameViewer(root, getFrames) {
     image.removeAttribute('src');
     image.alt = '';
     label.replaceChildren();
-    trigger.focus({ preventScroll: true });
+    opener.focus({ preventScroll: true });
   });
+  return open;
 }

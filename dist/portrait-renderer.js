@@ -27,25 +27,26 @@ function status(record,message,finished=false){
   message=prefix+message.replace(' · software, direct light',' · direct light').replace(' for software rendering','');
   record.canvas.dataset.renderStatus=message;
   record.canvas.dataset.renderer=record.mode;
-  const output=record.canvas.parentElement?.querySelector('[data-portrait-status]');
+  const pane=record.canvas.closest?.('.preview-pane')||record.canvas.parentElement;
+  const output=pane?.querySelector('[data-portrait-status]');
   // Software previews are drawable before all shadow and hair passes finish.
   // Keep those frames available for comparison and name early exports explicitly.
   const draft=record.mode==='cpu'&&!finished;
-  const download=record.canvas.parentElement?.querySelector('[data-action="save-portrait"]');
+  const download=pane?.querySelector('[data-action="save-portrait"]');
   const label=draft?'Save draft PNG':'Save portrait PNG';
   if(download&&download.textContent!==label)download.textContent=label;
   if(output)output.textContent=message+(draft&&record.canCapture?' · Wait for a sharper PNG.':'');
   const loading=/Loading|Preparing|Rendering detailed/.test(message)||record.mode==='gpu'&&/Refining light · 0 samples/.test(message);
   if(!loading)record.hasImage=true;
   record.canvas.setAttribute('aria-busy',String(loading));
-  const overlay=record.canvas.parentElement?.querySelector('[data-portrait-loader]');
+  const overlay=pane?.querySelector('[data-portrait-loader]');
   if(overlay){
     overlay.hidden=!loading||Boolean(record.hasImage);
     overlay.style.top=record.canvas.offsetTop+'px';
     overlay.style.height=record.canvas.clientHeight+'px';
     const stage=overlay.querySelector('[data-loading-stage]');if(stage)stage.textContent=message;
   }
-  const reason=record.canvas.parentElement?.querySelector('[data-renderer-reason]');
+  const reason=pane?.querySelector('[data-renderer-reason]');
   if(reason){reason.hidden=!record.fallbackReason;reason.textContent=record.fallbackReason||'';}
 }
 function captureReady(record,ready){

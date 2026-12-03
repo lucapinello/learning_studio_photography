@@ -45,7 +45,9 @@ export function normalizeKit(input){
     assignments[slot]=ids.has(id)&&!used.has(id)?id:'';
     if(assignments[slot])used.add(id);
   }
-  return {version:1,useCustom:input.useCustom,lights,assignments};
+  const kit={version:1,useCustom:input.useCustom,lights,assignments};
+  if(input.modifiers!==undefined)kit.modifiers=normalizeModifiers(input.modifiers);
+  return kit;
 }
 
 /** Return a presentation scene. Always retain the original scene for editing. */
@@ -73,4 +75,68 @@ export function parseKitJSON(text){
   if(!record(value)||value.format!=='learning-studio-photography-kit'||value.version!==1)
     throw new TypeError('Choose a kit exported from Learning Studio Photography.');
   return normalizeKit(value.kit);
+}
+
+
+// Optional in v1, so kits without modifier preferences keep their original settings.
+export function normalizeModifiers(value={}){
+  if(!record(value))throw new TypeError('Check your modifier settings.');
+  const mods={};
+  for(const slot of ['box65','box80']){
+    const box=value[slot]===undefined?{}:value[slot];
+    if(!record(box))throw new TypeError('Check your softbox details.');
+    const cm=box.cm===undefined?Number(slot.slice(3)):Number(box.cm);
+    if(!Number.isInteger(cm)||cm<10||cm>240)throw new TypeError('Use whole centimetres from 10 to 240 for each softbox.');
+    mods[slot]={name:boundedText(box.name,'name'),cm};
+  }
+  mods.spot=boundedText(value.spot,'name');
+  mods.accent=boundedText(value.accent,'name');
+  return mods;
+}
+
+export function starterKit(count){
+  if(!Number.isInteger(count)||count<1||count>4)throw new RangeError('Choose one to four lights.');
+  const lights=KIT_SLOTS.slice(0,count).map((id,i)=>({id:'light-'+(i+1),name:'My light '+(i+1)}));
+  return normalizeKit({version:1,useCustom:true,lights,assignments:Object.fromEntries(lights.map((l,i)=>[KIT_SLOTS[i],l.id]))});
+}
+
+// Apply only to a new recipe or newly added light. Manual edits and restored scenes
+// already contain physical diameters, even when the two substitutions cross over.
+export function referenceLight(light,kit){
+  if(!kit?.useCustom||!kit.modifiers||light.modifier!=='softbox')return light;
+  const box=light.size===.65?kit.modifiers.box65:light.size===.80?kit.modifiers.box80:null;
+  return box?{...light,size:box.cm/100}:light;
+}
+
+export function kitModifierName(light,kit){
+  if(!kit?.useCustom)return '';
+  const mods=kit.modifiers;
+  if(light.modifier==='snoot')return (light.id==='A'?mods?.spot:mods?.accent)||'Snoot';
+  if(light.modifier!=='softbox')return light.modifier==='grid'?'Grid':'Bare';
+  const cm=Math.round(light.size*100);
+  const matches=[mods?.box65,mods?.box80].filter(b=>b?.cm===cm);
+  const box=matches.length===1?matches[0]:null;
+  return (box?.name||'Softbox')+' · '+cm+' cm';
+}
+
+export function sizeExercise(kit){
+  if(!kit?.useCustom||!kit.modifiers)return '';
+  const {box65:a,box80:b}=kit.modifiers;
+  if(a.cm===b.cm)return `Both boxes are ${a.cm} cm. Use one on A and halve its distance along the same line to make it appear larger. Match cheek brightness again. The drawings compare two different sizes.`;
+  const label=box=>`${box.name||'Softbox'} · ${box.cm} cm`;
+  return `Select A. Switch from ${label(a)} to ${label(b)} at the same distance. To match the angle in the room, multiply the first diffuser-to-face distance by ${b.cm}/${a.cm}. The drawings use the workshop sizes.`;
+}
+
+// Suggest moving an idle flash only. A reference never silently changes the kit.
+export function assignmentAdvice(lights,kit){
+  if(!kit?.useCustom)return '';
+  const roles=lights.map(light=>light.id);
+  const missing=roles.filter(id=>!kit.assignments[id]);
+  if(!missing.length)return '';
+  const spare=KIT_SLOTS.filter(id=>!roles.includes(id)&&kit.assignments[id]);
+  if(spare.length>=missing.length){
+    const moves=missing.map((to,i)=>spare[i]+' to '+to).join(' and ');
+    return `This study uses ${roles.join(' + ')}. In Your kit, move the light from ${moves} and save. Check the mount before moving the modifier.`;
+  }
+  return `Unassigned sources stay off. For the full reference, assign ${missing.join(' and ')} or turn off “Use my kit” and save. Your inventory stays available.`;
 }

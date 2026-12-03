@@ -187,7 +187,7 @@ test('the low-key wall comparison keeps the gridded key and camera fixed at both
   assert.deepEqual(getCameraPose(near), getCameraPose(reference));
   assert.deepEqual(near.camera, reference.camera);
   assert.equal(near.background, reference.background);
-  assert.equal(lesson.comparison.images.length, 2);
+  assert.equal(lesson.comparison.images.length, 3);
   for (const frame of lesson.comparison.images) {
     const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
     assert.equal(file.toString('ascii', 8, 12), 'WEBP');
@@ -197,8 +197,14 @@ test('the low-key wall comparison keeps the gridded key and camera fixed at both
 test('the high-key wall comparison adds the second background light without moving the first', () => {
   const lesson = lessons.find(item => item.id === 'high-key');
   const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);
-  assert.deepEqual([lesson.labFocus, lesson.labView], ['D', 'portrait']);
-  const firstFrame = comparisonScene(scene, 'without', lesson.labFocus);
+  assert.deepEqual([lesson.labFocus, lesson.labView,lesson.labShortcut], ['C', 'portrait','on']);
+  assert.deepEqual(scene.lights.filter(l=>l.on).map(l=>l.id),['A','B']);
+  assert.equal(lesson.comparison.images.length,3);
+  assert.ok(presetById.get(lesson.presetId).lights.every(l=>l.on),'Free preset keeps both wall lights');
+  scene.lights.find(l=>l.id==='C').on=true;
+  const firstFrame=structuredClone(scene);
+  scene.lights.find(l=>l.id==='D').on=true;
+  assert.deepEqual(comparisonScene(scene,'without','D').lights,firstFrame.lights);
   assert.deepEqual(firstFrame.lights.filter(light => light.on).map(light => light.id), ['A', 'B', 'C']);
   const wallLights = scene.lights.filter(light => light.id === 'C' || light.id === 'D');
   assert.ok(wallLights.every(light => light.on && light.modifier === 'bare' && light.target[1] === 1.8));
@@ -213,6 +219,7 @@ test('the high-key wall comparison adds the second background light without movi
 test('the gel lesson isolates the gridded background flash from all three neutral lights', () => {
   const lesson = lessons.find(item => item.id === 'color-spill');
   const reference = createReferenceScene(presetById.get(lesson.presetId), lesson);
+  assert.deepEqual([lesson.labFocus,lesson.labShortcut],['B','without']);
   const [gel] = reference.lights.filter(isColored);
   assert.deepEqual([gel.id, gel.unit, gel.modifier, gel.target], ['B', 'v100', 'grid', [0, 1.8, 1.25]]);
   const active = mode => comparisonScene(reference, mode, 'B').lights.filter(light => light.on).map(light => light.id);
@@ -260,7 +267,7 @@ test('every lesson opens an existing study with a valid quiz', () => {
       const opening = createReferenceScene(presetById.get(lesson.presetId), lesson);
       const focusedLight = opening.lights.find(light => light.id === lesson.labFocus);
       // These exercises select the flash the learner will switch on for the second frame.
-      const addingFocusedFlash = lesson.id === 'window-flash-balance' || lesson.id === 'clamshell-beauty';
+      const addingFocusedFlash = lesson.id === 'window-flash-balance' || lesson.id === 'clamshell-beauty' || lesson.id === 'high-key';
       assert.equal(focusedLight?.on, !addingFocusedFlash, `${lesson.id}: wrong initial state for the selected flash`);
     }
   }
@@ -269,7 +276,7 @@ test('every lesson opens an existing study with a valid quiz', () => {
 test('lesson light counts include flashes introduced after the opening comparison', () => {
   const laterFlashes = {
     'window-flash-balance': ['A'], 'clamshell-beauty': ['B'],
-    'narrow-beams': ['A'], 'low-key': ['D']
+    'narrow-beams': ['A'], 'low-key': ['D'], 'high-key': ['C','D']
   };
   for (const lesson of lessons) {
     const scene = createReferenceScene(presetById.get(lesson.presetId), lesson);

@@ -238,19 +238,21 @@ const viewpointAndCrop = {
 
 const wallBalance = {
   title: 'Compare the wall on both sides of the face',
-  caption: 'Look halfway down each frame at two patches of wall equally far from the centre, just outside the shoulders. With only the Nikon lighting the wall, the patch on image left is darker. In Lights, select D and compare Without D with Full setup. Bringing in the Sigma makes those patches nearly equal. Check the lit cheek as a control. The pictures use the female model with Chestnut hair, Straight-on reference and Head and shoulders framing. The display shows relative tones; check clipping and lens flare in your own photographs.',
+  caption: 'Look halfway down each frame at two patches of wall equally far from the centre, just outside the shoulders. Start with the face lights alone. Turn on C. The wall on image right brightens more. Now turn on D and compare Without D with Full setup. Bringing in the Sigma makes those patches nearly equal. Check the lit cheek as a control. The pictures use the female model with Chestnut hair, Straight-on reference and Head and shoulders framing. The display shows relative tones; check clipping and lens flare in your own photographs.',
   images: [
-    image('high-key-one-wall-light.webp', 'Without D · one background flash', 'The face is lit by the soft key and fill. The light-gray wall is darker on the left of the portrait than on the right.'),
+    image('high-key-face-only.webp', 'A + B · no wall lights', 'A softly lit face against an even, mid-gray backdrop. Both wall flashes are off.'),
+    image('high-key-one-wall-light.webp', 'Add C · one background flash', 'The face is lit by the soft key and fill. The light-gray wall is darker on the left of the portrait than on the right.'),
     image('high-key-two-wall-lights.webp', 'Full setup · two background flashes', 'The wall to either side of the shoulders reaches a similar light-gray tone. The lit cheek and shadow side of the face keep their earlier tones.')
   ]
 };
 
 const lowKeyWall = {
   title: 'The nearer wall brightens while the lit cheek holds its tone',
-  caption: 'Look just outside the ear on image right. With the wall 1.80 m behind the subject, it is almost black there. At 0.70 m the same dark surface catches more of the key and appears gray. The bright cheek under the image-left eye stays in place at the same brightness. Both software renders use only the gridded AD300 with the 65 cm softbox. In your room, check how much light the wall also reflects back onto the face.',
+  caption: 'Look just outside the ear on image right. With the wall 1.80 m behind the subject, it is almost black there. At 0.70 m the same dark surface catches more of the key and appears gray. The bright cheek under the image-left eye stays in place at the same brightness. The first two frames use just the gridded 65 cm key. For the third, restore the distant wall and add D to reveal the hair against black. In your room, check how much light the wall also reflects back onto the face.',
   images: [
     image('low-key-wall-180.webp', 'Starting setup · wall at 1.80 m', 'The wall beside the shadow-side ear is nearly black. Light from image left describes the opposite cheek.'),
-    image('low-key-wall-070.webp', 'Wall at 0.70 m', 'A charcoal-gray patch now outlines the ear on image right. The bright cheek and forehead retain their earlier tones.')
+    image('low-key-wall-070.webp', 'Wall at 0.70 m', 'A charcoal-gray patch now outlines the ear on image right. The bright cheek and forehead retain their earlier tones.'),
+    image('low-key-hair.webp', 'Back to 1.80 m · add D', 'The wall is dark again. A fine highlight picks out the crown and the image-right edge of the hair.')
   ]
 };
 
