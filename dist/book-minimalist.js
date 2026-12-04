@@ -24,13 +24,13 @@ export const minimalistBook = {
     },
     {
       id: 'tuck-two-seats',
-      title: 'Give two seats similar face exposure',
+      title: 'Check falloff over a 60 cm movement',
       pages: 'Printed pp. 33–35',
       lessonId: 'two-seat-falloff',
-      takeaway: 'Distance changes the exposure difference between nearer and farther subjects in a group.',
-      exercise: 'Mark two seats for a family portrait. Put the same gray card at cheek height in each seat, facing the camera. Make a pair with the AD300 and S65T close to the nearer seat. Back the softbox away along the same line, restore the near-card brightness using flash power, and repeat. Which position brings the two cards closer in brightness?',
+      takeaway: 'The effect of subject distance on exposure also matters when a single sitter moves.',
+      exercise: 'Try this one-sitter adaptation. Photograph the same card at two marks along the beam, 60 cm apart. Back the light up, restore brightness at the first mark and repeat. Compare the losses within the two pairs.',
       fit: 'Adaptable',
-      kitNote: 'Use one physical flash, two seat marks and one matte card. Both readings come from the same camera position.'
+      kitNote: 'One flash and one card are enough. For the studio rehearsal, move the light to change the gap while the model stays still.'
     },
     {
       id: 'tuck-bounce-surface',

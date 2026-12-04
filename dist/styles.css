@@ -703,3 +703,25 @@ body:has(#plan-dialog[open]){overflow:hidden}
  #plan-dialog .orbit-controls button{width:100%}
  #plan-dialog .plan-canvas{height:100%;min-height:0;min-width:0}
 }
+
+/* Four views of the same portrait, followed by the named pattern studies. */
+.classic-guide{display:block;margin:0 0 1.55rem}
+.classic-guide h3{font-size:1.12rem;margin:0 0 .75rem}
+.setup-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.setup-path a{display:flex;gap:.8rem;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;font-size:.97rem;font-weight:600;line-height:1.35}
+.setup-path img{width:clamp(64px,6vw,88px);height:auto;align-self:stretch;object-fit:cover}
+.setup-path a>span{padding:.35rem .45rem .35rem 0}
+.setup-path small{display:block;color:var(--cyan);font-weight:500;font-size:.8rem;margin-bottom:.2rem}
+.pattern-links{display:flex;flex-wrap:wrap;column-gap:1.1rem;margin-top:.5rem}
+.pattern-links a{display:inline-flex;gap:.4rem;align-items:center;min-height:44px;font-size:.89rem}
+.pattern-links span{color:var(--cyan);font-variant-numeric:tabular-nums;font-size:.78rem}
+.setup-path a:hover,.setup-path a:focus-visible{border-color:var(--cyan)}
+.pattern-links a:hover,.pattern-links a:focus-visible{text-decoration:underline;text-underline-offset:.28em}
+@media(max-width:970px){.setup-path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  .setup-path{gap:.5rem}.setup-path a{gap:.45rem;font-size:.8rem}
+  .setup-path small{font-size:.72rem}.setup-path img{width:31%;min-height:72px}
+  .pattern-links{display:grid;grid-template-columns:1fr 1fr;column-gap:.55rem}
+  .pattern-links a{font-size:.8rem;justify-content:space-between;border-bottom:1px solid var(--line)}
+}
+.base-recipe summary{color:var(--cyan);line-height:1.5;padding:.65rem 0;cursor:pointer}

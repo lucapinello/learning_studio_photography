@@ -59,62 +59,51 @@ export const minimalistPractice = [{
     explanation: 'White can return light that previously missed the face. Black can remove existing return light only where that light passes through the board’s position.'
   }
 }, {
+  // Keep the original ID so saved observations, book links and setups still resolve.
   id: 'two-seat-falloff',
-  labPreparation: 'Use the lab to plan the key direction. Place the two seat marks and measure the exposure difference in your room.',
-  title: 'Light two seats with one softbox',
-  eyebrow: 'Family portraits in a small room',
-  duration: '25 min',
-  lightCount: 1,
-  presetId: 'single-light',
-  labFocus: 'A',
-  labView: 'portrait',
-  summary: 'Two people can sit beside each other and receive different amounts of light. Use one gray card at both seat marks to find a workable key distance before the family sits down.',
+  title: 'Give one sitter room to move',
+  eyebrow: 'Exposure across a movement',
+  duration: '15 min', lightCount: 1,
+  presetId: 'single-light', labFocus: 'A', labShortcut: 'distance',
+  labView: 'detail', labForm: 'feminine', labPose: 'neutral',
+  labLights: [{id: 'A', x: -1.2 / Math.SQRT2, y: -1.2 / Math.SQRT2, z: 1.25}],
+  summary: 'A sitter shifts 60 cm away from the key. How can you keep the face closer to its starting brightness? Rehearse with one stationary model by moving the light instead.',
   studyBrief: {
-    lookFor: 'Compare the same card at the two seat marks. In each pair, which position receives less light, and by how much?',
-    change: 'Back the softbox away on its existing axis. Adjust manual flash power until the near-seat reference regains its original brightness.',
-    keepFixed: 'Keep both marks, card angle and height, softbox aim, camera settings and ambient light fixed.'
+    lookFor: 'Follow the cheek on image left. Which pair shows the smaller loss of brightness when the gap grows by 60 cm?',
+    change: 'Set Distance on floor to 1.20 then 1.80 m at 0 EV. Make a second pair at 2.40 then 3.00 m, both at +2 EV.',
+    keepFixed: 'Keep A at −45°, centre height 1.25 m and Aim at Face. Keep pose, camera, modifier and output within each pair fixed.'
   },
   comparison: {
-    title: 'Measure from the middle of the softbox face',
-    caption: 'Both plans use the same scale. The marks lie on the softbox axis at the same height as its center. Move a single card between them so the near target cannot cast a shadow on the far one. The camera stays to one side of this line, with a clear view of both marks.',
+    title: 'The same 60 cm shift, twice',
+    caption: 'Compare frames 1 and 2, then 3 and 4. The lit cheek changes less in the second pair. The wall also changes when the lamp moves. Use the cheek for this test.',
     images: [
-      { src: './assets/lessons/two-seats-close.svg', width: 320, height: 350,
-        label: 'Close position · near seat 1.20 m, far seat 1.80 m',
-        alt: 'Plan with the two seat marks 0.60 m apart and the softbox face 1.20 m from the near mark, aimed along both marks.' },
-      { src: './assets/lessons/two-seats-back.svg', width: 320, height: 350,
-        label: 'Backed-up position · near seat 2.40 m, far seat 3.00 m',
-        alt: 'Same two fixed marks at the same drawing scale, with the softbox moved 1.20 m farther away along its original axis.' }
-    ]
+      ['120', '1 · 1.20 m at 0 EV', 'A bright cheek on image left and a soft shadow beside the nose.'],
+      ['180', '2 · 1.80 m at 0 EV', 'The lit cheek is noticeably darker after the first move.'],
+      ['240', '3 · 2.40 m at +2 EV', 'Extra output brings the cheek close to its first tone. The wall is lighter.'],
+      ['300', '4 · 3.00 m at +2 EV', 'The cheek loses less brightness than it did between frames one and two.']
+    ].map(([cm, label, alt]) => ({src: './assets/lessons/falloff-mark-' + cm + '.webp', width: 400, height: 500, label, alt}))
   },
   sections: [
-    {
-      heading: 'Use one target twice',
-      text: 'The lab opens a one-light portrait. The group comparison takes place in your room. Mark two chair positions 60 cm apart in the direction the key points. Put one matte gray card at seated cheek height, and move it from near to far between frames. Keep its face at the same angle to the key and visible to the camera. This removes skin tone, head turn and one sitter shading another from the first measurement.'
-    },
-    {
-      heading: 'What the distances predict',
-      text: 'For a point source, light at the far seat is predicted to be 1.17 stops below the near seat at distances of 1.20 and 1.80 m. At 2.40 and 3.00 m, the predicted gap shrinks to 0.64 stop. Both predictions compare the two seats within one setup. A broad emitting face and light returned by the room change the actual readings. Measure yours.'
-    },
-    {
-      heading: 'Keep aim out of the distance test',
-      text: 'Moving the stand straight backward keeps both marks on the same beam axis. Rotating the softbox on a fixed stand moves the marks into different parts of the beam. That changes beam coverage and is a separate feathering experiment. Once you know the distance effect, place your family as they will actually sit and check each face for light blocked by another person.'
-    }
+    {heading: 'Rehearse the distance change', text: 'In this studio the sitter stays still. Move A directly away along its existing line. The light centre and face target are both 1.25 m high, so the floor distance equals the distance to that target. This reproduces the change in direct light at the face. Moving a real sitter also changes framing and their position relative to the wall.'},
+    {heading: 'Why the second pair is closer', text: 'At 1.20 m another 60 cm adds 50% to the distance. At 2.40 m it adds 25%. For a point source the corresponding losses are about 1.17 and 0.64 stops. The softbox has area and a room can return light, so use those numbers as predictions. Doubling the initial distance calls for roughly four times the output, or +2 EV.'},
+    {heading: 'Choose your compromise', text: 'More working distance buys consistency if the sitter moves. It also makes the same box look smaller from the face and can sharpen the nose shadow. Check that your flash has enough output before choosing the farther position.'}
   ],
   exercise: {
-    title: 'Match the near seat, then compare the far seat',
+    title: 'Compare two pairs of portraits',
     steps: [
-      'Use the AD300 and the S65T without its grid. Start the Zf in manual exposure at ISO 100, f/5.6, 1/125 s and fixed white balance. Set the flash to manual. A no-flash frame should leave the card dark enough that room light contributes little. Keep the same camera position and processing for all four frames.',
-      'Aim the softbox along the marks, its face center at card height, 1.20 m from the nearer mark. Set flash power for a midtone card with headroom to increase power later. Photograph the near card. Move that same card to the far mark and photograph it again.',
-      'Move the softbox straight back to 2.40 m from the near mark. Return the card to that mark and adjust only flash power to match the first near-card frame. Read the same patch using a RAW viewer with identical settings or compare incident flash-meter readings at the card. Keep the new power and photograph the far mark.',
-      'Pair each far frame with its corresponding near frame and compare the gaps. If you have a flash meter, record the difference in stops. Then seat the family, allow room for each face to see the softbox, and make a final test. Keep the setup that gives the coverage and modeling you want.'
+      'Keep the opening frame at 1.20 m and 0 EV. Change only Distance on floor to 1.80 m. Keep that frame and compare the same patch of lit cheek.',
+      'Set A to 2.40 m and +2 EV. Compare the cheek with the first image, then choose Clear frames and keep this new starting frame. Keep +2 EV and move A to 3.00 m. Keep the last frame and compare.',
+      'Compare the two changes in cheek brightness. Ignore the wall. If your room is too small, use the illustrated second pair.',
+      'With your camera, put one sitter or one gray card at two marks in turn, 60 cm apart along the beam. Keep the flash fixed during each pair. Back it up for the second pair and match the first mark with power before repeating.'
     ],
-    success: 'Your contact sheet contains four labeled card frames. The two near frames match, so you can assess which key position gave more even coverage across the seats.'
+    success: 'Choose a working distance for a sitter who moves and name one cost in softness or flash power.'
   },
   quiz: {
-    question: 'You moved the softbox back, restored the near-card exposure, and found the far card closer in brightness to the near one. What changed?',
-    options: ['The extra 60 cm became a smaller fraction of the source distance', 'Backing up automatically focused the softbox beam', 'Fixed white balance brightened the farther seat'],
+    question: 'Why does another 60 cm usually matter less at 2.40 m than at 1.20 m?',
+    options: ['The extra distance is a smaller fraction of the starting distance', 'The softbox gets physically wider', 'The camera automatically changes ISO'],
     answer: 0,
-    explanation: 'The far seat began 50% farther from the key than the near one. At the second position it was only 25% farther away. Their illuminances therefore tend to be closer.'
+    explanation: 'The relative increase drops from 50% to 25%. Direct light still falls, but the change in stops is smaller.'
   },
+  relatedLessonIds: ['distance-falloff', 'movement-endpoint'],
   references: [{ label: 'Kirk Tuck, Minimalist Lighting · printed pp. 33–35', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }]
 }];

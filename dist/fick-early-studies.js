@@ -4,7 +4,7 @@ export const fickEarlyStudies = [{
   id: 'fill-the-umbrella', title: 'How much of the umbrella is working?',
   eyebrow: 'One-flash field study', duration: '15 min', lightCount: 1,
   summary: 'Look at a shoot-through umbrella from the sitter’s mark. Measure how much fabric lights up when you slide the flash, then check the nose shadow in a portrait.',
-  presetId: 'single-light', labFocus: 'A', labShortcut: 'modifier', labView: 'detail', labForm: 'masculine', labPose: 'neutral',
+  presetId: 'single-light', labFocus: 'A', labShortcut: 'size', labView: 'detail', labForm: 'masculine', labPose: 'neutral',
   fieldPhotos: {
     groups: [{
       id: 'canopy', heading: 'Compare the canopy photographs',
@@ -21,7 +21,7 @@ export const fickEarlyStudies = [{
   relatedLessonIds: ['first-observation', 'feathering'],
   studyBrief: {
     lookFor: 'Find the boundary between bright and dim fabric. In the portraits, compare the transition from lit skin to shadow beside the nose.',
-    change: 'In the room, slide the flash along the umbrella shaft from 20 to 40 cm behind the centre of the fabric. Photograph the canopy from the sitter’s mark each time.',
+    change: 'In the studio compare two softbox sizes as a stand-in for the lit area. In the room, slide the flash along the umbrella shaft from 20 to 40 cm behind the centre of the fabric. Photograph the canopy from the sitter’s mark each time.',
     keepFixed: 'Keep the canopy, sitter and camera marks, flash direction, manual zoom and output fixed for the coverage test.'
   },
   comparison: {

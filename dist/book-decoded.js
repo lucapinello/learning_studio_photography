@@ -1,4 +1,4 @@
-import { fickEarlyReadings } from './fick-early-studies.js?v=0.7.46';
+import { fickEarlyReadings } from './fick-early-studies.js?v=0.7.50';
 import { fickMiddleReadings } from './fick-middle-studies.js?v=0.7.43';
 import { fickLateReadings } from './fick-late-studies.js?v=0.7.41';
 

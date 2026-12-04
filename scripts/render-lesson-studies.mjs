@@ -94,7 +94,22 @@ const classicSide = -57 * Math.PI / 180;
 // The two-view exercise rebuilds the same floor position at two heights.
 const rebuildAngle = -60 * Math.PI / 180;
 const rebuildFootprint = { x: 1.40 * Math.sin(rebuildAngle), y: -1.40 * Math.cos(rebuildAngle) };
+// The direction, butterfly and split studies share the same fixed camera and
+// ungridded source. Keep these crops registered for comparisons across lessons.
+const patternCrop = { fullWidth: 600, fullHeight: 750, left: 100, top: 116 };
+function patternFrame(angle, z = 1.65) {
+  const theta = -angle * Math.PI / 180;
+  const file = z === 1.65 ? `direction-${angle}.webp` : 'butterfly-high.webp';
+  return [file, 'neutral', {x: keyDistance * Math.sin(theta), y: -keyDistance * Math.cos(theta), z},
+    'detail', 'single-light', {samples: 32, crop: patternCrop}];
+}
 const frames = [
+  ...[0, 30, 60, 90].map(angle => patternFrame(angle)), patternFrame(0, 2.05),
+  ...[120, 180, 240, 300].map(cm => {
+    const offset = -cm / 100 / Math.SQRT2;
+    return [`falloff-mark-${cm}.webp`, 'neutral', {x: offset, y: offset, z: 1.25, ev: cm >= 240 ? 2 : 0},
+      'detail', 'single-light', {samples: 24}];
+  }),
   ['key-height-165.webp', 'neutral', {}],
   ['exposure-f8-zero.webp', 'neutral', {}, 'detail', 'single-light', { openingLesson: 'exposure-control', aperture: 8 }],
   ['exposure-f8-plus-one.webp', 'neutral', { ev: 1 }, 'detail', 'single-light', { openingLesson: 'exposure-control', aperture: 8 }],

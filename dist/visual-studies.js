@@ -299,7 +299,6 @@ export const lessonComparisons = {
   'place-cast-shadow': castShadowView,
   'lean-from-hips': leanFromHips,
   'first-observation': keyDirection,
-  'shadow-direction': keyHeight,
   'key-height-study': keyHeight,
   'softbox-distance-study': softboxDistance,
   'distance-falloff': wallOrCheek,
@@ -399,7 +398,7 @@ export const visualStudies = [
   },
   {
     id: 'softbox-distance-study',
-    title: 'Move the 65 cm softbox back',
+    title: 'Move the softbox back',
     eyebrow: 'One-light field study',
     duration: '12 min',
     summary: 'Match the lit cheek at two distances, then see what happens to the nose shadow and the wall behind the sitter.',
@@ -465,7 +464,8 @@ export const visualStudies = [
   },
   {
     id: 'broad-short-study',
-    title: 'Light the near or far cheek',
+    title: 'Broad and short lighting',
+    relatedLessonIds: ['classic-shaping','split-lighting'],
     eyebrow: 'One-light field study',
     duration: '12 min',
     summary: 'Keep a three-quarter pose and compare broad and short lighting by moving one softbox around the sitter.',

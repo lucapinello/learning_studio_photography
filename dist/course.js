@@ -1,12 +1,13 @@
+import { directionStudy, frontKey, sideKey, patternLessons } from './classic-patterns.js?v=0.7.50';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
 import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.47';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.50';
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.42';
-import { minimalistPractice } from './minimalist-practice.js?v=0.7.8';
-import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.46';
+import { minimalistPractice } from './minimalist-practice.js?v=0.7.50';
+import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.50';
 import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.43';
 import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
@@ -52,7 +53,7 @@ export const presets = [
   recipe('rembrandt', 'Rembrandt with a narrow rim', 'Classic',
     'A gridded softbox shapes the face; an optional Nikon snoot separates the upper hair and shoulder.',
     'This uses the Nikon on the adjustable accent rather than assigning it permanently to fill. The exact triangle depends on the subject’s facial structure and head angle.',
-    ['Use AD300 + S65T + fabric grid to the side and above the face.', 'Turn the face until the nose and cheek shadows almost join, leaving a small lit triangle.', 'Add SB-5000 + SR adapter + AK-R1 snoot only as strongly as needed.'],
+    ['Use AD300 + S65T + fabric grid to the side and above the face.', 'Turn the face until the nose and cheek shadows meet, leaving a small lit triangle beneath the eye on the shadow side.', 'Add SB-5000 + SR adapter + AK-R1 snoot only as strongly as needed.'],
     [{ x: -1.0, y: -0.5, z: 1.7, grid: true, beam: 60 }, { on: false, ev: -3 }, { on: true, role: 'Hair / shoulder rim', x: 0.85, y: 0.65, z: 1.65, modifier: 'snoot', size: 0.06, target: [...hair], beam: 20, ev: -1.3 }, { modifier: 'bare', role: 'Optional background', target: [...backgroundTarget], x: -0.55, y: 0.8, z: 0.9, beam: 70 }]),
   recipe('clamshell', 'Seated clamshell', 'Classic',
     'Two softboxes above and below the camera axis make open, nearly symmetrical face lighting.',
@@ -125,14 +126,15 @@ const coreLessons = [
     presetId: 'single-light'
   },
   {
-    id: 'shadow-direction', labForm: 'feminine', labPose: 'neutral', labView: 'detail', labFocus: 'A', title: 'Learn to read a shadow', eyebrow: 'Direction', duration: '20 min',
+    id: 'shadow-direction', labShortcut: 'azimuth', labLights: [{id:'A', ...frontKey}], comparison: directionStudy,
+    relatedLessonIds: ['butterfly-lighting','classic-shaping','split-lighting'], labForm: 'feminine', labPose: 'neutral', labView: 'detail', labFocus: 'A', title: 'Learn to read a shadow', eyebrow: 'Direction', duration: '20 min',
     summary: 'The nose shadow, cheek shadow, and catchlights reveal where the light actually is.',
     sections: [
       { heading: 'Start from the face', text: 'A flash’s position only becomes useful in relation to the face. Move a key toward the camera axis and the two sides receive more similar illumination. Move it sideways and one cheek falls into shadow. Turning the subject’s head also changes this relationship, even when the stand does not move. Watch the face before naming the pattern.' },
       { heading: 'Height has a separate job', text: 'Raise the key and the nose shadow falls downward. Raise it too far and the brow can hide the eyes. Lower it below eye level and the nose shadow points upward, creating an unfamiliar effect. For a seated subject, begin with the light centre roughly 30–50 cm above the eyes, aimed toward the face. This is a starting position, not a rule about flattering every person.' },
       { heading: 'Separate observation from labels', text: 'A short nose shadow that does not meet the cheek shadow is often called loop lighting. A lit triangle under the far eye can indicate a Rembrandt pattern. A near-side key gives broad lighting when it illuminates the cheek most visible to the camera; illuminating the smaller visible cheek gives short lighting. These depend on head angle as well as stand position. The simulator’s modeled face is a guide; check a real subject’s eye sockets and nose shape.' }
     ],
-    exercise: { title: 'Make a direction contact sheet', steps: ['Use one light and a fixed camera exposure.', 'Photograph the key near the camera, at roughly 30°, at 60°, and at the side.', 'Keep the most useful angle and photograph three different heights.', 'Describe the nose shadow, far cheek, and catchlights before choosing a favorite.'], success: 'You can predict which side of the face will darken before moving the light.' },
+    exercise: { title: 'Make a direction contact sheet', steps: ['Use one light and a fixed camera exposure.', 'Photograph the sitter with A at 0°, −30°, −60° and −90°. Keep the floor distance and height fixed.', 'Keep the most useful angle and photograph three different heights.', 'Describe the nose shadow and far cheek. Check catchlights in your camera photographs.'], success: 'You can predict which side of the face will darken before moving the light.' },
     quiz: { question: 'The stand stays still but the subject turns their head. Can the lighting pattern change?', options: ['No; the stand defines the pattern', 'Yes; direction is relative to the face', 'Only if flash power also changes'], answer: 1, explanation: 'Light direction is measured relative to the surfaces it reaches. Head rotation changes those surfaces.' },
     presetId: 'single-light'
   },
@@ -158,7 +160,7 @@ const coreLessons = [
       { heading: 'Separate direction from softness', text: 'First move the key around the subject at a steady distance and height. Then keep the chosen direction and increase the softbox’s apparent size for a separate comparison. A larger apparent source broadens shadow transitions; it can still leave a deeply shaded side. Moving the box closer also changes falloff across the body, so match brightness at one chosen area and inspect the other areas separately. More output brightens the result without making the source larger.' },
       { heading: 'Let pose and viewpoint have their own test', text: 'Keep the light fixed and compare Straight-on reference with Three-quarter turn. Notice which surfaces catch light. In a real shoot, refine the head or torso turn in small, comfortable steps. Return to the reference pose before changing camera viewpoint. The app offers approximate preset poses; rotating the studio plan does not move its portrait camera. Test fabric, skin reflections, and individual proportions with your subject. Describe a clearer edge or a gentler gradient, rather than judging a body against an ideal.' }
     ],
-    exercise: { title: 'Make a contour contact sheet', steps: ['Load the reference. With A at 0° and aimed at Upper body, compare the two sides of the shirt just above the waistband. Save the frame.', 'Move only A’s Direction around subject to −75°. Compare the tones between the sleeve hems and across the waist. Try an intermediate angle, then repeat the pair on the other study character.', 'Return to one angle, move the same softbox closer along that direction, and adjust only output to match the chosen area’s brightness; inspect transition width and torso falloff.', 'In the room, repeat the chosen setup with a small subject turn; restore the pose before making a separate camera-viewpoint comparison.', 'Record which placement emphasizes the chosen contour and which gives a gentler transition, with one reason for each.'], success: 'You can distinguish a change in contour visibility from a change in shadow softness, and reproduce each with one light.' },
+    exercise: { title: 'Make a contour contact sheet', steps: ['Load the reference. With A at 0° and aimed at Upper body, compare the two sides of the shirt just above the waistband. Save the frame.', 'Move only A’s Direction around subject to −75°. Compare the tones between the sleeve hems and across the waist. Try an intermediate angle, then repeat the pair on the other study character.', 'As a separate test, keep the light in place and swap softbox diameters if you have two sizes. Match brightness on the same patch of fabric with output and compare the transition across the torso.', 'In the room, repeat the chosen setup with a small subject turn; restore the pose before making a separate camera-viewpoint comparison.', 'Record which placement emphasizes the chosen contour and which gives a gentler transition, with one reason for each.'], success: 'You can distinguish a change in contour visibility from a change in shadow softness, and reproduce each with one light.' },
     quiz: { question: 'You like the side-lit shape but want a gentler transition into shadow. What should you test first?', options: ['Increase the key’s apparent size while keeping its direction', 'Raise flash output without moving anything', 'Add three more lights at once'], answer: 0, explanation: 'Apparent source size controls transition softness. Keep direction steady to preserve the basic shape, and compensate brightness separately.' },
     presetId: 'single-light', labFocus: 'A', labShortcut: 'azimuth', labView: 'body', labForm: 'feminine', labPose: 'neutral',
     labLights: [{ id: 'A', x: 0, y: -Math.hypot(0.8, 0.8), target: [0, 0, 0.8] }]
@@ -238,7 +240,7 @@ const coreLessons = [
     presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'neutral', labForm: 'feminine', relatedLessonIds: ['window-flash-balance']
   },
   {
-    id: 'window-flash-balance', title: 'Balance a window with one flash', eyebrow: 'Continuous light and flash', duration: '25 min',
+    id: 'window-flash-balance', labShortcut: 'on', title: 'Balance a window with one flash', eyebrow: 'Continuous light and flash', duration: '25 min',
     summary: 'Begin with diffuse daylight alone, then add one flash only for the contribution the portrait needs.',
     sections: [
       { heading: 'Read the window before adding flash', text: 'This study uses one flash plus a diffuse window; the lesson’s light count counts flashes. The lab opens with the window on and all flashes off. A window can light the front, side, or back of a subject depending on its position relative to the subject and camera. Compare window walls before changing exposure, then choose one direction. Hold window size, warmth, and daylight strength steady while learning the balance. A larger window can change both softness and contribution, so test its size separately.' },
@@ -259,21 +261,22 @@ const coreLessons = [
     presetId: 'single-light', labFocus: 'A', labView: 'portrait', labPose: 'neutral', labWindows: true, labStartingFlashes: []
   },
   {
-    id: 'classic-shaping', title: 'Shape a classic portrait', eyebrow: 'Loop and Rembrandt', duration: '30 min',
+    id: 'classic-shaping', title: 'Loop and Rembrandt lighting', eyebrow: 'One key, two patterns',
+    relatedLessonIds: ['butterfly-lighting','split-lighting','broad-short-study','two-light-fill'], duration: '30 min',
     summary: 'Use one key and the subject’s head angle to create loop and Rembrandt patterns before adding fill.',
     sections: [
       { heading: 'Build the key first', text: 'Begin with the AD300 in the 65 cm or 80 cm softbox, about 30–45° from the camera and above the eyes. Adjust its position until the nose casts a short downward shadow that stays separate from the cheek shadow. For a more dramatic pattern, move farther to the side or turn the face so the shadows connect and leave a lit triangle below the far eye. Small movements matter more than exact textbook angles.' },
       { heading: 'Let the head angle participate', text: 'Keep the light fixed and ask the subject to turn slightly toward it, then away. Watch the nose shadow, the lit cheek, and the visibility of the far eye. Small turns can create a larger visual change than moving the stand several centimetres. Try short lighting, with the smaller visible cheek illuminated, and broad lighting, with the larger visible cheek illuminated. Neither is universally better; choose the face shape and mood you intend.' },
       { heading: 'Control what the background receives', text: 'Use the S65T grid when a soft key spills onto the wall. Aim the softbox slightly across the face rather than directly at the wall behind it; this is feathering. Check how the background tone helps or hides the unlit side of the subject. For this lesson, leave every other flash off. Notice any shadow that seems too deep and record it as a specific problem for the next lesson’s fill light, rather than solving everything at once.' }
     ],
-    exercise: { title: 'Make a two-look portrait pair', steps: ['Photograph loop lighting with only the key.', 'Predict what turning the face slightly away from that light will change.', 'Turn the face, then separately move the key toward a Rembrandt pattern while maintaining exposure.', 'Compare nose-shadow shape, far-eye visibility, and the background edge; keep the other flashes off.'], success: 'Both portraits have intentional facial shape from one source. Judge catchlights in your camera photographs.' },
+    exercise: { title: 'Make a two-look portrait pair', steps: ['Start with A alone at −45°. Keep the loop frame, then set Direction around subject to −57° and inspect the triangle below the far eye.', 'Predict what turning the face slightly away from that light will change.', 'Reset to −45° and compare Straight-on reference with Three-quarter turn. With a real sitter, make smaller turns and fine tune the angle for that face.', 'Compare nose-shadow shape, far-eye visibility, and the background edge; keep the other flashes off.'], success: 'Both portraits have intentional facial shape from one source. Judge catchlights in your camera photographs.' },
     quiz: { question: 'Which change can alter a classic lighting pattern without moving the stand?', options: ['Turning the subject’s face', 'Raising ISO while leaving the scene unchanged', 'Halving flash output while leaving the scene unchanged'], answer: 0, explanation: 'Head angle changes which surfaces face the light and how the nose and cheek shadows meet. ISO and power primarily change exposure.' },
     presetId: 'single-rembrandt', labFocus: 'A', labShortcut: 'azimuth', labForm: 'feminine', labPose: 'neutral', labView: 'detail',
     // Start at −45° while preserving the Rembrandt recipe's original floor distance.
     labLights: [{ id: 'A', x: -Math.hypot(1, 0.5) / Math.SQRT2, y: -Math.hypot(1, 0.5) / Math.SQRT2 }]
   },
   {
-    id: 'clamshell-beauty', title: 'Build clamshell and beauty light', eyebrow: 'Soft frontal portraits', duration: '25 min',
+    id: 'clamshell-beauty', title: 'Build clamshell and beauty light', relatedLessonIds: ['butterfly-lighting','two-light-fill'], eyebrow: 'Soft frontal portraits', duration: '25 min',
     summary: 'Balance upper and lower light without losing facial dimension or lighting upward too strongly.',
     sections: [
       { heading: 'Let the upper source lead', text: 'Reverse the box assignments for this exercise. Place the AD300 with the Lapgood 80 cm above the camera axis, tilted down toward a seated subject. Use the V100 with the Godox S65T 65 cm on its own Bowens bracket below the lens and tilt it up. Keep a clear shooting gap between them. A slight lateral offset can make the supports practical, but large offsets introduce a different left-to-right lighting pattern.' },
@@ -282,19 +285,19 @@ const coreLessons = [
     ],
     exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Switch on lower fill B at its starting output of −2 EV.', 'Increase B in small steps, watching for a shadow that starts to fall upward.', 'Compare the nose, chin and eye-socket shadows and return to your preferred balance. With a sitter, check the catchlights in the final photograph.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },
     quiz: { question: 'In a conventional clamshell starting setup, which light should usually lead?', options: ['The lower light', 'The upper light', 'Both must always have identical output'], answer: 1, explanation: 'The upper source establishes the primary direction. A weaker lower source opens its shadows.' },
-    presetId: 'clamshell', labFocus: 'B', labStartingFlashes: ['A']
+    presetId: 'clamshell', labFocus: 'B', labShortcut: 'on', labForm: 'feminine', labPose: 'neutral', labView: 'portrait', labStartingFlashes: ['A']
   },
   {
-    id: 'four-light-separation', title: 'Give four lights four jobs', eyebrow: 'Complete studio portrait', duration: '35 min',
+    id: 'four-light-separation', title: 'Four-light portrait with a background light', eyebrow: 'Key, fill, hair and background', relatedLessonIds: ['third-light','high-key','color-spill'], duration: '35 min',
     summary: 'Control the face, shadows, background, and accent independently, then test for unwanted overlap.',
     sections: [
       { heading: 'Assign roles, not permanent identities', text: 'For this recipe, use AD300 + S65T for key, V100 + Lapgood 80 cm for fill, bare SB-5000 for the background, and Sigma + SR adapter + AK-R1 snoot for a small hair accent. This allocation saves the diffused jobs for convenient sources with headroom and puts the snoot on the light serving a small area. It does not mean the Sigma must always be the accent or the Nikon cannot be a key.' },
       { heading: 'Add only the missing job', text: 'Keep the key, fill, and restrained hair accent from the three-light study. Add only the Nikon background source, leaving those three lights and the camera unchanged. Choose a background tone rather than automatically making it white. Compare the new source on and off: the backdrop should change while the face and hair retain their earlier shape. Then photograph each source alone and all together. If background light changes the face, or an accent reaches the wall, correct its aim, position, or beam control.' },
       { heading: 'Four lights are a capacity, not a quota', text: 'A small home room can accumulate wall bounce rapidly. More sources can erase the shape you established with the key. Switch off any light whose job is already supplied by another source or the room. All four active sources need appropriate support; the plan diagram’s stand symbols do not imply four owned stands. Maintain a clear route around the camera and subject, and keep the narrow accent beam out of the camera lens.' }
     ],
-    exercise: { title: 'Create a five-frame lighting record', steps: ['Make one frame for key alone, fill alone, background alone, and accent alone.', 'Make a fifth frame with the complete setup.', 'Name the intended surface for each light and identify spill elsewhere.', 'Remove one light and decide exactly what is lost or improved.'], success: 'Every active light has a visible purpose, and the complete setup preserves the facial shape of the key.' },
+    exercise: { title: 'Create a five-frame lighting record', steps: ['Compare Without C with Full setup first. Then select A and choose A only. Use Save portrait PNG. Repeat for B only, C only and D only. The comparison tray holds two frames at a time.', 'Choose Full setup and save a fifth PNG. Label your files key A, fill B, background C, hair D and full portrait.', 'Name the intended surface for each light and identify spill elsewhere.', 'Remove one light and decide exactly what is lost or improved.'], success: 'Every active light has a visible purpose, and the complete setup preserves the facial shape of the key.' },
     quiz: { question: 'What is the best reason to activate a fourth light?', options: ['Four is always more professional than three', 'It solves a visible problem or creates an intended effect', 'Every flash should use the same power fraction'], answer: 1, explanation: 'The number of lights serves the picture. An additional source is useful only when its contribution helps.' },
-    presetId: 'classic-four', labFocus: 'C'
+    presetId: 'classic-four', labFocus: 'C', labShortcut: 'without', labForm: 'feminine', labPose: 'neutral', labView: 'portrait'
   },
   {
     id: 'color-spill', title: 'Place color where you want it', eyebrow: 'Creative gels', duration: '35 min',
@@ -335,9 +338,19 @@ presets.push(
     'A baseline shows what the camera records without flash. The lab’s ambient level is illustrative; take an actual test frame in your room.',
     ['Switch all flash sources off without changing camera exposure.', 'Inspect the face and background for unwanted continuous-light contribution.', 'Adjust ambient or camera exposure, then return to the one-light preset and begin with the key.'],
     [{ on: false }, { on: false }, { on: false }, { on: false }]), ambient: 0.12 },
+  recipe('butterfly', 'Butterfly · Paramount', 'Classic',
+    'One centred softbox above the lens casts a small shadow under the nose.',
+    'Set the height by checking both eye sockets and the length of the nose shadow.',
+    ['Keep A centred above the camera axis.', 'Lower the key until the eyes are readable.', 'Check that the nose shadow stays above the lip.'],
+    [{...frontKey, z: 2.05}, {}, {}, {}]),
+  recipe('split', 'Split lighting', 'Classic',
+    'One softbox beside a straight face divides it into a lit and a shaded half.',
+    'Moving the key forward brings the far cheek back into direct light.',
+    ['Start at −90° with only A on.', 'Move to −75°, then −60°.', 'Watch for the first light below the far eye.'],
+    [sideKey, {}, {}, {}]),
   recipe('single-rembrandt', 'One-light Rembrandt', 'Foundation',
     'One gridded softbox makes the whole portrait. No fill, rim, or background flash is active.',
-    'A single source teaches facial direction and short lighting before other sources change the shadows.',
+    'With a turned face, light the less visible cheek for short lighting. Read the triangle separately from which cheek faces the camera.',
     ['Use AD300 + S65T with its fabric grid.', 'Move the key sideways and raise it modestly; turn the face to find a lit triangle on the far cheek.', 'Keep the other three flashes off and judge how the unlit background affects separation.'],
     [{ x: -1, y: -0.5, z: 1.7, grid: true, beam: 60 }, { on: false }, { on: false }, { on: false }]),
   recipe('three-light', 'Add a third light for separation', 'Classic',
@@ -376,28 +389,28 @@ const additionalLessons = [
     presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'neutral'
   },
   {
-    id: 'two-light-fill', title: 'Add light to the shadows', eyebrow: 'Your second light', duration: '25 min', lightCount: 2,
+    id: 'two-light-fill', title: 'Key and fill with two lights', eyebrow: 'Open the shadows', relatedLessonIds: ['classic-shaping','clamshell-beauty','third-light'], duration: '25 min', lightCount: 2,
     summary: 'Keep the key’s shape while using a second source to choose how deep the shadows should be.',
     sections: [
       { heading: 'Name the problem first', text: 'Build a single-light portrait you like. If the shaded cheek is too dark for the intended mood, that is a reason to add fill. Do not move the key merely to brighten the far side if you already like its direction. Fill gives a separate control over shadow depth while preserving the key’s main pattern.' },
       { heading: 'Keep the fill visually quiet', text: 'Fit the second softbox to a separate Bowens speedlight bracket near the camera axis. Aim it at the face. The large apparent size and frontal direction help lift existing shadows without adding a strong competing direction. Keep AD300 + S65T 65 cm unchanged from the baseline, and add V100 + Lapgood 80 cm as fill. Begin with weak fill and increase it gradually. Equal power fractions on two different flashes do not guarantee equal contributions at the face.' },
       { heading: 'Compare contribution, not labels', text: 'Make key-only, fill-only, and combined pictures. The fill-only frame should be darker than the key-only frame for a conventional dimensional portrait. A measured fill contribution two stops below key is a useful first experiment, not a universal rule. It also does not directly equal a final lit-cheek-to-shadow-cheek ratio, because both lights can illuminate the lit cheek. Evaluate the combined image for the result you want.' }
     ],
-    exercise: { title: 'Find your preferred shadow depth', steps: ['Save a key-only reference and predict what adding frontal fill will change.', 'Add very weak fill without moving the key.', 'Increase only fill output through three levels.', 'Compare the far cheek and nose shadow; choose the weakest fill that achieves your intention.'], success: 'Shadow depth changes while the key’s direction and shadow-edge softness remain recognizable.' },
+    exercise: { title: 'Find your preferred shadow depth', steps: ['Choose Without B and use Keep frame for the key alone. Predict what frontal fill will change.', 'Choose Full setup. B starts at −2 EV. Keep a second frame. Save setup stores the whole scene in either view.', 'Compare B at −3, −2 and −1 EV in Full setup. Leave A in place.', 'Compare the far cheek and nose shadow; choose the weakest fill that achieves your intention.'], success: 'Shadow depth changes while the key’s direction and shadow-edge softness remain recognizable.' },
     quiz: { question: 'Do matching power fractions on the AD300 and V100 guarantee equal face exposure?', options: ['Yes, because the fraction is the same', 'No; maximum output, distance, and modifier also matter', 'Only if both units are fully charged'], answer: 1, explanation: 'A fraction is relative to each unit’s own output. The light arriving at the face also depends on the optical setup.' },
-    presetId: 'soft-loop'
+    presetId: 'soft-loop', labFocus: 'B', labShortcut: 'without', labForm: 'feminine', labPose: 'neutral', labView: 'portrait'
   },
   {
-    id: 'third-light', title: 'Add separation with a third light', eyebrow: 'Your third light', duration: '25 min', lightCount: 3,
+    id: 'third-light', title: 'Three-point lighting with a hair light', eyebrow: 'Key, fill and separation', relatedLessonIds: ['two-light-fill','rim-flare-test','four-light-separation'], duration: '25 min', lightCount: 3,
     summary: 'Introduce a hair or shoulder accent only when it gives the subject a useful edge against the background.',
     sections: [
       { heading: 'Find a specific missing edge', text: 'Keep the key and fill from your two-light portrait. Look for dark hair or clothing merging into the background. This is a reason to introduce a third source behind and to the side of the subject. If the subject is already clearly separated, a rim may be decorative rather than necessary. Make that choice deliberately.' },
       { heading: 'Aim before raising power', text: 'This exercise uses the Sigma with the SR adapter and AK-R1 snoot. Keep the subject, camera, key, and fill fixed. Start with the accent off, identify one missing edge, then aim at the crown. Turn only that source on and off to compare the same portrait. If the highlight misses, correct aim before changing output. Watch the ear, cheek, shoulder, and background as well as the hair. A hair light targets the hair; a broader shoulder rim is a different choice. With long hair, compare an accent on the crown with one aimed farther down the lengths. A small beam may cover only one of these areas; a broader source can illuminate more of the hairstyle, with more risk of spill. Keep the beam out of the lens.' },
       { heading: 'Judge the edge, then choose the tool', text: 'Keep enough texture in the lit hair that it reads as hair, not a distracting bright patch. In real photographs, inspect the hair and camera highlight warnings; the simulator’s compressed highlights do not predict sensor clipping or lens flare. A snoot is useful for a small accent, while a zoomed head or gridded softbox can cover a broader area. Any suitable flash can take this role. In this recipe, D is the Sigma accent and C stays off: the letters identify units, not the order of adding them. Leave the accent off if the original edge works better.' }
     ],
-    exercise: { title: 'Find the smallest useful hair accent', steps: ['Keep subject, camera, key, and fill fixed. Switch D off and identify one hair edge that needs separation.', 'Predict where the crown highlight will appear; switch only D on, then adjust aim until it reaches that area.', 'Compare D on and off at unchanged camera exposure. Adjust only its output and stop before the highlight competes with the face.', 'As a separate test, keep all lights fixed and compare Straight-on reference with Three-quarter turn. Inspect hair, ear, cheek, and nose; correct accent spill with aim before changing output.', 'Repeat with the real setup. Inspect hair texture, highlight warnings, and spill; keep the accent off if the simpler portrait is stronger.'], success: 'You can show exactly what the accent adds while the face stays consistent, and explain whether that addition helps.' },
+    exercise: { title: 'Find the smallest useful hair accent', steps: ['Choose Without D. Keep the frame with A and B alone and identify one hair edge that needs separation.', 'Predict where the crown highlight will appear. Choose Full setup and adjust D’s aim until it reaches that area.', 'Compare D on and off at unchanged camera exposure. Adjust only its output and stop before the highlight competes with the face.', 'As a separate test, keep all lights fixed and compare Straight-on reference with Three-quarter turn. Inspect hair, ear, cheek, and nose; correct accent spill with aim before changing output.', 'Repeat with the real setup. Inspect hair texture, highlight warnings, and spill; keep the accent off if the simpler portrait is stronger.'], success: 'You can show exactly what the accent adds while the face stays consistent, and explain whether that addition helps.' },
     quiz: { question: 'The hair accent misses the hair. What should you change first?', options: ['Increase every flash', 'Correct the accent’s aim', 'Raise ISO'], answer: 1, explanation: 'More power does not fix a beam pointing at the wrong surface. Aim is a separate control.' },
-    presetId: 'three-light', labFocus: 'D'
+    presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labForm: 'feminine', labPose: 'neutral', labView: 'portrait'
   },
   {
     id: 'narrow-beams', relatedLessonIds: [sn04Study.id], title: 'Choose a grid or a snoot', eyebrow: 'Creative beam control', duration: '25 min', lightCount: 2,
@@ -626,7 +639,7 @@ const pathway = [
     { label: 'Neil Freeman / Nikon School · Your essential guide to Nikon on-camera flash', url: 'https://nikonschool.co.uk/hints-and-tips/your-essential-guide-to-nikon-on-camera-flash' }
   ]],
   ['window-flash-balance', 1, references.window],
-  ['classic-shaping', 1, references.classic],
+  ['classic-shaping', 1, [...references.classic, {label: 'Profoto · How to create Rembrandt lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-rembrandt-light'}]],
   ['passive-card-fill', 1, [{ label: 'Kirk Tuck, Minimalist Lighting · printed pp. 68–71', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }]],
   ['two-light-fill', 2, references.two],
   [flashMeterPractice.id, 2, flashMeterPractice.references],
@@ -648,7 +661,8 @@ const pathway = [
   ['movement-endpoint', 1, studioArtPractice[1].references],
   ['mood-brief', 2, [{ label: 'Lara Jade, The Light Guide · guide pp. 7–9', url: 'https://www.larajadeeducation.com/pdf-guides/light-guide' }]],
   ...fickStudies.map(lesson => [lesson.id, lesson.lightCount, lesson.references]),
-  ['creative-capstone', 4, references.creative]
+  ['creative-capstone', 4, references.creative],
+  ...patternLessons.map(lesson => [lesson.id, lesson.lightCount, lesson.references])
 ];
 
 // Each brief turns a lesson into one controlled visual experiment.
@@ -665,7 +679,7 @@ const studyBriefs = {
   },
   'shadow-direction': {
     lookFor: 'Follow the nose shadow and far cheek as the key moves; the shadow direction reveals where illumination originates.',
-    change: 'Move the key around the subject at a steady distance, then make a separate comparison with its height changed.',
+    change: 'Start at 0°. Move A’s Direction around subject to −30°, −60° and −90°. Choose one direction before trying different heights.',
     keepFixed: 'Keep head position, camera, modifier, output, and exposure fixed; change direction and height in separate sets of frames.'
   },
   'relative-size': {
@@ -715,7 +729,7 @@ const studyBriefs = {
   },
   'two-light-fill': {
     lookFor: 'Watch the shaded cheek brighten while the nose shadow remains readable; decide how much depth the portrait should retain.',
-    change: 'Add the fill at a weak level, then adjust only its output and compare each result with the key-only reference.',
+    change: 'B is already on. Choose Without B for the key alone, then Full setup to see the fill at −2 EV. Vary only B’s output.',
     keepFixed: 'Keep the key’s position and output, subject, camera exposure, and framing unchanged; leave accent and background flashes switched off.'
   },
   'clamshell-beauty': {
@@ -725,17 +739,17 @@ const studyBriefs = {
   },
   'third-light': {
     lookFor: 'For the pictured crown, choose Female and turn Hair on under Hair & tone. With hair off, set D’s Aim at to Shoulder and judge the shoulder edge. Check the ear, cheek and backdrop for spill.',
-    change: 'Toggle only the hair accent for comparison; correct its aim first, then adjust output until the edge supports the face.',
-    keepFixed: 'Keep the subject, camera exposure, key, and fill unchanged; the Nikon background light remains off throughout this three-light comparison.'
+    change: 'Choose Without D to see A and B alone. Return to Full setup to see D. Correct D’s aim before adjusting its output.',
+    keepFixed: 'Keep the subject, camera exposure, key, and fill unchanged; leave background light C off throughout this three-light comparison.'
   },
   'four-light-separation': {
     lookFor: 'Watch the backdrop change while the face and hair keep their earlier shape; identify any contribution reaching an unintended surface.',
-    change: 'Add only the background flash to the existing three-light portrait, then toggle it off and on before adjusting its output.',
+    change: 'All four lights start on. Choose Without C to see A, B and D. Select Full setup to restore C before adjusting its output.',
     keepFixed: 'Keep the subject, camera, key, fill, and hair accent unchanged; compare the fourth source against the same three-light reference.'
   },
   'narrow-beams': {
     lookFor: 'Compare patch width, edge transition, and spill independently; a narrower beam is not the same thing as a softer source.',
-    change: 'Aim one small flash at the backdrop, swap bare head, grid, and snoot, then match central brightness with output adjustments.',
+    change: 'Only C is on. Compare Grid, Snoot and Bare at fixed output. With real attachments, measure the centre again and adjust power separately to match it.',
     keepFixed: 'Keep that flash’s position, aim, and camera exposure fixed; switch the other sources off so their spill cannot mask the comparison.'
   },
   'low-key': {
@@ -770,7 +784,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([sn04Study, ...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, backgroundShadowEdge, ...minimalistPractice, ...decodedPractice, ...fickStudies, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...patternLessons, sn04Study, ...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, backgroundShadowEdge, ...minimalistPractice, ...decodedPractice, ...fickStudies, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {

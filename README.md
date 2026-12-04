@@ -16,6 +16,12 @@ From an exercise, use **Try in this tab** or **Resume your experiment** to keep 
 
 Wide screens give the studio plan more space. On a phone, choose **Studio placement** to switch from the portrait. **Expand view** enlarges the diagram. **Plan zoom** magnifies the drawing without moving the portrait camera. Select **Fit room** to see the walls again. Choose **Restore layout** or press Escape to return.
 
+## Classic setups
+
+Open [Browse lessons](https://lucapinello.github.io/learning_studio_photography/#learn/library) for a four-frame path through the same lighting arrangement. Start with the key in 01, add fill in 27, add a hair light in 32 and light the background in 34. Use **Without B**, **Without D** and **Without C** in those last three studios to see exactly what each light contributes. Search for `2 lights clamshell` or `3 light three point`.
+
+For patterns, compare [Butterfly / Paramount](https://lucapinello.github.io/learning_studio_photography/#lesson/butterfly-lighting), [loop and Rembrandt](https://lucapinello.github.io/learning_studio_photography/#lesson/classic-shaping) and [split lighting](https://lucapinello.github.io/learning_studio_photography/#lesson/split-lighting). Use lesson 15 to distinguish broad from short lighting on a turned face. Lesson 21 keeps the earlier link for existing notes and uses one stationary model to rehearse a 60 cm movement.
+
 ## Try the workshop with your own equipment
 
 Open [Your kit](https://lucapinello.github.io/learning_studio_photography/#equipment). Start a blank kit with one to four lights or edit the example inventory. Assign each flash to one source, name the modifiers, enter the two front diffuser widths in whole centimetres and choose **Save kit** with **Use my kit** on. If you have one softbox, enter its width twice and use it on one light at a time. Turning off **Use my kit** and saving restores the examples without deleting your inventory.
@@ -44,7 +50,7 @@ The Reading room loads on first visit. Opening a study from a reading entry and 
 
 ## What is included
 
-- Fifty-one searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. All fifty-one lessons include original workshop portraits or technical diagrams. Compare an 85 mm portrait from two camera positions, rotate a fixed softbox to change wall spill, or study how a hand changes the cheek shadow. Use Compare at full size to alternate the images. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
+- Fifty-three searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. All fifty-three lessons include original workshop portraits or technical diagrams. Compare an 85 mm portrait from two camera positions, rotate a fixed softbox to change wall spill, or study how a hand changes the cheek shadow. Use Compare at full size to alternate the images. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
 - Try [balancing the two cheeks](https://lucapinello.github.io/learning_studio_photography/#lesson/balance-both-cheeks) with the Godox S65T and Lapgood 80 cm on separate Bowens mounts. [Resize an SN-04 wall spot](https://lucapinello.github.io/learning_studio_photography/#lesson/sn04-spot-size) keeps the V100N in the Lapgood and uses the AD300Pro II with AD-AS for the snoot. Compare three workshop frames or load your own local photographs. The lab distinguishes this snoot from the AK-R1 magnetic attachment.
 - Fourteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.

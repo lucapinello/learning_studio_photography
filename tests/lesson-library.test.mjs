@@ -130,3 +130,19 @@ test('numbers and new tab links follow course order through completion, text and
   }
   root.querySelector('button').dispatch('click');
 });
+
+test('classic pattern searches accept flash counts and hyphenated lighting names',async()=>{
+  const {lessons}=await import('../dist/course.js');
+  const root=libraryFixture();
+  mountLessonLibrary(root,lessons,{completed:()=>false,escape:String});
+  const search=root.querySelector('input[type=search]');
+  for (const [term, id, count] of [['1 light split','split-lighting',1],['2 lights clamshell','clamshell-beauty',2],['3 light three point','third-light',3],['4 flashes background','four-light-separation',4]]) {
+    search.value=term;search.dispatch('input');
+    const markup=root.querySelector('.lesson-grid').innerHTML;
+    assert.ok(markup.includes('href="#lesson/'+id+'"'),term);
+    for(const match of markup.matchAll(/href="#lesson\/([^"]+)"/g)){
+      assert.equal(lessons.find(l=>l.id===match[1]).lightCount,count);
+    }
+  }
+  root.querySelector('button').dispatch('click');
+});

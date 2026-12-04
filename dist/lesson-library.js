@@ -10,14 +10,14 @@ function comparisonTopics(comparison) {
 }
 
 function searchable(text) {
-  return text.toLowerCase().replace(/\bsn[\s‑–-]*04\b/g, 'sn04').replace(/(\d+)\s+cm\b/g, '$1cm');
+  return text.toLowerCase().replace(/[-‑–]/g, ' ').replace(/\bsn[\s‑–-]*04\b/g, 'sn04').replace(/(\d+)\s+cm\b/g, '$1cm');
 }
 
 function lessonMatches(lesson, queryWords, flashes, illustrated) {
   if (flashes && String(lesson.lightCount) !== flashes) return false;
   if (illustrated && !hasIllustration(lesson)) return false;
   const topics = searchable([
-    lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.eyebrow,
+    lesson.id === 'two-seat-falloff' ? '' : lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.eyebrow,
     ...comparisonTopics(lesson.comparison), ...(lesson.exercise?.steps || []),
     ...lesson.sections.flatMap(section => [section.heading, section.text, ...comparisonTopics(section.comparison),
       section.illustration?.caption, section.illustration?.alt])
@@ -26,6 +26,33 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
 }
 
 export const lessonNumber = index => String(index + 1).padStart(2, '0');
+
+// Keep catalogue numbers stable while linking the same portrait through four setups.
+export function classicGuide(lessons, escape) {
+  const find = id => lessons.find(lesson => lesson.id === id);
+  const fill = find('two-light-fill');
+  const steps = [
+    ['first-observation', 'Key alone', fill.comparison.images[0]],
+    ['two-light-fill', 'Add fill', fill.comparison.images[1]],
+    ['third-light', 'Add a hair light', find('third-light').comparison.images[1]],
+    ['four-light-separation', 'Light the background', find('four-light-separation').comparison.images[1]]
+  ];
+  const patterns = [
+    ['butterfly-lighting','Butterfly / Paramount'], ['classic-shaping','Loop & Rembrandt'],
+    ['split-lighting','Split'], ['broad-short-study','Broad & short'],
+    ['clamshell-beauty','Clamshell'], ['rim-flare-test','Rim light'],
+    ['low-key','Low key'], ['high-key','High key']
+  ];
+  const number = id => lessonNumber(lessons.indexOf(find(id)));
+  return `<nav class="classic-guide" aria-label="Classic lighting setups">
+    <h3>Classic setups</h3>
+    <div class="setup-path">${steps.map(([id, name, frame], i) =>
+      `<a href="#lesson/${id}"><img src="${escape(frame.src)}" alt="${escape(frame.alt)}" width="400" height="500">
+        <span><small>${i+1} ${i?'lights':'light'} · #${number(id)}</small>${name}</span></a>`).join('')}</div>
+    <div class="pattern-links">${patterns.map(([id,name])=>
+      `<a href="#lesson/${id}">${name} <span>#${number(id)}</span></a>`).join('')}</div>
+  </nav>`;
+}
 
 export function studioLink(lesson, escape) {
   return `<a class="studio-link" href="#lab/${escape(lesson.id)}" target="_blank" rel="noopener"
@@ -68,10 +95,12 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
     filters.illustrated = illustratedOnly.checked;
     const query = searchable(filters.query.trim());
     const numbered = query.match(/^(?:#|lesson\s+)0*(\d+)(?:\s+|$)/);
-    const words = query.slice(numbered?.[0].length || 0).split(/\s+/).filter(Boolean);
+    const terms = query.slice(numbered?.[0].length || 0);
+    const count = terms.match(/^([1-4])\s*(?:lights?|flash(?:es)?)\b/);
+    const words = terms.slice(count?.[0].length || 0).split(/\s+/).filter(Boolean);
     const visible = lessons.map((lesson,index) => ({lesson,index})).filter(({lesson,index}) =>
       (!numbered || Number(numbered[1]) === index + 1) &&
-      lessonMatches(lesson, words, filters.flashes, filters.illustrated));
+      (!count || lesson.lightCount === Number(count[1])) && lessonMatches(lesson, words, filters.flashes, filters.illustrated));
     clear.hidden = !filters.query && !filters.flashes && !filters.illustrated;
     status.textContent = visible.length === 0
       ? 'No matching lessons. Try another search or clear the filters.'

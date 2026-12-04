@@ -156,3 +156,7 @@ in `low-key-hair.webp` are original workshop renders made by
 `scripts/render-lesson-studies.mjs` with the female CC0 MakeHuman character
 and the direct-light software renderer. The labels describe the workshop
 reference scenes. Neither asset uses a publisher's illustration or photograph.
+
+## Direction, butterfly, split and movement comparisons
+
+Nine original software portraits for lessons 3, 21, 52 and 53 use the rigged female character described above. Rebuild with `node scripts/render-lesson-studies.mjs direction-{0,30,60,90}.webp butterfly-high.webp falloff-mark-{120,180,240,300}.webp` in Bash. The four angles and upper key use identical face crops. The four distance frames use the full detail view. The catalogue path reuses the key, fill, hair and background portraits from lessons 27, 32 and 34. No external photographs or diagrams are included.

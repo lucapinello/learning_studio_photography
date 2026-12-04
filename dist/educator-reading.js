@@ -5,6 +5,26 @@ const checkedOn = '2026-11-29';
 
 export const educatorReadingList = [
   {
+    id: 'wayand-three-patterns', title: '3 Essential Lighting Styles for Better Portraiture',
+    url: 'https://www.adorama.com/alc/3-essential-lighting-styles-better-portraiture/',
+    provider: 'Adorama', author: 'Dawn M. Wayand', topic: 'Split, loop and Rembrandt lighting', level: 'Beginner',
+    takeaway: 'The nose and cheek shadows tell you which pattern you have. The head turn determines which cheek the camera sees more of.',
+    exercise: 'Keep A at the side and start with a straight face. Move A toward the camera until light reaches the far cheek, then look for a gap beside the nose shadow.',
+    lessonId: 'split-lighting', lessonIds: ['split-lighting', 'classic-shaping', 'broad-short-study'], fit: 'Current kit',
+    kitNote: 'One softbox is enough. Use the angle that gives the pattern on your own sitter.',
+    format: 'Written article with diagrams', verified: 'reviewed', checkedOn: '2026-12-03'
+  },
+  {
+    id: 'profoto-rembrandt-triangle', title: 'How to create Rembrandt lighting',
+    url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-rembrandt-light',
+    provider: 'Profoto', author: 'Profoto · Hannah Couzens', topic: 'The shadow-side triangle', level: 'Beginner',
+    takeaway: 'Key height sets the downward travel of the nose shadow. Sideways movement lets it meet the cheek shadow.',
+    exercise: 'Find the gap between the two shadows at −45°. Shift the key farther around the face until the gap closes. Keep some light below the eye.',
+    lessonId: 'classic-shaping', fit: 'Current kit',
+    kitNote: 'Try either softbox. In a pale room, check how much light the walls return.',
+    format: 'Written steps', verified: 'reviewed', checkedOn: '2026-12-03'
+  },
+  {
     id: 'iop-shadow-penumbra', title: 'Shadows and rays on a screen',
     url: 'https://spark.iop.org/shadows-and-rays-screen', provider: 'Institute of Physics', author: 'IOPSpark · Practical Physics',
     topic: 'Control the width of a cast shadow edge', level: 'Intermediate',
@@ -268,7 +288,7 @@ export const educatorReadingList = [
 ];
 
 export const educatorCoverage = {
-  checkedOn: '2026-11-30',
+  checkedOn: '2026-12-03',
   selected: educatorReadingList.length,
   providers: [...new Set(educatorReadingList.map(item => item.provider))],
   providerCount: new Set(educatorReadingList.map(item => item.provider)).size,
