@@ -3,8 +3,8 @@ import {facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
-import {CHARACTER_URLS,readCharacterBuffer} from './character-source.js?v=0.5.0';
-export {CHARACTER_URLS,createCharacterBufferLoader} from './character-source.js?v=0.5.0';
+import {CHARACTER_URLS,readCharacterBuffer} from './character-source.js?v=0.7.59';
+export {CHARACTER_URLS,createCharacterBufferLoader} from './character-source.js?v=0.7.59';
 
 export async function loadCharacter(form='masculine',{url}={}){
   const source=url||CHARACTER_URLS[form]||CHARACTER_URLS.masculine;

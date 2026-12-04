@@ -40,3 +40,46 @@ test('browsers without native decompression request only the original GLB',async
  assert.deepEqual(await fetchCharacterBuffer('model.glb',{decompress:null,fetcher:async url=>{requests.push(url);return new Response(original);}}),original);
  assert.deepEqual(requests,['model.glb']);
 });
+
+test('a lab joining a low priority Home transfer receives current progress and shares one read',async()=>{
+ let reads=0,finish,notify;
+ const load=createCharacterBufferLoader(['model'],async(url,{priority,onProgress})=>{
+  reads++;assert.equal(priority,'low');notify=onProgress;
+  onProgress({phase:'download',loaded:8,total:16});
+  return new Promise(resolve=>{finish=resolve;});
+ });
+ const home=[],lab=[];
+ const leave=load.watch('model',s=>home.push(s.phase));
+ const warming=load.preload('model','low');
+ await Promise.resolve();
+ leave();
+ const open=load('model');
+ const stop=load.watch('model',s=>lab.push(s));
+ notify({phase:'unpacking'});finish(makeGlb());
+ await warming;assert.deepEqual(await open,makeGlb());stop();
+ assert.equal(reads,1);
+ assert.deepEqual(home,['idle','connecting','download']);
+ assert.deepEqual(lab,[{phase:'download',loaded:8,total:16},{phase:'unpacking'},{phase:'ready'}]);
+});
+
+test('download progress counts streamed bytes and omits unreliable totals',async()=>{
+ const original=makeGlb();
+ for(const [headers,total] of [[{'content-length':'16'},16],[{},null],[{'content-length':'8','content-encoding':'gzip'},null]]){
+  const updates=[];
+  const fetcher=async()=>new Response(new ReadableStream({start(controller){
+   controller.enqueue(new Uint8Array(original,0,6));controller.enqueue(new Uint8Array(original,6));controller.close();
+  }}),{headers});
+  assert.deepEqual(await fetchCharacterBuffer('model.glb',{fetcher,onProgress:s=>updates.push(s)}),original);
+  assert.deepEqual(updates.map(s=>[s.loaded,s.total]),[[0,total],[6,total],[16,total]]);
+ }
+});
+
+test('a damaged background transfer never marks the model ready and the lab can retry',async()=>{
+ const phases=[];let broken=true;
+ const load=createCharacterBufferLoader(['model'],(url,opts)=>fetchCharacterBuffer(url,{...opts,fetcher:async()=>new Response(broken?'incomplete':makeGlb())}));
+ const stop=load.watch('model',s=>phases.push(s.phase));
+ await assert.rejects(load.preload('model','low'),/Incomplete/);
+ assert.ok(phases.includes('fallback'));assert.equal(phases.at(-1),'failed');assert.ok(!phases.includes('ready'));
+ broken=false;
+ assert.deepEqual(await load('model'),makeGlb());assert.equal(phases.at(-1),'ready');stop();
+});

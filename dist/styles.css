@@ -374,9 +374,22 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 .live-canvas>.portrait-loader{position:absolute;inset:0;height:100%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;text-align:center;background:#0b1119f2;pointer-events:none;color:var(--text);font-size:.875rem}
 .live-canvas>.portrait-loader[hidden]{display:none}
 .portrait-loader .loading-hint{max-width:24rem;color:var(--muted);line-height:1.5}
-.loading-ring{width:2rem;height:2rem;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:portrait-loading 1s linear infinite}
-@keyframes portrait-loading{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.loading-ring{animation:none}}
+.studio-warm{display:flex;align-items:center;gap:.65rem;margin-top:.85rem;color:var(--muted);font-size:.85rem;line-height:1.4;font-variant-numeric:tabular-nums}
+.studio-warm[hidden]{display:none}
+.studio-warm progress,.portrait-loader progress{display:block;min-width:0;border:0;background:var(--line);border-radius:1rem;overflow:hidden;accent-color:var(--accent)}
+.studio-warm progress{width:clamp(2.5rem,12%,5.5rem);height:.32rem}
+.portrait-loader progress{width:min(82%,16rem);height:.55rem}
+.portrait-loader strong{font-size:1.05em;line-height:1.4}
+.portrait-loader [data-loading-stage]{font-variant-numeric:tabular-nums;color:var(--cyan);line-height:1.35}
+:is(.portrait-loader,.studio-warm) progress::-webkit-progress-bar{background:var(--line)}
+:is(.portrait-loader,.studio-warm) progress::-webkit-progress-value{background:var(--accent);border-radius:1rem}
+:is(.portrait-loader,.studio-warm) progress::-moz-progress-bar{background:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  :is(.portrait-loader,.studio-warm) progress:indeterminate{background:linear-gradient(90deg,var(--line) 25%,var(--cyan) 50%,var(--line) 75%) 0 0/200% 100%;animation:studio-wait 1.6s ease-in-out infinite alternate}
+  :is(.portrait-loader,.studio-warm) progress:indeterminate::-webkit-progress-bar{background:transparent}
+}
+@keyframes studio-wait{to{background-position:100% 0}}
+@media(max-width:480px){.studio-warm{font-size:.78rem;gap:.4rem}.studio-warm progress{width:2.3rem}}
 @media(max-width:720px){.hero-portrait{height:300px}}
 
 .renderer-options summary{font-size:1rem;color:var(--text);font-weight:600}

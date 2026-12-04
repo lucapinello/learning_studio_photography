@@ -1,9 +1,10 @@
 import {renderPortrait as renderCompatibilityPortrait} from './simulator.js?v=0.7.46';
-import {preloadCharacter} from './character-source.js?v=0.5.0';
+import {paintLoader} from './studio-loading.js?v=0.7.59';
+import {preloadCharacter,watchCharacter} from './character-source.js?v=0.7.59';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
-export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.46'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.46'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.59'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.59'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
 function loadModule(mode){
@@ -44,7 +45,7 @@ function status(record,message,finished=false){
     overlay.hidden=!loading||Boolean(record.hasImage);
     overlay.style.top=record.canvas.offsetTop+'px';
     overlay.style.height=record.canvas.clientHeight+'px';
-    const stage=overlay.querySelector('[data-loading-stage]');if(stage)stage.textContent=message;
+    if(!overlay.hidden)paintLoader(overlay,message,record.transfer);
   }
   const reason=pane?.querySelector('[data-renderer-reason]');
   if(reason){reason.hidden=!record.fallbackReason;reason.textContent=record.fallbackReason||'';}
@@ -152,6 +153,7 @@ async function draw(record,revision){
 function disposeRecord(record){
   if(record.disposed)return;
   record.disposed=true;record.revision++;
+  record.unwatch?.();
   cancelRetry(record);updateRetryState(record);
   record.controller?.dispose();active.delete(record);
 }
@@ -169,6 +171,18 @@ async function renderPortrait(canvas,state,{engine='auto'}={}){
   if(!record){
     record={canvas,disposed:false,controller:null,revision:0,mode:null,preference,fallbackReason:preference==='auto'&&gpuUnavailable?'GPU preview unavailable in this browser. Using software with direct light.':''};
     records.set(canvas,record);active.add(record);record.ready=initialize(record,preference==='software'||gpuUnavailable?'cpu':'gpu');
+  }
+  const form=state?.subject?.form||'masculine';
+  if(record.form!==form){
+    record.unwatch?.();
+    record.form=form;
+    record.hasImage=false;
+    record.unwatch=watchCharacter(form,transfer=>{
+      record.transfer=transfer;
+      if(record.disposed||record.retryOf||record.hasImage)return;
+      const overlay=record.canvas.closest?.('.preview-pane')?.querySelector('[data-portrait-loader]');
+      if(overlay&&!overlay.hidden)paintLoader(overlay,record.lastStatus||'Loading',transfer);
+    });
   }
   record.state=state;const revision=++record.revision;
   if(record.retry)updateTrial(record.retry,state,revision);

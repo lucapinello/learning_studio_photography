@@ -2,7 +2,7 @@
 // photometric calibration of a particular flash, modifier, skin, or camera.
 import {THREE,WebGLPathTracer,PhysicalSpotLight,ShapedAreaLight,RectAreaLightUniformsLib} from './vendor/mesh-vendor.js';
 import {getCameraPose} from './camera.js';
-import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js?v=0.7.46';
+import {loadCharacter,applyCharacterPose,disposeCharacter,CHARACTER_URLS} from './character-model.js?v=0.7.59';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {flashExposure,ambientExposure,evToFactor} from './light-math.js';
 import {MeshBvhWorker,createLatestUpdateQueue,yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';
@@ -327,7 +327,9 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
       await tracer.setSceneAsync(scene,camera,{onProgress:progress=>setStatus(`Preparing detailed shadows · ${Math.round(progress*100)}%`)});
     }
     else{if(materialsChanged)tracer.updateMaterials();if(lightsChanged){scene.updateMatrixWorld(true);tracer.updateLights();}if(cameraChanged)tracer.updateCamera();if(qualityChanged.reset)tracer.reset();}
-    if(disposed||token!==generation)return {cancelled:true};ready=true;
+    if(disposed||token!==generation)return {cancelled:true};
+    if(geometryChanged)setStatus('Rendering detailed portrait…');
+    ready=true;
     if(captureQuad)onCaptureReady(true);
     canvas.setAttribute('aria-label',`Detailed ${subject.form==='feminine'?'female':'male'} portrait, ${subject.pose}. Progressive path traced lighting; relative exposure model.`);
     start();return {cancelled:false};

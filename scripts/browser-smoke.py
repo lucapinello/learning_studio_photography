@@ -19,7 +19,21 @@ def check(page, root):
     page.set_default_timeout(10000)
     page.set_viewport_size({"width": 390, "height": 844})
     locate = page.locator
+    page.add_init_script("""Object.defineProperty(navigator, "connection", {
+        configurable: true, value: {saveData: false, effectiveType: "4g"}
+    })""")
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
     page.goto(root)
+    expect(locate(".studio-warm")).to_contain_text("downloaded", timeout=30000)
+    assert not any("mesh-renderer.js" in path or "mesh-cpu-renderer.js" in path for path in requests)
+    assert [path for path in requests if ".glb" in path] == [root + "assets/characters/portrait-female.glb.gz"]
+    locate('.hero .actions a[href="#lab"]').click()
+    expect(locate("#portrait")).to_have_attribute("data-capture-ready", "true", timeout=30000)
+    expect(locate("[data-portrait-loader]")).to_be_hidden()
+    assert len([path for path in requests if ".glb" in path]) == 1
+    assert len([path for path in requests if "mesh-vendor.js" in path]) == 1
+    page.goto(root + "#learn")
     expect(locate(".card-lesson").first).to_be_visible()
     locate(".course-search input").fill("low key")
     expect(locate(".card-lesson").first).to_have_attribute("href", "#lesson/low-key")

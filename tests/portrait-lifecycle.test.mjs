@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createPortraitRenderer} from '../dist/portrait-renderer.js';
 
 function canvasFixture(){
- const output={textContent:''},download={textContent:'Save portrait PNG'},stage={textContent:''},overlay={hidden:false,style:{},querySelector:()=>stage},reason={hidden:true,textContent:''};
+ const output={textContent:''},download={textContent:'Save portrait PNG'},stage={textContent:''},bar={removeAttribute(){}},title={textContent:''},overlay={hidden:false,style:{},querySelector:s=>s==='progress'?bar:s==='strong'?title:stage},reason={hidden:true,textContent:''};
  const parent={current:null,querySelector:s=>s==='[data-action="save-portrait"]'?download:s==='[data-portrait-status]'?output:s==='[data-portrait-loader]'?overlay:s==='[data-renderer-reason]'?reason:null};
  const make=()=>({
   parentElement:parent,dataset:{},style:{},id:'portrait',offsetTop:40,clientHeight:400,
