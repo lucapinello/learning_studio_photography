@@ -1,5 +1,5 @@
 import {normalizeScene} from './scene-data.js?v=0.7.52';
-import {defaultKit, normalizeKit} from './kit.js?v=0.7.47';
+import {defaultKit, normalizeKit} from './kit.js?v=0.7.54';
 
 export const NOTEBOOK_LIMITS = Object.freeze({
   bytes: 2_000_000, notes: 200, noteChars: 200_000, mergedNoteChars: 200_000,

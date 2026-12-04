@@ -24,6 +24,20 @@ import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.46';
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
 const hair = [0.04, 0.02, 1.37];
+function softboxPortraits(model){
+  const subject=model==='female'?'Female':'Male';
+  return {
+    id:'softbox-'+model,
+    title:model==='female'?'Watch the edge beside the nose':'Does the same change look as strong on another face?',
+    caption:'Compare at full size. Go from 60 to 80 cm, then from 80 to 65 cm. Watch the edge above the upper lip on image right. The camera, pose, aim, flash output and 1.20 m distance are fixed. These direct-light renders use an ideal circular diffuser.',
+    images:[[60,'28.1','comparison box'],[80,'36.9','Lapgood'],[65,'30.3','Godox S65T']].map(([cm,angle,label])=>({
+      src:`./assets/lessons/softbox-${model}-${cm}.webp`,width:400,height:300,
+      label:`${cm} cm · ${label} · ${angle}°`,
+      alt:`${subject} portrait at ${cm} cm. ${cm===80?'The transition into the nose shadow is widest, with a dark core still visible.':cm===60?'A narrow transition leads into deep shadow beside the nose.':'The shadow edge is slightly softer than with the 60 cm box.'}`
+    }))
+  };
+}
+
 const baseLights = () => [
   { id: 'A', unit: 'ad300', name: 'AD300Pro II', role: 'Key', on: true, x: -0.8, y: -0.8, z: 1.65, ev: 0, modifier: 'softbox', size: 0.65, gel: '#ffffff', target: [...face], beam: 100 },
   { id: 'B', unit: 'v100', name: 'V100', role: 'Fill', on: false, x: 0.4, y: -1.2, z: 1.3, ev: -2, modifier: 'softbox', size: 0.8, gel: '#ffffff', target: [...face], beam: 100 },
@@ -143,13 +157,15 @@ const coreLessons = [
     id: 'relative-size', labShortcut: 'size', title: 'Softness is about apparent size', eyebrow: 'Quality of light', duration: '20 min',
     summary: 'Compare your 65 cm and 80 cm softboxes at the same distance, then find two distances where they look equally wide to the sitter.',
     sections: [
-      { heading: 'Measure from the same point', text: 'Use one flash and a compatible Bowens mount. Swap the Godox S65T (65 cm) and Lapgood (32 inches, 80 cm) on that flash, with both diffusion faces in place and grids off. Pick a point at the sitter’s cheek. Measure straight from that point to the centre of the emitting diffuser face. Aim each box directly back at that point so its face is perpendicular to the centreline. At 1.20 m, the wider diffuser occupies more of the sitter’s view. Move the 65 cm box to 0.8125 m and the 80 cm box to 1.00 m for a second pair. The ratio of width to distance is then 0.80 for both, so they subtend the same angle at the cheek.' },
+      { heading: 'Where to look', text: 'First compare the 60 and 80 cm frames. Watch the shaded edge of the nose and the eye socket on image right. The wider box reaches a little farther around the nose. The middle of the shadow can still be dark. Now compare the Godox 65 cm with the Lapgood 80 cm. Expect a smaller difference, especially in a small preview.', comparison:softboxPortraits('female') },
+      { heading: 'Change the face, repeat the comparison', text: 'The nose, brow and cheek are different distances apart on each face. Compare the three widths on this model before switching back. Which face makes the change easiest to see?', comparison:softboxPortraits('male') },
+      { heading: 'Measure from the same point', text: 'Use one flash and a compatible Bowens mount. Swap the Godox S65T (65 cm) and Lapgood (32 inches, 80 cm) on that flash, with both diffusion faces in place and grids off. Pick a point at the sitter’s cheek. Measure straight from that point to the centre of the emitting diffuser face. Aim each box directly back at that point so its face is perpendicular to the centreline. At 1.20 m, the wider diffuser occupies more of the sitter’s view. Move the 65 cm box to 0.8125 m and the 80 cm box to 1.00 m for a second pair. For a 60 cm box, use 75 cm. The ratio of width to distance is then 0.80 for all three, so they subtend the same angle at the cheek.' },
       { heading: 'Match exposure as a separate step', text: 'Two diffusers can subtend the same angle and deliver different exposures. Adjust manual flash output to match the lit cheek, then compare the width of the transition under the nose and chin. The drawings describe the geometry of a flat face. The brightness across a real diffuser, its shape and light reflected by the room can change the shadow you photograph.' },
       { heading: 'Softness is not low contrast', text: 'Softness describes how gradually a shadow edge changes. Contrast describes the brightness difference between lit and shaded regions. One large softbox in a dark room can create very soft edges and deep shadows. A small bare flash with strong fill can create crisp edges and modest contrast. Change the fill level to explore contrast; change the key’s apparent size to explore softness.' },
       { heading: 'Spread is a third variable', text: 'A grid limits where light travels. A snoot makes a narrow patch. Neither automatically turns a small source into a large soft one. A fabric grid on a softbox can preserve a broad source while reducing spill, though its angle and close placement affect the result. A small plastic dome mainly redistributes light; it becomes useful for softening when nearby walls and ceilings provide a larger bounce source.' },
       { heading: 'Watch reflections separately', text: 'A soft shadow does not guarantee an absence of shine. Skin and eyeglasses can reflect the source toward the camera, and a larger source may create a broader reflection. Observe those highlights while changing light angle. The lab’s approximate materials are not calibrated skin, eyes, or glass. Inspect sheen, reflections, and catchlights in real photographs.' }
     ],
-    exercise: { title: 'Match the angle with two different softboxes', steps: ['In Lights, select A. Change Softbox diameter from 65 cm · S65T to 80 cm · Lapgood. The reference shows 1.13 m for Distance on floor. Its straight-line distance from the diffuser centre to the Face aim point is 1.20 m.', 'With a sitter, place each diffuser centre at 1.20 m from the same cheek point along the same line. Match the cheek exposure with flash output and photograph each box. Look under the chin and nose for the transition into shadow.', 'For a second pair, mark 1.00 m for the 80 cm box and 81.25 cm for the 65 cm box. Keep the diffuser facing the cheek as you move its centre along the same line. Match the cheek exposure again and compare the shadow edges.', 'Record the distances and flash settings. Which pair gave you the more similar transitions on this sitter?'], success: 'You can measure a matched apparent angle and check what that predicts in an exposure-matched pair of photographs.' },
+    exercise: { title: 'Match the angle with two different softboxes', steps: ['In Lights, select A. Change Softbox diameter from 65 cm · S65T to 80 cm · Lapgood. The reference shows 1.13 m for Distance on floor. Its straight-line distance from the diffuser centre to the Face aim point is 1.20 m. Keep a frame before and after the swap. For an optional second pair, replace the smaller frame with the 60 cm comparison box. Keep A at 0.0 EV throughout the lab test.', 'With a sitter, place each diffuser centre at 1.20 m from the same cheek point along the same line. Match the cheek exposure with flash output and photograph each box. Look under the chin and nose for the transition into shadow.', 'For a second pair, mark 1.00 m for the 80 cm box and 81.25 cm for the 65 cm box. Keep the diffuser facing the cheek as you move its centre along the same line. Match the cheek exposure again and compare the shadow edges.', 'Record the distances and flash settings. Which pair gave you the more similar transitions on this sitter?'], success: 'You can measure a matched apparent angle and check what that predicts in an exposure-matched pair of photographs.' },
     quiz: { question: 'Your 80 cm diffuser is 1.00 m from the cheek. Where would the 65 cm diffuser subtend the same angle?', options: ['1.00 m from the cheek', '0.8125 m from the cheek', '1.20 m from the cheek'], answer: 1, explanation: 'Both diameter-to-distance ratios then equal 0.80. Keep the diffuser faces perpendicular to the line to the cheek and match exposure separately.' },
     presetId: 'single-light', labFocus: 'A', labView: 'detail', relatedLessonIds: ['softbox-distance-study']
   },
@@ -684,7 +700,7 @@ const studyBriefs = {
     keepFixed: 'Keep head position, camera, modifier, output, and exposure fixed; change direction and height in separate sets of frames.'
   },
   'relative-size': {
-    lookFor: 'Follow the rays from the sitter to the two diffuser edges. In a photograph, inspect the shadow transition under the chin.',
+    lookFor: 'Watch the shadow beside the nose on image right. Does its edge soften even if the darkest part stays dark?',
     change: 'In Lights, select A and switch Softbox diameter from 65 cm to 80 cm at the reference position. Use the second drawing to set up the matched-angle pair in the room.',
     keepFixed: 'Keep camera, pose, lighting direction and aim fixed. In each physical pair, match brightness at the same lit patch of cheek.'
   },

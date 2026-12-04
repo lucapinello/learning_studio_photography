@@ -1,5 +1,5 @@
-import {referenceLight} from './kit.js?v=0.7.47';
-import {presets} from './course.js?v=0.7.53';
+import {referenceLight} from './kit.js?v=0.7.54';
+import {presets} from './course.js?v=0.7.54';
 import {normalizeRoom} from './room.js';
 
 const steps={

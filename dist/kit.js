@@ -1,4 +1,4 @@
-import {equipment} from './equipment.js?v=0.7.46';
+import {equipment} from './equipment.js?v=0.7.54';
 
 export const KIT_SLOTS = ['A','B','C','D'];
 export const KIT_LIMITS = {lights:24,bytes:100000,name:100,type:100,output:240,notes:1200};
@@ -124,7 +124,7 @@ export function sizeExercise(kit){
   const {box65:a,box80:b}=kit.modifiers;
   if(a.cm===b.cm)return `Both boxes are ${a.cm} cm. Use one on A and halve its distance along the same line to make it appear larger. Match cheek brightness again. The drawings compare two different sizes.`;
   const label=box=>`${box.name||'Softbox'} · ${box.cm} cm`;
-  return `Select A. Switch from ${label(a)} to ${label(b)} at the same distance. To match the angle in the room, multiply the first diffuser-to-face distance by ${b.cm}/${a.cm}. The drawings use the workshop sizes.`;
+  return `Select A. Switch from ${label(a)} to ${label(b)} at the same distance. To match the angle in the room, multiply the first diffuser-to-face distance by ${b.cm}/${a.cm}. Enter the diameters in metres (${a.cm/100} and ${b.cm/100}). The illustrations use the workshop sizes.`;
 }
 
 // Suggest moving an idle flash only. A reference never silently changes the kit.
@@ -139,4 +139,20 @@ export function assignmentAdvice(lights,kit){
     return `This study uses ${roles.join(' + ')}. In Your kit, move the light from ${moves} and save. Check the mount before moving the modifier.`;
   }
   return `Unassigned sources stay off. For the full reference, assign ${missing.join(' and ')} or turn off “Use my kit” and save. Your inventory stays available.`;
+}
+
+export function exerciseInstructions(lesson,kit){
+  if(lesson.id!=='relative-size'||!kit.useCustom||!kit.modifiers)return lesson.exercise.steps;
+  const {box65:a,box80:b}=kit.modifiers;
+  const steps=[sizeExercise(kit)];
+  if(a.cm===b.cm){
+    steps.push('Try the same diffuser at 1.20 m and 0.60 m from the cheek. Match cheek brightness with flash output for the second picture. Compare the nose shadow.');
+  }else{
+    const smaller=Math.min(a.cm,b.cm),larger=Math.max(a.cm,b.cm);
+    const near=Number((100*smaller/larger).toFixed(2));
+    steps.push(lesson.exercise.steps[1],
+      `For the matched pair, mark 1.00 m for the ${larger} cm box and ${near} cm for the ${smaller} cm box. Measure along the same line to the cheek. Match cheek exposure again. If space is tight, scale both distances together.`);
+  }
+  steps.push('Which shadow transition was wider? Record the distances and output settings.');
+  return steps;
 }
