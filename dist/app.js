@@ -1,3 +1,4 @@
+import {lightingSheet, workshopSummary, sheetContent} from './workshop-sheet.js?v=0.7.56';
 import { lessons, presets, createReferenceScene } from './course.js?v=0.7.55';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.36';
 import { getCameraPose } from './camera.js';
@@ -394,9 +395,14 @@ function labPage(){
   ${recalled?`<div class="import-report" role="status">Using this setup’s kit and preview in this tab. A fresh reference uses your defaults.
     ${JSON.stringify(recalled.kit)!==JSON.stringify(saved.kit)?'<button type="button" class="quiet" data-action="adopt-kit">Make this my kit</button>':''}</div>`:''}
   <details class="studio-settings" ${lesson?'':'open'}><summary>Model, pose, framing &amp; setup</summary>
-  <div class="page-intro lab-intro">${lesson?'': '<div><h1>Light lab</h1><p>Choose your subject, place a light, and read the shadow.</p></div>'}<div class="actions">${activeLessonId?'':'<button data-action="save-setup" class="quiet">Save setup</button>'}<button data-action="export-scene" class="quiet">Export setup</button><a class="button quiet" href="#journal" aria-label="Import setup from Field notes">Import</a></div></div>
+  <div class="page-intro lab-intro">${lesson?'': '<div><h1>Light lab</h1><p>Choose your subject, place a light, and read the shadow.</p></div>'}<div class="actions">${activeLessonId?'':'<button data-action="save-setup" class="quiet">Save setup</button>'}<button data-action="export-scene" class="quiet">Export setup</button><button class="quiet" data-action="preview-sheet" aria-haspopup="dialog">Print lighting plan</button><a class="button quiet" href="#journal" aria-label="Import setup from Field notes">Import</a></div></div>
   <div class="lab-toolbar"><label>${lesson?'Starting setup':'Reference recipe'}<select id="preset-select">${recipeOptions(lesson)}</select></label>${lesson?'':'<button data-action="reset" class="quiet">Reset starting setup</button>'}<a class="button quiet" href="#equipment">${labKit().useCustom?'Edit my kit':'Use your own lights'}</a></div>
   ${subjectControls(subject)}</details>
+  <dialog id="sheet-preview" aria-label="Lighting plan preview">
+    <form method="dialog"><button class="quiet">Close</button><button type="button" class="primary" data-action="print-sheet">Print this plan</button></form>
+    <p class="small">Preview of the current comparison. Personal notes, photos and equipment names are omitted.</p>
+    <div data-sheet></div>
+  </dialog>
   <div class="workspace-view-switch" role="group" aria-label="Workspace view"><button data-action="workspace-view" data-view="portrait" aria-pressed="${mobileView==='portrait'}">Portrait</button><button data-action="workspace-view" data-view="studio" aria-pressed="${mobileView==='studio'}">Studio placement</button></div>
   <div class="lab-workspace" data-mobile-view="${mobileView}"><div class="lab-visuals"><div class="lab-stage">
     <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><div class="live-study"><div class="live-canvas"><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div></div><div class="live-actions"><strong data-live-label></strong><span data-live-label></span><span data-live-label></span><span data-live-label></span><button type="button" class="quiet" data-action="live-frames">Keep frame</button><button type="button" class="quiet" data-action="live-expand" aria-expanded="false">Enlarge</button></div></div><p data-shadow-tip hidden class="small">Judging finger shadows? For smoother software shadows choose Balanced under Advanced rendering.</p><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet keep-frame" data-action="keep-frame">Keep frame</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div>${keptFramePanel(esc)}<details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p><button type="button" class="quiet" data-action="retry-gpu" hidden>Retry GPU preview</button> <span class="small" role="status" data-gpu-retry-status></span></details>
@@ -825,12 +831,39 @@ async function printHandout(lesson, button) {
     if (pendingPrint === request) endPendingPrint();
   }
 }
-window.addEventListener('beforeprint', () => {
-  const lesson = currentPrintLesson();
-  if (lesson) preparePrintPacket(lesson);
+function currentLightingSheet(){
+  const lesson=lessonsById.get(activeLessonId);
+  return lightingSheet(displayScene(),{
+    title:lesson?`Studio ${numberOf(lesson)} · ${lesson.title}`:'Light lab · setup sheet',
+    pose:[$('#subject-form'),$('#subject-pose')].map(control=>control.selectedOptions[0].textContent).join(' · '),
+    selected,mode:comparisonMode
+  });
+}
+function previewLightingSheet(){
+  const dialog=$('#sheet-preview');
+  dialog.querySelector('[data-sheet]').replaceChildren(sheetContent(currentLightingSheet()));
+  dialog.showModal();
+}
+function prepareBrowserPrint(){
+  const lesson=currentPrintLesson();
+  if(lesson){preparePrintPacket(lesson);return;}
+  if(main.querySelector(':scope > .print-only[data-scope="course"]'))return;
+  const page=location.hash.slice(1).split('/')[0];
+  const sheet=page==='lab'?currentLightingSheet():workshopSummary(page,main,saved.kit);
+  const packet=sheetContent(sheet);
+  packet.classList.add('print-only');
+  packet.dataset.scope='summary';
+  main.querySelector(':scope > .print-only[data-scope="summary"]')?.remove();
+  main.append(packet);
+}
+window.addEventListener('beforeprint',prepareBrowserPrint);
+window.matchMedia('print').addEventListener('change',event=>{
+  if(event.matches)prepareBrowserPrint();
+  else main.querySelector(':scope > .print-only[data-scope="summary"]')?.remove();
 });
 window.addEventListener('afterprint', () => {
   endPendingPrint();
+  main.querySelector(':scope > .print-only[data-scope="summary"]')?.remove();
   main.querySelector(':scope > .print-only[data-scope="course"]')?.remove();
 });
 
@@ -875,6 +908,11 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
   else if(action==='extend-study')extendStudy(b.dataset.lesson);
   else if(action==='lesson-reference'){const lesson=lessons.find(l=>l.id===b.dataset.lesson);if(lesson&&prepareLessonReference(lesson))openLab();}
   else if(action==='print')printHandout(null,b);
+  else if(action==='preview-sheet')previewLightingSheet();
+  else if(action==='print-sheet'){
+    $('#sheet-preview').close();
+    window.print();
+  }
   else if(action==='print-lesson')printHandout(currentPrintLesson(),b);
   else if(action==='use-box'){
     const input=$('[data-control="size"]');

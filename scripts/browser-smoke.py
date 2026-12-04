@@ -76,6 +76,12 @@ def check(page, root):
     without = locate('[data-mode="without"]')
     without.click()
     expect(without).to_have_attribute("aria-pressed", "true")
+    locate('[data-action="preview-sheet"]').click()
+    preview = locate("#sheet-preview")
+    expect(preview).to_contain_text("Without A")
+    expect(preview).to_contain_text("Position (")
+    page.keyboard.press("Escape")
+    expect(preview).not_to_be_visible()
     page.goto(root + "#equipment")
     locate("[data-kit-count]").select_option("1")
     locate("[data-kit-action=start]").click()
@@ -85,6 +91,10 @@ def check(page, root):
     expect(locate(".reading-card").first).to_be_visible()
     page.goto(root + "#journal")
     expect(locate("[data-action=export-notes]")).to_be_visible()
+    page.emulate_media(media="print")
+    expect(locate(".workshop-sheet")).to_contain_text("blank observation sheet")
+    expect(locate("[data-action=export-notes]")).not_to_be_visible()
+    page.emulate_media(media="screen")
     assert not errors, errors
 
     page.route("**/kit-ui.js*", lambda route: route.abort())

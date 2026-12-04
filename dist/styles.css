@@ -794,3 +794,20 @@ body:has(#plan-dialog[open]){overflow:hidden}
 .portrait-onward{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:1rem;margin:1rem 0}
 .portrait-onward a.course-alternate{flex-basis:100%;width:fit-content;font-size:.9rem;color:var(--muted);border:0;padding:0;text-decoration:underline;text-underline-offset:.2em;min-height:44px}
 @media(max-width:540px){.portrait-path summary span{display:block;margin:.25rem 0 0 1rem}}
+
+#sheet-preview{width:min(94vw,42rem);max-width:94vw;max-height:90dvh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0 1rem 1rem}
+#sheet-preview::backdrop{background:#050a11de}
+#sheet-preview form{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;position:sticky;top:0;background:var(--panel);padding:.85rem 0;border-bottom:1px solid var(--line)}
+#sheet-preview form button{font-size:.9rem;padding:.65rem .8rem}
+.workshop-sheet{overflow-wrap:anywhere}
+.workshop-sheet h2{font-size:1.35rem;line-height:1.3;margin:.6rem 0}
+.workshop-sheet section{border-top:1px solid var(--line);padding:.65rem 0;break-inside:avoid}
+.workshop-sheet h3{margin:0;font-size:1rem;line-height:1.4}
+.workshop-sheet p{font-size:.95rem;margin:.25rem 0 .45rem;line-height:1.45}
+@media print{
+  .skip,dialog,dialog::backdrop{display:none!important}
+  .workshop-sheet h2{font-size:16pt}
+  .workshop-sheet h3{font-size:11pt}
+  .workshop-sheet p{font-size:10pt;margin:2pt 0;line-height:1.3}
+  .workshop-sheet section{padding:5pt 0;border-top:1px solid #999}
+}
