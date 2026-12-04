@@ -1,4 +1,4 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Expert portrait photographer: creative lighting** (lessons 37 to 53 (reduced budget)). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Expert portrait photographer: creative lighting** (lessons 37 to 53 (reduced budget)). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 7 screenshots this report cites are in [`../evidence/expert-creative/`](../evidence/expert-creative/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
 # Expert photographer review: lessons 37 to 53, creative lighting
 
@@ -33,7 +33,7 @@ All 17 lessons (37 to 53) read in full from dist/course.js at 0.7.50, with prese
 
 ## Not covered
 
-report.md was not written: the harness refused report files from subagents (Write tool: "Subagents should return findings as text, not write report files") and I did not work around it. The report's sections are in findings.json instead: scorecard and illustration review in EXC-13, errors and misleading statements in EXC-14, kit fit in EXC-08, teaching order in EXC-02 and EXC-13, bigger ideas in EXC-15. Also not covered: the GPU path tracer, phones, the book PDFs, real camera tests. Nikon Z f menu facts rest on my knowledge of the camera, the HSS loss figure in EXC-04 is my estimate, and lab runs were on the 0.7.50 local mirror, not on live 0.7.51.
+This reviewer returned structured findings only; there is no long-form report. Its scorecard and illustration review are in EXC-13, errors and misleading statements in EXC-14, kit fit in EXC-08, teaching order in EXC-02 and EXC-13, and bigger ideas in EXC-15. Also not covered: the GPU path tracer, phones, the book PDFs, real camera tests. Nikon Z f menu facts rest on my knowledge of the camera, the HSS loss figure in EXC-04 is my estimate, and lab runs were on the 0.7.50 local mirror, not on live 0.7.51.
 
 ## Findings
 

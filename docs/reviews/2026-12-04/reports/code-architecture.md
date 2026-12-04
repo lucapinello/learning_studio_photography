@@ -1,17 +1,17 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Software architect** (structure, CI, maintainability, licensing). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Software architect** (structure, CI, maintainability, licensing). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 8 screenshots this report cites are in [`../evidence/code-architecture/`](../evidence/code-architecture/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included, except the three prototypes in [`../extras/`](../extras/).
 
 # Code architecture review: Learning Studio Photography
 
-Finding prefix: ARCH. Machine-readable findings: `code-architecture/findings.json` (24 findings, validator OK).
+Finding prefix: ARCH. Machine-readable findings: [`../all-findings.json`](../all-findings.json) (24 findings).
 
 ## 1. Who I am and what I did
 
-I am a staff frontend engineer and long-time open source maintainer who has rescued several fast-growing vanilla JavaScript projects. I value boring, legible, testable code, and I judged every recommendation against this project's reality: one owner, AI coding agents doing most of the typing, static hosting, no backend.
+In this role I am a staff frontend engineer and long-time open source maintainer who has rescued several fast-growing vanilla JavaScript projects. I value boring, legible, testable code, and I judged every recommendation against this project's reality: a single maintainer, static hosting, no backend.
 
 What I actually exercised:
 
 - **Source reading.** `dist/app.js` completely (all 974 lines). In full: `portrait-renderer.js`, `lesson-library.js`, `studio-plan.js`, `studio-controls.js`, `kit.js`, `kit-ui.js`, `notebook-merge.js`, `study-state.js`, `progressive-study.js`, `reading-room.js`, `character-source.js`, `preview-preferences.js`, `studio-feedback.js`, `render-quality.js`, `render-controls.js`, `light-math.js`, `camera.js`, `room.js`, `print-readings.js`, `studio-book-map.js`, `pose-directions.js`. `course.js`: lines 1 to 60 and 596 to 821 plus its overall structure. The remaining modules (renderers, content, reading data) were skimmed for exports, interfaces and lifecycle code.
-- **Measurement scripts** (all in my `scripts/` folder, results in `data/`): import graph by two independent methods, graph analysis (closure, depth, cycles, version monotonicity), line metrics, AST metrics with acorn, duplication with jscpd, CSS metrics, test profile, lesson id scatter, version churn over the last 49 commits, stale-URL history over 48 commit transitions, diff noise, export usage, module groups.
+- **Measurement scripts** (working files, not included): import graph by two independent methods, graph analysis (closure, depth, cycles, version monotonicity), line metrics, AST metrics with acorn, duplication with jscpd, CSS metrics, test profile, lesson id scatter, version churn over the last 49 commits, stale-URL history over 48 commit transitions, diff noise, export usage, module groups.
 - **Tests.** Ran the suite (346 pass, 0 fail, 10.7 s wall) and `npm run check` (2.0 s), timed each file, read 14 of the 54 test files in full or in large part and the test names of all 54, and classified all 54.
 - **Tooling trials on scratch copies only**: Prettier, ESLint, a rebuild of the vendor bundle from the lockfile, `npm audit` and `npm outdated`, and three prototypes I leave for the owner (a boot smoke test, an import graph guard, a deploy-time stamping script).
 - **Browser** (Playwright, Chromium, desktop 1440 x 900, software renderer): network profiles of LIVE `#learn` (first visit and a return visit 10 minutes 20 seconds later) and LIVE `#lab`; version skew reproductions with a real browser cache against a local server that mimics the GitHub Pages cache policy, and against the LIVE origin; robustness probes on LOCAL and LIVE (one blocked module, a malformed stored setup, focus after re-render, listener counts across 96 navigations, 15 routes).
@@ -44,7 +44,7 @@ The engineering core is much better than the packaging suggests, and the packagi
 
 ## 4. Findings, most important first
 
-Each finding has a matching entry with full evidence in `findings.json`.
+Each finding has a matching entry with full evidence in [`../all-findings.json`](../all-findings.json).
 
 ### ARCH-01 (improvement, high, effort S): CI can publish a blank site
 
@@ -52,7 +52,7 @@ Each finding has a matching entry with full evidence in `findings.json`.
 - **Where.** `.github/workflows/pages.yml:25-28`, `scripts/check.mjs`, `tests/` (0 files import `dist/app.js`).
 - **Evidence.** On a scratch copy I changed one import name in `app.js` line 9 to `mountKitEditors` (`kit-ui.js` exports `mountKitEditor`). `npm run check` exited 0; the suite reported 346 pass. In a browser the page is empty: `SyntaxError: The requested module './kit-ui.js?v=0.7.47' does not provide an export named 'mountKitEditors'`. Screenshot: `shots/ci-gap-broken-import-blank-page.png`.
 - **Why it matters.** 45 commits reached `main` on 2026-11-30, a median 9 minutes apart, each one a deploy. This is the gate that protects learners from the release pace.
-- **Recommendation.** Add a boot smoke test now. My prototype `scripts/boot-smoke.proto.test.mjs` (70 lines, no dependencies) imports the real `app.js` under `node:test` with a small DOM stub and drives 113 routes through the real router. It passes on 0.7.50 in 0.32 s and fails on both broken copies I made. Then add one real-browser job that opens six routes and fails on any `pageerror` or an empty `#main`.
+- **Recommendation.** Add a boot smoke test now. My prototype `../extras/boot-smoke.proto.test.mjs` (70 lines, no dependencies) imports the real `app.js` under `node:test` with a small DOM stub and drives 113 routes through the real router. It passes on 0.7.50 in 0.32 s and fails on both broken copies I made. Then add one real-browser job that opens six routes and fails on any `pageerror` or an empty `#main`.
 
 ### ARCH-02 (defect, medium, effort S): a tab left open across a release mixes versions, and Reading room links to new lessons silently land on the home page
 
@@ -68,14 +68,14 @@ Each finding has a matching entry with full evidence in `findings.json`.
 - **Where.** `dist/app.js:20`, `dist/kept-frame-view.js:2`.
 - **Evidence.** git: same URL in 0.7.48, 0.7.49, 0.7.50; file sha256 `7025ff485876` then `d43e669fa27e`. Real-cache reproduction: visit 0.7.49, deploy 0.7.50, reload two seconds later: the page runs `app.js?v=0.7.50` with 37 modules from cache, and `lesson-library.js` is loaded under two URLs (`?v=0.7.50` new, `?v=0.7.48` old). No page error in this instance. It is the only slip in 48 commit transitions, and no tree ever referenced a file under two URLs, so the discipline was good; but the only `?v=` in `tests/` is a YouTube URL. LIVE 0.7.51 re-versioned the file, so the instance is healed there.
 - **Why it matters.** The scheme only works if every bump is perfect, forever, and nothing tells you when one is missed.
-- **Recommendation.** Until ARCH-04 lands, copy `scripts/import-graph.proto.test.mjs` into `tests/`. It passes on 0.7.49 and fails on 0.7.50 with exactly this slip.
+- **Recommendation.** Until ARCH-04 lands, copy `../extras/import-graph.proto.test.mjs` into `tests/`. It passes on 0.7.49 and fails on 0.7.50 with exactly this slip.
 
 ### ARCH-04 (improvement, high, effort M): stop writing version strings by hand
 
 - **What.** 89 version strings are maintained by hand (84 import specifiers, 5 in `index.html`), plus 8 on lesson image URLs; 10 modules have none.
 - **Evidence.** In the last 49 commits, 221 of 430 touches of dist source files (51.4%) changed nothing but a version string. The median release touches 10 source files, 5 of them pure bumps. The benefit is small: LIVE sends `cache-control: max-age=600` on everything, and on a return visit 10 minutes 20 seconds later all 55 home page requests went back to the network.
-- **Why it matters.** Half of every release diff is noise, each bump is a chance to slip (ARCH-03), and agents spend tokens and attention on bookkeeping.
-- **Recommendation.** Remove every `?v=` from the sources and stamp one release id at deploy time. I verified this: `scripts/stamp-site.proto.mjs` stamped 127 URLs in 29 files; against its output all 346 tests pass, the boot smoke test passes, and a real browser renders 7 routes (including a finished lab render) with one stamp on all 48 module requests and no errors. Details and options in section 8.
+- **Why it matters.** Half of every release diff is noise, each bump is a chance to slip (ARCH-03), and whoever makes the change spends attention on bookkeeping.
+- **Recommendation.** Remove every `?v=` from the sources and stamp one release id at deploy time. I verified this: `../extras/stamp-site.proto.mjs` stamped 127 URLs in 29 files; against its output all 346 tests pass, the boot smoke test passes, and a real browser renders 7 routes (including a finished lab render) with one stamp on all 48 module requests and no errors. Details and options in section 8.
 
 ### ARCH-05 (improvement, high, effort S): no license
 
@@ -194,7 +194,7 @@ An illustration provenance manifest; type checking through JSDoc and `tsc --chec
 - **Shareable setups.** A saved setup is a small JSON object. Encoding it in the URL hash would let a learner send "my clamshell attempt" to a friend or attach it to an issue. This needs the lab state module from ARCH-07 and nothing else.
 - **Offline studio mode.** A service worker would let the lab work in a basement studio with no signal. It only becomes safe after ARCH-04 and ARCH-02, because a service worker multiplies version skew if releases are not stamped.
 - **A lesson scaffolder.** `npm run lesson:new <id>` creating the lesson file, a test stub and a render entry. For agent-driven work, a scaffold is worth more than a paragraph of instructions.
-- **Branch previews.** Agents produce many small releases; the owner currently reviews them in production. A preview URL per branch (any free static host with previews, or a second Pages project) lets the owner look before learners do.
+- **Branch previews.** The project ships many small releases, and they are currently reviewed in production. A preview URL per branch (any free static host with previews, or a second Pages project) lets the owner look before learners do.
 - **Translation.** (ARCH-24) Once content has a license and lives in data files, community translation becomes possible; it is the largest reach multiplier for a free course.
 - **Types without a build.** (ARCH-23) Nine typedefs (Scene, Light, Camera, Room, Window, Kit, Lesson, Setup, Notebook) checked by `tsc --noEmit` give agents a contract to code against.
 
@@ -290,7 +290,7 @@ When a module changes, its `?v=` is edited in every importer; those importers ha
 
 ### What the host does
 
-Every response on LIVE carries `cache-control: max-age=600` and a weak ETag; there is no way to set headers on GitHub Pages. On my return visit 10 minutes 20 seconds after the first, none of the 55 requests was served without the network: 42 came back as cheap revalidations (17.8 KB in total) and 13 as full bodies (94.7 KB; I cannot attribute those 13 with confidence, the egress proxy here may be involved, and `curl` with `If-None-Match` gets a clean 304). So hand-written versions protect only the 10 minutes after a deploy, and only against stale files, not against mixed releases in an open tab.
+Every response on LIVE carries `cache-control: max-age=600` and a weak ETag; there is no way to set headers on GitHub Pages. On my return visit 10 minutes 20 seconds after the first, none of the 55 requests was served without the network: 42 came back as cheap revalidations (17.8 KB in total) and 13 as full bodies (94.7 KB; I cannot attribute those 13 with confidence, the review network may be involved, and `curl` with `If-None-Match` gets a clean 304). So hand-written versions protect only the 10 minutes after a deploy, and only against stale files, not against mixed releases in an open tab.
 
 ### Options
 
@@ -301,7 +301,7 @@ Every response on LIVE carries `cache-control: max-age=600` and a weak ETag; the
 | C. One stamp per release, applied at deploy | clean | 40-line copy and stamp | protected | not protected, needs the reload check | every release re-downloads 241 KB for a returning visitor |
 | D. Import map with content hashes, generated | clean | same script plus hashing | protected, unchanged files stay cached | not protected, needs the reload check | more moving parts |
 
-**Recommendation: A today (ten minutes), then C plus the `version.json` reload check.** C is verified by `scripts/stamp-site.proto.mjs` (ARCH-04). D is a later refinement if release size ever matters.
+**Recommendation: A today (ten minutes), then C plus the `version.json` reload check.** C is verified by `../extras/stamp-site.proto.mjs` (ARCH-04). D is a later refinement if release size ever matters.
 
 ## 9. Code health metrics
 
@@ -545,12 +545,12 @@ AGENTS.md CONTRIBUTING.md CHANGELOG.md LICENSE LICENSE-CONTENT.md
 | Pin Node in CI (`setup-node`, `engines`), run `npm test` | 15 minutes | none | CI |
 | `LICENSE`, `LICENSE-CONTENT.md`, `CONTRIBUTING.md`, `AGENTS.md` | 2 hours | none in code; needs the owner's decision | review |
 | Failure placeholder and `<noscript>` in `index.html` | 1 hour | low | block one module in a browser |
-| `version.json` and the reload prompt before lazy imports | 2 hours | low | the skew script in my folder |
+| `version.json` and the reload prompt before lazy imports | 2 hours | low | a version skew script (not included) |
 | Focus restore in `refreshControls` | 30 minutes | low | browser focus check |
 | Validate saved setups on load; try/catch around page dispatch with a rescue panel | 2 hours | low | seed a bad setup |
 | Stop committing `.glb.gz`; generate at deploy | 1 hour | low | LIVE lab still loads the sidecar |
 
-### Next (one to three weeks of agent time; each step alone)
+### Next (one to three weeks of work; each step alone)
 
 | Step | Effort | Risk | Verified by |
 | --- | --- | --- | --- |
@@ -579,10 +579,12 @@ AGENTS.md CONTRIBUTING.md CHANGELOG.md LICENSE LICENSE-CONTENT.md
 
 ## Appendix: where everything is
 
-All paths are under `code-architecture/`.
+Note for readers of this copy: this appendix lists the reviewer's working files. Only the screenshots that findings and reports cite (in [`../evidence/code-architecture/`](../evidence/code-architecture/)) and the three prototypes (in [`../extras/`](../extras/)) are included in the review folder.
+
+All paths are under the reviewer's working folder.
 
 - Running notes: `notes.md`.
-- Prototypes the owner can copy: `scripts/boot-smoke.proto.test.mjs`, `scripts/import-graph.proto.test.mjs`, `scripts/stamp-site.proto.mjs`.
+- Prototypes the owner can copy: `../extras/boot-smoke.proto.test.mjs`, `../extras/import-graph.proto.test.mjs`, `../extras/stamp-site.proto.mjs`.
 - Analysis scripts: `scripts/import-graph.mjs`, `graph-analysis.mjs`, `groups.mjs`, `line-metrics.mjs`, `ast-metrics.mjs`, `css-metrics.mjs`, `test-profile.mjs`, `lesson-id-scatter.mjs`, `version-churn.mjs`, `stale-url-history.mjs`, `diff-noise.mjs`, `unused-exports.mjs`, `crawl-live.mjs`.
 - Browser scripts: `scripts/net-profile.cjs`, `skew-server.cjs`, `skew-demo.cjs`, `skew-live.cjs`, `skew-live-bounce.cjs`, `robustness.cjs`, `ci-gap-browser.cjs`, `stamped-browser.cjs`.
 - Data: `data/import-graph.json`, `data/first-paint-closure.json`, `data/ast-metrics.json`, `data/line-metrics.json`, `data/test-profile.json`, `data/test-per-file.txt`, `data/version-churn.json`, `data/stale-url-history.json`, `data/diff-noise.json`, `data/skew-demo.json`, `data/robustness-*.json`, `data/net/*.json`, `data/eslint.json`, `data/jscpd/`, `data/live-snapshot/` (LIVE 0.7.51 modules), `data/tree-0.7.49/` (previous release exported with `git archive`).

@@ -1,17 +1,17 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Expert portrait photographer: multi-light** (lessons 19 to 36). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Expert portrait photographer: multi-light** (lessons 19 to 36). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 18 screenshots this report cites are in [`../evidence/expert-multilight/`](../evidence/expert-multilight/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
 # Lessons 19 to 36: flash, metering and multi-light review
 
-Reviewer: Marcus Bell (expert panel, finding prefix EXB)
+Reviewer: a simulated expert in multi-light flash portraiture (expert panel, finding prefix EXB)
 
 ## 1. Who I am and what I did
 
-I am Marcus Bell. I assisted on commercial sets for eight years and have shot corporate and editorial portraits for fifteen more, and I am the person other photographers call about flash: guide numbers, sync, TTL versus manual, Godox X and Nikon CLS, metering, ratios, grids, snoots and flags. I teach multi-light workshops, so I read this material with one question: would every number, term and instruction survive contact with a real small studio and with the owner's exact kit.
+In this role I assisted on commercial sets for eight years and have shot corporate and editorial portraits for fifteen more, and I am the person other photographers call about flash: guide numbers, sync, TTL versus manual, Godox X and Nikon CLS, metering, ratios, grids, snoots and flags. I teach multi-light workshops, so I read this material with one question: would every number, term and instruction survive contact with a real small studio and with the owner's exact kit.
 
 What I exercised, and where:
 
 - **Text.** Dumped the full lesson objects for lessons 19 to 36 from `dist/course.js` (repo checkout, version 0.7.50) and read every word: summary, study brief, sections, exercise steps, success line, quiz, explanation, captions, alt text, references. Also read the 20 book assignments attached to these lessons (`book-*.js`), the meter calculator (`flash-meter-check.js`), `equipment.js`, `kit.js`, `light-math.js`, `camera.js`, the display mapping in `mesh-cpu-renderer.js`, and the eight presets these lessons load.
-- **The live site changed while I was reviewing.** At 04:27 UTC the live site was serving version 0.7.51 (`index.html` loads `app.js?v=0.7.51`), one release ahead of the repo checkout and of the LOCAL mirror (0.7.50). I diffed live against the repo: the lesson bodies are identical, and the new release adds `lesson-introductions.js` (one opening paragraph per lesson, shown as the lede in place of the catalogue summary) plus small layout changes. I saved the live files in my folder and audited the 18 new introductions for my lessons. Every one is accurate, and they are a real improvement (they define falloff, stop, negative fill, clamshell, three-point and rim in plain words).
+- **The live site changed while I was reviewing.** At 04:27 UTC the live site was serving version 0.7.51 (`index.html` loads `app.js?v=0.7.51`), one release ahead of the repo checkout and of the LOCAL mirror (0.7.50). I diffed live against the repo: the lesson bodies are identical, and the new release adds `lesson-introductions.js` (one opening paragraph per lesson, shown as the lede in place of the catalogue summary) plus small layout changes. I saved the live files and audited the 18 new introductions for my lessons. Every one is accurate, and they are a real improvement (they define falloff, stop, negative fill, clamshell, three-point and rim in plain words).
 - **Arithmetic.** Recomputed every number in lessons 20, 21, 22, 28 and 36 by hand, then measured the same quantities in the lab (table in section 7.2).
 - **Illustrations.** Opened all 34 rendered frames and all 8 diagrams used by my lessons, built contact sheets, enlarged the ones that carry a named pattern, and measured cheek and wall patches.
 - **LIVE lesson pages, desktop 1440 x 900.** Lessons 20, 22, 25, 27, 28, 31, 32, 34, 35 and 36, plus the "Classic setups" strip on the home page.
@@ -41,7 +41,7 @@ The writing in lessons 19 to 36 is more accurate than most paid flash courses: I
 
 ## 4. Findings, most important first
 
-Evidence paths are relative to my output folder `expert-multilight/`. "LIVE" means the public site at version 0.7.51. Unless I say otherwise, lab frames were made with the software engine at desktop size. The three reference-position defects come first because one round of re-rendering fixes all of them; after that the order is by importance. Every defect was checked at least twice, and I name the origin (LIVE, LOCAL or repo file) in its evidence.
+Screenshot names below (`shots/<name>.png`) refer to the copies in `../evidence/expert-multilight/` (`<name>.webp`). "LIVE" means the public site at version 0.7.51. Unless I say otherwise, lab frames were made with the software engine at desktop size. The three reference-position defects come first because one round of re-rendering fixes all of them; after that the order is by importance. Every defect was checked at least twice, and I name the origin (LIVE, LOCAL or repo file) in its evidence.
 
 ### EXB-01 (defect, high). The reference "hair light" is a low side kicker that lights the forehead, temple, ear and nose
 
@@ -191,7 +191,7 @@ Evidence paths are relative to my output folder `expert-multilight/`. "LIVE" mea
 
 **Why it matters.** The image description for the lesson 27 key-only picture says the opposite cheek and neck "fall into deep shadow". In the learner's own room, and in the lab on a GPU, it does not go black, so the first real frame looks "wrong" against the reference. Fill then seems to do more in the pictures than it does on set.
 
-**Recommendation.** Re-render the lesson illustrations with the GPU path engine (or add the same room return and penumbra sampling to the software path used by the render scripts) so the pictures match both the lab default and a real room. Print the measured cheek ratio under each fill picture so the learner calibrates on a number. Offer "black studio" and "small pale room" as a visible switch and say which one each illustration used. The simulator physics reviewer will have more to say; my point is what the learner will see on set.
+**Recommendation.** Re-render the lesson illustrations with the GPU path engine (or add the same room return and penumbra sampling to the software path used by the render scripts) so the pictures match both the lab default and a real room. Print the measured cheek ratio under each fill picture so the learner calibrates on a number. Offer "black studio" and "small pale room" as a visible switch and say which one each illustration used. A physics audit of the simulator was planned and did not run; my point is what the learner will see on set.
 
 ### EXB-18 (defect, low). Lesson 25 lists the same reference twice and has no loop reference
 
@@ -221,7 +221,7 @@ Evidence paths are relative to my output folder `expert-multilight/`. "LIVE" mea
 
 **Where.** Reference lists of lessons 4, 8, 18, 32 and 35, and the 13 Grey assignments in `dist/book-reading.js`; `SOURCES.md:113` calls it the "supplied PDF".
 
-**Evidence.** `https://www.greensville.net/brian/photography/studiolighting.pdf` is used as the link for Christopher Grey's Amherst Media book. The other four books link to a publisher or store page. I could not open the file from here, so I cannot confirm who hosts it or with what permission.
+**Evidence.** A PDF on a personal website (the address is in the cited source files) is used as the link for Christopher Grey's Amherst Media book. The other four books link to a publisher or store page. I could not open the file from here, so I cannot confirm who hosts it or with what permission.
 
 **Recommendation.** For a public resource, link to the publisher or a retailer and keep page numbers, as the other books do. If the hosting is authorised, say so in `SOURCES.md`.
 
@@ -265,7 +265,7 @@ The engine is already linear and additive: on LIVE `#lab/combined-flash-reading`
 
 ### EXB-25 (idea). Real photograph plates for the eight classic setups, shot by the owner on this exact kit
 
-For each classic setup: the final portrait, an eye close-up, a wide photograph of the set, and the recorded settings (group, power, distance, height, meter reading or histogram). Place the photograph beside the lab render with the same marks, and give every classic lesson the "Compare your photographs" panel that lesson 36 already has. The owner needs to shoot these anyway to learn, and "simulation beside photograph, same floor plan" is the single most persuasive thing this site could publish. It also answers everything the renderer cannot show: catchlights, skin sheen, hair sheen, flare, room fill, colour between four different flash models.
+For each classic setup: the final portrait, an eye close-up, a wide photograph of the set, and the recorded settings (group, power, distance, height, meter reading or histogram). Place the photograph beside the lab render with the same marks, and give every classic lesson the "Compare your photographs" panel that lesson 36 already has. Anyone learning with this kit will shoot these anyway, and "simulation beside photograph, same floor plan" is the single most persuasive thing this site could publish. It also answers everything the renderer cannot show: catchlights, skin sheen, hair sheen, flare, room fill, colour between four different flash models.
 
 ### EXB-26 (idea). A set card for every multi-light lesson
 

@@ -1,33 +1,33 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **UI and visual designer** (site-wide look, layout, information architecture). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **UI and visual designer** (site-wide look, layout, information architecture). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 64 screenshots this report cites are in [`../evidence/ui-visual/`](../evidence/ui-visual/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
 # Learning Studio Photography: visual design, design system and information architecture review
 
-Reviewer: Sofia Lindqvist (panel role: UI and visual design, finding prefix UIV)
+Reviewer: a simulated UI and visual designer (finding prefix UIV)
 Review date: 2026-12-04. Target: the LIVE site, with the repository checkout as reference.
 
 ---
 
 ## 1. Who I am and what I did
 
-I am a principal product designer with 14 years in design systems, editorial layout and learning products, and I have led redesigns of content-heavy educational sites and creative tools. I judge typography, hierarchy, spacing, color, imagery, information architecture and consistency, and I turn every criticism into something a developer can build.
+In this role I am a principal product designer with 14 years in design systems, editorial layout and learning products, and I have led redesigns of content-heavy educational sites and creative tools. I judge typography, hierarchy, spacing, color, imagery, information architecture and consistency, and I turn every criticism into something a developer can build.
 
 **What I exercised**
 
 - **Origin.** Everything below was captured or measured on LIVE (`https://lucapinello.github.io/learning_studio_photography/`). I used LOCAL only to confirm that a result comes from the code and not from network noise.
-- **Version note, important.** LIVE changed under me. My first desktop screenshots (about 04:16 UTC) were served by `app.js?v=0.7.50`. From about 04:20 UTC LIVE served `v=0.7.51` (a new `lesson-introductions.js`, longer lesson ledes, a narrow-screen header tweak in `styles.css`). The repository checkout is still 0.7.50, so the brief's statement that LIVE is byte-identical to `dist/` was no longer true by the end of my session. I downloaded the changed live files into my own folder (`live-now/`) and diffed them: nothing in the diff touches a finding in this report. I then re-verified every defect in one scripted pass on LIVE 0.7.51 at 04:41 UTC (`recheck-live.json`) and on LOCAL 0.7.50 (`recheck-local.json`). The two result sets are identical for every defect.
+- **Version note, important.** LIVE changed under me. My first desktop screenshots (about 04:16 UTC) were served by `app.js?v=0.7.50`. From about 04:20 UTC LIVE served `v=0.7.51` (a new `lesson-introductions.js`, longer lesson ledes, a narrow-screen header tweak in `styles.css`). The repository checkout is still 0.7.50, so the brief's statement that LIVE is byte-identical to `dist/` was no longer true by the end of my session. I downloaded the changed live files and diffed them: nothing in the diff touches a finding in this report. I then re-verified every defect in one scripted pass on LIVE 0.7.51 at 04:41 UTC (`recheck-live.json`) and on LOCAL 0.7.50 (`recheck-local.json`). The two result sets are identical for every defect.
 - **Viewports.** Desktop 1440x900, laptop 1280x720 and tablet 820x1180, each as a first-time visitor (empty storage, cold cache), with first-screen plus sectioned or full-page captures. A phone (390x844) glance for consistency only. A lab glance only (software renderer).
 - **Routes.** `#learn` (hero, Classic setups, lesson library); `#lesson/first-observation`, `#lesson/classic-shaping` and `#lesson/high-key` in depth; figure and action-row checks on 13 more lessons (`key-height-study`, `relative-size`, `know-your-lights`, `posing-and-light`, `passive-card-fill`, `two-light-fill`, `combined-flash-reading`, `third-light`, `four-light-separation`, `background-shadow-edge`, `color-spill`, `fill-the-umbrella`, `creative-capstone`); `#equipment`; `#reading`, `#reading/first-observation`, `#reading/books`, `#reading/books/fick-decoded`; `#journal` empty, then with one observation and one saved setup; `#about`; `#lab` and `#lab/first-observation` (glance); and the unknown routes `#nope`, `#lesson/nope`, `#reading/books/nope`, `#reading/nope`, `#equipment/nope`, `#journal/x`, `#lab/nope`.
 - **States.** Buttons in default, hover, pressed, keyboard focus and disabled states; quiz wrong and right; toasts; completed lessons on cards and in the rail; search with and without results; print emulation and real PDF output for a lesson and for six non-lesson routes; the full-size comparison viewer.
 - **Design system audit.** A static audit of declared values in the four stylesheets (`scripts/css-static.cjs`), a computed-style histogram over 11 routes at 1440 px on both origins (`scripts/computed-audit.cjs`), and contrast calculations for the core color pairs.
 - **Imagery.** Contact sheets of all 95 lesson renders and all 25 SVG diagrams, viewed at pixel level, and 2x device-pixel-ratio crops of the hero and a lesson figure.
 - **Files read.** `dist/index.html`, all four stylesheets in full, the page templates in `dist/app.js`, `dist/lesson-library.js`, `dist/kit-ui.js`, `dist/reading-room.js` and `dist/classic-patterns.js`, and the lesson data through Node.
-- **Volume.** 272 screenshots in `shots/`, 27 scripts in `scripts/`, running notes in `notes.md`.
+- **Volume.** 272 screenshots, 27 scripts and running notes. The screenshots this report cites are in [`../evidence/ui-visual/`](../evidence/ui-visual/); the rest is not included.
 
 **What I did not cover, honestly**
 
 - No real device, no real GPU, no Safari or Firefox. Everything is headless Chromium.
 - **Font caveat.** This container has Inter installed as a system font, so my screenshots show Inter. The site ships no font file, so real visitors see their operating system font (San Francisco, Segoe UI, Roboto). Numbers that depend on glyph widths (characters per line, the progress label collision) can differ by a few percent on real machines. I say so where it matters.
-- I did not run an accessibility audit (the panel has an auditor), did not judge lesson accuracy, and looked at the lab only for visual consistency and first-screen hierarchy.
+- I did not run an accessibility audit, did not judge lesson accuracy, and looked at the lab only for visual consistency and first-screen hierarchy.
 - I did not test phone layouts beyond five first screens.
 
 ---
@@ -56,7 +56,7 @@ This is a serious piece of teaching wearing an engineer's interface. The writing
 
 ## 4. Findings, most important first
 
-Each finding gives: what, where, evidence, why it matters, recommendation. Severity and effort follow the brief. The machine-readable versions are in `findings.json`. All screenshots are in `shots/` inside my output folder.
+Each finding gives: what, where, evidence, why it matters, recommendation. Severity and effort follow the brief. The machine-readable versions are in [`../all-findings.json`](../all-findings.json). Screenshots named `shots/<name>.png` are in [`../evidence/ui-visual/`](../evidence/ui-visual/) as `<name>.webp`.
 
 ### UIV-01. The face of the product is an uncanny CG head (improvement, high, effort L)
 
@@ -330,7 +330,7 @@ The simulator is called "Light lab" (navigation), "the lab" (buttons), "studio" 
 - **A notebook that looks like a notebook.** Kept frames as thumbnails beside each observation, a date, the glyph of the setup, and a printable "session sheet" for a studio day.
 - **A first five minutes.** For a new visitor: one screen with the four-direction strip, one slider (key direction) and one sentence, before any catalogue. It shows the product's whole idea without asking for a decision.
 - **A printed studio card per lesson.** The handout already exists. Give it the mark, the lesson number, the glyph and a QR-free short address so a sheet found in a camera bag still says where it came from.
-- **Per-lesson share pages.** Hash routes cannot have their own preview. If lessons were also emitted as tiny static pages (title, description, share image, redirect into the app), every lesson link would unfurl properly. This belongs to the findability reviewer; I only note that the design assets from move 1 make it possible.
+- **Per-lesson share pages.** Hash routes cannot have their own preview. If lessons were also emitted as tiny static pages (title, description, share image, redirect into the app), every lesson link would unfurl properly. This is a findability question that I did not review; I only note that the design assets from move 1 make it possible.
 
 ---
 
@@ -656,7 +656,7 @@ Screenshot names refer to files in `shots/`. "fresh" captures are a first-time v
 - The lab is a different, denser dialect of the same language: 12 to 14 px text, 36 to 42 px controls, more fill colors (22 backgrounds on that route alone). That is acceptable for a tool, but it should draw from the same tokens.
 - The first screen is five stacked bars before the workspace (UIV-26), and the zoom menu clips its label (UIV-27).
 - The H1 "Change one thing. See what it does." at 30 px is a slogan in the place where the tool should say what is loaded ("Lesson 01 · Meet one light").
-- Phone: the hero buttons wrap their labels onto four lines (each button is 97x108 px, `phone-_learn-top.png`), and the reading room is 150 screens long. The phone reviewer will have more.
+- Phone: the hero buttons wrap their labels onto four lines (each button is 97x108 px, `phone-_learn-top.png`), and the reading room is 150 screens long.
 
 ---
 
@@ -701,7 +701,7 @@ All three reuse content and assets that already exist. Sizes refer to the target
 
 **Brand kit.**
 
-- **Mark.** A lit sphere with a shadow side, which is the subject of the course in one shape. A tested starting point (rendered at 16, 32, 64 and 128 px in `shots/mock-favicon-proposal.png`, source in `mock/favicon-proposal.svg` in my folder):
+- **Mark.** A lit sphere with a shadow side, which is the subject of the course in one shape. A tested starting point (rendered at 16, 32, 64 and 128 px in `shots/mock-favicon-proposal.png`, the SVG source is not included):
 
 ```html
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
@@ -933,6 +933,8 @@ Structure aids on long pages: the lesson rail is sticky and scrolls to the curre
 | Kit editor helper lines (14 px) | 173 and 187 in one line | not measured |
 
 ## Appendix C. Evidence index
+
+Note for readers of this copy: this appendix lists the reviewer's working files. Only the screenshots that findings and reports cite (in [`../evidence/ui-visual/`](../evidence/ui-visual/)) and the three prototypes (in [`../extras/`](../extras/)) are included in the review folder.
 
 - `shots/`: screenshots. Prefixes: `fresh-<viewport>-<route>-top|sN|full` (first-time visitor captures), `ev-` (2x close-ups of defects), `st-` (states), `fig-` (figures in context), `edge-` (unknown routes), `print-` (print output), `lab-`, `phone-`, `hidpi-`, `contact-` (all renders and diagrams), `mock-` (my proposal).
 - `recheck-live.json`, `recheck-local.json`: the second-pass verification of every defect (LIVE 0.7.51 at 2026-12-04 04:41 UTC, LOCAL 0.7.50).

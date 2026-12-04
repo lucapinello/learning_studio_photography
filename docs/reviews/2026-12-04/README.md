@@ -6,7 +6,7 @@ Ten reviewer agents, each playing a different person, worked through the live si
 |---|---|
 | Version reviewed | 0.7.50 (`622e4a3`). The live site moved to 0.7.51 during the review (see section 8) |
 | Findings | 246: 63 defects, 156 improvements, 27 ideas |
-| Severity | 2 critical (one bug, found independently by two reviewers), 52 high, 143 medium, 49 low |
+| Severity | 2 critical (one behaviour, flagged independently by two reviewers; see section 3.1), 52 high, 143 medium, 49 low |
 | Effort | 117 small, 97 medium, 30 large, 2 extra large |
 
 ## 1. The short version
@@ -20,11 +20,11 @@ What holds the site back is mostly what is missing around that core:
 3. **The pictures undersell the teaching.** One CG head with red-brown irises and no catchlight in any eye, several reference setups that contradict their own lesson, and no real photograph anywhere.
 4. **The lab hides its best feature.** The portrait is the smallest pane on the screen, the exact values that lessons ask for cannot be typed, nothing can be undone, a reload loses the experiment, and nothing answers "how much brighter is the key than the fill?".
 
-One bug needs fixing today: opening any saved setup silently replaces the visitor's kit (section 3.1).
+One behaviour needs your decision before anything else: opening any saved setup silently replaces the visitor's kit. The project README says a saved setup restores its kit, so this is by design and not a coding slip, but it happens with no warning and no undo, right after an import notice that says the kit was kept (section 3.1).
 
 ### If you only do ten things
 
-1. Fix the kit overwrite and the two other problems on the same import path (BUG-01, BUG-02, BUG-03). About a day.
+1. Stop the silent kit overwrite (ask first, or offer an undo), stop notes growing on every sync, and fix the security finding (BUG-01, BUG-03, BUG-02). About a day.
 2. Add an opening module, "From the box to your first frame": safe stands and softboxes, make every light fire, first manual flash exposure (SYL-01, EXA-01, NOV-01, SYL-03).
 3. Move lesson 2 out of the numbered path and group the 53 lessons into modules with a short core path (SYL-04, SYL-06, NOV-02, UIV-02).
 4. Correct the reference setups that contradict their lessons and re-render them: hair light, loop and Rembrandt key height, high key, broad against short (EXB-01, EXB-02, EXC-01, EXA-03).
@@ -66,7 +66,7 @@ Keep these; several reviewers singled them out without being asked.
 - A renderer fallback chain (GPU, software, mannequin) that really works under forced failures; 15 lab visits released every WebGL context and worker.
 - Atomic notebook import, zero third-party requests, a reproducible vendor bundle, and tests that encode the teaching contract.
 
-## 3. Fix first: things that are wrong today
+## 3. Fix or decide first
 
 The "Checked" column says how far each item was confirmed: **Source** means I confirmed it myself in the code, **Seen** means I saw it in a screenshot of the live site, **Reviewer** means one reviewer reproduced it with a script and I did not repeat it.
 
@@ -74,11 +74,11 @@ The "Checked" column says how far each item was confirmed: **Source** means I co
 
 | Finding | What happens | Fix | Effort | Checked |
 |---|---|---|---|---|
-| BUG-01, INT-01 (critical) | Opening a saved or imported setup overwrites the stored kit and the rendering preference with the ones inside the setup. No warning, no undo. Kit edits made since that setup was saved are gone. | In `openSavedSetup` (`dist/app.js:636-653`) stop writing `saved.kit` and the render setting. Apply the setup's kit to the lab session only, or ask, with "keep my kit" as the default. | S | Source; also reproduced on live 0.7.51 by a reviewer |
-| BUG-02 (high) | Security: the setup import path is not fully sanitised. The detail is not in this public folder; the owner has it. | One `normalizeScene()` step at every entry point, escaping where values are written into markup, and a Content Security Policy (BUG-19: the reviewer ran the whole app under a strict policy with zero violations). | S | Source |
+| BUG-01, INT-01 (critical) | Opening a saved or imported setup overwrites the stored kit and the rendering preference with the ones inside the setup. No warning, no undo. Kit edits made since that setup was saved are gone. This is the documented behaviour (the project README says that opening a saved setup restores its kit), so it is a design question and not a coding slip. The objection is that it is silent: the import notice says "Your current setup and kit were kept", and the action it then suggests (open the setup from Saved setups) replaces the kit. | In `openSavedSetup` (`dist/app.js:636-653`) stop writing `saved.kit` and the render setting without asking. Apply the setup's kit to the lab session only, or ask, with "keep my kit" as the default, or keep the restore and add an undo. | S | Source; also reproduced on live 0.7.51 by a reviewer |
+| BUG-02 (high) | A security finding. It is not described in this public folder; the owner has the detail. | Small, and described privately. A Content Security Policy is worth adding in the same release (BUG-19: the reviewer ran the whole app under a strict policy with zero violations). | S | Source |
 | BUG-03 (high) | Syncing two devices by export and import: when the same note differs, each import appends the other copy inside the note, so it grows about 2.6 times per round trip. | In `mergeObservation` (`dist/notebook-merge.js:66-74`) recognise an already merged block and keep one copy of each side. | M | Source |
 | BUG-08, ARCH-12 | One malformed saved setup in browser storage stops Field notes from rendering and hides Export, so the visitor cannot get their notes out. | Validate stored data on load the way imports are validated, and wrap each page render so one bad record cannot blank the page. | S | Reviewer (two, independently) |
-| BUG-09 | A setup that passes import validation can still crash the lab until the page is reloaded. | The same `normalizeScene()` as BUG-02. | S | Reviewer |
+| BUG-09 | A setup that passes import validation can still crash the lab until the page is reloaded. | One `normalizeScene()` step at every entry point (BUG-25). | S | Reviewer |
 | BUG-07 | When browser storage is full or blocked, "Mark lesson complete", "Save kit" and Import still report success. | Check the result of the write and say so. | S | Reviewer |
 | BUG-10 | The app can export a notebook that its own import then refuses. | Share the limits between export and import, and test the round trip. | S | Reviewer |
 | BUG-11, ARCH-11 | If any one of the 44 startup modules fails to load, the page stays blank with no message. | A loading line inside `<main>`, a `<noscript>` sentence, and an error handler on the module script. | S | Reviewer (two, independently) |
@@ -87,7 +87,7 @@ The "Checked" column says how far each item was confirmed: **Source** means I co
 
 | Finding | Problem | Fix | Checked |
 |---|---|---|---|
-| EXB-01, EXC-06 (high) | The "hair light" in lessons 32 and 34 (and in four presets) stands 0.67 m from the sitter, 16 degrees above its aim point and 117 degrees round from the camera. On its own it lights forehead, temple, the side of the nose and the ear. | Move light D behind and above: about 150 degrees round, 1.0 m away, 2.2 m high, about +1.5 EV. Re-render both lesson images. The reviewer tried this in the lab: it then lights hair, a neck rim and the shoulder tops only. | Source (preset coordinates) |
+| EXB-01 (high), EXC-06 | The "hair light" in lessons 32 and 34 (and in four presets) stands 0.67 m from the sitter, 16 degrees above its aim point and 117 degrees round from the camera. On its own it lights forehead, temple, the side of the nose and the ear. | Move light D behind and above: about 150 degrees round, 1.0 m away, 2.2 m high, about +1.5 EV. Re-render both lesson images. The reviewer tried this in the lab: it then lights hair, a neck rim and the shoulder tops only. | Source (preset coordinates) |
 | EXB-02 (high) | The loop and Rembrandt reference keys are 1.65 m and 1.70 m high, only 20 and 22 degrees above the face, so the pictures do not show the shadow shapes the lesson defines. | Raise the key to about 2.05 m (36 degrees), with loop at -35 degrees and Rembrandt at -50, and re-render. | Source (computed from the presets) |
 | EXC-01 (high) | The high-key lesson never shows high key. The wall stays light grey in every frame, and the lab can reach neither the goal nor the failure. | A white backdrop (about 0.9 reflectance), background 1 to 1.5 stops over the key, plus one deliberately overdone frame that shows the wrap and flare to avoid. | Seen |
 | EXA-03 (high) | Lesson 15 compares broad and short light with the head turned only 13 degrees and the key mirrored across the camera axis, and never states the rule. | Turn the face clearly away from the camera, keep the key in one place, and say the rule in one line. | Reviewer |
@@ -242,7 +242,7 @@ The lesson library at 1440 x 900:
 1. **A meter in the lab.** A reading at the face per light, the ratio, and a two-patch probe (UIL-05, INT-02, EXB-24).
 2. **Real photograph plates** beside the renders (section 4.4).
 3. **Per-light render buffers.** Render each light once; then on, off, solo, output and gel changes are instant sums. The lab is already additive (UIL-25).
-4. **A setup sheet and shareable setup links** (INT-04, INT-23, BUG-25). Links only after BUG-02 is fixed.
+4. **A setup sheet and shareable setup links** (INT-04, INT-23, BUG-25). Links only after step 1 of section 6 has shipped.
 5. **Sitter's view inset and catchlight clock** (EXA-27), a top-view lighting glyph per lesson for the library (UIV-30), and a light dome control (UIL-27).
 6. **A lab that notices.** It marks a step done when the learner has done it (NOV-26) and lists what differs from the starting setup (UIL-26).
 7. **New lessons:** corrective lighting, spectacles, "the flash did not fire", a fault gallery (EXA-28, EXB-27, EXC-15).
@@ -260,6 +260,7 @@ Step 1 comes first. Steps 2 to 5 are independent of each other.
 
 ## 7. Decisions that are yours
 
+- **Saved setups.** Should opening one ever replace the visitor's kit without asking? The project README says a saved setup restores its kit; two reviewers called the silent replacement critical (BUG-01, section 3.1).
 - **Audience.** Is this your notebook that others may read, or a course for anyone with a flash? Sections 4.1, 4.2 and 4.7 depend on the answer.
 - **Licence** for the code and for the lessons (ARCH-05).
 - **Lesson order.** Reordering keeps ids and URLs, but lesson numbers that people remember would change (SYL-04).
@@ -268,9 +269,11 @@ Step 1 comes first. Steps 2 to 5 are independent of each other.
 
 ## 8. How this was done, and how far to trust it
 
+- **Who is speaking.** This page was written by the agent that coordinated the review. "I" and "me" below mean that agent, not the owner of the repository.
 - **Method.** Each reviewer had a written persona and scope, drove the live site with a scripted browser (phone, laptop and desktop sizes), read the source, and recorded a re-checkable claim for every defect. Destructive tests ran on a local copy of 0.7.50.
 - **Checked by me:** BUG-01, BUG-02 and BUG-03 in the source; the hair light and key height figures, recomputed from the presets in `dist/course.js`; the roughness clamp behind the missing catchlights; the four book links; the redundant model file; the CI workflow; the missed version stamp (the prototype guard fails on 0.7.50 and passes on 0.7.51); the missing licence and Content Security Policy; and the items marked **Seen**.
 - **Not checked by me:** everything marked **Reviewer**, and most medium and low findings. A planned second pass, in which independent agents try to refute each finding, was dropped to keep the cost down. Treat those items as "reproduced once by a script" until someone repeats them.
+- **By design, not by accident.** Two reviewers rated the kit overwrite (BUG-01, INT-01) critical and called it a bug. The project README states that opening a saved setup restores its kit, and `docs/QUALITY_PLAN.md` asks only that no kit disappears silently. Read it as a design question (should a restore ever happen without asking?) and keep the severity in mind as the reviewers' view, not a measured fact.
 - **Version drift.** The live site moved from 0.7.50 to 0.7.51 while reviewers were working. That release adds an introduction to each lesson. Reviewers who were still running re-checked against it. As far as they could tell it resolves none of the findings here except the missed version stamp (ARCH-03).
 - **Limits.** No GPU, so the path tracer ran slowly in software and nobody judged its speed. No real phone: touch was emulated. No studio and no flash. The external reading links were not checked. Two expert reviewers (lessons 37 to 53, and the syllabus) ran on reduced budgets and returned findings without a long-form report. Craft judgements are opinions from simulated experts; the ones in section 3.2 are checks of a lesson against its own definition.
 - **Not reviewed.** Seven more reviews were planned and cancelled to save budget: accessibility, a full QA sweep, performance and findability, simulator physics, learning design, use on a phone in the studio, and product strategy. Accessibility and the physics audit would be the most useful to run next.
@@ -280,8 +283,10 @@ Step 1 comes first. Steps 2 to 5 are independent of each other.
 | File | What it is |
 |---|---|
 | [`FINDINGS.md`](FINDINGS.md) | All 246 findings in one table, most severe first |
-| [`all-findings.json`](all-findings.json) | The same, with `where`, `evidence`, `recommendation` and a re-checkable `claim` for each finding |
+| [`all-findings.json`](all-findings.json) | The same as data, with `where`, `evidence` and `recommendation` for each finding, and a one-line re-checkable `claim` for 61 of the 63 defects (two are withheld in this public copy) and 8 of the improvements |
 | [`extras/`](extras/) | Three small prototypes from the software architect: a boot smoke test, an import graph guard and a deploy-time version stamp |
+| [`evidence/`](evidence/) | The 259 screenshots that findings cite, as WebP copies (8.6 MB). Evidence only: it does not need to be merged into `main` |
+| [`img/`](img/) | The nine figures used on this page |
 
 | Report | Scope | Findings | Critical / high / medium / low |
 |---|---|---|---|
@@ -296,4 +301,8 @@ Step 1 comes first. Steps 2 to 5 are independent of each other.
 | [`code-architecture.md`](reports/code-architecture.md) | Structure, CI, maintainability, licensing | 24 | 0 / 6 / 15 / 3 |
 | [`code-correctness.md`](reports/code-correctness.md) | Bugs, data integrity, security | 25 | 1 / 2 / 14 / 8 |
 
-Finding IDs are stable. To work on one, look it up in `FINDINGS.md`, then open the reviewer's report or `all-findings.json` for the evidence and the proposed fix. Screenshots and scripts that the reports name were working files of the review session and are not part of this folder, apart from the nine images used on this page.
+Finding IDs are stable. To work on one, look it up in `FINDINGS.md`, then open the reviewer's report or `all-findings.json` for the evidence and the proposed fix. The screenshots that findings cite are in `evidence/`. Scripts that the reports name were working files of the review session and are not included (they are not this repository's `scripts/` folder). A screenshot cited as `shots/<name>.png` is `evidence/<reviewer>/<name>.webp`.
+
+**ID prefixes.** NOV novice, INT intermediate, EXA expert on lessons 1 to 18, EXB expert on lessons 19 to 36, EXC expert on lessons 37 to 53, SYL syllabus, UIV visual design, UIL Light lab interaction, ARCH architecture, BUG correctness.
+
+**Line numbers.** File and line references are from 0.7.50. On 0.7.51, references in `dist/app.js` move by at most one line (`openSavedSetup`, for example, starts at `dist/app.js:637`), references in `dist/course.js` by up to two, and references in `dist/styles.css` after line 463 by nine. The other files keep their line numbers.

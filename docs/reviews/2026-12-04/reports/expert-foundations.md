@@ -1,25 +1,25 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Expert portrait photographer: foundations** (lessons 1 to 18). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Expert portrait photographer: foundations** (lessons 1 to 18). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 27 screenshots this report cites are in [`../evidence/expert-foundations/`](../evidence/expert-foundations/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
 # Expert review of lessons 01 to 18 (foundations, posing, viewpoint, feathering)
 
-Reviewer: Renata Okafor, portrait studio owner and lighting and posing teacher. Finding prefix: EXA.
+Reviewer: a simulated portrait studio owner and lighting and posing teacher. Finding prefix: EXA.
 
 ## 1. Who I am and what I did
 
-I have run a portrait studio for 22 years and I teach lighting and posing workshops. I read faces for a living: where the nose shadow points, what the catchlight says, whether a shoulder or a chin is working for the sitter or against them.
+In this role I have run a portrait studio for 22 years and I teach lighting and posing workshops. I read faces for a living: where the nose shadow points, what the catchlight says, whether a shoulder or a chin is working for the sitter or against them.
 
 What I exercised, honestly stated:
 
-- **Every word of lessons 01 to 18.** I dumped the lesson objects from `dist/course.js` in Node (`work/lessons-01-18.txt`, 99 KB) and read all of it: introductions, study briefs, sections, exercises, success lines, quizzes with explanations, captions, alt text and references. I then collected the extra material attached to these lessons in the other modules (book assignments, reading-room entries, practice modules: `work/attached-content.txt`, 120 entries) and read the book assignments and practice prompts in full. I skimmed, but did not read line by line, the 64 reading-room entries that only link out.
+- **Every word of lessons 01 to 18.** I dumped the lesson objects from `dist/course.js` in Node (99 KB of text) and read all of it: introductions, study briefs, sections, exercises, success lines, quizzes with explanations, captions, alt text and references. I then collected the extra material attached to these lessons in the other modules (book assignments, reading-room entries, practice modules: 120 entries) and read the book assignments and practice prompts in full. I skimmed, but did not read line by line, the 64 reading-room entries that only link out.
 - **The live site changed under the panel.** The brief says the live site is byte-identical to the repository at 0.7.50. It no longer is: LIVE now loads `app.js?v=0.7.51`. I checksummed every script and stylesheet: 8 files differ and one file is new (`lesson-introductions.js`, 14.5 KB). I loaded both lesson arrays in Node and compared all 53 lessons field by field: the only content change is a new introduction paragraph per lesson, now shown as the lede in place of the summary. The lab code is unchanged apart from version strings, and the LOCAL mirror still serves 0.7.50. Everything below describes what LIVE 0.7.51 shows; where I cite a source line I checked that the file is identical on LIVE. I also fetched all 47 lesson images and both character files from LIVE and confirmed they are byte-identical to the repository copies I analysed.
-- **All illustrations for my range.** 42 raster files and 5 SVG diagrams. I opened every one, built contact sheets and 2x to 3x zooms (`work/sheets/`, the important ones copied to `shots/`), measured pixel values, and analysed the two character files directly (pose rotations, scale, materials).
+- **All illustrations for my range.** 42 raster files and 5 SVG diagrams. I opened every one, built contact sheets and 2x to 3x zooms (the important ones are among the screenshots cited below), measured pixel values, and analysed the two character files directly (pose rotations, scale, materials).
 - **LIVE, desktop 1440 x 900.** The rendered text of all 18 lesson pages; full-page screenshots of lessons 01, 02, 03, 06, 07, 10, 15, 16 and 18; figure screenshots of 04, 11, 13, 14 and 17; the home, About and Your kit pages.
 - **Lab reference setups on LIVE (software engine, fresh profile) for ten lessons:** 01, 03, 06, 08, 09, 14, 15, 16, 17 and 18. I followed the written steps, saved the portrait canvas before and after each step, and sampled pixels. I added a few teacher's variants to see what the lab can show that the lesson does not ask for. I also ran the lesson 01 setup twice through the default GPU path (software-emulated WebGL in this container, 64 of 64 samples) to compare the two engines.
 - **Kit facts.** I checked the Godox, Nikon and Sigma claims in lesson 02 and on the kit page against manufacturer and retailer pages by web search.
 
 What I did not cover: lessons 19 to 53 except where they collide with mine (20, 22, 25, 52, 53), phone and tablet layouts, a hardware GPU, touch input, printing, and the external article links (not reachable from this container). I could not open the third-party PDF behind three of my lessons' references (host blocked here), so my comment on it rests on the URL, the book's publication record and the repository's own notes. I have not photographed anything for this review: every statement about a real set comes from my own practice and from geometry, not from a test shoot.
 
-All paths below are relative to my output folder, `expert-foundations/`.
+Screenshot names below (`shots/<name>.png`) refer to the copies in `../evidence/expert-foundations/` (`<name>.webp`).
 
 ## 2. Verdict
 
@@ -42,13 +42,13 @@ The physics in these eighteen lessons is honest and almost entirely correct, the
 
 ## 4. Findings, most important first
 
-Each finding has the same id in `findings.json`. "Confirmed on LIVE" means I saw it on the live 0.7.51 site. Source lines were checked to be identical on LIVE.
+Each finding has the same id in [`../all-findings.json`](../all-findings.json). "Confirmed on LIVE" means I saw it on the live 0.7.51 site. Source lines were checked to be identical on LIVE.
 
 ### EXA-01. There is no first flash frame: exposure and triggering arrive in lesson 22 (improvement, high)
 
 - **Where:** lessons 01 to 21, compared with lesson 22 (`exposure-control`) and lesson 42.
 - **Evidence:** lesson 01 step 4 begins "Repeat with a sitter." Lesson 01 also says "Keep camera position, framing, white balance, and exposure fixed during the comparison." and never says how to arrive at an exposure. I searched all 53 lessons. The first starting exposure is in lesson 22: "start at 1/160 s, ISO 100, f/5.6, with Auto ISO off. Take a frame without flash." The trigger chain is explained only in lesson 22 ("The AD300 and V100 have Godox X receivers. The SB-5000 uses your XR"). "Silent mode off" appears only in lesson 42. No lesson explains trigger channel or group, and no lesson gives a starting flash power. Lesson 02 uses "manual exposure at normal sync" as if it had been taught.
-- **Why it matters:** this is the first hour of every beginner I have taught. The flash does not fire, or the frame is white, or it is black, or room light contaminates it. A course that sends the learner to the stand in lesson 01 and explains exposure 21 lessons later loses them on day one. The owner is that learner.
+- **Why it matters:** this is the first hour of every beginner I have taught. The flash does not fire, or the frame is white, or it is black, or room light contaminates it. A course that sends the learner to the stand in lesson 01 and explains exposure 21 lessons later loses them on day one.
 - **Recommendation:** add a "First flash frame" lesson before the current lesson 01, or as lesson 02: (1) mount the head and the box and weight the stand; (2) camera to M, Auto ISO off, 1/160 s, ISO 100, f/8, silent shutter off; (3) flash off, take a frame: it must come out black, otherwise dim the room; (4) trigger on the camera, same channel and group as the head, head in manual; (5) start near 1/8 power and adjust the flash, not the camera, until skin sits right of centre on the histogram without clipping; (6) write the result down as a personal starting point. Move the essentials of lesson 22 here and leave lesson 22 for the stop arithmetic.
 
 ### EXA-02. Lesson 02 is a bench test of the two older speedlights, not a second lesson (improvement, high)
@@ -172,7 +172,7 @@ Each finding has the same id in `findings.json`. "Confirmed on LIVE" means I saw
 
 ### EXA-19. Three lesson references deep-link to a full PDF of a commercial book on a personal website (defect, medium)
 
-- **Where:** references of lessons 04, 08 and 18 in `course.js` (`https://www.greensville.net/brian/photography/studiolighting.pdf`, with `#page=76` and `#page=28` anchors); `book-reading.js`; `SOURCES.md` line 113 ("supplied PDF").
+- **Where:** references of lessons 04, 08 and 18 in `course.js` (a PDF on a personal website, with `#page=76` and `#page=28` anchors; the address is in the cited source files); `book-reading.js`; `SOURCES.md` line 113 ("supplied PDF").
 - **Evidence:** the cited work is Christopher Grey's Studio Lighting Techniques for Photography, a 127 page Amherst Media paperback (ISBN 9781584282716) that is still sold. The link target is neither the publisher nor the author. I could not open the host from this session, so I cannot confirm what the file contains today. The site's own page references run to printed page 116, which indicates the whole book.
 - **Why it matters:** a public teaching site that sends readers to what looks like an unlicensed copy of an in-print book takes on a legal and reputational risk it does not need, and it is unfair to an author this course leans on.
 - **Recommendation:** cite the book by title, edition and page, link to the publisher or a library record, and remove the PDF link everywhere.

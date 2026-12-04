@@ -1,12 +1,12 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Correctness engineer** (bugs, data integrity, security). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Correctness engineer** (bugs, data integrity, security). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 7 screenshots this report cites are in [`../evidence/code-correctness/`](../evidence/code-correctness/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
 # Correctness review: bugs, data integrity and security
 
-_The full report for this reviewer contains reproduction detail for one security finding (BUG-02). Because this repository is public, the full report went to the owner directly and this page is assembled from the structured findings, with that one finding described in general terms._
+_The full report for this reviewer contains reproduction detail for one security finding (BUG-02). Because this repository is public, the full report went to the owner directly and this page is assembled from the structured findings, with that one finding withheld._
 
 ## Verdict
 
-Careful code for a hand-maintained project with no build step: text is escaped consistently, the kit model is strictly normalised and the renderer cleans up after itself. The weak spot is everything that enters through a saved or imported setup. One path silently replaces the kit and the rendering preference (BUG-01), the same path is not fully sanitised (BUG-02, detail withheld here), merged notes grow on every export and import round trip (BUG-03), and setups that pass import validation can still crash the lab (BUG-09). A single `normalizeScene()` step at every entry point resolves most of this group.
+Careful code for a hand-maintained project with no build step: text is escaped consistently, the kit model is strictly normalised and the renderer cleans up after itself. The weak spot is everything that enters through a saved or imported setup. One path silently replaces the kit and the rendering preference (BUG-01), merged notes grow on every export and import round trip (BUG-03), and setups that pass import validation can still crash the lab (BUG-09). A single `normalizeScene()` step at every entry point resolves most of this group. One security finding (BUG-02) is not described in this public copy.
 
 ## What is already excellent
 
@@ -29,12 +29,12 @@ Careful code for a hand-maintained project with no build step: text is escaped c
 - **Recommendation:** Never write a setup's kit into saved.kit. Keep it as a session-only kit that kitScene() uses while that setup is open, and show one line in the lab guide: "Shown with the kit saved in this setup. Your kit is unchanged." Offer an explicit button "Use this kit as mine" that stores the previous kit for one-click undo (the same pattern as Undo removal). Do the same for rendering: apply scene.render to the open session at most and do not call persistPreview() from openSavedSetup. Add a regression test: open a setup whose kit differs, assert stored kit and stored preview are byte-identical before and after.
 - **Checkable claim:** On the live site, after saving a custom kit, importing an exported lighting-setup.json and clicking Open in lab changes localStorage["learning-studio-photography-v1"].kit to the kit inside the file (useCustom false, example names) with no confirmation.
 
-### BUG-02 · Security: imported setup files are not fully sanitised (detail sent to the owner privately)
+### BUG-02 · Security finding (detail sent to the owner privately)
 
 - **Kind / severity / effort / confidence:** defect / high / S / high
-- **Where:** Setup import and saved-setup path (dist/app.js and the modules that read a stored scene)
-- **Evidence:** Reproduced on a local copy and on the live site. Reproduction detail is withheld from this public copy until a fix ships; the owner has the full write-up.
-- **Recommendation:** Pass every scene through one normalizeScene() step at every entry point (import, saved setup, stored preview), escape values wherever they are written into markup, and add a Content Security Policy (see BUG-19).
+- **Where:** Withheld in the public copy.
+- **Evidence:** Reproduced on a local copy and on the live site. The detail is withheld from this public copy until a fix ships; the owner has the full write-up.
+- **Recommendation:** Withheld in the public copy. The fix is small and belongs in step 1 of the suggested order (README section 6).
 - **Checkable claim:** Withheld in the public copy.
 
 ### BUG-03 · Syncing two devices by export and import makes a differing note grow about 2.6 times per round trip
@@ -88,10 +88,10 @@ Careful code for a hand-maintained project with no build step: text is escaped c
 ### BUG-09 · Setups that pass import validation can still crash the lab for the rest of the session
 
 - **Kind / severity / effort / confidence:** defect / medium / S / high
-- **Where:** dist/notebook-merge.js:19-25 (validScene); crash sites dist/app.js:344 (hairTone[0].toUpperCase()), dist/studio-plan.js:53 (aimFrame target.map), dist/mesh-cpu-renderer.js:138.
-- **Evidence:** Fuzz of 49 setups that the real import accepts, each opened in the lab (scripts/16-fuzz-import.cjs). 44 are tolerated, including x = 1e300, ev = 1e308, size = 1e9, iso = 1e300, 400 windows and a room of 1e9 metres: no hang and no NaN text, because the math modules clamp. Two classes break the lab. (a) subject.hairTone that is a number or an empty string: TypeError at app.js:344; the URL becomes #lab but the Field notes page stays on screen, no portrait exists, and the lab still fails on the next visit in the same tab because the broken scene stays in memory (confirmed on LIVE). (b) light.target that is not an array (5, "abc", {}): "TypeError: target.map is not a function"; the lab is half built, the Camera and Room panels are empty and the status stays "Loading detailed portrait…".
-- **Recommendation:** The normalizeScene() step from BUG-02 fixes both. In addition wrap labPage() so that a rendering error restores the previous good scene and shows "This setup could not be opened" instead of leaving a dead route.
-- **Checkable claim:** A setup JSON identical to an exported one except that scene.subject.hairTone is the number 5 is accepted by Import, and Open in lab then changes the URL to #lab while the Field notes heading stays on screen and no #portrait canvas exists.
+- **Where:** dist/notebook-merge.js:19-25 (validScene) and the modules that read a stored scene.
+- **Evidence:** Fuzz of 49 setups that the real import accepts, each opened in the lab. 44 are tolerated, including absurdly large positions, exposure values, sizes and room dimensions and hundreds of windows: no hang and no NaN text, because the math modules clamp. Two kinds of wrongly typed value break the lab: the route changes but the lab is missing or half built, and it fails again on the next visit in the same tab because the broken scene stays in memory. The exact values and crash lines are not in this public copy; the owner has them.
+- **Recommendation:** One normalizeScene() step at every entry point (see BUG-25) fixes both. In addition wrap labPage() so that a rendering error restores the previous good scene and shows "This setup could not be opened" instead of leaving a dead route.
+- **Checkable claim:** Withheld in the public copy.
 
 ### BUG-10 · The app can export notebooks that its own import refuses
 
@@ -124,11 +124,11 @@ Careful code for a hand-maintained project with no build step: text is escaped c
 - **Evidence:** LIVE: type a note for a light (status line: "Unsaved changes. Select Save kit to apply them."), click Learn in the header, return to Your kit: the note is gone and no dialog appeared (scripts/30-live-confirm.cjs kit-draft). Notes are up to 1,200 characters per light and an inventory holds 24 lights, so a single stray click can cost real typing. Lesson notes autosave, so the two editors behave differently.
 - **Recommendation:** Either autosave the kit like notes (simplest and consistent), or keep the dirty draft in memory across navigation and restore it with a line "You have unsaved kit changes" plus Save and Discard. Add a beforeunload guard while the draft is dirty.
 
-### BUG-19 · No Content Security Policy: a tested meta policy runs the whole app with zero violations and blocks the imported payload
+### BUG-19 · No Content Security Policy: a tested meta policy runs the whole app with zero violations
 
 - **Kind / severity / effort / confidence:** improvement / medium / S / high
 - **Where:** dist/index.html (no CSP meta tag). The live document is served with cache-control: max-age=600 and no security headers that the page could rely on.
-- **Evidence:** I injected this policy into index.html in my own browser on LOCAL (scripts/18-csp-trial.cjs, scripts/19-csp-export.cjs): default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'. Result: zero securitypolicyviolation events across home, a lesson, reading room, kit, field notes, about, the lab with the software renderer and with the GPU path tracer, the 3D plan, kept frames, notebook, kit and setup export, Save portrait PNG and the field photo viewer. The BUG-02 payload did not run under it (violation: script-src-attr, source app.js line 362). The injected image element is still inserted (the screenshot shows a broken image icon in the Hair and tone summary), so the policy complements the escaping fix and does not replace it. A LIVE tour made 100 requests, all to the site's own host, so nothing external needs allowing. No eval or Function constructor exists in dist or the vendor bundle.
+- **Evidence:** I injected this policy into index.html in my own browser on LOCAL (scripts/18-csp-trial.cjs, scripts/19-csp-export.cjs): default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'. Result: zero securitypolicyviolation events across home, a lesson, reading room, kit, field notes, about, the lab with the software renderer and with the GPU path tracer, the 3D plan, kept frames, notebook, kit and setup export, Save portrait PNG and the field photo viewer. A policy like this is a second line of defence. It does not replace careful output escaping. A LIVE tour made 100 requests, all to the site's own host, so nothing external needs allowing. No eval or Function constructor exists in dist or the vendor bundle.
 - **Recommendation:** Add the policy as a &lt;meta http-equiv="Content-Security-Policy"> in dist/index.html. Keep 'unsafe-inline' for styles because the templates use style attributes. A meta policy cannot set frame-ancestors, which is acceptable for a site without accounts. Add one browser test that fails on any securitypolicyviolation event.
 
 ### BUG-23 · app.js (95 KB: router, every HTML sink, lab state) has no automated test, and CI never opens a browser
@@ -136,7 +136,7 @@ Careful code for a hand-maintained project with no build step: text is escaped c
 - **Kind / severity / effort / confidence:** improvement / medium / M / high
 - **Where:** .github/workflows/pages.yml (node --check and node --test only); tests/ (53 files, none loads dist/app.js); package.json devDependencies (esbuild only).
 - **Evidence:** All 346 tests pass and the syntax check passes while the 18 browser level defects in this report reproduce on the live site. They sit in app.js or in DOM event glue (for example the edit handler in studio-controls.js) that pure module tests cannot reach. Two cheap structural guards are also missing: nothing fails if one file is imported under two different ?v= URLs, which would silently create two module instances with separate state (my scan finds 0 today, scripts/13-import-graph.mjs), and nothing checks that lesson reference scenes fit their room (BUG-13).
-- **Recommendation:** Add one Playwright job in the existing workflow: chromium only, software engine, a static server on dist. About ten journeys cover this report: payload and fuzz import, open setup keeps the kit, typed room depth equals direct set, Back restores scroll, storage failure messaging, two device note merge, lab visit leak counters, CSP violations. Add two Node tests: one URL per module and reference scenes inside the room. The scripts in my output folder were written so they can be lifted with little change.
+- **Recommendation:** Add one Playwright job in the existing workflow: chromium only, software engine, a static server on dist. About ten journeys cover this report: import robustness, open setup keeps the kit, typed room depth equals direct set, Back restores scroll, storage failure messaging, two device note merge, lab visit leak counters, CSP violations. Add two Node tests: one URL per module and reference scenes inside the room. The reviewer's scripts for these journeys are with the owner.
 
 ### BUG-24 · Autosave the current experiment per lesson so reload, Back and Forward resume it
 
@@ -150,7 +150,7 @@ Careful code for a hand-maintained project with no build step: text is escaped c
 - **Kind / severity / effort / confidence:** idea / medium / L / medium
 - **Where:** Scene handling across dist/notebook-merge.js, dist/app.js (openSavedSetup, readNotebook, setupSnapshot) and the renderers.
 - **Evidence:** Scene data enters the app from five places (presets, import of a setup, import of a notebook, localStorage, and in future a link) and each trusts a different subset of fields. Kit data shows the alternative: normalizeKit() is a single strict gate and I could not get a single kit field to misbehave: 16 text fields carrying markup stayed inert on 12 screens (scripts/27-escaped-sinks.cjs). A default exported setup is 2.8 KB of JSON, of which 56 percent is kit copy and recipe prose; the lighting itself would compress into a URL comfortably.
-- **Recommendation:** Write normalizeScene(input) that returns a whitelisted, typed, clamped scene with a version number, and route every entry and exit through it (this closes BUG-02 and BUG-09 and gives a home for future migrations). Then add "Copy link to this setup": the normalized scene, compressed with CompressionStream and base64url encoded in the hash. On a static site that makes sharing one click, avoids file imports for the common case, and never touches the recipient's kit.
+- **Recommendation:** Write normalizeScene(input) that returns a whitelisted, typed, clamped scene with a version number, and route every entry and exit through it (this closes BUG-09 and gives a home for future migrations). Then add "Copy link to this setup": the normalized scene, compressed with CompressionStream and base64url encoded in the hash. On a static site that makes sharing one click, avoids file imports for the common case, and never touches the recipient's kit.
 
 ### BUG-13 · Lesson 17 reference scene puts light C 10 cm behind the back wall
 

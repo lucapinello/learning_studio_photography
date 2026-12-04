@@ -1,12 +1,12 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Intermediate learner** (own three-light kit, wants to improve real shoots). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Intermediate learner** (own three-light kit, wants to improve real shoots). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 30 screenshots this report cites are in [`../evidence/intermediate/`](../evidence/intermediate/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
-# Review by Daniel: the intermediate who wants controlled two, three and four light portraits
+# Intermediate learner review: controlled two, three and four light portraits
 
-Finding ids in this report (INT-01 to INT-28) match `findings.json` in the same folder, which holds the full evidence, repro steps and screenshot paths. Running notes are in `notes.md`, scripts in `scripts/`, screenshots in `shots/`, PDFs in `pdf/`.
+Finding ids in this report (INT-01 to INT-28) match [`../all-findings.json`](../all-findings.json), which holds the full evidence, repro steps and screenshot paths. Screenshots named `shots/<name>.png` are in [`../evidence/intermediate/`](../evidence/intermediate/) as `<name>.webp`; the reviewer's notes, scripts and PDFs are not included.
 
 ## 1. Who I am and what I did
 
-I am Daniel, 41, four years into photography and fluent in manual exposure. I own a Godox AD200Pro, a Neewer Vision 4, a Godox TT685 II, a 90 cm octabox, a 105 cm shoot-through umbrella, a 7 inch reflector with a 20 degree grid, a 5-in-1 reflector and a V-flat, and I shoot in a 3.2 x 4.0 m room with a 2.4 m ceiling. I can make a decent one-light portrait; I came for repeatable ratios, clean low key and high key, and some gel work.
+In this role I am 41, four years into photography and fluent in manual exposure. I own a Godox AD200Pro, a Neewer Vision 4, a Godox TT685 II, a 90 cm octabox, a 105 cm shoot-through umbrella, a 7 inch reflector with a 20 degree grid, a 5-in-1 reflector and a V-flat, and I shoot in a 3.2 x 4.0 m room with a 2.4 m ceiling. I can make a decent one-light portrait; I came for repeatable ratios, clean low key and high key, and some gel work.
 
 What I exercised, over roughly two hours of scripted sessions (46 scripts, about 170 screenshots; the key ones viewed directly or as montages):
 

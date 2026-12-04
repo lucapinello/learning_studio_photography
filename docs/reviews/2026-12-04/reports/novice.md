@@ -1,10 +1,10 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Novice learner** (first flash, phone and laptop, first-time visitor). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Novice learner** (first flash, phone and laptop, first-time visitor). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 56 screenshots this report cites are in [`../evidence/novice/`](../evidence/novice/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
-# Review by Maya, a first-flash beginner (novice learner seat)
+# Novice learner review: a first-flash beginner
 
 ## 1. Who I am and what I did
 
-I am Maya, 29. I shoot portraits on a mirrorless camera in aperture priority, and last week I bought my first flash, a light stand and a softbox. I have never used manual flash or an off-camera light, I had about 40 minutes of patience, and my goal was one good-looking one-light portrait of my partner this weekend.
+In this role I am 29. I shoot portraits on a mirrorless camera in aperture priority, and last week I bought my first flash, a light stand and a softbox. I have never used manual flash or an off-camera light, I had about 40 minutes of patience, and my goal was one good-looking one-light portrait of my partner this weekend.
 
 **Version note, important.** The brief describes release 0.7.50 and the repo checkout is 0.7.50, but the live site changed during the review. The live `app.js` carries `Last-Modified: Fri, 04 Dec 2026 04:21:33 GMT` and the page now loads `app.js?v=0.7.51`. Compared with the checkout, live 0.7.51 differs in `app.js`, `course.js`, `lesson-library.js`, `styles.css` and `index.html`, bumps version strings in four more files, and adds a new file, `lesson-introductions.js`: a plain-language opening paragraph for each of the 53 lessons, shown at the top of the lesson page instead of the catalogue summary and included in the lesson search. It also tightens the lesson header on phones. The lab, the kit editor, the home page and the lesson bodies are unchanged. My first phone read of lesson 1 (about 04:20 GMT) still saw 0.7.50; everything from the laptop pass onward saw 0.7.51. I then re-read lesson 1 on the phone on 0.7.51 and re-checked every finding against 0.7.51. Term counts were recomputed from the live 0.7.51 lesson data. Screenshots named `03-*` and `06-*` show 0.7.50 lesson pages; `34-*` shows 0.7.51.
 
@@ -16,7 +16,7 @@ What I actually exercised (4 December 2026):
 - **Next day:** the same phone profile again on the live site (home, Continue learning, lesson 1, Field notes, lab).
 - **Lab play:** the heavy loops (eight recipes, plan dragging, 3D view, Keep frame, pose and framing) ran on the local mirror, and I then confirmed each behaviour I report on the live site.
 - **Source reading:** `dist/course.js` (lessons 1 to 6, 22, 25 and 52 in full), the live 0.7.51 `course.js` and `lesson-introductions.js` (all 53 introductions read, and scripted term searches over all 53 lessons), `dist/app.js` around the lab guide and kit code, `dist/kit.js`, `dist/index.html`, `ASSET_LICENSES.md`, and all 121 image files under `dist/assets`.
-- Scripts are in `novice/scripts/` (01 to 35), screenshots in `novice/shots/`, raw running notes in `novice/notes.md`. Screenshot names below are relative to that `shots/` folder.
+- The 35 scripts and the running notes were working files and are not included. Screenshot names below (`<name>.png`) refer to [`../evidence/novice/`](../evidence/novice/) (`<name>.webp`).
 
 What I did not cover: lessons 7 to 21 and 23 to 53 in depth (only titles, summaries and term searches), the 133 external reading links (unreachable from here), printing, notebook export and import, any real phone (touch emulation is not a finger, and a real phone's browser bars make the visible screen shorter than 844 px, so my phone numbers are the kind case), a real GPU, and accessibility beyond what I tripped over.
 
@@ -39,7 +39,7 @@ The first ten minutes are better than most free courses: I knew it was about por
 
 ## 4. Findings, most important first
 
-Each finding has the same id in `findings.json`. LIVE means confirmed on the live site at release 0.7.51 unless I say otherwise; LOCAL means the local mirror of the 0.7.50 checkout, whose lab and kit code is identical to live. Three are defects (NOV-06, NOV-13, NOV-14); the rest are improvements or ideas.
+Each finding has the same id in [`../all-findings.json`](../all-findings.json). LIVE means confirmed on the live site at release 0.7.51 unless I say otherwise; LOCAL means the local mirror of the 0.7.50 checkout, whose lab and kit code is identical to live. Three are defects (NOV-06, NOV-13, NOV-14); the rest are improvements or ideas.
 
 ### NOV-01. There is no "before lesson 1": how to fire the flash, which camera mode and settings, what power (improvement, high)
 

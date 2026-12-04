@@ -1,6 +1,8 @@
 # All findings (246)
 
-Every finding from the ten reviewers, most severe first. IDs link to nothing on their own: open the reviewer's report and search for the ID to read the evidence and the proposed fix. The same data is in [`all-findings.json`](all-findings.json).
+Every finding from the ten reviewers, most severe first. IDs link to nothing on their own: open the reviewer's report and search for the ID to read the evidence and the proposed fix. The same data is in [`all-findings.json`](all-findings.json), which also lists the screenshots for each finding (stored in [`evidence/`](evidence/)).
+
+ID prefixes: NOV novice, INT intermediate, EXA expert on lessons 1 to 18, EXB expert on lessons 19 to 36, EXC expert on lessons 37 to 53, SYL syllabus, UIV visual design, UIL Light lab interaction, ARCH architecture, BUG correctness.
 
 Kinds: **defect** (something is wrong today), **improvement** (works, could be better), **idea** (new capability). Effort: S (under an hour or two), M (a day or so), L (several days), XL (a project).
 
@@ -21,7 +23,7 @@ Kinds: **defect** (something is wrong today), **improvement** (works, could be b
 | ARCH-06 | improvement | L | code-quality | One lesson is assembled from six id-keyed places across 18 modules; adding two lessons touched 27 text files | [code-architecture](reports/code-architecture.md) |
 | ARCH-07 | improvement | L | code-quality | app.js is a 95 KB untested shell: 27 mutable module variables, 14 innerHTML templates, a 36-branch click ladder | [code-architecture](reports/code-architecture.md) |
 | ARCH-08 | improvement | M | code-quality | Source form: 856 lines over 200 characters, diffs show 4.9 times more text than changed, no formatter or linter | [code-architecture](reports/code-architecture.md) |
-| BUG-02 | defect | S | security | Security: imported setup files are not fully sanitised (detail sent to the owner privately) | [code-correctness](reports/code-correctness.md) |
+| BUG-02 | defect | S | security | Security finding (detail sent to the owner privately) | [code-correctness](reports/code-correctness.md) |
 | BUG-03 | defect | M | bug | Syncing two devices by export and import makes a differing note grow about 2.6 times per round trip | [code-correctness](reports/code-correctness.md) |
 | EXC-01 | defect | M | simulator-fidelity | High-key lesson never shows high key, and the lab can show neither the goal nor the failure | [expert-creative](reports/expert-creative.md) |
 | EXC-03 | improvement | L | pedagogy | Motion lesson has no rear-curtain sync, no figures for the owner's flashes, a subject too slow to test, and no motion in its picture | [expert-creative](reports/expert-creative.md) |
@@ -97,7 +99,7 @@ Kinds: **defect** (something is wrong today), **improvement** (works, could be b
 | BUG-11 | defect | S | bug | If any one of the 44 startup modules fails to load, the page is blank with no message | [code-correctness](reports/code-correctness.md) |
 | BUG-12 | defect | M | bug | Stalled downloads never time out, and a failed model download gives no reason and no retry | [code-correctness](reports/code-correctness.md) |
 | BUG-16 | improvement | S | interaction | The kit editor discards an unsaved draft on navigation without warning | [code-correctness](reports/code-correctness.md) |
-| BUG-19 | improvement | S | security | No Content Security Policy: a tested meta policy runs the whole app with zero violations and blocks the imported payload | [code-correctness](reports/code-correctness.md) |
+| BUG-19 | improvement | S | security | No Content Security Policy: a tested meta policy runs the whole app with zero violations | [code-correctness](reports/code-correctness.md) |
 | BUG-23 | improvement | M | testing-ci | app.js (95 KB: router, every HTML sink, lab state) has no automated test, and CI never opens a browser | [code-correctness](reports/code-correctness.md) |
 | BUG-24 | idea | M | feature | Autosave the current experiment per lesson so reload, Back and Forward resume it | [code-correctness](reports/code-correctness.md) |
 | BUG-25 | idea | L | feature | One normalizeScene() choke point, then shareable setup links instead of files | [code-correctness](reports/code-correctness.md) |

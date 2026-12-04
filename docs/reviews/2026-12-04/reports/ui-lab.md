@@ -1,17 +1,17 @@
-> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Interaction designer** (the Light lab). Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. Screenshots and scripts named below were working files of the review session and are not included in this folder.
+> Part of the [site review of 4 December 2026](../README.md). Reviewer: **Interaction designer** (the Light lab). This reviewer is a simulated persona played by a review agent, not a real person; any background it describes is part of the role. Baseline: version 0.7.50; the live site moved to 0.7.51 during the review. The 42 screenshots this report cites are in [`../evidence/ui-lab/`](../evidence/ui-lab/): a name such as `shots/example.png` is stored there as `example.webp`. A screenshot named in the text without a copy there is not included. Scripts named below were working files of the review session and are not included.
 
 # Light lab interaction review
 
-Reviewer: Jonas Weber, interaction designer (finding prefix UIL)
+Reviewer: a simulated interaction designer (finding prefix UIL)
 Target: Learning Studio Photography 0.7.50, Light lab (`#lab` and `#lab/<lessonId>`)
 
-All paths below are absolute or relative to my output folder `ui-lab/`. Screenshots are in `shots/`, scripts in `scripts/`, raw running notes in `notes.md`, the machine-readable findings in `findings.json`.
+Screenshots named `shots/<name>.png` below are in [`../evidence/ui-lab/`](../evidence/ui-lab/) as `<name>.webp`, and the machine-readable findings are in [`../all-findings.json`](../all-findings.json). The reviewer's scripts and running notes are not included.
 
 ---
 
 ## 1. Who I am and what I did
 
-I am Jonas Weber. I have spent 12 years designing the interaction layer of professional creative tools (3D editors, photo editors, simulators), and I judge a tool by one question: does the user operate the subject, or do they operate the interface?
+In this role I have spent 12 years designing the interaction layer of professional creative tools (3D editors, photo editors, simulators), and I judge a tool by one question: does the user operate the subject, or do they operate the interface?
 
 What I exercised:
 
@@ -186,7 +186,7 @@ Severity and effort follow the brief. "LIVE" or "LOCAL" names the origin where I
 - Plan scale on the phone is 56.7 px per metre. Icons are 28 px wide with a 48 px hit area; in the default layout C and D are 28 px apart and B and the camera 36 px apart, so their hit areas overlap.
 - A vertical swipe that starts on the plan does not scroll the page (`touch-action:none`, 350 of 844 px).
 
-**Why it matters.** The owner wants to use this next to real lights with a phone in hand. Direct manipulation without feedback is not direct manipulation.
+**Why it matters.** The lab is meant to be used next to real lights with a phone in hand. Direct manipulation without feedback is not direct manipulation.
 
 **Recommendation.** Keep the portrait visible in both modes: in "Studio placement" show the live portrait as a picture-in-picture thumbnail (about 120x150) in a corner of the plan, tap to swap. Show the cursor readout from UIL-03 above the finger. Default the plan zoom to "fit the set" (sitter, lights, camera plus margin) so the icons separate, and let the selected light win hit testing.
 
@@ -484,7 +484,7 @@ Phone (390x844) deltas for the same tasks: (a) a plan drag needs "Studio placeme
 
 ## 8. Control-by-control audit
 
-Ranges and steps are read from the live DOM (`inventory-lights.json`, `inventory-camera.json`, `inventory-room.json`, `inventory-backdrop.json` in my output folder). "Keys" covers arrows, Page Up and Down, Home and End on the focused control.
+Ranges and steps are read from the live DOM (the reviewer's inventory files, which are not included). "Keys" covers arrows, Page Up and Down, Home and End on the focused control.
 
 | Control | Type, range, step | Label and units | Keys, typing, reset | Verdict and fix |
 | --- | --- | --- | --- | --- |
@@ -635,7 +635,7 @@ Notes on the phone wireframe:
 
 ## 10. Interaction quick wins
 
-Each is under about two hours for a competent agent unless noted.
+Each is under about two hours of focused work unless noted.
 
 1. **Start at the workspace.** On lab load, scroll `.lab-workspace` to the top of the viewport and hide the H1 and intro paragraph inside the lab.
 2. **Autosave and restore** the working scene in localStorage (UIL-08).
@@ -687,6 +687,8 @@ In the order I would schedule them.
 | Phone 390x844, `#lab/two-light-fill` (`shots/first-phone-lab_two-light-fill.png`) | Navigation, headline, recipe, the whole guide, the top of the subject bar. No portrait. | Portrait at y 978, off screen. | Headline, guide. |
 
 ## Appendix B. Evidence index
+
+Note for readers of this copy: this appendix lists the reviewer's working files. Only the screenshots that findings and reports cite (in [`../evidence/ui-lab/`](../evidence/ui-lab/)) and the three prototypes (in [`../extras/`](../extras/)) are included in the review folder.
 
 - First screens and geometry: `scripts/01-first-screens.cjs`, `scripts/24-sizes.cjs`.
 - Control inventory: `scripts/02-control-inventory.cjs` and the four `inventory-*.json` files; tab images `shots/tab-lights-all.png`, `shots/tab-camera-all.png`, `shots/tab-room-all.png`, `shots/tab-backdrop-all.png`, `shots/advanced-rendering-open.png`.
