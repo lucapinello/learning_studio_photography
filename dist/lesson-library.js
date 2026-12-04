@@ -25,12 +25,19 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
   return queryWords.every(word => topics.includes(word));
 }
 
+export const lessonNumber = index => String(index + 1).padStart(2, '0');
+
+export function studioLink(lesson, escape) {
+  return `<a class="studio-link" href="#lab/${escape(lesson.id)}" target="_blank" rel="noopener"
+    aria-label="Open studio in new tab for ${escape(lesson.title)}">Open studio in new tab <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M4 4h8v8"/></svg></a>`;
+}
+
 export function mountLessonLibrary(root, lessons, { completed, escape }) {
   const counts = [...new Set(lessons.map(lesson => lesson.lightCount))].sort((a, b) => a - b);
   root.innerHTML = `
     <div class="course-filters">
       <label class="course-search">Search lessons
-        <input type="search" placeholder="Try shadows, Lapgood or SN-04" value="${escape(filters.query)}" aria-controls="course-results">
+        <input type="search" placeholder="Try #39, shadows or SN-04" value="${escape(filters.query)}" aria-controls="course-results">
       </label>
       <label>Flash count
         <select aria-controls="course-results">
@@ -59,20 +66,24 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
     filters.query = search.value;
     filters.flashes = flashSelect.value;
     filters.illustrated = illustratedOnly.checked;
-    const words = searchable(filters.query.trim()).split(/\s+/).filter(Boolean);
-    const visible = lessons.filter(lesson => lessonMatches(lesson, words, filters.flashes, filters.illustrated));
+    const query = searchable(filters.query.trim());
+    const numbered = query.match(/^(?:#|lesson\s+)0*(\d+)(?:\s+|$)/);
+    const words = query.slice(numbered?.[0].length || 0).split(/\s+/).filter(Boolean);
+    const visible = lessons.map((lesson,index) => ({lesson,index})).filter(({lesson,index}) =>
+      (!numbered || Number(numbered[1]) === index + 1) &&
+      lessonMatches(lesson, words, filters.flashes, filters.illustrated));
     clear.hidden = !filters.query && !filters.flashes && !filters.illustrated;
     status.textContent = visible.length === 0
       ? 'No matching lessons. Try another search or clear the filters.'
       : `${visible.length} of ${lessons.length} lessons`;
-    results.innerHTML = visible.map(lesson => {
+    results.innerHTML = visible.map(({lesson,index}) => {
       const flashLabel = `${lesson.lightCount} ${lesson.lightCount === 1 ? 'flash' : 'flashes'}`;
       const format = hasIllustration(lesson) ? ' · Illustrated' : '';
-      return `<a class="lesson-card" href="#lesson/${escape(lesson.id)}">
-        <div class="card-meta"><span>${escape(lesson.eyebrow)}</span><span class="light-count">${flashLabel}</span></div>
+      return `<article class="lesson-card"><a class="card-lesson" href="#lesson/${escape(lesson.id)}">
+        <div class="card-meta"><span class="lesson-number"><span class="visually-hidden">Lesson </span>${lessonNumber(index)}</span><span>${escape(lesson.eyebrow)}</span><span class="light-count">${flashLabel}</span></div>
         <h3>${escape(lesson.title)}</h3><p>${escape(lesson.summary)}</p>
         <div class="card-bottom"><span>${escape(lesson.duration)}${format}</span><span>${completed(lesson.id) ? 'Completed ✓' : 'Open lesson →'}</span></div>
-      </a>`;
+      </a>${studioLink(lesson,escape)}</article>`;
     }).join('');
   }
 

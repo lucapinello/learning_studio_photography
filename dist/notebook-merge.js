@@ -156,3 +156,40 @@ export function mergeNotebook(current, imported, {validLessonIds} = {}) {
     fail('Combining these notebooks would exceed the notebook size limit. Nothing was imported; keep both exported notebooks separately.');
   return {data, notices, stats, importedKit};
 }
+
+// Two tabs can start from the same v1 notebook. Replay only this tab's edits
+// onto the latest copy so an observation cannot undo a studio save (or vice versa).
+export function reconcileTabs(base, draft, latest) {
+  const notes = {...latest.notes};
+  for (const [id, value] of Object.entries(draft.notes)) {
+    if (value !== base.notes[id]) Object.defineProperty(notes, id, {
+      value, enumerable:true, configurable:true, writable:true
+    });
+  }
+  let setups = latest.setups;
+  if (!same(base.setups, draft.setups)) {
+    if (same(base.setups, latest.setups)) setups = draft.setups;
+    else {
+      // Saved setups are immutable and can have duplicate names or contents.
+      const remaining = new Map();
+      for (const item of base.setups) {
+        const key = canonical(item);
+        remaining.set(key, (remaining.get(key) || 0) + 1);
+      }
+      const additions = draft.setups.filter(item => {
+        const key = canonical(item);
+        if (!remaining.get(key)) return true;
+        remaining.set(key, remaining.get(key) - 1);
+        return false;
+      });
+      setups = latest.setups.filter(item => {
+        const key = canonical(item);
+        if (!remaining.get(key)) return true;
+        remaining.set(key, remaining.get(key) - 1);
+        return false;
+      }).concat(additions);
+    }
+  }
+  return {...latest, notes, setups, completed:[...new Set([...latest.completed, ...draft.completed])],
+    kit:same(base.kit, draft.kit) ? latest.kit : draft.kit};
+}

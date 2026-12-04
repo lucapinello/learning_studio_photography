@@ -64,7 +64,8 @@ test('top and 3D views move the camera separately from lights and include its un
 
 function planFixture({view={mode:'3d',yaw:-35,pitch:35},cameraSelected=false,selected='A',onlyCamera=false,width=720,height=560}={}){
   const events=new Map(),records={light:[],camera:[],orbit:[],capture:[],release:[],prevented:0},labels=[];
-  const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:30}),fillText:text=>labels.push(text)},{get:(obj,key)=>key in obj?obj[key]:(()=>{})});
+  const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:30}),fillText:text=>labels.push(text),
+    strokeRect(x,y,w,h){if(w===26&&h===48)records.grip={x:x+w/2,y:y+h/2};}},{get:(obj,key)=>key in obj?obj[key]:(()=>{})});
   const state={room:{width:6,depth:6,height:3,backdropY:2},camera:{position:[.8,-2,1.2],target:[0,0,1.2],focalLength:85,iso:100,aperture:5.6,shutter:160},lights:onlyCamera?[]:[{id:'A',x:-1,y:-.5,z:1.5,on:true,modifier:'softbox',size:.65,target:[0,0,1.25],ev:1}],subject:{}};
   const rect={left:16,top:24,width,height};
   const canvas={style:{touchAction:'pan-y'},getBoundingClientRect:()=>rect,getContext:()=>ctx,setAttribute(){},setPointerCapture:id=>records.capture.push(id),releasePointerCapture:id=>records.release.push(id),addEventListener:(name,fn)=>events.set(name,fn),removeEventListener:name=>events.delete(name)};
@@ -101,7 +102,7 @@ test('floor-base drags use the floor plane while preserving equipment height',()
 });
 test('Height grips and Shift-drag change only z, including touch, and respect floor/ceiling bounds',()=>{
   for(const kind of ['light','camera'])for(const shiftKey of [false,true]){
-    const f=planFixture({cameraSelected:kind==='camera'}),p=f.projection(),world=kind==='camera'?f.state.camera.position:[-1,-.5,1.5],center=p.point(world),start=shiftKey?center:heightHandlePosition(center,720,560);
+    const f=planFixture({cameraSelected:kind==='camera'}),p=f.projection(),world=kind==='camera'?f.state.camera.position:[-1,-.5,1.5],center=p.point(world),start=shiftKey?center:f.records.grip;
     f.emit('pointerdown',start,{shiftKey,pointerType:'touch'});
     f.emit('pointermove',{x:start.x+90,y:start.y-p.verticalScale*.4},{pointerType:'touch'});
     const moved=f.records[kind].at(-1);near(moved.x,world[0]);near(moved.y,world[1]);near(moved.z,world[2]+.4);
@@ -111,7 +112,7 @@ test('Height grips and Shift-drag change only z, including touch, and respect fl
   }
 });
 test('camera selection owns the only Height grip even with a retained selected light ID',()=>{
-  const f=planFixture({cameraSelected:true}),p=f.projection(),grip=heightHandlePosition(p.point(f.state.camera.position),720,560);
+  const f=planFixture({cameraSelected:true}),p=f.projection(),grip=f.records.grip;
   assert.equal(f.labels.filter(text=>text==='Height').length,1);
   f.emit('pointerdown',{x:grip.x+13,y:grip.y+24});f.emit('pointermove',{x:grip.x+13,y:grip.y+24-p.verticalScale*.3});
   assert.equal(f.records.light.length,0);near(f.records.camera.at(-1).z,1.5);f.plan.destroy();
@@ -130,7 +131,7 @@ test('a visible foreground icon wins over a closer hidden equipment centre',()=>
 });
 test('moving the canvas during a captured gesture cannot jump equipment or orbit the view',()=>{
   for(const kind of ['light','height','orbit']){
-    const f=planFixture(),p=f.projection(),center=p.point([-1,-.5,1.5]),start=kind==='orbit'?{x:10,y:10}:kind==='height'?heightHandlePosition(center,720,560):center;
+    const f=planFixture(),p=f.projection(),center=p.point([-1,-.5,1.5]),start=kind==='orbit'?{x:10,y:10}:kind==='height'?f.records.grip:center;
     const clientX=start.x+f.rect.left,clientY=start.y+f.rect.top;
     f.emit('pointerdown',start);f.rect.left+=40;f.rect.top+=30;f.plan.redraw();
     f.emit('pointermove',start,{clientX,clientY});assert.equal(f.records.light.length,0);assert.equal(f.records.orbit.length,0);
@@ -293,5 +294,30 @@ test('the schematic raises the subject’s right arm and shoulder together at fi
     assert.deepEqual(raised.arms[1],neutral.arms[1]);
     assert.deepEqual(raised.shoulders[1],neutral.shoulders[1]);
     assert.deepEqual(raised.outline.filter((_,i)=>i!==2),neutral.outline.filter((_,i)=>i!==2));
+  }
+});
+test('height grip prefers the open side of the key and avoids other light markers',()=>{
+  const point={x:210,y:200},grip=heightHandlePosition(point,500,450);
+  assert.ok(grip.x<point.x);
+  const next=heightHandlePosition(point,500,450,[grip]);
+  assert.ok(Math.abs(grip.x-next.x)>=40);
+  for(const x of [18,300])assert.ok(Math.abs(heightHandlePosition({x,y:250},320,350).x-x)>=40);
+});
+
+test('plan zoom magnifies the drawing, stays through orbit and keeps dragging in world metres',()=>{
+  for(const mode of ['top','3d']){
+    const base={mode,yaw:-35,pitch:35},zoomed={...base,zoom:1.5};
+    const f=planFixture({view:zoomed}),p=f.projection();
+    near(p.scale,createProjection(720,560,base,f.state.room).scale*1.5);
+    const z=mode==='top'?0:1.5;
+    const start=p.point([-1,-.5,z]),end=p.point([-.6,-.25,z]);
+    f.emit('pointerdown',start);f.emit('pointermove',end);f.emit('pointerup');
+    const position=f.records.light.at(-1);
+    near(position.x,-.6);near(position.y,-.25);near(position.z,1.5);
+    if(mode==='3d'){
+      f.emit('pointerdown',{x:9,y:9});f.emit('pointermove',{x:45,y:61});f.emit('pointerup');
+      assert.equal(f.view().zoom,1.5);
+    }
+    f.plan.destroy();
   }
 });

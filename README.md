@@ -6,6 +6,14 @@ The course is tailored to an AD300Pro II, V100N, Nikon SB-5000, and Sigma EF-530
 
 Open the live workshop: [Learning Studio Photography](https://lucapinello.github.io/learning_studio_photography/).
 
+## Follow a lesson with the studio alongside
+
+The number on each [lesson card](https://lucapinello.github.io/learning_studio_photography/#learn/library) stays the same when you search or filter. Search for `#39` or `Lesson 39` to jump to a number. **Open studio in new tab** appears on the card, beside the lesson launch controls and next to the exercise. For example, keep [Lesson 39](https://lucapinello.github.io/learning_studio_photography/#lesson/high-key) open while you add the two wall lights in [Studio 39](https://lucapinello.github.io/learning_studio_photography/#lab/high-key).
+
+Studio links contain only the lesson ID. They start a fresh reference using the active kit, including its unassigned lights. A reload starts the reference again. Use **Save setup** in the studio to keep changes. Use **Resume** in the original tab to continue its own experiment. The tabs have independent scenes and kept frames, with shared browser notes and saved setups.
+
+Wide screens give the studio plan more space. On a phone, choose **Studio placement** to switch from the portrait. **Expand view** enlarges the diagram. **Plan zoom** magnifies the drawing without moving the portrait camera. Select **Fit room** to see the walls again. Choose **Restore layout** or press Escape to return.
+
 ## Try the workshop with your own equipment
 
 Open [Your kit](https://lucapinello.github.io/learning_studio_photography/#equipment). Start a blank kit with one to four lights or edit the example inventory. Assign each flash to one source, name the modifiers, enter the two front diffuser widths in whole centimetres and choose **Save kit** with **Use my kit** on. If you have one softbox, enter its width twice and use it on one light at a time. Turning off **Use my kit** and saving restores the examples without deleting your inventory.

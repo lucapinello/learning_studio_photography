@@ -191,3 +191,24 @@ test('standalone setups keep their previous file-level validation and preserve a
   assert.equal(Object.hasOwn(legacy,'study'), false);
   assert.throws(()=>readStandaloneSetup(setup({scene:{lights:[]}}),validIds),/invalid lighting data/);
 });
+
+test('a studio save and lesson edits in separate tabs keep each other’s work',async()=>{
+  const {reconcileTabs}=await import('../dist/notebook-merge.js');
+  const base={notes:{one:'Original'},completed:[],setups:[],kit:{name:'my kit'}};
+  const studio={...base,setups:[{name:'Saved high key'}]};
+  const lesson={...base,notes:{one:'Steady cheek'},completed:['one']};
+  for(const [a,b] of [[studio,lesson],[lesson,studio]]){
+    assert.deepEqual(reconcileTabs(base,a,b),{...lesson,setups:studio.setups});
+  }
+  const other={...studio,notes:{one:'Original',two:'Window'},kit:{name:'New flash'}};
+  assert.deepEqual(reconcileTabs(base,lesson,other),{...other,completed:['one'],notes:{one:'Steady cheek',two:'Window'}});
+});
+
+test('tabs preserve independent new setups without resurrecting a removed duplicate',async()=>{
+  const {reconcileTabs}=await import('../dist/notebook-merge.js');
+  const a={name:'A'},b={name:'B'},c={name:'C'};
+  const base={notes:{},completed:[],setups:[a,a],kit:{}};
+  const next=reconcileTabs(base,{...base,setups:[a,c]},{...base,setups:[a,a,b]});
+  assert.deepEqual(next.setups,[a,b,c]);
+  assert.deepEqual(base.setups,[a,a]);
+});

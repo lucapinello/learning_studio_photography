@@ -11,7 +11,7 @@ const unit=a=>scale(a,1/(Math.hypot(...a)||1));
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 export function normalizeView(view={}) {
   const yaw=Number.isFinite(Number(view.yaw))?Number(view.yaw):-35;
-  return {mode:view.mode==='3d'?'3d':'top',yaw:((yaw+180)%360+360)%360-180,pitch:clamp(Number(view.pitch)||35,10,80)};
+  return {mode:view.mode==='3d'?'3d':'top',yaw:((yaw+180)%360+360)%360-180,pitch:clamp(Number(view.pitch)||35,10,80),zoom:clamp(Number(view.zoom)||1,1,2)};
 }
 /** Orthographic camera: x lateral, y behind the sitter, z above the floor. */
 export function projectWorld(point,view={}) {
@@ -25,7 +25,7 @@ export function createProjection(width,height,view={},room={}) {
   for(const x of [-room.width/2-.12,room.width/2+.12])for(const y of [room.backdropY-room.depth-.12,room.backdropY+.12])for(const z of [0,room.height])corners.push(projectWorld([x,y,z],view));
   const loX=Math.min(...corners.map(p=>p.x)),hiX=Math.max(...corners.map(p=>p.x));
   const loY=Math.min(...corners.map(p=>p.y)),hiY=Math.max(...corners.map(p=>p.y));
-  const s=Math.min((width-52)/(hiX-loX),(height-64)/(hiY-loY));
+  const s=view.zoom*Math.min((width-52)/(hiX-loX),(height-64)/(hiY-loY));
   const ox=width/2-(loX+hiX)/2*s,oy=height/2-(loY+hiY)/2*s;
   const yaw=view.mode==='top'?0:rad(view.yaw),pitch=view.mode==='top'?Math.PI/2:rad(view.pitch);
   function planePoint(x,y,z=0){
@@ -38,8 +38,15 @@ export function clampFloorPosition(point,room={}) {
   room=normalizeRoom(room);
   return {x:Math.round(clamp(point.x,-room.width/2+.1,room.width/2-.1)*100)/100,y:Math.round(clamp(point.y,room.backdropY-room.depth+.1,room.backdropY-.1)*100)/100};
 }
-export function heightHandlePosition(point,width,height){
-  return {x:clamp(point.x+(point.x+62<width?42:-42),18,width-18),y:clamp(point.y,50,height-62)};
+export function heightHandlePosition(point,width,height,obstacles=[]){
+  // Prefer the side away from the middle of the room. Reserve space for
+  // the grip, the metre readout above it and the Height label below.
+  const side=point.x<width/2?-1:1;
+  const y=clamp(point.y,50,height-62);
+  const candidates=[48,-48,84,-84].map(dx=>({x:point.x+side*dx,y}))
+    .filter(p=>p.x>=26&&p.x<=width-26);
+  const collisions=p=>obstacles.filter(o=>Math.abs(o.x-p.x)<40&&Math.abs(o.y-p.y)<57).length;
+  return candidates.sort((a,b)=>collisions(a)-collisions(b))[0]||{x:clamp(point.x+side*48,18,width-18),y};
 }
 /** A true 3D aiming basis, also used to orient the softbox disc. */
 export function aimFrame(light) {
@@ -109,7 +116,14 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     const P=p=>projection.point(p);
     const path=(points,close=false)=>{c.beginPath();points.forEach((p,i)=>{const q=P(p);i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);});if(close)c.closePath();};
     const line=(a,b,color='#334352',width=1,dash=[])=>{c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);path([a,b]);c.stroke();c.setLineDash([]);};
-    const label=(text,p,color='#acbac9',dy=0,align='center')=>{const q=P(p);c.font='12px system-ui, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(text,q.x,q.y+dy);};
+    const label=(text,p,color='#acbac9',dy=0,align='center')=>{
+      const q=P(p);
+      if(q.x<0||q.x>w||q.y<0||q.y>h)return;
+      c.font='12px system-ui, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;
+      const width=c.measureText(text).width;
+      const start=align==='right'?width:align==='left'?0:width/2;
+      c.fillText(text,clamp(q.x,5+start,w-5-width+start),clamp(q.y+dy,10,h-30));
+    };
     const fillPoly=(points,fill,stroke)=>{path(points,true);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}};
     const circle=(p,r,fill,stroke)=>{const q=P(p);c.beginPath();c.arc(q.x,q.y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}};
     const gradient=c.createLinearGradient(0,0,0,h);gradient.addColorStop(0,'#101824');gradient.addColorStop(1,'#0b121a');c.fillStyle=gradient;c.fillRect(0,0,w,h);
@@ -198,7 +212,8 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         handles.push({kind:'camera',action:'plane',x:q.x,y:q.y,radius:24,visualRadius:14,world:camera.position.slice()});
         if(cameraSelected){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();selectedEquipment={kind:'camera',world:camera.position.slice(),color:'#dbe7f5'};}
         c.save();c.translate(q.x,q.y);c.rotate(angle);c.fillStyle='#aab8ca';c.fillRect(-10,-6,20,13);c.fillRect(-4,-12,8,7);c.strokeStyle='#334050';c.strokeRect(-10,-6,20,13);c.restore();
-        label(`CAMERA · ${Math.round(camera.focalLength)} mm`,at,'#aab8ca',25);
+        const align=q.x<w/2&&q.x>120?'right':q.x>=w/2&&q.x<w-120?'left':'center';
+        label(`CAMERA · ${Math.round(camera.focalLength)} mm`,at,'#aab8ca',25,align);
       }else{
         const l=item.light,on=l.on!==false,color=LIGHT_COLORS[l.id]||'#c5f17b',isSelected=!cameraSelected&&l.id===getSelected();
         const origin=[l.x,l.y,l.z],base=[l.x,l.y,0];c.globalAlpha=on?1:.38;
@@ -222,7 +237,13 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
       }
     }
     if(is3d&&selectedEquipment){
-      const q=P(selectedEquipment.world),grip=heightHandlePosition(q,w,h),color=selectedEquipment.color;
+      const projected=P(selectedEquipment.world);
+      if(projected.x<0||projected.x>w||projected.y<0||projected.y>h)selectedEquipment=null;
+    }
+    if(is3d&&selectedEquipment){
+      const obstacles=[...handles,P([0,0,1.25]),P([0,0,.65])];
+      const q=P(selectedEquipment.world),grip=heightHandlePosition(q,w,h,obstacles),color=selectedEquipment.color;
+      if(gesture?.gripX!==undefined)grip.x=gesture.gripX;
       // Draw this after equipment so its target remains visible and distinct
       // from the icon that moves across the room.
       c.strokeStyle=color;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(q.x,q.y);c.lineTo(grip.x,grip.y);c.stroke();c.setLineDash([]);
@@ -252,7 +273,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     if(hit){
       // Selection callbacks can redraw synchronously. Capture all drag inputs
       // first so a changed selection, room or view cannot move the grab point.
-      gesture={kind:hit.kind,id:hit.id,action:view.mode==='3d'&&(hit.action==='height'||e.shiftKey)?'height':'plane',planeZ:view.mode==='top'||hit.action==='floor'?0:hit.world[2],world:hit.world.slice(),projection,room:normalizeRoom(getState().room),view,pointerId:e.pointerId,x:e.clientX,y:e.clientY};
+      gesture={kind:hit.kind,id:hit.id,gripX:hit.action==='height'?hit.x:undefined,action:view.mode==='3d'&&(hit.action==='height'||e.shiftKey)?'height':'plane',planeZ:view.mode==='top'||hit.action==='floor'?0:hit.world[2],world:hit.world.slice(),projection,room:normalizeRoom(getState().room),view,pointerId:e.pointerId,x:e.clientX,y:e.clientY};
       if(hit.kind==='camera')onSelectCamera();else onSelect(hit.id);
       redraw();
     }
@@ -277,7 +298,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
       }
       if(gesture.kind==='camera')onMoveCamera(q);else onMove(gesture.id,q);
     }
-    else onViewChange(normalizeView({mode:'3d',yaw:gesture.yaw+dx*.45,pitch:gesture.pitch+dy*.3}));
+    else onViewChange(normalizeView({mode:'3d',zoom:getView().zoom,yaw:gesture.yaw+dx*.45,pitch:gesture.pitch+dy*.3}));
     redraw();
   }
   function up(e){

@@ -633,3 +633,13 @@ Started from published 0.7.46 at `05d345f`. The 51 lessons and 14 recipes keep t
 - The SN-04 lab in ANGLE SwiftShader completed 8 and 64 samples and exported both PNGs. At 292 × 365 px the grayscale standard deviation in a 20 × 20 wall patch centred at 19% across, 23% down fell from 11.46 to 1.40 after Refine grain. This is a software-emulated WebGL observation. The direct-light software path uses separate shadow sampling.
 
 Next, verify the mobile controls on a physical touchscreen, compare sampled shadows on a hardware GPU and photograph the actual SN-04 beam at both marked distances. Custom ratings and snoot names cannot establish light output, beam angle or mount compatibility.
+
+## 0.7.48 · Numbered lessons, separate studio tabs and responsive placement
+
+Started from 0.7.47 at `8267736`. The catalogue keeps course numbers through filtering and completion. Search for `#39` or `Lesson 39`. Each card and lesson links to a matching fresh studio, including the exercise section. The route `#lab/<lesson-id>` applies the lesson overrides and active kit. Reload starts the reference again. The original tab retains its own experiment. Tabs reconcile changes to observations, completion and saved setups in the existing v1 notebook. Editing the same observation simultaneously still uses the last edit.
+
+The plan takes spare desktop width and grows vertically. **Expand view** reuses the interactive canvas, with a separate plan zoom and a height grip that prefers open space. Short landscape screens place the controls beside the drawing. **Fit room** restores the complete diagram without changing the lighting, model or camera.
+
+- Local Chromium compared the exported reference scenes for all 51 lessons at both 390 and 1920 px against the course data, including source selection, lights, camera, room, windows, pose and framing. A two-tab exercise checked a fresh high-key launch with A and B on, C selected, two saves, a note, completion, reload and resuming a separate edited setup.
+- At 1920 × 1080 the placement canvas grew from 510 × 470 to 840 × 823 CSS pixels. Checked layouts from 320 × 640 through 3440 × 1440, including landscape at 568 × 320 and 844 × 390. At 150% plan zoom a simulated mouse drag raised A from 1.65 m to 1.88 m. A separate floor drag preserved that height and the portrait camera. Resizing the expanded view to phone width and restoring it kept the edits.
+- Next, check physical touch dragging, keyboard and orientation changes in mobile Safari and real hardware WebGL. Browser viewport and pointer simulations do not verify device behavior.

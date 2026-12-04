@@ -108,3 +108,25 @@ test('equipment searches match the lesson instructions across spelling and unit 
   assert.match(results('S65T Lapgood'), /#lesson\/balance-both-cheeks/);
   root.querySelector('button').dispatch('click');
 });
+
+test('numbers and new tab links follow course order through completion, text and number filters',async()=>{
+  const {lessons}=await import('../dist/course.js');
+  const root=libraryFixture();
+  mountLessonLibrary(root,lessons,{completed:()=>true,escape:String});
+  const results=root.querySelector('.lesson-grid');
+  const search=root.querySelector('input[type=search]');
+  const cards=results.innerHTML.split('<article class="lesson-card">').slice(1);
+  assert.equal(cards.length,lessons.length);
+  cards.forEach((card,i)=>{
+    assert.ok(card.includes('Lesson </span>'+String(i+1).padStart(2,'0')+'</span>'));
+    assert.ok(card.includes('href="#lesson/'+lessons[i].id+'"'));
+    assert.ok(card.includes('href="#lab/'+lessons[i].id+'" target="_blank" rel="noopener"'));
+    assert.match(card,/Completed ✓/);
+  });
+  for(const query of ['#39','Lesson 39','high key']){
+    search.value=query;search.dispatch('input');
+    assert.match(results.innerHTML,/Lesson <\/span>39<\/span>/);
+    assert.match(results.innerHTML,/href="#lab\/high-key"/);
+  }
+  root.querySelector('button').dispatch('click');
+});
