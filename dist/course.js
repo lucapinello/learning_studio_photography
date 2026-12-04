@@ -5,7 +5,7 @@ import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.50';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.53';
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.42';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.50';
 import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.50';
@@ -373,7 +373,7 @@ presets.push(
 
 const additionalLessons = [
   {
-    id: 'first-observation', labForm: 'feminine', title: 'Meet one light', eyebrow: 'Begin here', duration: '15 min', lightCount: 1,
+    id: 'first-observation', labShortcut:'azimuth', labForm: 'feminine', title: 'Meet one light', eyebrow: 'Begin here', duration: '15 min', lightCount: 1,
     summary: 'Make a prediction, move one light, and learn to notice the result before adding equipment.',
     sections: [
       { heading: 'Start with a question', text: 'Place one softbox beside a seated subject and switch off the other flashes. Ask one question: what happens to the far cheek when I move the key farther to the side? Make a prediction before touching the stand. A lighting lesson begins with a visible cause and effect, not a perfectly finished photograph.' },

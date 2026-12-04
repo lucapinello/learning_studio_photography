@@ -125,13 +125,16 @@ export function mountStudioControls(container,{getState,onChange,onNotice=()=>{}
   function acceptedNumber(scope,key){const state=getState();if(scope==='room')return normalizeRoom(state.room)[key];const pose=getCameraPose(state);return ({x:pose.position[0],y:pose.position[1],targetX:pose.target[0],targetY:pose.target[1]})[key];}
   function edit(event){
     const input=event.target,scope=input.dataset.studioScope;if(!scope)return;
-    if(event.type==='input'&&!['range','number'].includes(input.type))return;
+    if(event.type==='input' && input.type!=='range')return;
     if(event.type==='change'&&input.type==='range')return;
-    if(event.type==='focusout'&&input.type!=='number')return;
+    if(event.type==='focusout'){
+      if(input.type==='number')input.value=Number(acceptedNumber(scope,input.dataset.studioKey).toFixed(4));
+      return;
+    }
     const key=input.dataset.studioKey,state=getState();let value=input.type==='checkbox'?input.checked:input.value;
     if(input.type==='range'||input.type==='number'){
       if(value===''||!Number.isFinite(Number(value))){if(event.type==='input')return;if(input.type==='number')input.value=Number(acceptedNumber(scope,key).toFixed(4));redraw();return;}value=Number(value);
-      if(input.type==='number'&&event.type==='input'&&(value<Number(input.min)||value>Number(input.max)))return;
+      if(input.type==='number' && value===Number(acceptedNumber(scope,key).toFixed(4)))return;
     }
     if(scope==='camera')commit(editStudioCamera(state,key,value),'camera');
     else if(scope==='room'){

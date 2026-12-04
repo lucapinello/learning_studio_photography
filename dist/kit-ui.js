@@ -12,7 +12,7 @@ export function kitEditorMarkup(input,selectedId){
     <p class="kit-explainer">Add the lights you own and assign up to four to the lab. Each entry represents one physical light; add two entries if you have two of the same model. The lessons keep their example recipes.</p>
     <form class="kit-form">
       <div class="kit-start"><label>How many lights do you use?
-        <select data-kit-count>${[1,2,3,4].map(n=>option(n,n+' '+(n===1?'light':'lights'),2)).join('')}</select></label>
+        <select data-kit-count>${[1,2,3,4].map(n=>option(n,n+' '+(n===1?'light':'lights'),kit.useCustom?Math.min(4,kit.lights.length):2)).join('')}</select></label>
         <button type="button" class="quiet" data-kit-action="start">Start a blank kit</button>
         <span class="small">Replaces this draft. Your saved kit stays until you choose Save kit.</span>
       </div>
@@ -32,11 +32,11 @@ export function kitEditorMarkup(input,selectedId){
         <p class="small">Match the two workshop softboxes to yours. Measure the front diffuser across its centre. For a single box, use the same size in both fields and practise one light at a time.</p>
         <div class="kit-boxes">${['box65','box80'].map((key,i)=>`<div>
           <label class="kit-field">Instead of ${i?'Lapgood 80 cm':'Godox S65T 65 cm'}
-            <input data-kit-box="${key}" maxlength="100" placeholder="Your softbox name" value="${esc(mods[key].name)}"></label>
+            <input type="text" data-kit-box="${key}" maxlength="100" placeholder="Your softbox name" value="${esc(mods[key].name)}"></label>
           <label class="kit-field">Diameter in cm<input type="number" min="10" max="240" step="1" required data-kit-cm="${key}" value="${mods[key].cm}"></label>
         </div>`).join('')}
-        <label class="kit-field">Snoot on A · example SN-04<input data-kit-snoot="spot" maxlength="100" value="${esc(mods.spot)}" placeholder="Your snoot name"></label>
-        <label class="kit-field">Snoot on B, C or D · example AK-R1<input data-kit-snoot="accent" maxlength="100" value="${esc(mods.accent)}" placeholder="Your snoot name"></label></div>
+        <label class="kit-field">Snoot on A · example SN-04<input type="text" data-kit-snoot="spot" maxlength="100" value="${esc(mods.spot)}" placeholder="Your snoot name"></label>
+        <label class="kit-field">Snoot on B, C or D · example AK-R1<input type="text" data-kit-snoot="accent" maxlength="100" value="${esc(mods.accent)}" placeholder="Your snoot name"></label></div>
         <p class="small">With your kit on, new lab recipes use these diameters. Saved scenes keep their measurements. Snoot names are labels. Set beam spread in the lab after testing your own unit.</p>
       </fieldset>
       <div class="actions kit-actions"><button type="submit" class="primary">Save kit</button><a href="#lab" class="button quiet" data-kit-open hidden>Open light lab</a><button type="button" class="quiet" data-kit-action="reset">Reset example kit</button><button type="button" class="quiet" data-kit-action="export">Export kit</button><button type="button" class="quiet" data-kit-action="import">Import kit</button></div>

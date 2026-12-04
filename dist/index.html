@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0d1218">
   <title>Learning Studio Photography</title>
   <link rel="stylesheet" href="./field-photo.css?v=0.7.42">
-  <link rel="stylesheet" href="./styles.css?v=0.7.51">
+  <link rel="stylesheet" href="./styles.css?v=0.7.53">
   <link rel="stylesheet" href="./reading-room.css?v=0.7.41">
   <link rel="stylesheet" href="./studio-controls.css?v=0.7.1">
 </head>
@@ -25,9 +25,17 @@
     </nav>
     <span class="header-note">SEE · EXPERIMENT · MAKE</span>
   </header>
-  <main id="main"></main>
+  <main id="main">
+    <section class="page-intro" role="status">
+      <div><h1>Opening the workshop…</h1>
+        <p>If the workshop does not appear, check your connection and <button type="button" id="retry-start">Retry</button>.</p>
+        <noscript>Enable JavaScript to use the lessons and Light lab.</noscript>
+      </div>
+    </section>
+  </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <footer><span>A studio for learning, one light at a time.</span><a href="#about">About the model & sources</a><span>Your notes stay in this browser.</span></footer>
-  <script type="module" src="./app.js?v=0.7.52"></script>
+  <script src="./startup.js?v=0.7.53"></script>
+  <script type="module" src="./app.js?v=0.7.53"></script>
 </body>
 </html>

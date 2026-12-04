@@ -430,7 +430,7 @@ export const visualStudies = [
     }
   },
   {
-    id: 'key-height-study',
+    id: 'key-height-study', labShortcut:'height',
     title: 'Read the shadow under the brow',
     eyebrow: 'One-light field study',
     duration: '10 min',

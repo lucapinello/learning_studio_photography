@@ -72,7 +72,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
           ${counts.map(count => `<option value="${count}">${count} ${count === 1 ? 'flash' : 'flashes'}</option>`).join('')}
         </select>
       </label>
-      <label class="course-illustrated"><input type="checkbox" aria-controls="course-results"> Illustrated only</label>
+      <label class="course-illustrated"${lessons.every(hasIllustration)?' hidden':''}><input type="checkbox" aria-controls="course-results"> Illustrated only</label>
     </div>
     <div class="course-results-meta">
       <p class="small" role="status" aria-live="polite"></p>
@@ -87,7 +87,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
   const clear = root.querySelector('button');
   const results = root.querySelector('.lesson-grid');
   flashSelect.value = filters.flashes;
-  illustratedOnly.checked = filters.illustrated;
+  illustratedOnly.checked = filters.illustrated && !lessons.every(hasIllustration);
 
   function update() {
     filters.query = search.value;
@@ -101,6 +101,17 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
     const visible = lessons.map((lesson,index) => ({lesson,index})).filter(({lesson,index}) =>
       (!numbered || Number(numbered[1]) === index + 1) &&
       (!count || lesson.lightCount === Number(count[1])) && lessonMatches(lesson, words, filters.flashes, filters.illustrated));
+    if(words.length){
+      const phrase=words.join(' ');
+      const score=({lesson})=>{
+        const title=searchable(lesson.title);
+        if(searchable(lesson.id)===phrase||title===phrase)return 0;
+        if(title.includes(phrase))return 1;
+        if(words.every(word=>title.includes(word)))return 2;
+        return 3;
+      };
+      visible.sort((a,b)=>score(a)-score(b));
+    }
     clear.hidden = !filters.query && !filters.flashes && !filters.illustrated;
     status.textContent = visible.length === 0
       ? 'No matching lessons. Try another search or clear the filters.'

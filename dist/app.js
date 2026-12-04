@@ -1,12 +1,12 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.51';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.53';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.36';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
-import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.52';
+import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.53';
 import { notebookExport, reconcileTabs, readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.7.52';
 import { lightMeasurement, quickReadout } from './studio-feedback.js?v=0.7.47';
 import { assignmentAdvice, sizeExercise, referenceLight, kitModifierName, defaultKit, normalizeKit, applyKitToScene } from './kit.js?v=0.7.47';
-import { mountKitEditor } from './kit-ui.js?v=0.7.47';
+import { mountKitEditor } from './kit-ui.js?v=0.7.53';
 import { equipment, comparison, technicalNotes, accessoryAdvice, modifierFit } from './equipment.js?v=0.7.46';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.46';
 import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.7.47';
@@ -15,11 +15,11 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portrai
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.51';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.53';
 
-import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.51';
+import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.53';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.44';
-import { classicGuide, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.51';
+import { classicGuide, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.53';
 
 const $ = (s, root = document) => root.querySelector(s);
 const main = $('#main');
@@ -288,7 +288,12 @@ function lessonLabActions(lesson){
     primary=`<button class="primary" data-action="preset" ${attributes} aria-describedby="lesson-launch-note">${label}</button>`;
     note=(lesson.labPreparation||'This opens a controlled starting setup for the lesson.')+' Save any custom lab setup before switching lessons.';
   }
-  const reference=step?`<button class="quiet" data-action="lesson-reference" data-lesson="${esc(lesson.id)}">Load reference setup</button>`:'';
+  let reference=step?`<button class="quiet" data-action="lesson-reference" data-lesson="${esc(lesson.id)}">Load reference setup</button>`:'';
+  if(step && !step.available && !resume){
+    primary=reference.replace('class="quiet"','class="primary" aria-describedby="lesson-launch-note"');
+    reference='';
+    note='Start with the reference. '+note;
+  }
   const photoJump = lesson.fieldPhotos ? '<button type="button" class="quiet" data-field-photo-jump>Compare your camera photos</button>' : '';
   return `<div class="actions">${primary}${reference}${studioLink(lesson,esc)}${photoJump}<span class="small">${esc(lesson.duration||'15 min')}</span><a class="button quiet" href="#reading/${esc(lesson.id)}">Related tutorials</a></div><p id="lesson-launch-note" class="small lesson-lab-note">${esc(note)}${step?' Loading the reference replaces the current lighting and camera setup in this tab.':''} A new tab starts fresh with this lesson’s reference${saved.kit.useCustom?' and your kit':''}.</p>`;
 }
@@ -297,7 +302,7 @@ function adaptSize(text) {
     ? text.replace(/(?:Lapgood )?\b(65|80) cm (?=softbox|key)/g, (_, n) => labKit().modifiers['box'+n].cm+' cm ')
     : text;
 }
-function studyBrief(lesson){
+function studyBrief(lesson, includeCue=true){
   const brief=lesson.studyBrief;if(!brief)return'';
   let change=lesson.id==='relative-size'?sizeExercise(labKit()):'';
   const {useCustom,assignments}=labKit();
@@ -305,10 +310,14 @@ function studyBrief(lesson){
     const remaining=['A','C','D'].filter(id=>assignments[id]);
     change=`B is selected. Try Without B (${remaining.join(' + ')}), B only, then Full setup. Watch the blue wall on both sides of the head.`;
   }
-  return `<section class="study-brief" aria-label="Experiment guide"><div class="study-brief-head eyebrow">Your experiment at a glance</div><dl class="study-brief-grid">${[['lookFor','Look for'],['change','Change'],['keepFixed','Keep fixed']].map(([key,label])=>`<div><dt>${label}</dt><dd>${esc(key==='change'&&change?change:adaptSize(brief[key]))}</dd></div>`).join('')}</dl></section>`;
+  return `<section class="study-brief" aria-label="Experiment guide"><div class="study-brief-head eyebrow">Your experiment at a glance</div><dl class="study-brief-grid">${[['lookFor','Look for'],['change','Change'],['keepFixed','Keep fixed']].slice(includeCue?0:1).map(([key,label])=>`<div><dt>${label}</dt><dd>${esc(key==='change'&&change?change:adaptSize(brief[key]))}</dd></div>`).join('')}</dl></section>`;
 }
 function currentLight(){return scene.lights.find(l=>l.id===selected)||scene.lights[0];}
-function range(name,label,value,min,max,step,unit){return `<div class="control-field"><label for="ctl-${name}" class="label-line"><span>${label}</span><output id="value-${name}">${Number(value).toFixed(name==='ev'?1:2)}${unit}</output></label><input id="ctl-${name}" type="range" min="${min}" max="${max}" step="${step}" value="${esc(value)}" data-control="${name}"></div>`;}
+function range(name,label,value,min,max,step,unit){
+  const digits=name==='ev'?1:step>=1?0:2;
+  const display=Number(value).toFixed(digits);
+  const editor=`<span class="precise-value"><input type="number" data-exact="${name}" aria-label="${esc(label)}${unit?' in '+unit.trim():''}" min="${min}" max="${max}" step="${step}" value="${display}">${unit}</span>`;
+  return `<div class="control-field exact-control"><label for="ctl-${name}">${label}</label><input id="ctl-${name}" type="range" min="${min}" max="${max}" step="${step}" value="${esc(value)}" data-control="${name}">${editor}<output hidden id="value-${name}">${display}${unit}</output></div>`;}
 function option(value,label,current){return `<option value="${value}" ${String(value)===String(current)?'selected':''}>${label}</option>`;}
 function targetValue(l){if(Math.abs((l.target?.[1]||0)-normalizeRoom(scene.room).backdropY)<.1)return'background';if((l.target?.[2]||1.25)>1.35)return'hair';if((l.target?.[2]||1.25)<.87)return'body';if((l.target?.[2]||1.25)<1.12)return'shoulder';return'face';}
 function modifierLabel(type, light) {
@@ -329,7 +338,7 @@ function comparisonControls(){
 function lessonStudy(id){const l=lessons.find(x=>x.id===id);return l?{lessonId:l.id,view:l.labView,form:l.labForm,pose:l.labPose}:{};}
 function exerciseSteps(lesson) {
   return `<details class="studio-steps"><summary>Exercise steps</summary>
-    <p>${esc(lesson.introduction)}</p>
+    <p class="short-screen-cue">${esc(lesson.studyBrief?.lookFor||lesson.summary)}</p>${studyBrief(lesson,false)}<p>${esc(lesson.introduction)}</p>
     <h3>${esc(lesson.exercise.title)}</h3>
     <ol>${lesson.exercise.steps.map(step=>`<li>${esc(adaptSize(step))}</li>`).join('')}</ol>
     <p>${esc(lesson.exercise.success)}</p></details>`;
@@ -345,7 +354,8 @@ function labLessonGuide(){
   const missing=needsLight&&labKit().useCustom&&!labKit().assignments[source];
   const shortcut = !missing&&shortcutLabels[lesson.labShortcut]
     ? `<button type="button" class="quiet lab-control-shortcut" data-action="find-lab-control" data-target="${lesson.labShortcut}" data-source="${source}">${shortcutLabels[lesson.labShortcut]}</button>` : '';
-  return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Lesson ${numberOf(lesson)} · Your experiment</span><strong>${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a><button class="quiet" data-action="save-setup">Save setup</button></div><p class="save-tip">Resume lasts in this tab. Save setup to reopen it later from Field notes.</p>${continuation}${warning}${lesson.labPreparation?`<p class="lab-scope">${esc(lesson.labPreparation)}</p>`:''}${studyBrief(lesson)}${shortcut}${exerciseSteps(lesson)}</section>`;
+  return `<section class="lab-lesson-guide" aria-label="Current lesson"><div class="lab-guide-heading"><span><span class="eyebrow">Lesson ${numberOf(lesson)} · Your experiment</span><strong role="heading" aria-level="1">${esc(lesson.title)}</strong></span><a class="button quiet" href="#lesson/${esc(lesson.id)}">Return to lesson</a><button class="quiet" data-action="save-setup">Save setup</button><button class="quiet" data-action="reset">Reset starting setup</button></div>${continuation}${warning}${lesson.labPreparation?`<p class="lab-scope">${esc(lesson.labPreparation)}</p>`:''}<p class="studio-cue">${esc(lesson.studyBrief?.lookFor||lesson.summary)}</p>
+  <div class="studio-next">${shortcut}${exerciseSteps(lesson)}</div></section>`;
 }
 function subjectControls(subject){return `<section class="subject-bar" aria-label="Model, pose and framing">
   <label for="subject-form">Model<select id="subject-form" data-subject="form">${option('feminine','Female · curves & long hair',subject.form)}${option('masculine','Male model',subject.form)}</select></label>
@@ -369,11 +379,13 @@ function labPage(){
   const retainedPortrait=$('#portrait');
   disposePortraits({except:retainedPortrait});
   const subject=subjectSettings();
-  main.innerHTML=`<div class="page-intro lab-intro"><div><div class="eyebrow">The light lab</div><h1>Change one thing. See what it does.</h1><p>Choose your subject, place a light, and read the shadow.</p></div><div class="actions">${activeLessonId?'':'<button data-action="save-setup" class="quiet">Save setup</button>'}<button data-action="export-scene" class="quiet">Export setup</button><a class="button quiet" href="#journal" aria-label="Import setup from Field notes">Import</a></div></div>
+  main.innerHTML=`${labLessonGuide()}
   ${recalled?`<div class="import-report" role="status">Using this setup’s kit and preview in this tab. A fresh reference uses your defaults.
     ${JSON.stringify(recalled.kit)!==JSON.stringify(saved.kit)?'<button type="button" class="quiet" data-action="adopt-kit">Make this my kit</button>':''}</div>`:''}
-  <div class="lab-toolbar"><label>${lesson?'Starting setup':'Reference recipe'}<select id="preset-select">${recipeOptions(lesson)}</select></label><button data-action="reset" class="quiet">Reset starting setup</button><a class="button quiet" href="#equipment">${labKit().useCustom?'Edit my kit':'Use your own lights'}</a></div>
-  ${labLessonGuide()}${subjectControls(subject)}
+  <details class="studio-settings" ${lesson?'':'open'}><summary>Model, pose, framing &amp; setup</summary>
+  <div class="page-intro lab-intro">${lesson?'': '<div><h1>Light lab</h1><p>Choose your subject, place a light, and read the shadow.</p></div>'}<div class="actions">${activeLessonId?'':'<button data-action="save-setup" class="quiet">Save setup</button>'}<button data-action="export-scene" class="quiet">Export setup</button><a class="button quiet" href="#journal" aria-label="Import setup from Field notes">Import</a></div></div>
+  <div class="lab-toolbar"><label>${lesson?'Starting setup':'Reference recipe'}<select id="preset-select">${recipeOptions(lesson)}</select></label>${lesson?'':'<button data-action="reset" class="quiet">Reset starting setup</button>'}<a class="button quiet" href="#equipment">${labKit().useCustom?'Edit my kit':'Use your own lights'}</a></div>
+  ${subjectControls(subject)}</details>
   <div class="workspace-view-switch" role="group" aria-label="Workspace view"><button data-action="workspace-view" data-view="portrait" aria-pressed="${mobileView==='portrait'}">Portrait</button><button data-action="workspace-view" data-view="studio" aria-pressed="${mobileView==='studio'}">Studio placement</button></div>
   <div class="lab-workspace" data-mobile-view="${mobileView}"><div class="lab-visuals"><div class="lab-stage">
     <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><div class="live-study"><div class="live-canvas"><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><div class="portrait-loader" data-portrait-loader><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your portrait</strong><span data-loading-stage>Loading model and renderer…</span><span class="loading-hint">The studio controls remain available. First use may take longer.</span></div></div><div class="live-actions"><strong data-live-label></strong><span data-live-label></span><span data-live-label></span><span data-live-label></span><button type="button" class="quiet" data-action="live-frames">Keep frame</button><button type="button" class="quiet" data-action="live-expand" aria-expanded="false">Enlarge</button></div></div><p data-shadow-tip hidden class="small">Judging finger shadows? For smoother software shadows choose Balanced under Advanced rendering.</p><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet keep-frame" data-action="keep-frame">Keep frame</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div>${keptFramePanel(esc)}<details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p><button type="button" class="quiet" data-action="retry-gpu" hidden>Retry GPU preview</button> <span class="small" role="status" data-gpu-retry-status></span></details>
@@ -433,11 +445,19 @@ function updatePlanUI(){
   plan?.redraw();
 }
 function refreshControls(){
-  if($('#light-controls'))$('#light-controls').innerHTML=lightControls();
+  const controls=$('#light-controls');
+  if(controls){
+    const focus=controls.contains(document.activeElement) ? document.activeElement.dataset.control : '';
+    controls.innerHTML=lightControls();
+    if(focus)controls.querySelector(`[data-control="${focus}"]`)?.focus({preventScroll:true});
+  }
   const bar = $('#comparison-bar');
   if(bar){
     const focusedMode = bar.contains(document.activeElement) ? document.activeElement.dataset.mode : undefined;
-    bar.innerHTML = comparisonControls();
+    const markup=comparisonControls();
+    if(bar.lastMarkup===markup){plan?.redraw();return;}
+    bar.lastMarkup=markup;
+    bar.innerHTML=markup;
     if(focusedMode !== undefined){
       const button = bar.querySelector(`[data-mode="${focusedMode}"]:enabled`) || bar.querySelector('[data-mode=""]');
       button.focus({preventScroll:true});
@@ -467,6 +487,7 @@ function findLabControl(target, source){
   }
   let field;
   if (poseControl) {
+    $('.studio-settings').open=true;
     field = $('#subject-pose');
   } else if (cameraControl) {
     cameraSelected = true;
@@ -527,7 +548,8 @@ function updateRefineGrainButton() {
 function requestDraw({controls}={}){const portrait=$('#portrait');if(portrait)portrait.dataset.drawPending='true';if(controls)pendingControlRefresh=controls;cancelAnimationFrame(drawFrame);drawFrame=requestAnimationFrame(()=>{
   const c=$('#portrait');if(!c)return;updateRefineGrainButton();if(pendingControlRefresh==='lights')refreshControls();else if(pendingControlRefresh==='camera')studioEditor?.redraw();pendingControlRefresh=null;const shown=displayScene();$('#render-status').textContent=comparisonMode==='without'?`Without ${selected}`:comparisonMode==='solo'?`${selected} only`:`${activeCount(shown)} flash${activeCount(shown)===1?'':'es'} · ${normalizeWindows(shown.windows,normalizeRoom(shown.room)).filter(w=>w.enabled).length} window${normalizeWindows(shown.windows,normalizeRoom(shown.room)).filter(w=>w.enabled).length===1?'':'s'}`;
   renderPortrait(c,shown,{engine:previewEngine});plan?.redraw();
-  $('#source-summary').innerHTML=shown.lights.map(l=>`<span class="${l.on?'':'off'}"><i class="source-dot" style="background:${lightColors[l.id]}"></i>${l.id} · ${esc(l.role||l.name)} ${l.on?'':'(off)'}</span>`).join('');
+  const enabled=new Set(kitScene().lights.filter(l=>l.on).map(l=>l.id));
+  $('#source-summary').innerHTML=shown.lights.map(l=>`<span class="${l.on?'':'off'}"><i class="source-dot" style="background:${lightColors[l.id]}"></i>${l.id} · ${esc(l.role||l.name)} ${l.on?'':enabled.has(l.id)?'(excluded from preview)':'(off)'}</span>`).join('');
   const current=currentLight(),wallY=normalizeRoom(scene.room).backdropY;
   const guide=$('[data-distance-guide]');
   if(guide)guide.textContent=lightMeasurement(current,wallY);
@@ -683,7 +705,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.51').then(module => {
+  import('./reading-room.js?v=0.7.53').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -946,6 +968,24 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
   else if(action==='delete-setup')removeSavedSetup(Number(b.dataset.index));
   else if(action==='undo-remove-setup')undoSetupRemoval();
 });
+function commitExact(input){
+  const slider=$(`#ctl-${input.dataset.exact}`);
+  if(!slider)return;
+  if(input.value===''||!input.validity.valid){
+    toast(`Enter ${input.min} to ${input.max} in steps of ${input.step}.`);
+    input.value=slider.value;
+    return;
+  }
+  if(Number(slider.value)===input.valueAsNumber)return;
+  slider.value=input.value;
+  slider.dispatchEvent(new Event('input',{bubbles:true}));
+}
+main.addEventListener('change',event=>{if(event.target.dataset.exact)commitExact(event.target);});
+main.addEventListener('keydown',event=>{
+  if(!event.target.dataset.exact)return;
+  if(event.key==='Enter'){event.preventDefault();commitExact(event.target);}
+  if(event.key==='Escape')event.target.value=$(`#ctl-${event.target.dataset.exact}`).value;
+});
 function updateControl(e){const t=e.target,l=currentLight(),key=t.dataset.control;if(key){
   if(key==='on'){l.on=t.checked;comparisonMode='';refreshControls();}
   else if(key==='ev')l.ev=Number(t.value);
@@ -960,6 +1000,9 @@ function updateControl(e){const t=e.target,l=currentLight(),key=t.dataset.contro
     const distanceControl=$('#ctl-distance');
     distanceControl.max=limit.toFixed(2);
     distanceControl.value=distance.toFixed(2);
+    const distanceEntry=$('[data-exact="distance"]');
+    distanceEntry.max=distanceControl.max;
+    distanceEntry.value=distanceControl.value;
     $('#value-distance').textContent=`${distance.toFixed(2)} m`;
   }
   else if (key === 'modifier') {
@@ -977,6 +1020,8 @@ function updateControl(e){const t=e.target,l=currentLight(),key=t.dataset.contro
   else if(key==='grid'){l.grid=t.checked;l.beam=l.grid?60:100;refreshControls();}
   else if(key==='size'){const value=Number(t.value);if(!Number.isFinite(value)||value<.1||value>2.4)return;l.size=value;}else if(key==='beam')l[key]=Number(t.value);
   else if(key==='gel')l.gel=t.value;
+  const entry=$(`[data-exact="${key}"]`);
+  if(entry)entry.value=t.value;
   const o=$(`#value-${key}`);if(o)o.textContent=Number(t.value).toFixed(key==='ev'?1:2)+(key==='ev'?' EV':['azimuth','beam'].includes(key)?'°':' m');
   requestDraw();
 }else if(t.dataset.plan){planView[t.dataset.plan]=Number(t.value);updatePlanUI();}
@@ -1002,6 +1047,8 @@ function navigate(event){
     labPage();
     if(id&&!lesson)toast('That lesson is unavailable. Showing the light lab.');
   }else if(page==='equipment')equipmentPage(oldHash);else if(page==='journal')journalPage();else if(page==='reading')restoredReading=readingPage(hash.slice('reading/'.length),readingOrigin);else if(page==='about')aboutPage();else coursePage();
+  const pageNames={learn:'Learn',reading:'Reading room',journal:'Field notes',equipment:'Your kit',about:'About'};
+  if(Object.hasOwn(pageNames,page))document.title=pageNames[page]+' · '+siteTitle;
   const lessonHeading=$('#lesson-heading');
   const exercise=$('.lesson-article .exercise');
   if(exercise && oldHash.split('/')[0]==='#lab' && id===activeLessonId && exerciseOrigin===id){
@@ -1011,6 +1058,15 @@ function navigate(event){
   }
   if(page!=='lab')exerciseOrigin='';
   if(lessonHeading)lessonHeading.focus({preventScroll:true});
+  const returnCard=page==='learn'&&history.state?.returnLesson;
+  if(returnCard && lessonsById.has(returnCard)){
+    const link=$(`.card-lesson[href="#lesson/${returnCard}"]`);
+    if(link){
+      link.focus({preventScroll:true});
+      window.scrollTo({top:Math.max(0,link.getBoundingClientRect().top+scrollY-history.state.cardTop),behavior:'instant'});
+      return;
+    }
+  }
   const heading = hash === 'learn/library' ? $('#catalogue-heading') :
     hash === 'equipment/guide-numbers' ? document.getElementById(hash) : null;
   if(heading){
@@ -1023,5 +1079,10 @@ $('.skip').addEventListener('click', event => {
   target.tabIndex=-1;
   target.focus();
   target.scrollIntoView({block:'start'});
+});
+main.addEventListener('click',event=>{
+  const card=event.target.closest('a.card-lesson');
+  if(!card || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+  history.replaceState({...history.state,returnLesson:card.hash.slice(8),cardTop:card.getBoundingClientRect().top},'');
 });
 window.addEventListener('hashchange',navigate);navigate();

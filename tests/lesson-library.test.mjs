@@ -160,3 +160,19 @@ test('search finds an explanation while the catalogue still displays the short s
   assert.ok(!html.includes(example.introduction));
   root.querySelector('button').dispatch('click');
 });
+
+test('a named pattern ranks above incidental matches and keeps its course number',()=>{
+  const root=libraryFixture();
+  const lessons=['Follow a shadow','Low key portrait'].map((title,index)=>({
+    id:index?'low-key':'first',title,summary:'low output key',sections:[],lightCount:1
+  }));
+  mountLessonLibrary(root,lessons,{completed:()=>false,escape:String});
+  const search=root.querySelector('input[type=search]');
+  search.value='low key';
+  search.dispatch('input');
+  const html=root.querySelector('.lesson-grid').innerHTML;
+  assert.ok(html.indexOf('Low key portrait')<html.indexOf('Follow a shadow'));
+  assert.match(html,/02<\/span>/);
+  search.value='';
+  search.dispatch('input');
+});

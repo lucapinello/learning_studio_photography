@@ -1,0 +1,96 @@
+"""Exercise the Pages folder in a real, disposable Chromium profile."""
+import os
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check(page, root):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(10000)
+    page.set_viewport_size({"width": 390, "height": 844})
+    locate = page.locator
+    page.goto(root)
+    expect(locate(".card-lesson").first).to_be_visible()
+    locate(".course-search input").fill("low key")
+    expect(locate(".card-lesson").first).to_have_attribute("href", "#lesson/low-key")
+    locate(".course-search input").fill("")
+    link = locate('.card-lesson[href="#lesson/high-key"]')
+    link.click()
+    expect(locate("#lesson-heading")).to_be_visible()
+    page.go_back()
+    expect(link).to_be_in_viewport()
+    expect(link).to_be_focused()
+
+    page.goto(root + "#lesson/first-observation")
+    locate(".lesson-article [data-action=exercise-studio]").first.click()
+    expect(locate("#portrait")).to_be_in_viewport()
+    locate("[data-action=find-lab-control]").first.click()
+    expect(locate("#ctl-azimuth")).to_be_focused()
+    entry = locate('[data-exact="azimuth"]')
+    page.keyboard.press("Tab")
+    expect(entry).to_be_focused()
+    entry.fill("-75")
+    entry.press("Enter")
+    expect(locate("#ctl-azimuth")).to_have_value("-75")
+    locate(".lab-guide-heading a").click()
+    locate(".lesson-article [data-action=exercise-studio]").first.click()
+    expect(locate("#ctl-azimuth")).to_have_value("-75")
+
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(root + "#lab/third-light")
+    expect(locate(".lab-guide-heading")).to_contain_text("Lesson 32")
+    switch = locate("[data-control=on]")
+    switch.press("Space")
+    expect(switch).to_be_focused()
+    page.goto(root + "#lab")
+    page.reload()
+    locate("#tab-room").click()
+    depth = locate("[data-studio-key=depth]")
+    depth.select_text()
+    depth.press_sequentially("3.6")
+    depth.press("Enter")
+    expect(locate("[data-studio-key=y]")).to_have_value("-1.65")
+    without = locate('[data-mode="without"]')
+    without.click()
+    expect(without).to_have_attribute("aria-pressed", "true")
+    page.goto(root + "#equipment")
+    locate("[data-kit-count]").select_option("1")
+    locate("[data-kit-action=start]").click()
+    expect(locate(".kit-item")).to_have_count(1)
+    expect(locate("[data-kit-count]")).to_have_value("1")
+    page.goto(root + "#reading")
+    expect(locate(".reading-card").first).to_be_visible()
+    page.goto(root + "#journal")
+    expect(locate("[data-action=export-notes]")).to_be_visible()
+    assert not errors, errors
+
+    page.route("**/kit-ui.js*", lambda route: route.abort())
+    page.reload()
+    expect(locate("#retry-start")).to_be_visible()
+    page.unroute("**/kit-ui.js*")
+    locate("#retry-start").click()
+    expect(locate("[data-action=export-notes]")).to_be_visible()
+
+
+if __name__ == "__main__":
+    dist = Path(__file__).resolve().parents[1] / "dist"
+    handler = partial(QuietHandler, directory=str(dist))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"), args=["--disable-webgl"])
+        try:
+            check(browser.new_page(), f"http://127.0.0.1:{server.server_port}/")
+            print("Workshop browser checks passed")
+        finally:
+            browser.close()
+            server.shutdown()
