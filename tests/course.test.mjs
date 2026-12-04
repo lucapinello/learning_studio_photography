@@ -728,3 +728,15 @@ test('the first exercise shortcut selects the control used by the learner',()=>{
     assert.equal(lesson.labShortcut,key);assert.equal(lesson.labForm,'feminine');
   }
 });
+
+test('the seated study pairs both rigs under the same realigned face key',()=>{
+  const lesson=lessons.find(item=>item.id==='posing-and-light');
+  const comparison=lesson.sections.find(s=>s.comparison?.id==='seated-study').comparison;
+  const key=createReferenceScene(presetById.get(lesson.presetId),lesson).lights[0];
+  assert.equal(key.z,1.65);assert.equal(key.target[2],1.25);
+  assert.ok(lesson.exercise.steps.some(step=>step.includes('Seated')&&step.includes('1.39 m')));
+  assert.deepEqual(comparison.images.map(i=>i.src.split('/').pop()),[
+    'seated-feminine.webp','seated-turn-feminine.webp','seated-masculine.webp','seated-turn-masculine.webp']);
+  for(const {src} of comparison.images)
+    assert.equal(readFileSync(new URL('../dist/'+src,import.meta.url)).toString('ascii',8,12),'WEBP');
+});

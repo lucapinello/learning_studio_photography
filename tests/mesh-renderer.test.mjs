@@ -417,7 +417,7 @@ for (const form of ['female', 'male']) test(`the ${form} right shoulder lifts wh
   assert.deepEqual(sampledVertices(asset), restingSurface);
 });
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and fourteen distinct skinned poses`,async()=>{
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and sixteen distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
@@ -431,8 +431,8 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   const restPoints = fixedBones.map(rigPosition);
   applyCharacterPose(asset,{pose:'three-quarter'});
   const threeQuarterPoints = fixedBones.map(rigPosition), threeQuarterMesh = sampledVertices(asset);
-  const facingAngles = {'three-quarter': [25,13], 'three-quarter-turn-back': [25,-20], 'side-profile': [-65,-88], 'over-shoulder': [106,43]};
-  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up','forward-lean','shoulder-lift']){
+  const facingAngles = {'seated-turn':[32,6],'three-quarter': [25,13], 'three-quarter-turn-back': [25,-20], 'side-profile': [-65,-88], 'over-shoulder': [106,43]};
+  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up','forward-lean','shoulder-lift','seated','seated-turn']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);
@@ -476,4 +476,53 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   applyCharacterPose(asset,{pose:'neutral'});
   sampledVertices(asset).forEach((value,index)=>near(value,neutral[index]));
   disposeCharacter(asset);
+});
+
+for(const form of ['female','male'])test(`${form} seated mesh keeps the feet planted and hands above the thighs`,async t=>{
+  const asset=prepareCharacter(await geometryOnlyGlb(form));
+  t.after(()=>disposeCharacter(asset));
+  const part=name=>asset.source.getObjectByName(name);
+  const point=name=>part(name).getWorldPosition(new THREE.Vector3());
+  const foot=point('ball_l').y;
+  const legLength=point('calf_l').distanceTo(point('thigh_l'));
+  const rest=sampledVertices(asset);
+  for(const pose of ['seated','seated-turn']){
+    applyCharacterPose(asset,{pose});
+    near(point('portrait_face_anchor').y,.99);
+    assert.ok(asset.stool.visible);
+    for(const side of ['l','r']){
+      near(point('ball_'+side).y,foot);
+      const knee=point('calf_'+side),hip=point('thigh_'+side);
+      near(knee.distanceTo(hip),legLength);
+      assert.ok(hip.y-knee.y<.09&&hip.y>knee.y);
+      assert.ok(point('hand_'+side).y>hip.y);
+    }
+  }
+  const skin=part('Portrait_'+form+'_skin');
+  const trousers=part(form==='female'?'female_casualsuit01_1':'male_casualsuit06_1');
+  const lap=skinnedSurface(trousers,/./);
+  for(const side of ['l','r']){
+    const hand=skinnedSurface(skin,new RegExp('^(hand|thumb|index|middle|ring|pinky).*_'+side+'$'));
+    const gap=hand.boundsTree.closestPointToGeometry(lap,new THREE.Matrix4(),{},{}).distance;
+    assert.ok(gap>0&&gap<.007,`${side} hand to trousers gap ${gap*1000} mm`);
+    hand.dispose();
+  }
+  lap.dispose();applyCharacterPose(asset,{pose:'neutral'});
+  assert.equal(asset.stool.visible,false);
+  assert.deepEqual(sampledVertices(asset),rest);
+});
+
+test('the seated portrait shows trousers at the visible shin instead of the boot shaft',async t=>{
+  const {getCameraPose,makeCameraRay}=await import('../dist/camera.js');
+  const {createCpuMesh}=await import('../dist/mesh-cpu-renderer.js');
+  const asset=prepareCharacter(await geometryOnlyGlb('female'));
+  const subject={form:'feminine',pose:'seated'};
+  applyCharacterPose(asset,subject);
+  const mesh=createCpuMesh(asset.group);
+  t.after(()=>{mesh.dispose();disposeCharacter(asset);});
+  const camera=getCameraPose({view:'body',subject});
+  for(const [x,y] of [[119,473],[122,478],[119,460],[130,470]]){
+    const ray=makeCameraRay(camera,(x+.5)/400,(y+.5)/500);
+    assert.match(mesh.hit(ray.origin,ray.direction).info.material.name,/trousers/);
+  }
 });

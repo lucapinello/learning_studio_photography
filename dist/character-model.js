@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.46';
+import {seatDrop,poseDrop,isSeated,poseFacing,facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.62';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -13,6 +13,30 @@ export async function loadCharacter(form='masculine',{url}={}){
     ?await loader.parseAsync(await readCharacterBuffer(source),new URL('.',source).href)
     :await loader.loadAsync(source);
   return prepareCharacter(gltf);
+}
+
+// The stock boot shafts and trouser legs occupy the same space. Taper the
+// hidden upper shafts toward each shin once, leaving the foot and sole intact.
+function fitBoots(asset){
+  for(const form of ['female','male']){
+    const boots=asset.source.getObjectByName('Portrait_'+form+'_shoes');
+    if(!boots?.isSkinnedMesh)continue;
+    const vertices=boots.geometry.attributes.position;
+    const world=boots.matrixWorld,local=world.clone().invert();
+    const point=new THREE.Vector3();
+    for(let i=0;i<vertices.count;i++){
+      point.fromBufferAttribute(vertices,i).applyMatrix4(world);
+      const blend=THREE.MathUtils.smoothstep(point.y,.055,.105);
+      if(!blend)continue;
+      const centre=Math.sign(point.x)*(.145-(point.y-.08)*.07);
+      point.x+=(centre-point.x)*blend*.38;
+      point.z+=(.016-point.z)*blend*.38;
+      point.applyMatrix4(local);
+      vertices.setXYZ(i,point.x,point.y,point.z);
+    }
+    vertices.needsUpdate=true;
+    boots.geometry.computeVertexNormals();
+  }
 }
 
 /** Normalize an imported character once, then preserve its authored mesh,
@@ -43,8 +67,9 @@ export function prepareCharacter(gltf){
   });
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
+  fitBoots(asset);
   const extraClips = [
-    ...createOrientationClips(asset), ...createTempleClip(asset), ...createForwardLeanClip(asset), ...createShoulderLiftClip(asset)
+    ...createOrientationClips(asset), ...createTempleClip(asset), ...createForwardLeanClip(asset), ...createShoulderLiftClip(asset), ...createSeatedClips(asset)
   ];
   const fittedClips = asset.animations.map(clip => {
     if (clip.name === 'hand-hip') return fitHandToHip(asset, clip);
@@ -243,6 +268,74 @@ function createTempleClip(asset) {
   return [clip];
 }
 
+function handBasis(along, palm) {
+  along.normalize();
+  palm.addScaledVector(along, -along.dot(palm)).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, palm, along.clone().cross(palm)));
+}
+
+// Lift each knee before lowering the figure. Preserving the calf world
+// rotation keeps the shoe sole level and at its original floor height.
+function createSeatedClips(asset){
+  const base=asset.animations.find(c=>c.name==='neutral');
+  const get=name=>asset.source.getObjectByName(name);
+  const names=['thigh','calf','upperarm','lowerarm','hand','middle_01','index_01','pinky_01','thumb_01','ring_01'];
+  if(!base||!['Root','neck_01','head',...names.flatMap(n=>[n+'_l',n+'_r'])].every(n=>get(n)?.isBone))return [];
+  applyCharacterPose(asset,{pose:'neutral'});
+  const female=Boolean(get('Portrait_female_rig')),rotated=[];
+  const V=THREE.Vector3,Q=THREE.Quaternion;
+  for(const side of [1,-1]){
+    const [thigh,knee,upper,lower,hand,middle,index,pinky,thumb,ring]=names.map(n=>get(n+(side===1?'_l':'_r')));
+    const calf=worldRotation(knee),rest=position(knee).sub(position(thigh));
+    const bent=new V(side*.026,rest.y+seatDrop,0);
+    bent.z=Math.sqrt(Math.max(0,rest.lengthSq()-bent.lengthSq()));
+    const bend=new Q().setFromUnitVectors(rest.normalize(),bent.normalize());
+    applyWorldRotation(thigh,bend.multiply(worldRotation(thigh)));
+    applyWorldRotation(knee,calf);
+    const wrist=new V(side*.126,female?.787:.803,.157);
+    placeArm(upper,lower,hand,wrist,new V(side*.22,.89,.013));
+    // The thumb side turns inward, fingers following the slope of the thigh.
+    const fingers=position(middle).sub(position(hand));
+    const from=handBasis(fingers,position(index).sub(position(pinky)));
+    const to=handBasis(new V(-side*.14,-.34,1),new V(-side,0,0));
+    applyWorldRotation(hand,to.multiply(from.invert()).multiply(worldRotation(hand)));
+    applyWorldRotation(thumb,new Q().setFromAxisAngle(new V(1,0,0),-.47).multiply(worldRotation(thumb)));
+    // Relax the modelling pose's finger spread over each thigh.
+    for(const [bone,yaw] of [[index,.23],[middle,-.04],[ring,-.16],[pinky,-.30]]){
+      applyWorldRotation(bone,new Q().setFromAxisAngle(new V(0,1,0),side*yaw).multiply(worldRotation(bone)));
+    }
+    rotated.push(thigh,knee,upper,lower,hand,thumb,index,middle,ring,pinky);
+  }
+  const seated=fixedPoseClip(base,'seated',rotated);
+  const {bodyYaw,headYaw}=poseFacing('seated-turn');
+  for(const [name,angle] of [['Root',bodyYaw],['neck_01',(headYaw-bodyYaw)/2],['head',(headYaw-bodyYaw)/2]]){
+    const bone=get(name);
+    applyWorldRotation(bone,new Q().setFromAxisAngle(new V(0,1,0),angle).multiply(worldRotation(bone)));
+    rotated.push(bone);
+  }
+  const turned=fixedPoseClip(base,'seated-turn',rotated);
+  applyCharacterPose(asset,{pose:'neutral'});
+  return [seated,turned];
+}
+
+function createStool(asset){
+  const stool=new THREE.Group();
+  stool.name='Studio stool';
+  const height=asset.source.getObjectByName('Portrait_female_rig')?.35:.366;
+  const material=new THREE.MeshStandardMaterial({color:0x443b37,roughness:.72});
+  function part(radius,base,y,h){
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,base,h,32),material);
+    mesh.position.y=y;stool.add(mesh);
+  }
+  part(.158,.157,height-.018,.036);
+  part(.035,.045,(height-.036)/2,height-.036);
+  part(.13,.15,.012,.024);
+  stool.scale.setScalar(1/asset.scale);
+  stool.position.y=seatDrop/asset.scale;
+  asset.group.add(stool);
+  return stool;
+}
+
 // Both figures have a 1.25 m eye anchor. Place the left hand over the front
 // of the hip and register the finger direction and palm to the rig's knuckles.
 function fitHandToHip(asset, base) {
@@ -251,11 +344,6 @@ function fitHandToHip(asset, base) {
   const [upper, lower, hand, middle, index, pinky] = bones;
   applyCharacterPose(asset, {pose: base.name});
   placeArm(upper, lower, hand, new THREE.Vector3(0.136, 0.800, 0.086), position(lower));
-  const handBasis = (along, palm) => {
-    along.normalize();
-    palm.addScaledVector(along, -along.dot(palm)).normalize();
-    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, palm, along.clone().cross(palm)));
-  };
   const fingers = position(middle).sub(position(hand));
   const palm = fingers.clone().cross(position(index).sub(position(pinky)));
   const target = handBasis(new THREE.Vector3(-0.24, -0.95, 0.58), new THREE.Vector3(-1, 0.12, -0.8));
@@ -274,6 +362,9 @@ export function applyCharacterPose(asset,subject={}){
     if(hair&&subject.hairTone){const tint={dark:'#30211a',chestnut:'#79523a',light:'#d3b985'}[subject.hairTone];if(tint)mat.color.multiply(new THREE.Color(tint));}
   }
   asset.source.traverse(node=>{if(node.isMesh&&/hair/i.test(node.name+' '+node.material?.name))node.visible=subject.hair!=='none';});
+  if(isSeated(pose)&&!asset.stool)asset.stool=createStool(asset);
+  if(asset.stool)asset.stool.visible=isSeated(pose);
+  asset.group.position.y=-poseDrop(pose);
   asset.group.rotation.set(0,0,0);asset.group.updateMatrixWorld(true);
   asset.source.traverse(node=>{if(node.isSkinnedMesh)node.skeleton.update();});
   return asset;

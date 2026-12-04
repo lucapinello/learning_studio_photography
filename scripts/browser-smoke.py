@@ -33,6 +33,13 @@ def check(page, root):
     expect(locate("[data-portrait-loader]")).to_be_hidden()
     assert len([path for path in requests if ".glb" in path]) == 1
     assert len([path for path in requests if "mesh-vendor.js" in path]) == 1
+    expect(locate("#hair-tone")).to_have_value("light")
+    locate("#subject-pose").select_option("seated")
+    expect(locate("#ctl-aimZ")).to_have_value("0.99")
+    locate("#subject-pose").select_option("seated-turn")
+    expect(locate("#ctl-aimZ")).to_have_value("0.99")
+    locate("#subject-pose").select_option("neutral")
+    expect(locate("#ctl-aimZ")).to_have_value("1.25")
     page.goto(root + "#learn")
     expect(locate(".card-lesson").first).to_be_visible()
     locate(".course-search input").fill("low key")

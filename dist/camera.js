@@ -1,3 +1,4 @@
+import {poseDrop} from './pose-directions.js?v=0.7.62';
 // Perspective full-frame camera, with a centered crop matching the canvas.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finiteVector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
@@ -17,6 +18,8 @@ export function getCameraPose(state={},aspect=.8){
   const explicit=finiteVector(camera.position);
   let focalLength=clamp(Number(camera.focalLength)||framing.focalLength,18,200);
   const target=finiteVector(camera.target)?camera.target.slice():framing.target.slice();
+  // Manual camera marks stay fixed. Automatic framing follows the eye line.
+  if(!finiteVector(camera.target))target[2]-=poseDrop(state.subject?.pose);
   const sensor=getSensorSize(aspect);
   let distance=framing.span*framing.focalLength/sensor.height;
   if(!explicit&&state.room){

@@ -89,6 +89,18 @@ const frontAndProfile = {
   ]
 };
 
+export const seatedStudy = {
+  id:'seated-study',
+  title:'Turn the shoulders while the key stays put',
+  caption:'Compare each model with the same model in the next frame. In the angled pose, follow the arm across the lap and look for the darker side of the shirt. The face has turned back toward the camera, so its light changes less than the light on the torso.',
+  images:[
+    image('seated-feminine.webp','Female · seated square','The sitter faces forward with a gap inside each elbow and hands resting above the knees.'),
+    image('seated-turn-feminine.webp','Female · seated at an angle','The nearer arm crosses the teal shirt, the legs point right and the face turns back toward the camera.'),
+    image('seated-masculine.webp','Male · seated square','The blue shirt is lit across the chest and both forearms frame the waist.'),
+    image('seated-turn-masculine.webp','Male · seated at an angle','One forearm runs diagonally across the lap. The sleeve on image right falls into shadow.')
+  ]
+};
+
 export const hipArmShape = {
   id: 'hand-on-hip',
   title: 'Follow the space inside the elbow',

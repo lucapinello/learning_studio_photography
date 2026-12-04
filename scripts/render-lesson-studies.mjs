@@ -18,14 +18,14 @@ mkdirSync(output, { recursive: true });
 
 const characters = new Map();
 
-async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, form = 'feminine', crop, aperture, shutter, withWindow, samples = 16, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
+async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, form = 'feminine', hairTone = 'chestnut', crop, aperture, shutter, withWindow, samples = 16, extraShadowSamples=0, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
   if (!characters.has(form)) characters.set(form, await loadStudyCharacter(form === 'masculine' ? 'male' : 'female'));
   const character = characters.get(form);
   let setup = createReferenceScene(presets.find(item => item.id === preset), lesson);
   setup.view = view;
-  setup.subject = { form, pose, hair: 'sculpted', hairTone: 'chestnut' };
+  setup.subject = { form, pose, hair: 'sculpted', hairTone };
   Object.assign(setup.lights.find(light => light.id === 'A'), keyChange);
   for (const { id, ...change } of lightChanges) Object.assign(setup.lights.find(light => light.id === id), change);
   // Match the first Add window action, before isolating the requested source.
@@ -45,7 +45,7 @@ async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 
   if (roomEdits) setup = resizeStudioRoom(setup, roomEdits).scene;
   applyCharacterPose(character, setup.subject);
 
-  const scene = createCpuScene(character.group, setup, { samples });
+  const scene = createCpuScene(character.group, setup, { samples, extraShadowSamples });
   const pixels = renderStudyPixels(scene, setup, width, height, crop);
   scene.dispose();
   const encode = "import sys;from PIL import Image;Image.frombytes('RGB',(int(sys.argv[1]),int(sys.argv[2])),sys.stdin.buffer.read()).save(sys.argv[3],quality=90,method=6)";
@@ -163,6 +163,10 @@ const frames = [
   ['window-flash-160.webp', 'neutral', { on: true }, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['torso-front.webp', 'neutral', {}, 'body', 'single-light', { openingLesson: 'face-body-contours', crop: torsoCrop, samples: 64 }],
   ['torso-side.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }, 'body', 'single-light', { openingLesson: 'face-body-contours', crop: torsoCrop, samples: 64 }],
+  ...['feminine','masculine'].flatMap(form=>['seated','seated-turn'].map(pose=>[
+    `${pose}-${form}.webp`,pose,{z:1.39,target:[0,0,.99]},'body','single-light',
+    {openingLesson:'posing-and-light',form,hairTone:form==='feminine'?'light':'chestnut',samples:16,extraShadowSamples:48}
+  ])),
   ['pose-front.webp', 'neutral', {}, 'body'],
   ['pose-profile.webp', 'side-profile', {}, 'body'],
   ['camera-near-85.webp', 'three-quarter', {}, 'detail', 'single-light', { openingLesson: 'camera-perspective', samples: 64 }],

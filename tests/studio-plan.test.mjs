@@ -321,3 +321,23 @@ test('plan zoom magnifies the drawing, stays through orbit and keeps dragging in
     f.plan.destroy();
   }
 });
+
+import {aimForPose} from '../dist/pose-directions.js';
+test('both seated views align the floor plan, fallback, automatic camera and light aim',()=>{
+  for(const form of ['feminine','masculine'])for(const pose of ['seated','seated-turn']){
+    const subject={form,pose},g=subjectPlanGeometry(subject);
+    near(g.head[2],.99);assert.equal(g.legs.length,2);
+    const head=createMannequin(subject).find(s=>s.z===1.247);
+    transformPoint([0,-.22,1.25],head.transform).forEach((n,i)=>near(g.nose[i],n));
+    const camera=getCameraPose({subject,view:'body'});
+    near(camera.target[2],.63);near(camera.position[2],.63);
+    const manual={position:[.2,-2,1.45],target:[0,0,1.1]};
+    assert.deepEqual(getCameraPose({subject,camera:manual}).position,manual.position);
+    assert.deepEqual(getCameraPose({subject,camera:manual}).target,manual.target);
+    const lights=[{z:1.65,target:[0,0,1.25]},{z:1.8,target:[.04,.02,1.37]},{z:1.25,target:[.15,1.8,1.25]}];
+    const aimed=aimForPose(lights,'neutral',pose);
+    assert.deepEqual(aimed.map(l=>l.target[2]),[.99,1.11,1.25]);near(aimed[0].z,1.65);
+    assert.deepEqual(aimForPose(aimed,pose,'seated-turn'),aimed);
+    assert.deepEqual(aimForPose(aimed,pose,'neutral'),lights);
+  }
+});

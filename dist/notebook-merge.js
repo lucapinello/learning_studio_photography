@@ -1,4 +1,4 @@
-import {normalizeScene} from './scene-data.js?v=0.7.60';
+import {normalizeScene} from './scene-data.js?v=0.7.62';
 import {defaultKit, normalizeKit} from './kit.js?v=0.7.54';
 
 export const NOTEBOOK_LIMITS = Object.freeze({

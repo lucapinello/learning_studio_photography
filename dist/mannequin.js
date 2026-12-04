@@ -1,9 +1,9 @@
-import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.46';
+import {poseDrop,isSeated,poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.62';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
 import {hexToLinear} from './light-math.js';
-import {makeCameraRay} from './camera.js';
+import {makeCameraRay} from './camera.js?v=0.7.62';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 
@@ -100,18 +100,24 @@ export function createMannequin(subject={}){
   const bodyRows=feminine?
     [[.12,.17,.14,.04],[.25,.285,.175,.055],[.38,.255,.16,.05],[.54,.185,.11,.045],[.68,.21,.12,.03],[.80,.26,.16,.015],[.90,.285,.13,.05],[.95,.19,.10,.03],[.985,.055,.06,.023]]:
     [[.12,.16,.14,.04],[.25,.245,.155,.045],[.38,.24,.15,.05],[.54,.225,.14,.055],[.68,.26,.15,.05],[.82,.31,.16,.05],[.90,.335,.155,.05],[.95,.22,.13,.03],[.985,.06,.065,.023]];
+  const seated=isSeated(pose),drop=poseDrop(pose);
   const leaning=pose==='forward-lean';
   const posedRows=leaning?bodyRows.map(([z,width,depth,y])=>{
     const [,forward,drop]=schematicLeanOffset(.985+(z-.985)*.663);
     return [z+drop/.663,width,depth,y+forward];
   }):bodyRows;
-  const torso=profile(posedRows,MATERIAL.CLOTH);torso.selfShadow=true;
+  const torso=profile(seated?[[.43,.21,.13,.03],...posedRows.slice(3)]:posedRows,MATERIAL.CLOTH);torso.selfShadow=true;
   const body=[torso];
   const shoulder=feminine?.275:.32,arm=feminine?.052:.065;
   const lift=rightShoulderLift(pose,subject.form)/.663;
   if(lift){torso.shoulderLift=lift;torso.shoulderWidth=shoulder;}
   for(const side of [-1,1]){
     let a=[side*shoulder,.035,.90],b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18],tip=[side*(shoulder+.005),-.055,.065];
+    if(seated){
+      b=[side*.22,-.04,.81];c=[side*.125,-.16,.69];tip=[side*.11,-.27,.62];
+      const knee=[side*.11,-.32,.46];
+      body.push(limb([side*.09,.01,.54],knee,.09,.11),limb(knee,[side*.14,-.30,-.02],.065,.075));
+    }
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];tip=[.23,-.15,.40];}
     if(pose==='hair-tuck'&&side===-1)[b,c,tip]=templeArm;
     if(pose==='hand-chin'&&side===1){b=[.28,-.04,.70];c=[.07,-.16,1.14];tip=[.04,-.18,1.18];}
@@ -157,8 +163,9 @@ export function createMannequin(subject={}){
     const a=.174533,c=Math.cos(a),sn=Math.sin(a),m=[c,0,sn,0,1,0,-sn,0,c],pivot=[0,0,1.08],offset=mv(m,pivot).map((v,i)=>pivot[i]-v);
     head.forEach(s=>transformed(s,m,offset));
   }
-  body.forEach(s=>poseTransform(s,bodyYaw,0,[0,0,.55]));
+  body.forEach(s=>poseTransform(s,bodyYaw,0,[0,0,.55],[0,0,-drop]));
   const headShift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
+  headShift[2]-=drop;
   head.forEach(s=>poseTransform(s,headYaw,mannequinHeadPitch(pose),[0,0,1.08],headShift));
   return [...body,...head].map(setBound);
 }

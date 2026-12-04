@@ -36,12 +36,30 @@ export const facingStudies = {
 // Its vertical body scale is applied by both the studio plan and the fallback.
 export const templeArm = [[-0.23, -0.19, 1.11], [-0.090, -0.170, 1.28], [-0.065, -0.125, 1.46]];
 
+export const seatDrop=.26;
+export const isSeated=pose=>pose==='seated'||pose==='seated-turn';
+export const poseDrop=pose=>isSeated(pose)?seatDrop:0;
+const seatedTurn={bodyYaw:radians(32),headYaw:radians(6)};
 const straight = {bodyYaw: 0, headYaw: 0};
 const threeQuarter = {bodyYaw: radians(25), headYaw: radians(13)};
 const turnedBack = {bodyYaw: threeQuarter.bodyYaw, headYaw: radians(-20)};
 export const turnBackYaw = turnedBack.headYaw - threeQuarter.headYaw;
 export function poseFacing(pose) {
+  if (pose === 'seated-turn') return seatedTurn;
   if (pose === 'three-quarter') return threeQuarter;
   if (pose === 'three-quarter-turn-back') return turnedBack;
   return Object.hasOwn(facingStudies, pose) ? facingStudies[pose] : straight;
+}
+
+// Move the aim marks with the sitter, keeping all stands and wall targets fixed.
+export function aimForPose(lights,previous,next){
+  const change=poseDrop(previous)-poseDrop(next);
+  if(!change)return lights;
+  return lights.map(light=>{
+    const t=light.target;
+    if(!t||Math.abs(t[1])>.15)return light;
+    const height=Math.round((t[2]+change)*1e6)/1e6;
+    if(height<0||height>1.7)return light;
+    return {...light,target:[t[0],t[1],height]};
+  });
 }

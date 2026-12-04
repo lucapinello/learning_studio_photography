@@ -99,7 +99,7 @@ GLBs use meters, +Y up, +Z forward, and soles at Y=0. The empty
 `portrait_face_anchor` marks the neutral eye center. Each JSON sidecar and
 `metadata.json` records native height, face anchor, bone names, source components,
 source revision, file size, and archive hashes. The app scales each character
-uniformly to put this anchor at its lesson target height, 1.25 studio meters.
+uniformly to put this anchor at a standing height of 1.25 studio meters.
 
 The seven clips are `neutral`, `three-quarter`, `chin-down`, `hand-hip`,
 `arms-crossed`, `head-tilt`, and `hand-chin`. They are static posing references,
@@ -108,14 +108,16 @@ the left arm and wrist to each rig so the fingers rest along the front of the
 clothing. The source clip provides the torso, head and opposite arm.
 For Arms crossed, each rig has a fitted pair of upper arms, forearms and wrists.
 The source clip supplies its finger curl and the rest of the pose.
-Seven additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
+Nine additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
 head. Hand near temple lifts the right arm while holding the head still. Slight
 chin lift rotates the neck and head while keeping the shoulders fixed. Three-quarter,
 face turned back keeps the original three-quarter body and turns the face 33°
 across the camera axis by rotating the neck and head. Lean slightly forward
 tilts the torso from the hips while the head stays level and the feet remain planted.
 The shoulder study rotates the right clavicle and preserves the hanging upper arm’s orientation.
-These poses require no additional model download. Skin is a portable textured
+The two seated poses use fitted leg and hand rotations and lower the rig 0.26 m.
+The app builds the stool from cylinders and tapers each boot shaft under the
+trousers. These poses require no additional model download. Skin is a portable textured
 PBR approximation; it does not simulate measured skin subsurface transport.
 Hair, eyebrows, eyelashes, and the eye shell use alpha masks. Fine strands,
 contact shadows, cloth deformation, and hand contact remain approximate.
@@ -164,3 +166,8 @@ reference scenes. Neither asset uses a publisher's illustration or photograph.
 ## Direction, butterfly, split and movement comparisons
 
 Nine original software portraits for lessons 3, 21, 52 and 53 use the rigged female character described above. Rebuild with `node scripts/render-lesson-studies.mjs direction-{0,30,60,90}.webp butterfly-high.webp falloff-mark-{120,180,240,300}.webp` in Bash. The four angles and upper key use identical face crops. The four distance frames use the full detail view. The catalogue path reuses the key, fill, hair and background portraits from lessons 27, 32 and 34. No external photographs or diagrams are included.
+
+
+## Seated comparisons in lesson 10
+
+Four original 400 × 500 renders show both CC0 figures seated square and turned on the same procedural stool. The comparison uses one face-aimed key at 1.39 m with a 0.99 m aim mark. Rebuild with `node scripts/render-lesson-studies.mjs seated-feminine.webp seated-turn-feminine.webp seated-masculine.webp seated-turn-masculine.webp`. No external photographs, textures or models were added.

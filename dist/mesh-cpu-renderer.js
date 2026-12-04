@@ -1,9 +1,9 @@
 import {THREE,MeshBVH,StaticGeometryGenerator} from './vendor/mesh-vendor.js';
-import {getCameraPose,makeCameraRay} from './camera.js';
+import {getCameraPose,makeCameraRay} from './camera.js?v=0.7.62';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} from './light-math.js';
 import {rectangleIrradiance} from './daylight-math.js';
-import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.46';
+import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.62';
 import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.7.0';
 import {yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';
 
@@ -146,7 +146,11 @@ function prepareLights(state,sampleCount,extraShadowSamples){
     const samples=radius?diskSamples(sampleCount,0):[position];
     const baseCount=samples.length;
     if(radius&&extraShadowSamples)samples.push(...diskSamples(extraShadowSamples,Math.PI));
-    return {...l,position,direction,samples,baseCount,strength:evToFactor(l.ev)*exp,color:hexToLinear(l.gel),beam:clamp(Number(l.beam)||(l.modifier==='snoot'?14:70),8,175)};
+    // Narrow gaps between feet and stool legs can be missed by every first
+    // probe. Keep a separate disk sequence for the final floor shadow.
+    const floorSamples=radius&&extraShadowSamples
+      ?samples.concat(diskSamples(Math.max(0,Math.min(48,112-samples.length)),Math.PI/2)):samples;
+    return {...l,position,direction,samples,floorSamples,baseCount,strength:evToFactor(l.ev)*exp,color:hexToLinear(l.gel),beam:clamp(Number(l.beam)||(l.modifier==='snoot'?14:70),8,175)};
   });
 }
 function roomIntersection(origin,direction,room,windows){
@@ -196,19 +200,22 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
     const rgb=[0,0,0],view=norm(origin.map((v,i)=>v-point[i]));
     for(const light of lights){
       let diffuse=0,specular=0,minVisibility=1,maxVisibility=0;
+      const floor=!meshHit&&roomHit.wall==='floor';
+      const probes=floor?light.floorSamples:light.samples;
       let count=light.baseCount;
       for(let i=0;i<count;i++){
-        const source=light.samples[i];
+        const source=probes[i];
         const vector=source.map((v,i)=>v-point[i]),distance=Math.hypot(...vector),wi=norm(vector),incidence=dot(normal,wi);
         if(incidence<=0)continue;
         const beam=beamFactor(-dot(wi,light.direction),light.beam,light.modifier,Boolean(light.grid));
         if(beam<=0)continue;
         const transmission=visible(point,normal,source);
-        if(count<light.samples.length){
+        if(count<probes.length){
           minVisibility=Math.min(minVisibility,transmission);
           maxVisibility=Math.max(maxVisibility,transmission);
-          // Only resolve penumbrae where the first probes see different occlusion.
-          if(maxVisibility-minVisibility>.05)count=light.samples.length;
+          // On the floor also check dark patches for small gaps. Fully lit
+          // floors and the model itself keep their original sampling budget.
+          if(maxVisibility-minVisibility>.05||(floor&&minVisibility<.95))count=probes.length;
         }
         if(transmission<=0)continue;
         const value=light.strength*beam*transmission/Math.max(.0064,distance*distance);diffuse+=value*incidence;
@@ -259,7 +266,7 @@ function writeDisplayPixel(data,pixel,rgb){
   data[i+3]=255;
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.59')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.62')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;
@@ -318,7 +325,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
       const refineHair=index===passes.length-1&&settings.lightQuality!=='draft'&&mesh.materials.some(info=>info.scalpHair);
       const previousHair=refineHair?new Uint8Array(width):null,primaryHit=refineHair?{}:null;
       const troughs=[];
-      const readyStatus=`Detailed model ready · ${width} × ${height} · ${samples}${extraShadowSamples?`–${samples+extraShadowSamples}`:''} softbox samples · software, direct light`;
+      const readyStatus=`Detailed model ready · ${width} × ${height} · ${samples}${extraShadowSamples?`–${samples+extraShadowSamples}`:''} softbox samples on model · software, direct light`;
       reportStatus(`${stage} · ${width} × ${height} · software, direct light`);
       function paint(){
         ctx.putImageData(image,0,0);context.drawImage(backing,0,0,canvas.width,canvas.height);

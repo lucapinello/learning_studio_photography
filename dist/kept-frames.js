@@ -1,4 +1,4 @@
-import {getCameraPose} from './camera.js';
+import {getCameraPose} from './camera.js?v=0.7.62';
 import {normalizeWindows} from './room.js';
 import {describePortraitRender} from './study-state.js?v=0.7.44';
 

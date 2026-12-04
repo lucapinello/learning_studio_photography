@@ -1,6 +1,6 @@
-import {poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.46';
-import {LIGHT_COLORS} from './simulator.js?v=0.7.46';
-import {getCameraPose} from './camera.js';
+import {poseDrop,isSeated,poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.62';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.62';
+import {getCameraPose} from './camera.js?v=0.7.62';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -64,7 +64,8 @@ export function subjectPlanGeometry(subject={}) {
   const headRoll=pose==='head-tilt'?.174533:0;
   const leaning=pose==='forward-lean',pitch=mannequinHeadPitch(pose),pivot=[0,0,1.08];
   const shift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
-  const bodyHeight=z=>.985+(z-.985)*.663;
+  const drop=poseDrop(pose),seated=isSeated(pose);
+  const bodyHeight=z=>.985+(z-.985)*.663-drop;
   const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),bodyHeight(z)];
   const shoulder=feminine?.275:.32,waist=feminine?.185:.225,hip=feminine?.285:.245;
   const lift=rightShoulderLift(pose,subject.form);
@@ -80,23 +81,26 @@ export function subjectPlanGeometry(subject={}) {
     if(p[0]<0)point[2]+=lift;
     return point;
   };
-  const neckBase=leaning?add([0,.02,.94],schematicLeanOffset(.94)):[0,.02,.94];
+  const neckBase=leaning?add([0,.02,.94],schematicLeanOffset(.94)):[0,.02,.94-drop];
   const headPoint=([x,y,z])=>{
     x*=.72;y*=.72;z=1.25+(z-1.25)*.72;
     const dy=y-pivot[1],dz=z-pivot[2],yy=dy*Math.cos(pitch)-dz*Math.sin(pitch),zz=dy*Math.sin(pitch)+dz*Math.cos(pitch);
     const xx=x*Math.cos(headRoll)+zz*Math.sin(headRoll),rolledZ=-x*Math.sin(headRoll)+zz*Math.cos(headRoll);
-    return [xx*Math.cos(headYaw)-yy*Math.sin(headYaw)+shift[0],xx*Math.sin(headYaw)+yy*Math.cos(headYaw)+shift[1],pivot[2]+rolledZ+shift[2]];
+    return [xx*Math.cos(headYaw)-yy*Math.sin(headYaw)+shift[0],xx*Math.sin(headYaw)+yy*Math.cos(headYaw)+shift[1],pivot[2]+rolledZ+shift[2]-drop];
   };
-  const outline=[[-hip,.04,.25],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,.25]].map(torsoPoint);
+  const base=seated?.43:.25;
+  const outline=[[-hip,.04,base],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,base]].map(torsoPoint);
   const arms=[-1,1].map(side=>{
     const a=[side*shoulder,.035,.90];let b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18];
+    if(seated)return [a,[side*.22,-.04,.81],[side*.125,-.16,.69],[side*.11,-.27,.62]].map(bodyPoint);
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];}
     if(pose==='arms-crossed'){b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];}
     if(pose==='hair-tuck'&&side===-1)return [a,...templeArm].map(bodyPoint);
     if(pose==='hand-chin'&&side===1)return [a,[.28,-.04,.70],[.07,-.16,1.14],[.04,-.18,1.18]].map(bodyPoint);
     return [a,b,c].map(armPoint);
   });
-  return {feminine,pose,bodyYaw,headYaw,headRoll,outline,arms,neckBase,head:headPoint([0,0,1.25]),headTop:headPoint([0,0,1.44]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(armPoint)};
+  const legs=seated?[-1,1].map(side=>[[side*.09,0,.54],[side*.11,-.32,.46],[side*.14,-.30,-.02]].map(bodyPoint)):[];
+  return {feminine,pose,legs,bodyYaw,headYaw,headRoll,outline,arms,neckBase,head:headPoint([0,0,1.25]),headTop:headPoint([0,0,1.44]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(armPoint)};
 }
 
 /** Icons move on a horizontal plane; a selected equipment grip controls height.
@@ -187,15 +191,22 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
     for(const item of items){
       if(item.type==='subject'){
         const subject=subjectPlanGeometry(state.subject);
+        if(subject.legs.length){
+          if(is3d)line([0,0,0],[0,0,.35],'#685e55',Math.max(2,projection.scale*.07));
+          for(const [hip,knee,foot] of subject.legs){
+            line(hip,knee,'#8c8276',Math.max(4,projection.scale*.12));
+            if(is3d)line(knee,foot,'#81776d',Math.max(3,projection.scale*.09));
+          }
+        }
         if(is3d){
           fillPoly(subject.outline,'#8c8276','#cfbeaa55');
           for(const arm of subject.arms){line(arm[0],arm[1],'#b7a792',Math.max(3,projection.scale*.085));line(arm[1],arm[2],'#b7a792',Math.max(3,projection.scale*.07));if(arm[3])line(arm[2],arm[3],'#d1c0ad',Math.max(3,projection.scale*.06));}
           line(subject.neckBase,subject.head,'#c4b19a',Math.max(3,projection.scale*.09));
           const q=P(subject.head),top=P(subject.headTop),headAngle=Math.atan2(top.y-q.y,top.x-q.x)+Math.PI/2;
           c.save();c.translate(q.x,q.y);c.rotate(headAngle);c.fillStyle='#cdbca5';c.beginPath();c.ellipse(0,0,projection.scale*(subject.feminine?.13:.14)*.72,projection.scale*.19*.72,0,0,Math.PI*2);c.fill();
-          if(state.subject?.hair!=='none'){c.fillStyle='#4b3a32';c.beginPath();c.ellipse(0,-projection.scale*.11*.72,projection.scale*.145*.72,projection.scale*.09*.72,0,Math.PI,2*Math.PI);c.fill();}c.restore();
+          if(state.subject?.hair!=='none'){c.fillStyle=state.subject?.hairTone==='light'?'#c6a471':'#4b3a32';c.beginPath();c.ellipse(0,-projection.scale*.11*.72,projection.scale*.145*.72,projection.scale*.09*.72,0,Math.PI,2*Math.PI);c.fill();}c.restore();
           line(subject.head,subject.nose,'#e0d0b7',2);circle(subject.nose,2.5,'#e0d0b7');
-          label('SUBJECT',[0,0,.10],'#bfc9d4',10);
+          label(subject.legs.length?'SEATED':'SUBJECT',[0,0,.10],'#bfc9d4',subject.legs.length?22:10);
         }else{
           // Body and face can turn by different amounts; the nose marks face direction.
           line(...subject.shoulders,'#827c73',7);

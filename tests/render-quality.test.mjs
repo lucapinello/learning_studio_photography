@@ -102,3 +102,19 @@ test('final softbox refinement spends extra rays only on varying light visibilit
     assert.deepEqual(unlit.trace([0,0,1],[0,1,0]),[0,0,0]);
   }
 });
+
+test('the last software floor pass checks for light through narrow gaps under a sitter',()=>{
+  const state={lights:[{on:true,x:0,y:-.4,z:1.5,target:[0,0,0],modifier:'softbox',size:.65,ev:0}],ambient:0};
+  function sample(extraShadowSamples,blocked){
+    let rays=0;
+    const mesh={hit:()=>null,transmission:()=>++rays<=blocked?0:1};
+    const world=createCpuScene(null,state,{samples:8,extraShadowSamples,mesh});
+    const rgb=world.trace([0,0,1],[0,0,-1]);
+    return {rays,rgb};
+  }
+  assert.deepEqual(sample(0,8),{rays:8,rgb:[0,0,0]});
+  const floor=sample(16,8);
+  assert.equal(floor.rays,72);assert.ok(floor.rgb.every(c=>c>0));
+  assert.equal(sample(16,0).rays,8);
+  assert.deepEqual(sample(16,Infinity).rgb,[0,0,0]);
+});

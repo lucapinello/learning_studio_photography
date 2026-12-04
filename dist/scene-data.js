@@ -3,7 +3,7 @@ import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 
 const poses = new Set(['neutral','shoulder-lift','forward-lean','three-quarter','three-quarter-turn-back',
-  'chin-down','chin-up','side-profile','over-shoulder','hand-hip','head-tilt','hair-tuck','hand-chin','arms-crossed']);
+  'chin-down','chin-up','side-profile','over-shoulder','hand-hip','head-tilt','hair-tuck','hand-chin','arms-crossed','seated','seated-turn']);
 const slots = new Set(['A','B','C','D']);
 const number = (n, min, max, fallback) => Number.isFinite(n) ? Math.max(min, Math.min(max,n)) : fallback;
 const text = (s, fallback='') => typeof s==='string' ? s.slice(0,2000) : fallback;

@@ -1,4 +1,4 @@
-import { cameraPositionFromOrbit } from './camera.js';
+import { cameraPositionFromOrbit } from './camera.js?v=0.7.62';
 
 const referenceDirection = -60 * Math.PI / 180;
 const referenceFloorDistance = 1.40;
