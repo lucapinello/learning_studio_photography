@@ -54,3 +54,28 @@ test('window lists cap cost, keep IDs unique, and preserve disabled continuous s
   assert.equal(windows[0].enabled,false);assert.equal(windows[0].ev,-3);assert.equal(windows[1].color,'#dbe9ff');
   assert.deepEqual(normalizeWindows(null),[]);
 });
+
+import {roomEditSession,editStudioCamera} from '../dist/studio-controls.js';
+import {getCameraPose} from '../dist/camera.js';
+import {presets} from '../dist/course.js';
+
+test('room dimensions can be entered in any order without losing framing or flash placement',()=>{
+ const reference=structuredClone(presets[0]);
+ const resize=order=>{const edit=roomEditSession();return order.reduce((s,[key,value])=>edit(s,key,value).scene,reference);};
+ const settings=[['width',2.83],['depth',2.5],['height',2.4],['backdropY',.7]];
+ const first=resize(settings),second=resize(settings.reverse());
+ assert.deepEqual(first,second);assert.equal(first.room.width,2.83);
+ assert.deepEqual(first.lights[0],reference.lights[0]);
+ const camera=getCameraPose(first);
+ assert.equal(camera.explicit,false);near(camera.position[1],-1.65);near(camera.focalLength,82.5);
+});
+test('a temporary squeeze restores manual placement, while a later light edit takes precedence',()=>{
+ const start=editStudioCamera(presets[0],'distance',2.2),edit=roomEditSession();
+ let scene=edit(start,'depth',2.5).scene;
+ near(scene.camera.position[1],-.6);
+ scene=edit(scene,'depth',4.8).scene;
+ assert.deepEqual(scene.camera,start.camera);
+ scene.lights[0].x=-.35;
+ scene=edit(scene,'width',3.2).scene;
+ near(scene.lights[0].x,-.35);
+});

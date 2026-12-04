@@ -1,5 +1,5 @@
 import {normalizeRoom, normalizeWindows} from './room.js';
-import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
+import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 
 const poses = new Set(['neutral','shoulder-lift','forward-lean','three-quarter','three-quarter-turn-back',

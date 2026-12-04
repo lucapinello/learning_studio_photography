@@ -137,7 +137,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         line([x,front,0],[x,front,room.height],'#455564',1,[3,4]);
       }
       line([left,front,room.height],[right,front,room.height],'#45556466',1,[3,4]);
-      label(`REAR / BACKDROP · ${room.height.toFixed(1)} m high`,[0,rear,room.height],'#aab7c6',-11);
+      label(`REAR / BACKDROP · ${room.height.toFixed(2)} m high`,[0,rear,room.height],'#aab7c6',-11);
     }else{line([left,rear,0],[right,rear,0],'#8998aa',3);label('REAR / BACKDROP',[0,rear,0],'#aab7c6',-14);}
     // Cutaway walls preserve a clear view into the room. Openings stay on their real wall.
     for(const window of windows){
@@ -253,7 +253,7 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
       handles.push({...selectedEquipment,...grip,action:'height'});
     }
     c.fillStyle='#91a1b3';c.font='12px system-ui, sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText('0.5 m grid',12,h-13);
-    if(w>290){c.textAlign='right';c.fillText(`${room.width.toFixed(1)} × ${room.depth.toFixed(1)} m${is3d?' · 3D':''}`,w-12,h-13);}
+    if(w>290){c.textAlign='right';c.fillText(`${room.width.toFixed(2)} × ${room.depth.toFixed(2)} m${is3d?' · 3D':''}`,w-12,h-13);}
     canvas.style.cursor=gesture?(gesture.kind==='orbit'?'grabbing':gesture.action==='height'?'ns-resize':'move'):is3d?'grab':'default';
     canvas.setAttribute('aria-label',`Room ${room.width} by ${room.depth} metres, height ${room.height} metres. Subject pose: ${state.subject?.pose||'neutral'}. `+(is3d?'Drag a light or camera icon or base across the floor. Drag the selected Height handle, or Shift-drag equipment, to raise or lower it. Drag empty space to orbit. ':'Overhead studio plan. Drag a light or camera to move it. ')+`Camera at ${camera.position.map(n=>n.toFixed(2)).join(', ')} metres. ${windows.filter(w=>w.enabled).length} enabled windows. `+state.lights.map(l=>`${l.id}: x ${l.x.toFixed(2)}, depth ${l.y.toFixed(2)}, height ${l.z.toFixed(2)} metres`).join('. '));
   }

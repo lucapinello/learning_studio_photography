@@ -4,17 +4,17 @@ import { lessons, presets, createReferenceScene } from './course.js?v=0.7.58';
 import { mountFlashMeterCheck, mountCheekCheck } from './flash-meter-check.js?v=0.7.57';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
-import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.53';
-import { notebookExport, reconcileTabs, readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.7.54';
+import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.60';
+import { notebookExport, reconcileTabs, readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.7.60';
 import { lightMeasurement, quickReadout } from './studio-feedback.js?v=0.7.47';
 import { assignmentAdvice, exerciseInstructions, sizeExercise, referenceLight, kitModifierName, defaultKit, normalizeKit, applyKitToScene } from './kit.js?v=0.7.54';
 import { mountKitEditor } from './kit-ui.js?v=0.7.54';
 import { equipment, comparison, technicalNotes, accessoryAdvice, modifierFit } from './equipment.js?v=0.7.54';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.46';
 import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.7.59';
-import { attachPlan } from './studio-plan.js?v=0.7.48';
+import { attachPlan } from './studio-plan.js?v=0.7.60';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
-import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
+import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
 import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.58';
@@ -103,8 +103,8 @@ function setupSnapshot() {
   }
   return setup;
 }
-function persistPreview(){if(recalled)return;try{localStorage.setItem(PREVIEW_STORE,JSON.stringify({engine:previewEngine,render:renderSettings,subject:subjectSettings()}));}catch{/* The current session still works without browser storage. */}}
-function subjectSettings(){return {...{form:'feminine',pose:'neutral',hair:'sculpted',hairTone:'chestnut'},...scene.subject};}
+function persistPreview(){if(recalled)return;try{localStorage.setItem(PREVIEW_STORE,JSON.stringify({engine:previewEngine,render:renderSettings,subject:subjectSettings(),tones:preview.tones}));}catch{/* The current session still works without browser storage. */}}
+function subjectSettings(){return {...{form:'feminine',pose:'neutral',hair:'sculpted',hairTone:preview.tones[scene.subject?.form||'feminine']},...scene.subject};}
 let plan = null;
 let toastTimer;
 let drawFrame;
@@ -615,7 +615,7 @@ function preparePreset(id,focus,study){
   scene.lights=scene.lights.map(light=>referenceLight(light,saved.kit));
   mobileView='portrait';
   scene.subject={...scene.subject,form:previousSubject.form,hair:previousSubject.hair,hairTone:previousSubject.hairTone};
-  if(study.view)scene.view=study.view;if(study.form)scene.subject={...subjectSettings(),form:study.form};if(study.pose)scene.subject={...subjectSettings(),pose:study.pose};
+  if(study.view)scene.view=study.view;if(study.form)scene.subject={...subjectSettings(),form:study.form,hairTone:study.form===previousSubject.form?previousSubject.hairTone:preview.tones[study.form]};if(study.pose)scene.subject={...subjectSettings(),pose:study.pose};
   if(activeLessonId)inspectorTab=lessonInspector(activeLessonId);
   selected=focus;cameraSelected=false;comparisonMode='';experimentStart={scene:clone(scene),focus,addition:false};return true;
 }
@@ -1080,7 +1080,11 @@ function updateControl(e){const t=e.target,l=currentLight(),key=t.dataset.contro
   requestDraw();
 }else if(t.dataset.plan){planView[t.dataset.plan]=Number(t.value);updatePlanUI();}
 else if(t.dataset.portrait){scene.view=t.value;delete scene.camera.position;delete scene.camera.target;delete scene.camera.focalLength;studioEditor?.redraw();requestDraw();}
-else if(t.dataset.subject){scene.subject={...subjectSettings(),[t.dataset.subject]:t.value};persistPreview();$('#hair-tone').disabled=scene.subject.hair==='none';$('#pose-note').textContent=(poseStudies[scene.subject.pose]||poseStudies.neutral).cue;$('#hair-summary').textContent=scene.subject.hair==='none'?'Hair off':scene.subject.hairTone[0].toUpperCase()+scene.subject.hairTone.slice(1);requestDraw();}
+else if(t.dataset.subject){
+  scene.subject={...subjectSettings(),[t.dataset.subject]:t.value};
+  if(t.dataset.subject==='form')scene.subject.hairTone=$('#hair-tone').value=preview.tones[t.value];
+  if(t.dataset.subject==='hairTone'&&!recalled)preview.tones[scene.subject.form]=t.value;
+  persistPreview();$('#hair-tone').disabled=scene.subject.hair==='none';$('#pose-note').textContent=(poseStudies[scene.subject.pose]||poseStudies.neutral).cue;$('#hair-summary').textContent=scene.subject.hair==='none'?'Hair off':scene.subject.hairTone[0].toUpperCase()+scene.subject.hairTone.slice(1);requestDraw();}
 else if(t.dataset.backdrop){if(t.value==='custom'){delete scene.backdropPreset;return;}scene=applyBackdrop(scene,t.value);$('[data-scene=background]').value=scene.background;$('#background-value').textContent=Math.round(scene.background*100)+'%';requestDraw();}
 else if(t.dataset.camera){scene.camera[t.dataset.camera]=Number(t.value);requestDraw();}else if(t.dataset.scene){scene[t.dataset.scene]=Number(t.value);if(t.dataset.scene==='background'){delete scene.backdropPreset;$('#backdrop-select').value='custom';$('#background-value').textContent=Math.round(Number(t.value)*100)+'%';}requestDraw();}}
 main.addEventListener('change',e=>{const key=e.target.dataset.render;if(!key)return;const value=e.target.value;if(key==='engine'){previewEngine=value;updateGpuRetryControl();}else{if(['targetSamples','lightBounces','renderScale'].includes(key)&&(value===''||!e.target.validity.valid)){e.target.value=renderSettings[key];toast('Enter a value within the shown range. Your previous setting was kept.');return;}renderSettings=updateRenderSetting(renderSettings,key,value);if(key==='preset')$('#render-fields').innerHTML=renderingControls(renderSettings,previewEngine);else{$('#render-preset').value=renderSettings.preset;e.target.value=renderSettings[key];$('#render-detail-note').textContent=renderDetailNote(renderSettings.lightQuality);}}persistPreview();requestDraw();});

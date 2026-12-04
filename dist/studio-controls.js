@@ -25,9 +25,11 @@ export function resizeStudioRoom(state,patch){
   const next=clone(state),old=normalizeRoom(state.room),room=normalizeRoom({...old,...patch}),b=bounds(room),adjusted=[];
   next.room=room;
   const before=getCameraPose(state),position=clampPosition(before.position,b),target=clampPosition(before.target,b);
-  if(!same(position,before.position)||!same(target,before.target)){
+  if(before.explicit&&(!same(position,before.position)||!same(target,before.target))){
     next.camera={...next.camera,position,target,focalLength:before.focalLength};adjusted.push('camera');
   }
+  const after=getCameraPose(next);
+  if(!before.explicit&&(!same(before.position,after.position)||after.focalLength!==before.focalLength))adjusted.push('camera');
   let movedLights=false;
   next.lights=(next.lights||[]).map(light=>{
     const p=clampPosition([light.x,light.y,light.z],b),result={...light,x:p[0],y:p[1],z:p[2]};
@@ -42,6 +44,24 @@ export function resizeStudioRoom(state,patch){
   const previousWindows=normalizeWindows(state.windows,old);next.windows=normalizeWindows(previousWindows,room);
   if(!same(previousWindows,next.windows))adjusted.push('windows');
   return {scene:next,adjusted};
+}
+
+// Refit from the same setup while editing dimensions. A temporary squeeze
+// must not permanently move a flash, window or manually placed camera.
+export function roomEditSession(){
+  let original,previous,dimensions;
+  return (state,key,value)=>{
+    if(!same(state,previous)){
+      original=clone(state);
+      dimensions=normalizeRoom(state.room);
+    }
+    dimensions[key]=value;
+    const result=resizeStudioRoom(original,dimensions);
+    // An explicit edit uses the value actually accepted by this room.
+    dimensions[key]=result.scene.room[key];
+    previous=clone(result.scene);
+    return result;
+  };
 }
 
 /** Camera edits keep exposure settings and use explicit position/target/lens. */
@@ -79,24 +99,28 @@ function windowMarkup(window,room,index){
     ${numeric('window','ev','Relative daylight',window.ev,-8,8,.1,'EV','range',id)}
   </div></section>`;
 }
+function dimension(key,label,value,min,max){
+  return `<div class="room-dimension">${numeric('room',key,label,value,min,max,.01,'m','number')}
+    <input type="range" data-room-range="${key}" min="${min}" max="${max}" step=".01" value="${value}" aria-label="Adjust ${label.toLowerCase()} in metres"></div>`;
+}
 function markup(state){
   const room=normalizeRoom(state.room),b=bounds(room),pose=getCameraPose(state),orbit=cameraOrbit(pose),windows=normalizeWindows(state.windows,room);
   return `<div class="studio-environment">
   <details class="studio-section" data-studio-section="camera" open><summary><span>Camera position and lens</span><span class="studio-summary-value" data-studio-camera-summary></span></summary><div class="studio-section-body"><p class="studio-help">Move the camera to change perspective. Focal length changes framing. Orbiting the studio diagram only changes your view of the room.</p><div class="studio-field-grid">
     ${numeric('camera','azimuth','Camera direction',orbit.azimuth,-180,180,1,'°')}${numeric('camera','distance','Distance to aim point on floor',orbit.distance,.1,orbitLimit(pose.target,orbit.azimuth,b),.05,'m')}
-    ${numeric('camera','height','Camera height',pose.position[2],b.bottom,b.top,.01,'m')}${numeric('camera','lookHeight','Look at height',pose.target[2],b.bottom,b.top,.05,'m')}
+    ${numeric('camera','height','Camera height',pose.position[2],b.bottom,b.top,.01,'m')}${numeric('camera','lookHeight','Look at height',pose.target[2],b.bottom,b.top,.01,'m')}
     ${numeric('camera','focalLength','Lens focal length',pose.focalLength,18,200,1,'mm')}
   </div><details class="studio-advanced" data-studio-section="advanced"><summary>Exact position and aim</summary><div class="studio-field-grid">${numeric('camera','x','Camera horizontal position',pose.position[0],b.left,b.right,.05,'m','number')}${numeric('camera','y','Camera depth position',pose.position[1],b.front,b.back,.05,'m','number')}${numeric('camera','targetX','Aim horizontal position',pose.target[0],b.left,b.right,.05,'m','number')}${numeric('camera','targetY','Aim depth position',pose.target[1],b.front,b.back,.05,'m','number')}</div><p class="studio-help">The subject is at x = 0, depth = 0. Positive depth points toward the back wall.</p></details><button type="button" class="quiet" data-studio-action="reset-camera">Reset camera to selected framing</button></div></details>
-  <details class="studio-section" data-studio-section="room"><summary><span>Room dimensions</span><span class="studio-summary-value" data-studio-room-summary></span></summary><div class="studio-section-body"><p class="studio-help">Enter your usable floor space. The floor is at 0 m; resizing keeps lights, the camera and window openings inside the room.</p><div class="studio-field-grid">
-    ${numeric('room','width','Room width',room.width,2,10,.1,'m','number')}${numeric('room','depth','Room depth',room.depth,2.5,10,.1,'m','number')}${numeric('room','height','Ceiling height',room.height,2,4.5,.1,'m','number')}${numeric('room','backdropY','Subject to back wall',room.backdropY,.6,room.depth-.6,.1,'m','number')}
-  </div></div></details>
+  <details class="studio-section" data-studio-section="room"><summary><span>Room dimensions</span><span class="studio-summary-value" data-studio-room-summary></span></summary><div class="studio-section-body"><p class="studio-help">Set the usable space in metres. Moving the sitter away from the back wall leaves less room for the camera.</p><div class="studio-field-grid room-dimensions">
+    ${dimension('width','Room width',room.width,2,10)}${dimension('depth','Room depth',room.depth,2.5,10)}${dimension('height','Ceiling height',room.height,2,4.5)}${dimension('backdropY','Subject to back wall',room.backdropY,.6,room.depth-.6)}
+  </div><div class="room-fit"><span data-room-fit></span><span data-room-adjusted role="status"></span></div></div></details>
   <details class="studio-section" data-studio-section="windows"><summary><span>Windows and daylight</span><span class="studio-summary-value" data-studio-window-summary></span></summary><div class="studio-section-body"><p class="studio-help">Window openings are diffuse, continuous light sources. Shutter speed changes daylight exposure; aperture and ISO affect both daylight and flash.</p><div class="studio-windows">${windows.map((w,i)=>windowMarkup(w,room,i)).join('')}</div><p class="studio-empty"${windows.length?' hidden':''}>Add a window to explore daylight alone or mixed with flash.</p><button type="button" class="quiet" data-studio-action="add-window"${windows.length>=4?' disabled':''}>Add window${windows.length>=4?' · limit 4':''}</button></div></details>
   </div>`;
 }
 
 /** Update controls in place: dragging a range never replaces its DOM node. */
 export function mountStudioControls(container,{getState,onChange,onNotice=()=>{}}){
-  let disposed=false,signature='',rendered=false;const pendingResize=new Set();
+  let disposed=false,signature='',rendered=false;const fitRoom=roomEditSession();
   function redraw(){
     if(disposed)return;
     const state=getState(),room=normalizeRoom(state.room),b=bounds(room),pose=getCameraPose(state),orbit=cameraOrbit(pose),windows=normalizeWindows(state.windows,room),nextSignature=JSON.stringify(windows.map(w=>w.id));
@@ -118,29 +142,36 @@ export function mountStudioControls(container,{getState,onChange,onNotice=()=>{}
       const output=[...container.querySelectorAll('[data-studio-output]')].find(el=>el.dataset.studioOutput===`${scope}:${id||''}:${key}`);if(output)output.textContent=format(value,input.dataset.unit||'');if(input.type==='range')input.setAttribute('aria-valuetext',format(value,input.dataset.unit||''));
     }
     container.querySelector('[data-studio-camera-summary]').textContent=`${Math.round(pose.focalLength)} mm · ${orbit.distance.toFixed(2)} m`;
-    container.querySelector('[data-studio-room-summary]').textContent=`${room.width.toFixed(1)} × ${room.depth.toFixed(1)} × ${room.height.toFixed(1)} m`;
+    for(const slider of container.querySelectorAll('[data-room-range]')){
+      const key=slider.dataset.roomRange;
+      if(key==='backdropY')slider.max=(room.depth-.6).toFixed(2);
+      slider.value=room[key];
+      slider.setAttribute('aria-valuetext',format(room[key],'m'));
+    }
+    container.querySelector('[data-studio-room-summary]').textContent=`${room.width.toFixed(2)} × ${room.depth.toFixed(2)} × ${room.height.toFixed(2)} m`;
+    container.querySelector('[data-room-fit]').textContent=`${(room.width*room.depth).toFixed(2)} m² floor · ${(room.depth-room.backdropY).toFixed(2)} m in front of sitter · ${Math.round(pose.focalLength)} mm lens`;
     container.querySelector('[data-studio-window-summary]').textContent=`${windows.filter(w=>w.enabled).length} on · ${windows.length}/4`;
   }
   function commit(next,kind){onChange(next,{kind});redraw();}
   function acceptedNumber(scope,key){const state=getState();if(scope==='room')return normalizeRoom(state.room)[key];const pose=getCameraPose(state);return ({x:pose.position[0],y:pose.position[1],targetX:pose.target[0],targetY:pose.target[1]})[key];}
   function edit(event){
-    const input=event.target,scope=input.dataset.studioScope;if(!scope)return;
+    const input=event.target,rangeKey=input.dataset.roomRange,scope=rangeKey?'room':input.dataset.studioScope;if(!scope)return;
     if(event.type==='input' && input.type!=='range')return;
     if(event.type==='change'&&input.type==='range')return;
     if(event.type==='focusout'){
       if(input.type==='number')input.value=Number(acceptedNumber(scope,input.dataset.studioKey).toFixed(4));
       return;
     }
-    const key=input.dataset.studioKey,state=getState();let value=input.type==='checkbox'?input.checked:input.value;
+    const key=rangeKey||input.dataset.studioKey,state=getState();let value=input.type==='checkbox'?input.checked:input.value;
     if(input.type==='range'||input.type==='number'){
       if(value===''||!Number.isFinite(Number(value))){if(event.type==='input')return;if(input.type==='number')input.value=Number(acceptedNumber(scope,key).toFixed(4));redraw();return;}value=Number(value);
       if(input.type==='number' && value===Number(acceptedNumber(scope,key).toFixed(4)))return;
     }
     if(scope==='camera')commit(editStudioCamera(state,key,value),'camera');
     else if(scope==='room'){
-      const result=resizeStudioRoom(state,{[key]:value});commit(result.scene,'room');
-      result.adjusted.forEach(item=>pendingResize.add(item));
-      if(event.type!=='input'&&pendingResize.size){onNotice(`Room resized. Adjusted ${[...pendingResize].join(', ')} to fit.`);pendingResize.clear();}
+      const result=fitRoom(state,key,value);
+      commit(result.scene,'room');
+      container.querySelector('[data-room-adjusted]').textContent=result.adjusted.length?`Adjusted ${result.adjusted.join(', ')} to fit.`:'';
     }else if(scope==='window'){
       const next=clone(state),room=normalizeRoom(state.room);next.windows=normalizeWindows(state.windows,room).map((w,i)=>w.id===input.dataset.windowId?normalizeWindow({...w,[key]:value},room,i):w);commit(next,'window');
     }

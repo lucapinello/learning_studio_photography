@@ -41,6 +41,8 @@ On phones, keep two frames while adjusting the light beside the live preview. **
 
 Home shows a small rendered still. Once the page is visible and has had a chance to paint, it starts a low-priority download of the selected model and preloads the shared 3D library. Browsers reporting Data Saver or a slow connection (3G or below) wait until you open the Light lab. The renderer itself starts in the lab. Its loader distinguishes download, studio preparation and the first portrait. Percentages apply to the current step. The status beneath the portrait identifies GPU or Software. Open **Advanced rendering** to choose the direct-light software preview. If Automatic falls back to software, **Retry GPU preview** makes one fresh WebGL 2 attempt. You can keep adjusting or saving the software portrait while the GPU prepares the current scene.
 
+In **Room & windows**, drag a dimension or enter metres to the nearest centimetre. The room panel reports floor area, the space in front of the sitter and the current lens. Automatic framing adapts to limited depth. During consecutive room edits, widening the space restores positions that were temporarily squeezed against the wall.
+
 Shadow BVHs build in a bundled worker, while same-lab preset changes reuse the renderer. Model source buffers are cached during the page session; pose changes still need geometry preparation. GPU shader compilation uses the browser's asynchronous support where available. Initial asset decoding and driver work can still take time.
 
 If a software portrait shows a dotted line in the hair, let Balanced or High finish the **Refining hair detail** step. It samples selected pixels again while the portrait stays visible. On the GPU path, **Refine grain** adds samples to the current trace. See the [dotted hair-shadow comparison](SOURCES.md#dotted-strands-in-a-software-portrait), the [brow and temple crops](SOURCES.md#isolated-dark-points-beside-a-brow-or-hairline) and the [one-bounce WebGL hair-shadow comparison](SOURCES.md#a-dark-hook-near-the-temple-at-one-light-bounce).
@@ -185,7 +187,7 @@ The lesson text, exercises, and geometric pose studies are original. Linked manu
 
 ## Portrait model and rendering preferences
 
-New visits open the fuller female character with a long ponytail. The actual GLB model files, clothing, textures, hair, and authored poses are tracked under `dist/assets/characters/`; the model is not fetched from an external asset service. Model and hair choices persist in the current browser. Saved setups preserve their own explicit subject and rendering settings.
+New visits open the fuller female character with a long ponytail and the Light hair tone. The male character defaults to Chestnut. The lab remembers tone separately for each model. The actual GLB model files, clothing, textures, hair, and authored poses are tracked under `dist/assets/characters/`; the model is not fetched from an external asset service. Model and hair choices persist in the current browser. Saved setups preserve their own explicit subject and rendering settings.
 
 Open **Advanced rendering** below the portrait for Fast preview, Balanced, High quality, or custom controls:
 

@@ -19,3 +19,11 @@ test('changing a preset replaces custom values; a sample edit preserves unrelate
   assert.equal(fast.targetSamples,16);assert.equal(fast.renderScale,.5);assert.equal(fast.lightQuality,'draft');
   assert.deepEqual(updateRenderSetting(fast,'preset','custom'),fast);
 });
+
+test('each model keeps its own tone and explicit legacy choices win',()=>{
+  assert.equal(normalizePreviewPreferences().subject.hairTone,'light');
+  assert.equal(normalizePreviewPreferences({subject:{form:'masculine'}}).subject.hairTone,'chestnut');
+  const stored=normalizePreviewPreferences({subject:{form:'feminine',hairTone:'chestnut'},tones:{masculine:'dark'}});
+  assert.deepEqual(stored.tones,{feminine:'chestnut',masculine:'dark'});
+  assert.equal(stored.subject.hairTone,'chestnut');
+});
