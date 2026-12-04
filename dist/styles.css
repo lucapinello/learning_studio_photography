@@ -811,3 +811,8 @@ body:has(#plan-dialog[open]){overflow:hidden}
   .workshop-sheet p{font-size:10pt;margin:2pt 0;line-height:1.3}
   .workshop-sheet section{padding:5pt 0;border-top:1px solid #999}
 }
+
+.meter-row{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.5rem;align-items:center;font-size:.9rem;margin-top:.55rem}
+.meter-row>span+span{height:.75rem;background:var(--line);border-radius:3px;overflow:hidden}
+.meter-row i{display:block;height:100%;background:var(--cyan)}
+.meter-row:first-child i{background:var(--accent)}

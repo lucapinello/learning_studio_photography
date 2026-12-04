@@ -6,20 +6,20 @@ import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
 import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.53';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.42';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.57';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.50';
 import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.50';
 import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.43';
 import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
-import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.46';
+import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.57';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
 import { crossedArmPractice } from './crossed-arm-practice.js?v=0.7.30';
 import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.7.34';
 import { shoulderPractice } from './shoulder-practice.js?v=0.7.33';
 import { normalizeRoom, normalizeWindow } from './room.js';
 import { skinColorPractice } from './skin-color-practice.js?v=0.7.46';
-import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.46';
+import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.57';
 
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
@@ -413,12 +413,13 @@ const additionalLessons = [
     presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'neutral'
   },
   {
-    id: 'two-light-fill', title: 'Key and fill with two lights', eyebrow: 'Open the shadows', relatedLessonIds: ['classic-shaping','clamshell-beauty','third-light'], duration: '25 min', lightCount: 2,
+    id: 'two-light-fill', title: 'Key and fill with two lights', eyebrow: 'Open the shadows', relatedLessonIds: ['combined-flash-reading','classic-shaping','clamshell-beauty','third-light'], duration: '25 min', lightCount: 2,
     summary: 'Keep the key’s shape while using a second source to choose how deep the shadows should be.',
     sections: [
       { heading: 'Name the problem first', text: 'Build a single-light portrait you like. If the shaded cheek is too dark for the intended mood, that is a reason to add fill. Do not move the key merely to brighten the far side if you already like its direction. Fill gives a separate control over shadow depth while preserving the key’s main pattern.' },
       { heading: 'Keep the fill visually quiet', text: 'Fit the second softbox to a separate Bowens speedlight bracket near the camera axis. Aim it at the face. The large apparent size and frontal direction help lift existing shadows without adding a strong competing direction. Keep AD300 + S65T 65 cm unchanged from the baseline, and add V100 + Lapgood 80 cm as fill. Begin with weak fill and increase it gradually. Equal power fractions on two different flashes do not guarantee equal contributions at the face.' },
-      { heading: 'Compare contribution, not labels', text: 'Make key-only, fill-only, and combined pictures. The fill-only frame should be darker than the key-only frame for a conventional dimensional portrait. A measured fill contribution two stops below key is a useful first experiment, not a universal rule. It also does not directly equal a final lit-cheek-to-shadow-cheek ratio, because both lights can illuminate the lit cheek. Evaluate the combined image for the result you want.' }
+      { heading: 'Name the two things you compare', text: 'Make key-only, fill-only and combined pictures. At one meter mark, a fill reading two stops below the key means the key adds four units of light for every one from the fill. The key-to-fill ratio there is 4:1. The lab starts B at −2 EV, but its position and diffuser affect how much light reaches the face. The slider alone cannot tell you the measured ratio.' },
+      { heading: 'Where does 5:1 come from?', text: 'Imagine the lit cheek gets four units from the key and one from the fill. The shaded cheek gets the same one unit of fill and no key. Five units against one gives 5:1 across the face. Now let one unit of key reach the shaded cheek too. The same bright side against two units gives 5:2, or 2.5:1. Look for detail in the far eye before deciding how much fill to keep.' }
     ],
     exercise: { title: 'Find your preferred shadow depth', steps: ['Choose Without B and use Keep frame for the key alone. Predict what frontal fill will change.', 'Choose Full setup. B starts at −2 EV. Keep a second frame. Save setup stores the whole scene in either view.', 'Compare B at −3, −2 and −1 EV in Full setup. Leave A in place.', 'Compare the far cheek and nose shadow; choose the weakest fill that achieves your intention.'], success: 'Shadow depth changes while the key’s direction and shadow-edge softness remain recognizable.' },
     quiz: { question: 'Do matching power fractions on the AD300 and V100 guarantee equal face exposure?', options: ['Yes, because the fraction is the same', 'No; maximum output, distance, and modifier also matter', 'Only if both units are fully charged'], answer: 1, explanation: 'A fraction is relative to each unit’s own output. The light arriving at the face also depends on the optical setup.' },

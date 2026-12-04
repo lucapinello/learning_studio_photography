@@ -26,6 +26,10 @@ export const flashMeterPractice = {
       text: 'At fixed ISO and shutter speed, the amount of flash light represented by a meter reading is proportional to the square of its f-number. If A alone reads f/8 and B alone reads f/4, A contributes four times as much light at that mark. Together they give √(8² + 4²), about f/9. That is only 0.32 stop above A alone. With two f/8 contributions, the prediction becomes √(8² + 8²), about f/11 or one stop above A alone.'
     },
     {
+      heading: 'Read the ratio in both directions',
+      text: 'Using f/8 for A and f/4 for B gives 4:1 for A alone compared with B alone. Both together compared with B alone give 5:1 at this same mark. Swap the two solo readings in the checker. A to B becomes 1:4 and the joint aperture stays the same. These numbers describe a single position. In lesson 30 you will move the meter and leave both flashes on.'
+    },
+    {
       heading: 'Read tenths of a stop on the meter',
       text: 'Check how your meter displays aperture. On a Sekonic L-758 set to show tenths, a small 3 beside f/8 adds 0.3 stop. That reading corresponds to about f/8.88. Enter 8.9 in a decimal f-number field. For the f/8 and f/4 pair, the calculated f/8.94 can appear as f/8 plus 0.3 stop. On a whole-stop display the nominal f/11 label represents about f/11.31. Entering 11 can therefore give a small rounding difference. Record the reading as displayed.',
       illustration: {

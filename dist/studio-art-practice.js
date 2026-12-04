@@ -27,6 +27,7 @@ export const studioArtPractice = [{
   },
   sections: [
     { heading: 'Give each shadow a source', text: 'A small second flash aimed across the face can draw a shadow of its own. The key may brighten that shadow enough to make it easy to miss. Isolate B to see its direction, then restore both lights and judge whether the extra edge helps the portrait.' },
+    { heading: 'What a ratio leaves out', text: 'Two fill positions can give the same meter reading and cast different nose shadows. Photograph B alone from each position. With a meter, match the two B readings at one fixed mark by adjusting output, then compare the direction of the shadow. In the lab, use the pictures to judge direction and leave the numerical comparison for the studio.' },
     { heading: 'Adjust direction before strength', text: 'Bringing B toward the lens axis moves its cast shadow closer behind the nose from the camera’s point of view. The key still lights from the side. After you choose the position, reduce B’s output if the face looks flatter than you intended.' }
   ],
   exercise: {

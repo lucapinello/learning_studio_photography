@@ -6,6 +6,13 @@ The course is tailored to an AD300Pro II, V100N, Nikon SB-5000, and Sigma EF-530
 
 Open the live workshop: [Learning Studio Photography](https://lucapinello.github.io/learning_studio_photography/).
 
+## Choose a practice session
+
+- With one light, open **Your first portrait with one light** in [Browse lessons](https://lucapinello.github.io/learning_studio_photography/#learn/library). Follow 01 → 03 → 04 → 06 → 25. Lesson 01 has a printable camera and flash check. Lesson 02 is an optional equipment comparison.
+- In [Lesson 06](https://lucapinello.github.io/learning_studio_photography/#lesson/relative-size), compare the 60, 80 and 65 cm crops on each face. Watch the nose shadow. The 60 cm option is a simulated comparison. The Godox reference remains 65 cm.
+- For two flashes, use [Lesson 28](https://lucapinello.github.io/learning_studio_photography/#lesson/combined-flash-reading) to compare sources at one mark, then [Lesson 30](https://lucapinello.github.io/learning_studio_photography/#lesson/balance-both-cheeks) to compare two marks with both flashes on.
+- In the studio, expand **Model, pose, framing & setup** and select **Print lighting plan**. Check the comparison label before printing. Choose **Full setup** first to include all active sources.
+
 ## Follow a lesson with the studio alongside
 
 The number on each [lesson card](https://lucapinello.github.io/learning_studio_photography/#learn/library) stays the same when you search or filter. Search for `#39` or `Lesson 39` to jump to a number. **Open studio in new tab** appears on the card, beside the lesson launch controls and next to the exercise. For example, keep [Lesson 39](https://lucapinello.github.io/learning_studio_photography/#lesson/high-key) open while you add the two wall lights in [Studio 39](https://lucapinello.github.io/learning_studio_photography/#lab/high-key).

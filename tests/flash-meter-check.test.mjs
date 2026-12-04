@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { combinedMeterReading, meterCheckFeedback } from '../dist/flash-meter-check.js';
+import { combinedMeterReading, meterCheckFeedback, incidentRatio } from '../dist/flash-meter-check.js';
 
 test('two solo f-numbers predict combined exposure and gain relative to A', () => {
   const weakFill = combinedMeterReading(8, 4);
@@ -61,4 +61,21 @@ test('positive inputs spanning the floating-point range retain a finite stop dif
     assert.doesNotMatch(result, /Infinity|NaN/);
     assert.match(result, /[+−]33\d\d\.\d\d stops/);
   }
+});
+
+test('meter ratios preserve order, normalize bar lengths and distinguish a combined contribution',()=>{
+  assert.deepEqual(incidentRatio(8,4),{ratio:'4:1',stops:2,combinedToB:'5:1',widths:[100,25]});
+  assert.deepEqual(incidentRatio(4,8),{ratio:'1:4',stops:-2,combinedToB:'1.25:1',widths:[25,100]});
+  assert.deepEqual(incidentRatio(8,8),{ratio:'1:1',stops:0,combinedToB:'2:1',widths:[100,100]});
+  assert.match(meterCheckFeedback(combinedMeterReading(8,4)),/A alone to B alone is 4:1.*B alone is 5:1.*separate pair/);
+});
+
+test('ratios use actual decimal meter values and suppress unusable ranges',()=>{
+  assert.equal(incidentRatio(8,5.6).ratio,'2.04:1');
+  assert.equal(incidentRatio(5.6,8).ratio,'1:2.04');
+  for(const n of [0,-1,'',Infinity,NaN,1e250,1e-250]){
+    assert.equal(incidentRatio(n,4),null);
+    assert.equal(incidentRatio(4,n),null);
+  }
+  assert.doesNotMatch(meterCheckFeedback(combinedMeterReading(1e250,1e-250)),/Infinity|NaN/);
 });
