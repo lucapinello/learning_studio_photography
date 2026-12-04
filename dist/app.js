@@ -1,5 +1,5 @@
 import {lightingSheet, workshopSummary, sheetContent} from './workshop-sheet.js?v=0.7.56';
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.57';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.58';
 import { mountFlashMeterCheck, mountCheekCheck } from './flash-meter-check.js?v=0.7.57';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -16,7 +16,7 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portrai
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.57';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.58';
 
 import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.55';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.44';
@@ -723,7 +723,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.57').then(module => {
+  import('./reading-room.js?v=0.7.58').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -794,7 +794,7 @@ function preparePrintPacket(lesson) {
   if (existing) existing.replaceWith(node);
   else main.append(node);
   if (lesson) {
-    const ready = import('./print-readings.js?v=0.7.50').then(({handoutReferences}) => {
+    const ready = import('./print-readings.js?v=0.7.58').then(({handoutReferences}) => {
       if (node.isConnected) node.querySelector('.print-sources').innerHTML = printSourceList(handoutReferences(lesson));
     });
     // Primary references are already printable if the edition index is offline.

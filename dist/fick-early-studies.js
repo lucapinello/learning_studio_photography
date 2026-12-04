@@ -65,7 +65,7 @@ export const fickEarlyStudies = [{
   summary: 'Trace the outline of a head. Use the same rear flash to brighten the wall just outside the hair or to put a highlight just inside it.',
   presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labView: 'portrait', labForm: 'feminine', labPose: 'neutral',
   labRoom: { backdropY: 1.8 }, labBackground: 0.12,
-  labLights: [{ id: 'D', role: 'Separation', target: [0, 1.8, 1.25], beam: 32, ev: 0.5 }],
+  labLights: [{ id: 'D', role: 'Separation', x: .60, y: .30, z: 1.55, target: [0, 1.8, 1.25], beam: 32, ev: 0.5 }],
   references: [{label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 43–46, PDF pp. 44–47', url: bookUrl}],
   relatedLessonIds: ['third-light', 'rim-flare-test'],
   studyBrief: {
@@ -75,10 +75,10 @@ export const fickEarlyStudies = [{
   },
   comparison: {
     title: 'Which side of the outline is brighter?',
-    caption: 'Two registered crops of the female workshop model with Chestnut hair. Backdrop aim reveals the wall around the dark crown. Hair / crown aim leaves the wall darker and adds a narrow highlight in the hair above the image-right ear. Compare the lit cheek between frames as a check.',
+    caption: 'Two registered crops of the female workshop model with Chestnut hair. Backdrop aim reveals the wall around the dark crown. Hair / crown aim darkens the wall and lights the hair, temple and edge of the nose. Switch to D only to see the spill.',
     images: [
       { src: './assets/lessons/fick-edge-wall.webp', label: 'D aimed at Backdrop', alt: 'Dark hair lies against a round patch of brighter wall that extends outside the crown and both sides of the head.', width: 400, height: 500 },
-      { src: './assets/lessons/fick-edge-hair.webp', label: 'D aimed at Hair / crown', alt: 'With the bright wall patch gone, a narrow highlight follows the image-right side of the hair just above the ear.', width: 400, height: 500 }
+      { src: './assets/lessons/fick-edge-hair.webp', label: 'D aimed at Hair / crown', alt: 'The wall patch disappears. Light follows the hair above the image-right ear and reaches onto the forehead and temple.', width: 400, height: 500 }
     ]
   },
   sections: [
@@ -89,7 +89,7 @@ export const fickEarlyStudies = [{
     title: 'Give one rear flash two different jobs',
     steps: [
       'Open the lab. In Hair & tone, choose Hair on and Chestnut to match the pictures. D is selected and starts aimed at Backdrop. A and B light the face. Look just outside the image-right temple, then select Without D below the portrait. Return to Full setup and identify the patch that comes back.',
-      'Under Lights, change D’s Aim at to Hair / crown. Leave Direction around subject, output and beam spread alone. Compare Full setup with Without D again. Trace the highlight in the hair above the image-right ear. Check whether any of it reaches the face.',
+      'Under Lights, change D’s Aim at to Hair / crown. Leave Direction around subject, output and beam spread alone. Compare Full setup with Without D again. Choose D only. Follow the highlight above the image-right ear onto the temple. Check the edge of the nose too. Return to Full setup. Compare the tighter crown accent in lesson 32 after finishing this pair.',
       'Switch Aim at back to Backdrop. Pick the version you would use for dark hair against this wall and put the reason in your notebook. For a second sitter, change to the male model and repeat both aims at the same settings.',
       'In the studio, keep the portrait key and fill in place and mark the rear stand. Make a rear-flash-off frame and one at each aim with the same manual exposure. Watch the wall, hair and ear separately. Write down which surface received extra light in each frame.'
     ],

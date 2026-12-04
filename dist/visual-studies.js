@@ -120,8 +120,8 @@ const clamshellFill = {
   ]
 };
 
-const hairAccentFrame = image('hair-accent-on.webp', 'A + B + D · Sigma hair accent on',
-  'A lighter brown patch crosses the hair above the image-right temple. The wall behind the head is dark gray.');
+const hairAccentFrame = image('hair-accent-on.webp?v=0.7.58', 'A + B + D · Sigma hair accent on',
+  'A narrow highlight runs along the image-right crown. The forehead stays shaded and the wall behind the head is dark gray.');
 
 const shoulderRim = {
   title: 'What does D add to the shoulder?',
@@ -134,7 +134,7 @@ const shoulderRim = {
 
 const hairAccent = {
   title: 'Find the small change at the hairline',
-  caption: 'Look at the hair above the temple on image right. The snooted Sigma lights that small patch while the wall stays dark. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select D and compare Without D with Full setup. Add accent to my setup uses your own portrait as the starting frame.',
+  caption: 'Follow the crown from the part toward image right. The snooted Sigma adds a highlight along the hair while the forehead stays shaded. Watch for a fine line at the ear. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select D and compare Without D with Full setup. Add accent to my setup uses your own portrait as the starting frame.',
   images: [
     image('fill-on.webp', 'A + B · Without D', 'The soft key and fill light the face. The dark hair above the image-right ear meets the gray wall with little separation.'),
     hairAccentFrame
@@ -146,7 +146,7 @@ const backgroundFlash = {
   caption: 'The bare Nikon brightens the gray wall, most visibly on image right. Compare the cheek and the edge of the hair against that brighter background. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select C and compare Without C with Full setup. Add background light to my setup keeps your own starting portrait.',
   images: [
     { ...hairAccentFrame, label: 'A + B + D · Without C' },
-    image('background-flash-on.webp', 'A + B + D + C · Nikon background flash on', 'The wall behind the head and image-right shoulder is lighter. The central cheek and highlighted patch of hair keep their earlier brightness.')
+    image('background-flash-on.webp?v=0.7.58', 'A + B + D + C · Nikon background flash on', 'The wall behind the head and image-right shoulder is lighter. The central cheek and highlighted patch of hair keep their earlier brightness.')
   ]
 };
 

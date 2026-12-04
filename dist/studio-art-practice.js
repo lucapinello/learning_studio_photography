@@ -97,7 +97,7 @@ export const studioArtPractice = [{
   eyebrow: 'Two-light field study', duration: '15 min',
   summary: 'Keep the bright edge on a shoulder while testing whether stray light from the rear flash is washing out dark fabric in the photograph.',
   presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labView: 'portrait', labForm: 'feminine', labPose: 'neutral', lightCount: 2,
-  labStartingFlashes: ['A', 'D'], labLights: [{ id: 'D', role: 'Shoulder rim', target: [0.19, 0, 0.99] }],
+  labStartingFlashes: ['A', 'D'], labLights: [{ id: 'D', role: 'Shoulder rim', x: .60, y: .30, z: 1.55, ev: 0, target: [0.19, 0, 0.99] }],
   labPreparation: 'Use Without D to find the shoulder light in the preview. Test lens flare and the effect of a matte card with your camera.',
   relatedLessonIds: ['third-light', 'narrow-beams'],
   references: [

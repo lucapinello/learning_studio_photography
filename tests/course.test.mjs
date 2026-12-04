@@ -698,3 +698,24 @@ test('each lesson opens with its own short explanation, separate from the catalo
   assert.match(opening, /Rembrandt.*nose and cheek shadows meet.*triangle of light/i);
   assert.match(opening, /loop lighting.*gap/i);
 });
+
+test('the shared crown accent stays distinct from the shoulder rim and deliberate spill comparison',()=>{
+  const study=id=>{
+    const lesson=lessons.find(l=>l.id===id);
+    return createReferenceScene(presetById.get(lesson.presetId),lesson).lights.find(l=>l.id==='D');
+  };
+  const accent=study('third-light');
+  assert.deepEqual(accent,study('four-light-separation'));
+  assert.deepEqual([accent.x,accent.y,accent.z,accent.ev,accent.beam],[.35,.58,1.82,.5,24]);
+  assert.deepEqual(accent.target,[.04,0,1.43]);
+  assert.equal(Math.round(Math.atan2(accent.x,-accent.y)*180/Math.PI),149);
+  const spill=study('read-both-sides-of-an-edge');
+  const rim=study('rim-flare-test');
+  for(const d of [spill,rim])assert.deepEqual([d.x,d.y,d.z],[.6,.3,1.55]);
+  assert.deepEqual([spill.ev,spill.beam,rim.ev,rim.beam],[.5,32,0,24]);
+  const frames=lessons.find(l=>l.id==='third-light').sections.find(s=>s.comparison?.id==='crown-coverage').comparison.images;
+  assert.equal(frames.length,3);
+  for(const frame of frames){
+    assert.equal(readFileSync(new URL('../dist/'+frame.src,import.meta.url)).toString('ascii',8,12),'WEBP');
+  }
+});

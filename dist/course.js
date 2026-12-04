@@ -5,10 +5,10 @@ import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.53';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.57';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape } from './visual-studies.js?v=0.7.58';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.58';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.50';
-import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.50';
+import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.58';
 import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.43';
 import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
 import { decodedPractice } from './decoded-practice.js?v=0.7.20';
@@ -44,6 +44,8 @@ const baseLights = () => [
   { id: 'C', unit: 'nikon', name: 'SB-5000', role: 'Background', on: false, x: 0.6, y: 0.8, z: 1.05, ev: -1, modifier: 'bare', size: 0.07, gel: '#ffffff', target: [...backgroundTarget], beam: 70 },
   { id: 'D', unit: 'sigma', name: 'Sigma EF-530', role: 'Hair accent', on: false, x: 0.6, y: 0.3, z: 1.55, ev: 0, modifier: 'snoot', size: 0.06, gel: '#ffffff', target: [...hair], beam: 24 }
 ];
+// Shared by the three-light and four-light portraits so only C changes.
+const crownAccent=()=>({on:true,x:.35,y:.58,z:1.82,target:[.04,0,1.43],ev:.5});
 function recipe(id, name, category, description, why, steps, changes) {
   return {
     id, name, category, description, why, steps,
@@ -79,7 +81,7 @@ export const presets = [
     'Separate control of facial shape, shadow brightness, hair accent, and background tone.',
     'AD300 and V100 handle diffusion. The Nikon lights a broader background area, while the Sigma uses the SR adapter and AK-R1 snoot for a small accent.',
     ['Keep AD300 + S65T key, V100 + Lapgood 80 cm fill, and Sigma + SR adapter + AK-R1 snoot exactly as in the three-light preset.', 'Add only the bare SB-5000, aimed at the background.', 'Adjust that new background source to set the backdrop tone without changing the face.'],
-    [{}, { on: true, ev: -2 }, { on: true, ev: -1.2 }, { on: true }]),
+    [{}, { on: true, ev: -2 }, { on: true, ev: -1.2 }, crownAccent()]),
   recipe('color-four', 'Neutral face, colored background', 'Creative',
     'The V100 supplies a controlled blue background patch while the other flashes preserve neutral facial lighting.',
     'The native magnetic head makes the V100 convenient for the gel holder and grid. Nikon moves into the Lapgood 80 cm fill softbox. The AK-R1 snoot goes on the Sigma’s SR adapter.',
@@ -374,7 +376,7 @@ presets.push(
     'A soft key and weak fill gain a narrow hair accent; the background remains unlit by a dedicated flash.',
     'The third source solves dark hair merging with the backdrop. Compare it on and off rather than assuming the portrait needs it.',
     ['Keep AD300 + S65T key and V100 + Lapgood 80 cm fill exactly as in the two-light preset.', 'Add Sigma + SR adapter + AK-R1 snoot as a restrained hair accent.', 'Leave the Nikon background flash off so only one new contribution is introduced.'],
-    [{}, { on: true }, { on: false }, { on: true }]),
+    [{}, { on: true }, { on: false }, crownAccent()]),
   { ...recipe('low-key', 'Low key with a small accent', 'Creative',
     'A controlled soft key and restrained Sigma accent describe the subject against a dark background.',
     'The key stays correctly exposed. Darkness comes from keeping light off unwanted surfaces, not simply underexposing the entire portrait.',
@@ -426,14 +428,25 @@ const additionalLessons = [
     presetId: 'soft-loop', labFocus: 'B', labShortcut: 'without', labForm: 'feminine', labPose: 'neutral', labView: 'portrait'
   },
   {
-    id: 'third-light', title: 'Three-point lighting with a hair light', eyebrow: 'Key, fill and separation', relatedLessonIds: ['two-light-fill','rim-flare-test','four-light-separation'], duration: '25 min', lightCount: 3,
+    id: 'third-light', title: 'Three-point lighting with a hair light', eyebrow: 'Key, fill and separation', relatedLessonIds: ['two-light-fill','rim-flare-test','four-light-separation','read-both-sides-of-an-edge'], duration: '25 min', lightCount: 3,
     summary: 'Introduce a hair or shoulder accent only when it gives the subject a useful edge against the background.',
     sections: [
       { heading: 'Find a specific missing edge', text: 'Keep the key and fill from your two-light portrait. Look for dark hair or clothing merging into the background. This is a reason to introduce a third source behind and to the side of the subject. If the subject is already clearly separated, a rim may be decorative rather than necessary. Make that choice deliberately.' },
+      { heading: 'Check D by itself', text: 'Choose D only. A broad bright patch on the temple means the accent is lighting skin too. In this reference, D sits farther behind the sitter at about +149°, 0.68 m away on the floor and 1.82 m high. Its 24° beam aims 1.43 m above the floor. Trace the crown, then look for a thin line at the ear. Switch to Full setup and decide if the edge helps.',
+        comparison: {
+          id: 'crown-coverage', title: 'Where does the snoot land?',
+          caption: 'Matched crops from two recipes at +0.5 EV. Lesson 47 uses a lower, wider beam aimed at Hair / crown for this example. Lesson 32 moves D higher and farther behind, raises its aim and narrows the beam. Several settings change between recipes. Only A and B change between the last two frames.',
+          images: [
+            {src:'./assets/lessons/crown-spill.webp',label:'47 · D only · 32° beam',alt:'A bright patch reaches from the hair onto the image-right forehead, temple and ear.',width:400,height:500},
+            {src:'./assets/lessons/crown-isolated.webp',label:'32 · D only · 24° beam',alt:'A narrow band outlines the crown with a thin highlight at the ear. Most of the face stays black.',width:400,height:500},
+            {src:'./assets/lessons/crown-combined.webp',label:'32 · Full setup · A + B + D',alt:'The two front lights reveal the face while the crown keeps the highlight visible in the D-only view.',width:400,height:500}
+          ]
+        }
+      },
       { heading: 'Aim before raising power', text: 'This exercise uses the Sigma with the SR adapter and AK-R1 snoot. Keep the subject, camera, key, and fill fixed. Start with the accent off, identify one missing edge, then aim at the crown. Turn only that source on and off to compare the same portrait. If the highlight misses, correct aim before changing output. Watch the ear, cheek, shoulder, and background as well as the hair. A hair light targets the hair; a broader shoulder rim is a different choice. With long hair, compare an accent on the crown with one aimed farther down the lengths. A small beam may cover only one of these areas; a broader source can illuminate more of the hairstyle, with more risk of spill. Keep the beam out of the lens.' },
       { heading: 'Judge the edge, then choose the tool', text: 'Keep enough texture in the lit hair that it reads as hair, not a distracting bright patch. In real photographs, inspect the hair and camera highlight warnings; the simulator’s compressed highlights do not predict sensor clipping or lens flare. A snoot is useful for a small accent, while a zoomed head or gridded softbox can cover a broader area. Any suitable flash can take this role. In this recipe, D is the Sigma accent and C stays off: the letters identify units, not the order of adding them. Leave the accent off if the original edge works better.' }
     ],
-    exercise: { title: 'Find the smallest useful hair accent', steps: ['Choose Without D. Keep the frame with A and B alone and identify one hair edge that needs separation.', 'Predict where the crown highlight will appear. Choose Full setup and adjust D’s aim until it reaches that area.', 'Compare D on and off at unchanged camera exposure. Adjust only its output and stop before the highlight competes with the face.', 'As a separate test, keep all lights fixed and compare Straight-on reference with Three-quarter turn. Inspect hair, ear, cheek, and nose; correct accent spill with aim before changing output.', 'Repeat with the real setup. Inspect hair texture, highlight warnings, and spill; keep the accent off if the simpler portrait is stronger.'], success: 'You can show exactly what the accent adds while the face stays consistent, and explain whether that addition helps.' },
+    exercise: { title: 'Find the smallest useful hair accent', steps: ['Choose Without D. Keep the frame with A and B alone and identify one hair edge that needs separation.', 'Predict where the crown highlight will appear. Choose D only and trace the lit patch. Return to Full setup. If the highlight misses the crown, adjust Aim height before changing output.', 'Compare D on and off at unchanged camera exposure. Adjust only its output and stop before the highlight competes with the face.', 'As a separate test, keep all lights fixed and compare Straight-on reference with Three-quarter turn. Inspect hair, ear, cheek, and nose; correct accent spill with aim before changing output.', 'Repeat with the real setup. Inspect hair texture, highlight warnings, and spill; keep the accent off if the simpler portrait is stronger.'], success: 'You can show exactly what the accent adds while the face stays consistent, and explain whether that addition helps.' },
     quiz: { question: 'The hair accent misses the hair. What should you change first?', options: ['Increase every flash', 'Correct the accent’s aim', 'Raise ISO'], answer: 1, explanation: 'More power does not fix a beam pointing at the wrong surface. Aim is a separate control.' },
     presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labForm: 'feminine', labPose: 'neutral', labView: 'portrait'
   },
@@ -764,7 +777,7 @@ const studyBriefs = {
   },
   'third-light': {
     lookFor: 'For the pictured crown, choose Female and turn Hair on under Hair & tone. With hair off, set D’s Aim at to Shoulder and judge the shoulder edge. Check the ear, cheek and backdrop for spill.',
-    change: 'Choose Without D to see A and B alone. Return to Full setup to see D. Correct D’s aim before adjusting its output.',
+    change: 'Compare Without D, D only and Full setup. Check the forehead and ear before adjusting D’s output.',
     keepFixed: 'Keep the subject, camera exposure, key, and fill unchanged; leave background light C off throughout this three-light comparison.'
   },
   'four-light-separation': {
