@@ -1,6 +1,6 @@
 import {warmStudio} from './studio-loading.js?v=0.7.59';
 import {lightingSheet, workshopSummary, sheetContent} from './workshop-sheet.js?v=0.7.56';
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.58';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.61';
 import { mountFlashMeterCheck, mountCheekCheck } from './flash-meter-check.js?v=0.7.57';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -17,7 +17,7 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portrai
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.58';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.61';
 
 import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.55';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.44';
@@ -363,10 +363,10 @@ function labLessonGuide(){
   const lesson=lessons.find(l=>l.id===activeLessonId);if(!lesson)return '';
   const continuation=experimentStart?.addition?`<p class="small">Built on your setup by adding source ${esc(experimentStart.focus)}. Reset restores this starting setup. Select ${esc(experimentStart.focus)} and compare Full setup with Without ${esc(experimentStart.focus)}.</p>`:'';
   const source = esc(experimentStart?.focus || lesson.labFocus || 'A');
-  const shortcutLabels = {height: `Find ${source}’s height`, on: `Find ${source}’s On switch`,solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, distance: `Find ${source}’s floor distance`, ev: `Find ${source}’s relative output`, aimX: `Find ${source}’s horizontal aim offset`, modifier: `Find ${source}’s modifier`, size: `Find ${source}’s softbox diameter`, backdropY: 'Find subject-to-wall distance', cameraDirection: 'Find camera direction', pose: 'Find the pose control'};
+  const shortcutLabels = {aperture:'Find aperture', shutter:'Find shutter speed', height: `Find ${source}’s height`, on: `Find ${source}’s On switch`,solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, distance: `Find ${source}’s floor distance`, ev: `Find ${source}’s relative output`, aimX: `Find ${source}’s horizontal aim offset`, modifier: `Find ${source}’s modifier`, size: `Find ${source}’s softbox diameter`, backdropY: 'Find subject-to-wall distance', cameraDirection: 'Find camera direction', pose: 'Find the pose control'};
   const advice=labKit().useCustom?assignmentAdvice(referenceSources(lesson),labKit()):'';
   const warning=advice?`<p class="small kit-warning">${esc(advice)} <a href="#equipment">Edit my kit</a></p>`:'';
-  const needsLight=!['pose','backdropY','cameraDirection'].includes(lesson.labShortcut);
+  const needsLight=!['pose','backdropY','cameraDirection','shutter','aperture'].includes(lesson.labShortcut);
   const missing=needsLight&&labKit().useCustom&&!labKit().assignments[source];
   const shortcut = !missing&&shortcutLabels[lesson.labShortcut]
     ? `<button type="button" class="quiet lab-control-shortcut" data-action="find-lab-control" data-target="${lesson.labShortcut}" data-source="${source}">${shortcutLabels[lesson.labShortcut]}</button>` : '';
@@ -494,10 +494,11 @@ function selectLight(id){
   requestDraw();
 }
 function findLabControl(target, source){
+  const exposureControl = target==='aperture'||target==='shutter';
   const cameraControl = target === 'cameraDirection';
   const roomControl = target === 'backdropY';
   const poseControl = target === 'pose';
-  if (!cameraControl && !roomControl && !poseControl && selected !== source) selectLight(source);
+  if (!exposureControl && !cameraControl && !roomControl && !poseControl && selected !== source) selectLight(source);
   if(target === 'solo' || target === 'without'){
     if (mobileView !== 'portrait') selectWorkspace('portrait');
     const button = document.querySelector(`#comparison-bar [data-mode="${target}"]:enabled`) || $('#comparison-bar [data-mode=""]');
@@ -507,7 +508,10 @@ function findLabControl(target, source){
     return;
   }
   let field;
-  if (poseControl) {
+  if (exposureControl) {
+    if(mobileView!=='portrait')selectWorkspace('portrait');
+    field = $(`[data-camera="${target}"]`);
+  } else if (poseControl) {
     $('.studio-settings').open=true;
     field = $('#subject-pose');
   } else if (cameraControl) {
@@ -726,7 +730,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.58').then(module => {
+  import('./reading-room.js?v=0.7.61').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {

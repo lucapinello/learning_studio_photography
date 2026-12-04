@@ -397,7 +397,7 @@ export const visualStudies = [
     }
   },
   {
-    id: 'softbox-distance-study',
+    id: 'softbox-distance-study', labShortcut: 'distance',
     title: 'Move the softbox back',
     eyebrow: 'One-light field study',
     duration: '12 min',
@@ -463,7 +463,7 @@ export const visualStudies = [
     }
   },
   {
-    id: 'broad-short-study',
+    id: 'broad-short-study', labShortcut: 'azimuth',
     title: 'Broad and short lighting',
     relatedLessonIds: ['classic-shaping','split-lighting'],
     eyebrow: 'One-light field study',

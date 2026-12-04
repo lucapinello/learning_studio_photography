@@ -97,7 +97,7 @@ export const studioArtPractice = [{
   eyebrow: 'Two-light field study', duration: '15 min',
   summary: 'Keep the bright edge on a shoulder while testing whether stray light from the rear flash is washing out dark fabric in the photograph.',
   presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labView: 'portrait', labForm: 'feminine', labPose: 'neutral', lightCount: 2,
-  labStartingFlashes: ['A', 'D'], labLights: [{ id: 'D', role: 'Shoulder rim', x: .60, y: .30, z: 1.55, ev: 0, target: [0.19, 0, 0.99] }],
+  labStartingFlashes: ['A', 'D'], labLights: [{ id: 'D', role: 'Shoulder rim', x: .60, y: .52, z: 1.55, ev: 0, target: [0.19, 0, 0.99] }],
   labPreparation: 'Use Without D to find the shoulder light in the preview. Test lens flare and the effect of a matte card with your camera.',
   relatedLessonIds: ['third-light', 'narrow-beams'],
   references: [
@@ -105,7 +105,7 @@ export const studioArtPractice = [{
     { label: 'David Tejada / Nikon · Simple Two-Flash Set-up', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/simple-two-flash-set-up' }
   ],
   studyBrief: {
-    lookFor: 'Follow the bright curve along the outer shoulder on image right. In your photographs, also watch the texture in one dark fold away from the rim.',
+    lookFor: 'Follow the bright curve along the outer shoulder on image right. Look just inside that edge for stray light on the sleeve. In your photographs, also watch the texture in one dark fold away from the rim.',
     change: 'In the lab, choose Without D, then Full setup. At the camera, compare the same rim light with a matte black card in place and removed.',
     keepFixed: 'Keep the key, rim position and manual output, sitter, camera settings and processing fixed during the card test.'
   },

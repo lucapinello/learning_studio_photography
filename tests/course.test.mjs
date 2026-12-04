@@ -711,11 +711,20 @@ test('the shared crown accent stays distinct from the shoulder rim and deliberat
   assert.equal(Math.round(Math.atan2(accent.x,-accent.y)*180/Math.PI),149);
   const spill=study('read-both-sides-of-an-edge');
   const rim=study('rim-flare-test');
-  for(const d of [spill,rim])assert.deepEqual([d.x,d.y,d.z],[.6,.3,1.55]);
+  assert.deepEqual([spill.x,spill.y,spill.z],[.6,.3,1.55]);
+  assert.deepEqual([rim.x,rim.y,rim.z],[.6,.52,1.55]);
   assert.deepEqual([spill.ev,spill.beam,rim.ev,rim.beam],[.5,32,0,24]);
   const frames=lessons.find(l=>l.id==='third-light').sections.find(s=>s.comparison?.id==='crown-coverage').comparison.images;
   assert.equal(frames.length,3);
   for(const frame of frames){
     assert.equal(readFileSync(new URL('../dist/'+frame.src,import.meta.url)).toString('ascii',8,12),'WEBP');
+  }
+});
+
+test('the first exercise shortcut selects the control used by the learner',()=>{
+  for(const [id,key] of Object.entries({'window-flash-balance':'shutter','exposure-control':'aperture',
+      'softbox-distance-study':'distance','posing-and-light':'pose','broad-short-study':'azimuth'})){
+    const lesson=lessons.find(item=>item.id===id);
+    assert.equal(lesson.labShortcut,key);assert.equal(lesson.labForm,'feminine');
   }
 });
