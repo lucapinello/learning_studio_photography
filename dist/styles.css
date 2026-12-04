@@ -779,3 +779,18 @@ body:has(#plan-dialog[open]){overflow:hidden}
   .studio-settings>summary{padding-block:.6rem}
   .site-header:has(+main .lab-workspace){padding-block:.45rem;gap:.35rem}
 }
+
+.portrait-path,.first-frame,.portrait-onward{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0 0 1.5rem;padding:0 1rem}
+.portrait-path summary,.first-frame summary{cursor:pointer;font-weight:650;line-height:1.5;padding:.9rem 0}
+.portrait-path summary span,.portrait-onward>span{color:var(--cyan);font-weight:500;font-size:.9rem}
+.portrait-path summary span{margin-inline-start:1rem}
+.portrait-path p,.first-frame p{margin:0 0 1rem;max-width:70ch}
+.portrait-path nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.6rem;margin-bottom:1rem}
+.portrait-path nav a,.portrait-onward a{display:flex;align-items:center;gap:.65rem;min-height:48px;padding:.65rem;border:1px solid var(--line);border-radius:8px;line-height:1.35}
+.portrait-path nav a span,.portrait-onward a span{color:var(--cyan);font-variant-numeric:tabular-nums;white-space:nowrap}
+.portrait-path p a,.first-frame a,.portrait-onward a:hover,.portrait-path nav a:hover{text-decoration:underline;text-underline-offset:.22em}
+.first-frame ol{margin-top:0;line-height:1.65;padding-left:1.35rem;max-width:72ch}
+.first-frame li{margin-bottom:.8rem}
+.portrait-onward{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:1rem;margin:1rem 0}
+.portrait-onward a.course-alternate{flex-basis:100%;width:fit-content;font-size:.9rem;color:var(--muted);border:0;padding:0;text-decoration:underline;text-underline-offset:.2em;min-height:44px}
+@media(max-width:540px){.portrait-path summary span{display:block;margin:.25rem 0 0 1rem}}

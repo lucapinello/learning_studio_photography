@@ -4,6 +4,10 @@ Equipment and catalogue checks: **2026-11-29**. Renderer scope updated for **v0.
 
 ## Manufacturer sources
 
+The optional first-frame check in lesson 01 was reviewed on 2026-12-04 against these manufacturer instructions. The camera values match the simulator’s starting point. Confirm equipment ratings and normal sync for the actual combination.
+
+- [GlareOne Studio Light Stand manual](https://glareone.eu/wp-content/uploads/2024/05/GlareOne-Studio-Light-Stand-MANUAL-PL-ENG-DE.pdf#page=7), English pp. 7–10. Conventional stand setup, leg lock, low ballast and working height.
+- [Godox X3 manual](https://godox.com/static/upload/file/20240830/1724984081444048.pdf#page=24), English parts list and wireless flash examples on printed pp. 49–52. Check channel, group and ID on supported radio equipment. A radio receiver may be built in or separate.
 - [Nikon Z f reference guide, e1 Flash Sync Speed](https://onlinemanual.nikonimglib.com/zf/en/csme_flash_sync_speed_236.html). The normal-sync setting tops out at 1/200 s. Auto FP above sync requires compatible equipment; the fastest shutter depends on shutter type. The field exercise uses the Z f guide and asks learners to check their complete flash and receiver combination.
 
 - [Godox Photography Lighting Catalogue, AD300Pro II accessories](https://www.godox.com/Downloads/Godox_Photography_Lighting_Catalogue_EN.pdf#page=22) lists the SN-04 with AD-AS and shows a separate Bowens bracket on printed p. 42 (PDF p. 22). See also [Godox ST series](https://www.godox.com/product-d/ST-Series.html) for the S65T. Hardware notes checked 2026-12-03. The owner identified the second softbox as a Lapgood 32-inch / 80 cm Bowens and the snoot as a Godox SN-04. The workshop assumes neither ownership of the adapter and brackets nor a calibrated beam angle. Verify fit, coverage and output on the physical setup.

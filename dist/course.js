@@ -391,6 +391,13 @@ const additionalLessons = [
   {
     id: 'first-observation', labShortcut:'azimuth', labForm: 'feminine', title: 'Meet one light', eyebrow: 'Begin here', duration: '15 min', lightCount: 1,
     summary: 'Make a prediction, move one light, and learn to notice the result before adding equipment.',
+    firstFrame: [
+      ['Set up low.', 'Check that your stand and bracket support the combined load. On firm, level ground, fully spread and lock the legs of a conventional light stand. Add low ballast as the stand maker directs. Secure the flash, bracket and softbox while the stand is low. Check each lock. If the setup is unstable, stop and use the lab.'],
+      ['Test the link.', 'A transmitter on the camera sends a signal to a compatible receiver on the flash. For a radio kit, set the flash to receive, match the channel and wireless ID if used, and enable its group on the transmitter in manual mode. Start at low output. Wait for ready, then press the transmitter’s test button. No flash? Check power, receiver mode, group and compatibility before changing exposure.'],
+      ['Photograph the room light.', 'Set the camera to manual with Auto ISO off. The lab starts at ISO 100, f/5.6 and 1/160 s. Use a slower shutter if needed to stay within normal sync for your camera and trigger. Take a picture with flash disabled. For this exercise, aim for a dim face so you can see what the flash adds. If the face is already bright, reduce the room light.'],
+      ['Add the flash.', 'Enable the group and take the same picture. If the flash fired on test but the frame is unchanged, check that the camera allows flash, the transmitter is seated and the flash has recycled. If a dark band crosses the picture, try a slower shutter and repeat the room-light check.'],
+      ['Set the cheek brightness.', 'Keep the camera and stand still. Increase manual flash output in small steps if the lit cheek is too dark, or lower it if skin detail disappears. Save this frame as your reference. The lab’s 0 EV is a relative starting point and has no fixed equivalent on a real flash.']
+    ],
     sections: [
       { heading: 'Start with a question', text: 'Place one softbox beside a seated subject and switch off the other flashes. Ask one question: what happens to the far cheek when I move the key farther to the side? Make a prediction before touching the stand. A lighting lesson begins with a visible cause and effect, not a perfectly finished photograph.' },
       { heading: 'Keep a useful baseline', text: 'Choose a neutral background and leave room between it and the subject. Keep camera position, framing, white balance, and exposure fixed during the comparison. Make a reference picture before every experiment. If available, use the AD300’s modeling lamp to help aim, but judge flash exposure from a test frame. Modeling-lamp brightness does not indicate the final flash contribution.' },
@@ -400,7 +407,7 @@ const additionalLessons = [
       'Open the lab. In Lights, A starts at −45° and only the 65 cm softbox is on. Look beneath the eye on image right and predict how bright that cheek will stay.',
       'Set Direction around subject to −75°. Keep the light height, distance and output fixed. Compare the same cheek with the starting frame.',
       'Choose Reset starting setup to bring A back to −45°. Now raise Light centre height from 1.65 m to 2.30 m. Look under the brow and chin.',
-      'Repeat with a sitter. Start at the same place for each move and record one shadow that helped you tell the sideways and upward movements apart.'
+      'Repeat with a sitter only within a stable working range. The 2.30 m setting is for the simulator. Try a smaller height change in the room or stay in the lab. Start each move at the same place and record one shadow that distinguishes the two moves.'
     ], success: 'You can point to a visible change and name the single movement that caused it.' },
     quiz: { question: 'Why begin with just one flash?', options: ['One flash is always better', 'It makes cause and effect easier to see', 'Four flashes cannot be synchronized'], answer: 1, explanation: 'With one source, a changed shadow has fewer possible causes. Add complexity after the relationship is clear.' },
     presetId: 'single-light', labFocus: 'A', labView: 'detail', labPose: 'neutral'

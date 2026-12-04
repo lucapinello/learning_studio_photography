@@ -18,7 +18,7 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
   if (illustrated && !hasIllustration(lesson)) return false;
   const topics = searchable([
     lesson.id === 'two-seat-falloff' ? '' : lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.introduction, lesson.eyebrow,
-    ...comparisonTopics(lesson.comparison), ...(lesson.exercise?.steps || []),
+    ...(lesson.firstFrame || []).flat(), ...comparisonTopics(lesson.comparison), ...(lesson.exercise?.steps || []),
     ...lesson.sections.flatMap(section => [section.heading, section.text, ...comparisonTopics(section.comparison),
       section.illustration?.caption, section.illustration?.alt])
   ].join(' '));
@@ -26,6 +26,60 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
 }
 
 export const lessonNumber = index => String(index + 1).padStart(2, '0');
+
+// This sequence uses the existing lessons and their completion records.
+const oneLightPath = [
+  ['first-observation', 'Meet your key light'],
+  ['shadow-direction', 'Read the nose shadow'],
+  ['key-height-study', 'Check the eyes'],
+  ['relative-size', 'Soften the edge'],
+  ['classic-shaping', 'Make a Rembrandt triangle']
+];
+
+export function followsPortraitPath(ids) {
+  return ids.includes('first-observation') && ids.every(id=>id==='know-your-lights'||oneLightPath.some(([step])=>step===id));
+}
+
+export function nextPortraitStep(completed) {
+  return oneLightPath.find(([id])=>!completed(id))?.[0];
+}
+
+export function firstPortraitPath(lessons, completed, current = '') {
+  const index = oneLightPath.findIndex(([id]) => id === current);
+  if (current && index < 0) return '';
+  const next = nextPortraitStep(completed);
+  const link = step => {
+    const [id, goal] = step;
+    const number = lessonNumber(lessons.findIndex(item => item.id === id));
+    return `<a href="#lesson/${id}">
+      <span>${number}${completed(id) ? ' ✓' : ''}</span>${goal}</a>`;
+  };
+  if (current) {
+    const following = oneLightPath[index + 1];
+    const onward = following ? link(following) : '<a href="#learn/library">Choose another setup →</a>';
+    const courseNext=lessons[lessons.findIndex(l=>l.id===current)+1];
+    const alternate=courseNext && courseNext.id!==following?.[0]
+      ? `<a class="course-alternate" href="#lesson/${courseNext.id}">${index===0?'Optional · 02 · Compare four flashes':'Course order · '+lessonNumber(lessons.indexOf(courseNext))+' · '+courseNext.title}</a>` : '';
+    return `<nav class="portrait-onward" aria-label="One-light path"><span>One-light path · ${index+1} of ${oneLightPath.length}</span>${onward}
+      ${alternate}</nav>`;
+  }
+  const cue=!next?'All five complete':next==='first-observation'?'Start with 01':'Continue at '+lessonNumber(lessons.findIndex(l=>l.id===next));
+  return `<details class="portrait-path">
+    <summary>Your first portrait with one light <span>${cue}</span></summary>
+    <p>Follow five short studies in the simulator or with one flash. Begin with the shaded cheek and finish by shaping a triangle of light. Lesson 01 includes a camera and flash check.</p>
+    <nav aria-label="One-light path">${oneLightPath.map(link).join('')}</nav>
+    <p>Optional detour · <a href="#lesson/know-your-lights">02 · Compare the workshop’s four flashes</a></p>
+  </details>`;
+}
+
+export function firstFrame(lesson, print = false) {
+  if (!lesson.firstFrame) return '';
+  const steps=lesson.firstFrame.map(([heading, text])=>`<li><strong>${heading}</strong> ${text}</li>`).join('');
+  const title='Using a real flash? Make a test frame first';
+  const body=`<ol>${steps}</ol><p><a href="#lesson/exposure-control">22 · Practise manual exposure</a></p>`;
+  return print ? `<section><h2>${title}</h2>${body}</section>` :
+    `<details class="first-frame"><summary>${title}</summary>${body}</details>`;
+}
 
 // Keep catalogue numbers stable while linking the same portrait through four setups.
 export function classicGuide(lessons, escape) {
