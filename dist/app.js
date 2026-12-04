@@ -1,4 +1,4 @@
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.50';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.7.51';
 import { mountFlashMeterCheck } from './flash-meter-check.js?v=0.7.36';
 import { getCameraPose } from './camera.js';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -15,11 +15,11 @@ import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portrai
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.0';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.50';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.51';
 
-import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.48';
+import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.51';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.44';
-import { classicGuide, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.50';
+import { classicGuide, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.51';
 
 const $ = (s, root = document) => root.querySelector(s);
 const main = $('#main');
@@ -152,9 +152,9 @@ function lessonNavigation(lesson) {
     return `<option value="${esc(item.id)}" ${item.id === lesson.id ? 'selected' : ''}>${esc(label)}</option>`;
   }).join('');
   return `<div class="lesson-page-nav"><a href="#learn/library">← Browse lessons</a>
+    <button type="button" class="quiet" data-action="print-lesson">Print this lesson</button>
     <form class="lesson-jump"><label>Jump to lesson<select name="lesson">${choices}</select></label>
-    <button type="submit" class="quiet">Go</button></form>
-    <button type="button" class="quiet" data-action="print-lesson">Print this lesson</button></div>`;
+    <button type="submit" class="quiet">Go</button></form></div>`;
 }
 function lessonSection(section, print = false) {
   const image = section.illustration;
@@ -178,7 +178,7 @@ function lessonPage(id){
   const returnLink = returnRoute || readingRoom?.hasReadingVisit()
     ? `<p class="small"><a class="lesson-reading-return" href="${esc(returnRoute || '#reading')}"${returnRoute ? ' data-reading-return' : ''}>← Return to your reading results</a></p>`
     : '';
-  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${lessonNumber(i)}${completed(v.id)?' ✓':''} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">Lesson ${numberOf(l)} · ${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1 id="lesson-heading" tabindex="-1">${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p>${lessonLabActions(l)}${lessonKit(l)}${challengeBrief(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>lessonSection(s)).join('')}<section class="exercise" tabindex="-1" aria-labelledby="exercise-heading"><div class="eyebrow">Make it real</div><h3 id="exercise-heading">${esc(l.exercise.title)}</h3>${exerciseActions(l)}<ol>${l.exercise.steps.map(s=>`<li>${esc(adaptSize(s))}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p>${equipmentLink}</section>${l.fieldPhotos ? '<div class="field-photo-target" data-field-photos tabindex="-1" role="region" aria-label="Compare your camera photos"></div>' : ''}${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${challengeDebrief(l)}${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div></article></div>`;
+  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${lessonNumber(i)}${completed(v.id)?' ✓':''} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">Lesson ${numberOf(l)} · ${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1 id="lesson-heading" tabindex="-1">${esc(l.title)}</h1><p class="lede">${esc(l.introduction)}</p>${lessonLabActions(l)}${lessonKit(l)}${challengeBrief(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>lessonSection(s)).join('')}<section class="exercise" tabindex="-1" aria-labelledby="exercise-heading"><div class="eyebrow">Make it real</div><h3 id="exercise-heading">${esc(l.exercise.title)}</h3>${exerciseActions(l)}<ol>${l.exercise.steps.map(s=>`<li>${esc(adaptSize(s))}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p>${equipmentLink}</section>${l.fieldPhotos ? '<div class="field-photo-target" data-field-photos tabindex="-1" role="region" aria-label="Compare your camera photos"></div>' : ''}${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${challengeDebrief(l)}${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div></article></div>`;
   preparePrintPacket(l);
   if (id === 'combined-flash-reading') mountFlashMeterCheck(main.querySelector('.study-brief'));
   if (l.fieldPhotos) {
@@ -320,6 +320,7 @@ function comparisonControls(){
 function lessonStudy(id){const l=lessons.find(x=>x.id===id);return l?{lessonId:l.id,view:l.labView,form:l.labForm,pose:l.labPose}:{};}
 function exerciseSteps(lesson) {
   return `<details class="studio-steps"><summary>Exercise steps</summary>
+    <p>${esc(lesson.introduction)}</p>
     <h3>${esc(lesson.exercise.title)}</h3>
     <ol>${lesson.exercise.steps.map(step=>`<li>${esc(adaptSize(step))}</li>`).join('')}</ol>
     <p>${esc(lesson.exercise.success)}</p></details>`;
@@ -660,7 +661,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.50').then(module => {
+  import('./reading-room.js?v=0.7.51').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -698,7 +699,7 @@ function printLessonSection(lesson, focused) {
     <ol>${lesson.exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
     <p>Look for: ${esc(lesson.exercise.success)}</p>`;
   return `<section>
-    <h1>${esc(lesson.title)}</h1><p>${esc(lesson.summary)}</p>
+    <h1>${esc(lesson.title)}</h1><p>${esc(lesson.introduction)}</p>
     ${comparisonFigure(lesson.comparison, esc, {print:true})}
     ${studyBrief(lesson)}
     ${lesson.sections.map(section => lessonSection(section, true)).join('')}

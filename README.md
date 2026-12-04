@@ -172,7 +172,7 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 
 ## Extend the workshop
 
-Add a lesson to `dist/course.js` with a unique ID, an existing preset reference, a study brief, an exercise, and a quiz. Add presets with all four uniquely identified sources, including inactive lights. Keep the physical setup and its explanation consistent, and count shared accessories so a recipe does not require duplicates. Run the tests after changing the content.
+Add a lesson to `dist/course.js` with a unique ID, a short catalogue summary, an existing preset reference, a study brief, an exercise, and a quiz. Use the same ID in `dist/lesson-introductions.js` for a short opening paragraph. Explain the technique in everyday language and tell the learner what to notice in the portrait. This introduction appears below the lesson title, in the studio’s Exercise steps and in print. Add presets with all four uniquely identified sources, including inactive lights. Keep the physical setup and its explanation consistent, and count shared accessories so a recipe does not require duplicates. Run the tests after changing the content.
 
 The lesson text, exercises, and geometric pose studies are original. Linked manufacturer and educator material, including Ana Mireles’s Shotkit posing guide and Christopher Grey’s book, supplies attributed starting points; their photographs and articles are not bundled. Product specifications are manufacturer ratings, not controlled head-to-head measurements. Review dates and coverage are recorded per resource; catalogues were checked on November 29, 2026.
 

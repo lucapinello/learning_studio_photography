@@ -683,3 +683,18 @@ test('the bounce field study opens with a direct frontal stand light for the dir
   const svg = readFileSync(new URL('../dist/' + diagram.src, import.meta.url), 'utf8');
   assert.ok(svg.includes(`viewBox="0 0 ${diagram.width} ${diagram.height}"`));
 });
+
+test('each lesson opens with its own short explanation, separate from the catalogue summary', async () => {
+  const { introductions } = await import('../dist/lesson-introductions.js');
+  assert.deepEqual(Object.keys(introductions).sort(), lessons.map(l => l.id).sort());
+  assert.equal(new Set(lessons.map(l => l.introduction)).size, lessons.length);
+  for (const {id, introduction, summary} of lessons) {
+    assert.equal(introduction, introductions[id]);
+    assert.ok(introduction.trim() && introduction.trim() !== summary.trim(), id);
+    assert.doesNotMatch(introduction, /[\r\n]/, id);
+    assert.ok(introduction.split(/\s+/).length <= 60, id);
+  }
+  const opening = introductions['classic-shaping'];
+  assert.match(opening, /Rembrandt.*nose and cheek shadows meet.*triangle of light/i);
+  assert.match(opening, /loop lighting.*gap/i);
+});

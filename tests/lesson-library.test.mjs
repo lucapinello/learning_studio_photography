@@ -146,3 +146,17 @@ test('classic pattern searches accept flash counts and hyphenated lighting names
   }
   root.querySelector('button').dispatch('click');
 });
+
+test('search finds an explanation while the catalogue still displays the short summary', () => {
+  const root = libraryFixture();
+  const example = { id: 'pattern', title: 'Study a portrait', eyebrow: 'One light', lightCount: 1,
+    introduction: 'Find the triangle below the eye.', summary: 'Move the key.', sections: [] };
+  mountLessonLibrary(root, [example], {completed: () => false, escape: String});
+  const search = root.querySelector('input[type=search]');
+  search.value = 'triangle';
+  search.dispatch('input');
+  const html = root.querySelector('.lesson-grid').innerHTML;
+  assert.ok(html.includes(example.summary));
+  assert.ok(!html.includes(example.introduction));
+  root.querySelector('button').dispatch('click');
+});

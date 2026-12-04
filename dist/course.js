@@ -1,3 +1,4 @@
+import { introductions } from './lesson-introductions.js?v=0.7.51';
 import { directionStudy, frontKey, sideKey, patternLessons } from './classic-patterns.js?v=0.7.50';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
 import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
@@ -789,6 +790,7 @@ export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {
     ...lesson,
+    introduction: introductions[id],
     lightCount,
     studyBrief: lesson.studyBrief || studyBriefs[id],
     comparison: lessonComparisons[id] || lesson.comparison,

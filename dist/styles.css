@@ -460,7 +460,16 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
   .comparison-viewer-label { grid-area: 2 / 2; }
 }
 @media(max-width:720px){
-  .lesson-jump{display:flex;gap:.5rem;align-items:flex-end;margin-top:.7rem}
+  /* Leave room for the opening paragraph on narrow lesson screens. */
+  body:has(.lesson-article) .site-header{padding-block:.65rem;gap:.35rem}
+  body:has(.lesson-article) .site-header nav{flex:1 1 100%;gap:.15rem .65rem;justify-content:space-evenly}
+  body:has(.lesson-article) .site-header nav a{font-size:.8125rem}
+  .lesson-article h1{font-size:clamp(1.75rem,8.5vw,2rem)}
+  main:has(.lesson-article){padding-top:1rem}
+  .lesson-page-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;margin-bottom:1rem}
+  .lesson-page-nav>button{font-size:.84rem;min-height:44px;padding:.55rem .75rem}
+  .lesson-article .lede{font-size:1.05rem;line-height:1.55}
+  .lesson-jump{display:flex;flex:1 1 100%;min-width:0;gap:.5rem;align-items:flex-end}
   .lesson-jump label{min-width:0;flex:1;font-size:.8125rem}
   .lesson-jump select{display:block;max-width:100%;margin-top:.3rem}
   .lesson-jump button{min-height:2.7rem}

@@ -17,7 +17,7 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
   if (flashes && String(lesson.lightCount) !== flashes) return false;
   if (illustrated && !hasIllustration(lesson)) return false;
   const topics = searchable([
-    lesson.id === 'two-seat-falloff' ? '' : lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.eyebrow,
+    lesson.id === 'two-seat-falloff' ? '' : lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.introduction, lesson.eyebrow,
     ...comparisonTopics(lesson.comparison), ...(lesson.exercise?.steps || []),
     ...lesson.sections.flatMap(section => [section.heading, section.text, ...comparisonTopics(section.comparison),
       section.illustration?.caption, section.illustration?.alt])
