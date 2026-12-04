@@ -12,6 +12,8 @@ The number on each [lesson card](https://lucapinello.github.io/learning_studio_p
 
 Studio links contain only the lesson ID. They start a fresh reference using the active kit, including its unassigned lights. A reload starts the reference again. Use **Save setup** in the studio to keep changes. Use **Resume** in the original tab to continue its own experiment. The tabs have independent scenes and kept frames, with shared browser notes and saved setups.
 
+From an exercise, use **Try in this tab** or **Resume your experiment** to keep your place. **Return to lesson** takes you back to that exercise. In the light lab, expand **Exercise steps** to follow along without leaving the studio. Browser Back and Forward keep edits to the active experiment in the same tab. Save before switching experiments.
+
 Wide screens give the studio plan more space. On a phone, choose **Studio placement** to switch from the portrait. **Expand view** enlarges the diagram. **Plan zoom** magnifies the drawing without moving the portrait camera. Select **Fit room** to see the walls again. Choose **Restore layout** or press Escape to return.
 
 ## Try the workshop with your own equipment

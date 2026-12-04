@@ -621,7 +621,15 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 .lesson-card .studio-link{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;justify-content:space-between;padding:.8rem 1.35rem;font-size:.875rem}
 .studio-link:hover,.studio-link:focus-visible{background:#213640;color:#c5f5ff}
 .lesson-card a:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
-.exercise .studio-link{margin:.25rem 0 .7rem}
+.exercise{scroll-margin-top:6rem}
+.exercise .actions{margin:.25rem 0 .7rem}
+.exercise .small{font-size:.84rem}
+.lab-scope{font-size:.85rem;color:#bfe6ed;line-height:1.5;margin:.5rem 0}
+.studio-steps{border-top:1px solid #415965;margin-top:.75rem;font-size:.9rem;line-height:1.55}
+.studio-steps summary{cursor:pointer;color:var(--cyan);padding:.65rem 0 .2rem;min-height:44px;font-weight:600}
+.studio-steps li+li{margin-top:.55rem}
+.studio-steps ol{padding-left:1.5rem}
+.studio-steps h3{font-size:1rem;margin:.45rem 0}
 @media(max-width:400px){
  .card-lesson,.lesson-card .studio-link{padding-inline:1rem}
  .card-lesson .card-meta{gap:.55rem}

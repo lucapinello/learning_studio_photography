@@ -643,3 +643,9 @@ The plan takes spare desktop width and grows vertically. **Expand view** reuses 
 - Local Chromium compared the exported reference scenes for all 51 lessons at both 390 and 1920 px against the course data, including source selection, lights, camera, room, windows, pose and framing. A two-tab exercise checked a fresh high-key launch with A and B on, C selected, two saves, a note, completion, reload and resuming a separate edited setup.
 - At 1920 × 1080 the placement canvas grew from 510 × 470 to 840 × 823 CSS pixels. Checked layouts from 320 × 640 through 3440 × 1440, including landscape at 568 × 320 and 844 × 390. At 150% plan zoom a simulated mouse drag raised A from 1.65 m to 1.88 m. A separate floor drag preserved that height and the portrait camera. Resizing the expanded view to phone width and restoring it kept the edits.
 - Next, check physical touch dragging, keyboard and orientation changes in mobile Safari and real hardware WebGL. Browser viewport and pointer simulations do not verify device behavior.
+
+## 0.7.49 · Lesson and studio round trips
+
+Virtual novice review reproduced a lost B switch on browser Back from lesson 31 at 390 and 1440 px. Revisiting the active named studio entry now retains edits. A fresh link or reload still opens the reference. The exercise has its own same tab launch and resume, with focus restored to the exercise on return. The studio exposes the steps in a disclosure and shows the scope of field work even on direct links.
+
+Local Chromium checked 320, 390 and 1440 px. Switched on B, used Return, Back and Forward, resumed at the exercise, checked the steps, navigated to a field exercise, returned by Back and verified a fresh reload. Syntax and all 342 tests passed. These are simulated viewport checks. Next, align the single sitter falloff lesson, multi-light comparison guides and named classic studies with their actual references. One active scene per tab remains the limit.
