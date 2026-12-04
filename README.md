@@ -134,7 +134,7 @@ While the software preview is refining, **Save draft PNG** saves the current pas
 
 ## Privacy and notebook backups
 
-The application has no account system, analytics, server database, or background upload. The inventory can hold up to 24 flashes, with four assigned to the lab at a time. Descriptive equipment ratings never change the normalized lighting model. Saved setups include their kit snapshot; opening one restores those assignments. Progress and notes use this browser's local storage and do not automatically synchronize between devices. Clearing browser data can remove them. Export the notebook from **Field notes** to keep a backup; imported notebooks merge with existing work.
+The application has no account system, analytics, server database, or background upload. The inventory can hold up to 24 flashes, with four assigned to the lab at a time. Descriptive equipment ratings never change the normalized lighting model. Saved setups include their kit snapshot. Opening one uses its assignments and preview settings in this tab. A fresh reference uses your own defaults. Choose **Make this my kit** and confirm only if you want to replace your stored inventory. Progress and notes use this browser's local storage and do not automatically synchronize between devices. Clearing browser data can remove them. Export the notebook from **Field notes** to keep a backup; imported notebooks merge with existing work.
 
 Notebook exports can contain personal observations. Keep exports, portraits, receipts, email data, and credentials out of a public repository unless intentionally shared. The app's equipment data contains product information rather than purchase records.
 

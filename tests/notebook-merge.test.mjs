@@ -212,3 +212,40 @@ test('tabs preserve independent new setups without resurrecting a removed duplic
   assert.deepEqual(next.setups,[a,b,c]);
   assert.deepEqual(base.setups,[a,a]);
 });
+
+test('alternating v1 notebook exchanges preserve each distinct observation once',()=>{
+  const note=text=>notebook({notes:{'first-observation':text}});
+  let a=note('Left'),b=note('Right');
+  for(let round=0;round<10;round++){
+    a=mergeNotebook(a,b,ids).data;
+    b=mergeNotebook(b,a,ids).data;
+    for(const n of [a,b]){
+      const text=n.notes['first-observation'];
+      assert.equal(text.match(/Left/g)?.length,1);
+      assert.equal(text.match(/Right/g)?.length,1);
+    }
+  }
+  const third=mergeNotebook(a,note('Left side'),ids).data;
+  const merged=mergeNotebook(b,third,ids).data;
+  assert.match(merged.notes['first-observation'],/Left side/);
+  assert.deepEqual(mergeNotebook(merged,third,ids).data,merged);
+});
+
+test('a legacy long setup name survives a notebook export and restore alongside healthy records',async()=>{
+  const {notebookExport}=await import('../dist/notebook-merge.js');
+  const legacy=setup({name:'L'.repeat(117)});
+  const stored=notebook({setups:[legacy,null,{name:'incomplete'}],notes:{'first-observation':'Keep'}});
+  const backup=notebookExport(stored,new Set(ids.validLessonIds));
+  const imported=mergeNotebook(notebook(),backup.data,ids);
+  assert.equal(imported.data.setups[0].name,legacy.name);
+  assert.deepEqual(imported.data.notes,stored.notes);
+  assert.equal(stored.setups.length,3);
+});
+
+test('all workshop baselines round-trip through setup recall',async()=>{
+  const {lessons,createReferenceScene}=await import('../dist/course.js');
+  for(const lesson of lessons){
+    const scene=createReferenceScene(presets.find(p=>p.id===lesson.presetId),lesson);
+    assert.deepEqual(readStandaloneSetup(setup({scene}),new Set()).scene,scene,lesson.id);
+  }
+});

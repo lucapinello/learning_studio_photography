@@ -1,3 +1,4 @@
+import {normalizeScene} from './scene-data.js?v=0.7.52';
 import {defaultKit, normalizeKit} from './kit.js?v=0.7.47';
 
 export const NOTEBOOK_LIMITS = Object.freeze({
@@ -16,25 +17,20 @@ const notebookBytes = data => new TextEncoder().encode(JSON.stringify({format:'l
 
 const lightSlots = new Set(['A','B','C','D']);
 
-function validScene(scene) {
-  const lights = scene?.lights;
-  const camera = scene?.camera;
-  return Array.isArray(lights) && lights.length === 4 && new Set(lights.map(light => light?.id)).size === 4 &&
-    lights.every(light => record(light) && lightSlots.has(light.id) && [light.x,light.y,light.z,light.ev].every(Number.isFinite)) &&
-    record(camera) && Number.isFinite(camera.iso) && camera.iso > 0 && Number.isFinite(camera.aperture) && camera.aperture > 0;
-}
-
 // A version-1 setup without a usable lesson bookmark still opens as a freeform lighting setup.
 export function normalizeSetupStudy(study, validLessonIds) {
   const start = study?.start;
   if (!record(study) || !validLessonIds.has(study.lessonId) || !lightSlots.has(study.selected) ||
-      !record(start) || !lightSlots.has(start.focus) || typeof start.addition !== 'boolean' || !validScene(start.scene))
+      !record(start) || !lightSlots.has(start.focus) || typeof start.addition !== 'boolean' || !normalizeScene(start.scene))
     return null;
-  return {lessonId:study.lessonId, selected:study.selected, start:{scene:start.scene, focus:start.focus, addition:start.addition}};
+  return {lessonId:study.lessonId, selected:study.selected, start:{scene:normalizeScene(start.scene), focus:start.focus, addition:start.addition}};
 }
 
 function copySetup(value, fallbackKit, validLessonIds) {
-  const setup = copy(value);
+  const setup = {name:value.name,scene:normalizeScene(value.scene)};
+  if(typeof value.date==='string') setup.date=value.date;
+  if(typeof value.presetId==='string') setup.presetId=value.presetId;
+  setup.study=value.study;
   if (value.kit !== undefined || fallbackKit !== undefined) setup.kit = normalizeKit(value.kit ?? fallbackKit);
   const study = normalizeSetupStudy(setup.study, validLessonIds);
   if (study) setup.study = study;
@@ -43,10 +39,10 @@ function copySetup(value, fallbackKit, validLessonIds) {
 }
 
 function checkedSetup(value, fallbackKit, validLessonIds) {
-  if (!record(value) || typeof value.name !== 'string' || !value.name.trim() || value.name.length > NOTEBOOK_LIMITS.setupName ||
+  if (!record(value) || typeof value.name !== 'string' || !value.name.trim() || value.name.length > 512 ||
     (value.date !== undefined && (typeof value.date !== 'string' || value.date.length > NOTEBOOK_LIMITS.setupDate)) ||
     (value.presetId !== undefined && (typeof value.presetId !== 'string' || value.presetId.length > 100)) ||
-    !validScene(value.scene))
+    !normalizeScene(value.scene))
     fail('The notebook contains an invalid saved setup. Nothing was imported.');
   return copySetup(value, fallbackKit, validLessonIds);
 }
@@ -58,19 +54,47 @@ const setupIdentity = (setup, fallbackKit, validLessonIds) => canonical({
 });
 
 export function readStandaloneSetup(value, validLessonIds) {
-  if (typeof value?.name !== 'string' || !validScene(value.scene))
-    fail('This setup contains invalid lighting data.');
-  return copySetup(value, undefined, validLessonIds);
+  if (!normalizeScene(value?.scene)) fail('This setup contains invalid lighting data.');
+  return checkedSetup(value, undefined, validLessonIds);
+}
+
+// Recognize only complete v1 blocks. Keep partial or edited markers verbatim.
+function observationParts(value) {
+  const chunks=value.split(START);
+  if(chunks.length===1 || !chunks[0] || chunks[0].includes(END)) return [value];
+  const parts=[chunks[0]];
+  for(const block of chunks.slice(1)){
+    if(!block.endsWith(END) || block.indexOf(END)!==block.length-END.length || block===END) return [value];
+    parts.push(block.slice(0,-END.length));
+  }
+  return parts;
 }
 
 function mergeObservation(existing, incoming) {
-  if (!incoming || existing === incoming || existing.startsWith(incoming + START) || existing.includes(START + incoming + END))
-    return {text: existing, added: false, conflict: false};
-  if (!existing) return {text: incoming, added: true, conflict: false};
-  const text = existing + START + incoming + END;
-  if (text.length > NOTEBOOK_LIMITS.mergedNoteChars)
-    fail('Combining an observation would exceed the note limit. Nothing was imported; export your current notebook and keep this backup separately.');
-  return {text, added: true, conflict: true};
+  if (!incoming || existing === incoming) return {text:existing,added:false,conflict:false};
+  if (!existing) return {text:incoming,added:true,conflict:false};
+  const known=new Set(observationParts(existing));
+  let text=existing;
+  for(const part of observationParts(incoming)){
+    if(known.has(part))continue;
+    known.add(part);
+    text+=START+part+END;
+    if(text.length>NOTEBOOK_LIMITS.mergedNoteChars)
+      fail('Combining an observation would exceed the note limit. Nothing was imported; export your current notebook and keep this backup separately.');
+  }
+  return {text,added:text!==existing,conflict:text!==existing};
+}
+
+export function notebookExport(data, validLessonIds){
+  const setups=[];
+  for(const item of data.setups){
+    try{setups.push(checkedSetup(item,data.kit,validLessonIds));}
+    catch{/* Unavailable originals are downloadable separately in Field notes. */}
+  }
+  const result={format:'learning-studio-photography-notebook',version:1,data:{...data,setups}};
+  if(notebookBytes(result.data)>NOTEBOOK_LIMITS.bytes)
+    fail('This notebook exceeds the import size limit. Save an original copy before reducing its size.');
+  return result;
 }
 
 /**
