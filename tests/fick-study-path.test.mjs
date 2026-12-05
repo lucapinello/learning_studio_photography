@@ -5,11 +5,11 @@ import { enterReadingRoute, readingReturnHref, renderReadingRoom, requestReading
 const scope = 'books/fick-decoded';
 const origin = '#reading/' + scope;
 const studies = [
-  ['fill-the-umbrella', 24],
-  ['read-both-sides-of-an-edge', 44],
-  ['two-passive-returns', 66],
-  ['monochrome-separation', 82],
-  ['opposite-color-hair-edges', 130]
+  ['fill-the-umbrella', 'Printed p. 23'],
+  ['read-both-sides-of-an-edge', 'Printed pp. 43–46'],
+  ['two-passive-returns', 'Printed pp. 65–66'],
+  ['monochrome-separation', 'Printed pp. 81–82'],
+  ['opposite-color-hair-edges', 'Printed pp. 129–130']
 ];
 
 test('the guided links return to their original row with a filter that hides every assignment card', t => {
@@ -57,7 +57,8 @@ test('the guided links return to their original row with a filter that hides eve
     const [, resourceId, markup] = rows[index];
     const destination = '#lesson/' + id;
     assert.ok(markup.includes('href="' + destination + '"'), id);
-    assert.ok(markup.includes('#page=' + page + '"'), id);
+    assert.ok(markup.includes('<span>' + page + '</span>'), id);
+    assert.doesNotMatch(markup, /href="https?:|#page=/);
     const row = { dataset: { resourceId }, querySelectorAll: () => [currentLink] };
     let focused = false;
     currentLink = {

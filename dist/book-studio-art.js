@@ -1,11 +1,7 @@
-const publisherUrl = 'https://www.crowood.com/book/studio-photography-and-lighting/';
-
+import { editions } from './book-citations.js?v=0.9.1';
 export const studioArtBook = {
-  id: 'hough-studio-art',
-  author: 'Christian Hough',
-  title: 'Studio Photography and Lighting: Art and Techniques',
-  url: publisherUrl,
-  coverage: 'The Crowood Press, 2013 ebook, ISBN 9781847975638. Selected readings from all six chapters. The supplied PDF has 300 viewer pages and no running print folios. Use the chapter and figure in another edition. The publisher link opens the title listing.',
+  ...editions.hough,
+  coverage: 'The Crowood Press, 2013 ebook, ISBN 9781847975638. Selected readings from all six chapters. The ebook edition reviewed has 300 viewer pages and no running print folios. Use the chapter and figure in another edition. The publisher link opens the title listing.',
   topicMap: [
     { topic: "Choose a source and modifier", pages: "PDF pp. 11–75 · ch. 1", note: "Use the modifier examples on pp. 69–74 to distinguish a narrow beam from a small light source." },
     { topic: "Build the face before adding lights", pages: "PDF pp. 76–183 · chs. 2–3", note: "Start with the facial shadow patterns on p. 76. From p. 133, look for what a third source contributes to the subject or background." },

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allResources, canonicalResourceUrl, filterResources } from '../dist/resources.js';
 import { lessons } from '../dist/course.js';
-import { bookStudies } from '../dist/book-reading.js';
+import { bookStudies, bookCoverage } from '../dist/book-reading.js';
 import { studioBooks } from '../dist/studio-book-map.js';
 import { godoxReadingList } from '../dist/godox-reading.js';
 import { nikonExtraReadingList } from '../dist/nikon-extra-reading.js';
@@ -38,14 +38,17 @@ test('canonical URL merging keeps meaningful YouTube queries and book chapters d
   assert.ok(shared.lessonIds.includes('two-light-fill'));
 });
 
-test('book pointers use printed-page offset without adding duplicate whole-book references', () => {
-  const books = allResources.filter(resource => resource.status === 'book' && !resource.bookId);
+test('Grey assignments share one catalog record and retain all source and secondary lesson mappings', () => {
+  const books = allResources.filter(resource => resource.bookId === bookCoverage.id);
   assert.equal(books.length, bookStudies.length);
   for (const resource of books) {
-    assert.equal(new URL(resource.url).hash, `#page=${resource.pageStart + 2}`);
+    assert.equal(resource.url, bookCoverage.url);
+    assert.equal(resource.pageLocator, `Printed pp. ${resource.pageRange}`);
     assert.ok(resource.pageRange);
   }
-  assert.equal(allResources.filter(resource => resource.url.includes('studiolighting.pdf')).length, books.length);
+  assert.equal(allResources.filter(resource => resource.url === bookCoverage.url).length, books.length);
+  assert.deepEqual(books.find(item => item.id === 'book-softbox-distance').lessonIds, ['relative-size', 'softbox-distance-study']);
+  assert.deepEqual(books.find(item => item.id === 'book-nose-shadow').lessonIds, ['classic-shaping', 'key-height-study']);
   assert.ok(!allResources.some(resource => resource.status !== 'book' && /product-|onlinemanual\.|specifications|Broch_/i.test(resource.url)));
 });
 
@@ -112,10 +115,10 @@ test('pending references do not silently become reviewed material', () => {
 test('the Fick camera-mark study has its own plate and plan beside the existing snoot exercise', () => {
   const [castShadow] = filterResources(allResources, { lessonId: 'place-cast-shadow', status: 'book', query: 'Fick' });
   assert.equal(castShadow.id, 'book-fick-decoded-fick-cast-shadow');
-  assert.equal(castShadow.pageLocator, 'Printed pp. 61–62 · PDF pp. 62–63');
+  assert.equal(castShadow.pageLocator, 'Printed pp. 61–62');
   const [smallPool] = filterResources(allResources, { lessonId: 'narrow-beams', status: 'book', query: 'Fick' });
   assert.equal(smallPool.id, 'book-fick-decoded-fick-one-pool');
-  assert.equal(smallPool.pageLocator, 'Printed pp. 55–56 · PDF pp. 56–57');
+  assert.equal(smallPool.pageLocator, 'Printed pp. 55–56');
 });
 
 test('the forward-lean lesson links once to the written Hurley recap with its review scope', () => {

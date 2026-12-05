@@ -23,7 +23,7 @@ test('one flash provides the side-key baseline and the two reflector frames are 
   assert.deepEqual(rows.map(([frame]) => frame),
     ['1 · Neither reflector', '2 · Upright white board alone', '3 · Low silver reflector alone', '4 · Both reflectors']);
   for (const row of rows) assert.deepEqual(row.slice(1), ['', '', '']);
-  assert.equal(decodedBook.readings.find(card => card.lessonId === lesson.id).pdfPage, 66);
+  assert.equal(decodedBook.readings.find(card => card.lessonId === lesson.id).pages, 'Printed pp. 65–66');
   assert.deepEqual(lesson.comparison.images.map(image => image.src.split('.').at(-1)), ['webp', 'svg', 'svg']);
   for (const image of lesson.comparison.images.slice(1)) {
     const svg = readFileSync(new URL('../dist/' + image.src, import.meta.url), 'utf8');
@@ -35,7 +35,7 @@ test('one flash provides the side-key baseline and the two reflector frames are 
 test('monochrome examples preserve one original color crop and publish two unit-sum channel mixes', () => {
   const lesson = checkBaseline('monochrome-separation', [-.65, -1]);
   assert.equal(lesson.labView, 'portrait');
-  assert.equal(decodedBook.readings.find(card => card.lessonId === lesson.id).pdfPage, 82);
+  assert.equal(decodedBook.readings.find(card => card.lessonId === lesson.id).pages, 'Printed pp. 81–82');
   for (const image of lesson.comparison.images) {
     const webp = readFileSync(new URL('../dist/' + image.src, import.meta.url));
     assert.equal(webp.toString('ascii', 12, 16), 'VP8L');

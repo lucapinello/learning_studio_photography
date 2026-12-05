@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 import { makeWorkshops } from './professional-workshops.js?v=0.9.0';
 import { introductions } from './lesson-introductions.js?v=0.9.0';
 import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=0.8.3';
@@ -7,20 +8,20 @@ import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
 import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=0.8.3';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.8.2';
-import { minimalistPractice } from './minimalist-practice.js?v=0.8.3';
-import { fickEarlyStudies } from './fick-early-studies.js?v=0.8.2';
-import { fickMiddleLessons } from './fick-middle-studies.js?v=0.8.2';
-import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
-import { decodedPractice } from './decoded-practice.js?v=0.8.3';
-import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.8.2';
-import { reflectionPractice } from './reflection-practice.js?v=0.8.2';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.9.1';
+import { minimalistPractice } from './minimalist-practice.js?v=0.9.1';
+import { fickEarlyStudies } from './fick-early-studies.js?v=0.9.1';
+import { fickMiddleLessons } from './fick-middle-studies.js?v=0.9.1';
+import { fickLateStudies } from './fick-late-studies.js?v=0.9.1';
+import { decodedPractice } from './decoded-practice.js?v=0.9.1';
+import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.9.1';
+import { reflectionPractice } from './reflection-practice.js?v=0.9.1';
 import { crossedArmPractice } from './crossed-arm-practice.js?v=0.8.3';
-import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.8.2';
+import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.9.1';
 import { shoulderPractice } from './shoulder-practice.js?v=0.7.63';
 import { normalizeRoom, normalizeWindow } from './room.js';
-import { skinColorPractice } from './skin-color-practice.js?v=0.7.46';
-import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.57';
+import { skinColorPractice } from './skin-color-practice.js?v=0.9.1';
+import { flashMeterPractice } from './flash-meter-practice.js?v=0.9.1';
 
 const face = [0, 0, 1.25];
 const backgroundTarget = [0, 1.8, 1.25];
@@ -638,10 +639,7 @@ additionalLessons.push(
   }
 );
 
-const bookReference = (topic, pages) => ({
-  label: `Christopher Grey: ${topic} (printed pp. ${pages})`,
-  url: 'https://www.greensville.net/brian/photography/studiolighting.pdf'
-});
+const bookReference = (topic, pages) => citeBook('grey', `${topic} (printed pp. ${pages})`);
 const canonPosingReference = { label: 'Laura Tillinghast / Canon: Posing tips for successful portraits', url: 'https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits' };
 const references = {
   first: [{ label: 'Strobist: Lighting 101', url: 'https://strobist.blogspot.com/2006/03/lighting-101.html' }],
@@ -708,14 +706,14 @@ const pathway = [
   ['shadow-direction', 1, references.roles],
   ['key-height-study', 1, [
     { label: 'Neil van Niekerk: Key position and nose shadows in loop and butterfly lighting', url: 'https://neilvn.com/tangents/portrait-lighting-patterns-loop-lighting-butterfly-lighting/' },
-    { label: 'Christopher Grey: Nose-shadow control (printed pp. 74–75)', url: 'https://www.greensville.net/brian/photography/studiolighting.pdf#page=76' }
+    bookReference('Nose-shadow control', '74–75')
   ]],
-  ['rebuild-key-from-two-views', 1, [{ label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 15–16', url: 'https://www.johnfickphotography.com/studio-lighting-decoded' }]],
+  ['rebuild-key-from-two-views', 1, [citeBook('fick', 'printed pp. 15–16')]],
   ['relative-size', 1, references.size],
   ['front-diffuser-test', 1],
   ['softbox-distance-study', 1, [
     { label: 'David Tejada / Nikon: Diffusing a light source to make it larger', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/diffusing-a-light-source-to-make-it-larger' },
-    { label: 'Christopher Grey: Softbox distance (printed pp. 26–33)', url: 'https://www.greensville.net/brian/photography/studiolighting.pdf#page=28' }
+    bookReference('Softbox distance', '26–33')
   ]],
   ['face-body-contours', 1, [...references.roles, ...references.size]],
   ['posing-and-light', 1, references.posing],
@@ -735,12 +733,12 @@ const pathway = [
   ['two-seat-falloff', 1, minimalistPractice[1].references],
   ['exposure-control', 1, references.two],
   ['bounce-surface', 1, [
-    { label: 'Kirk Tuck, Minimalist Lighting · printed pp. 68–69', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' },
+    citeBook('tuck', 'printed pp. 68–69'),
     { label: 'Neil Freeman / Nikon School · Your essential guide to Nikon on-camera flash', url: 'https://nikonschool.co.uk/hints-and-tips/your-essential-guide-to-nikon-on-camera-flash' }
   ]],
   ['window-flash-balance', 1, references.window],
   ['classic-shaping', 1, [...references.classic, {label: 'Profoto · How to create Rembrandt lighting', url: 'https://www.profoto.com/us/en/still-photography/tips-tricks/how-to-create-rembrandt-light'}]],
-  ['passive-card-fill', 1, [{ label: 'Kirk Tuck, Minimalist Lighting · printed pp. 68–71', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }]],
+  ['passive-card-fill', 1, [citeBook('tuck', 'printed pp. 68–71')]],
   ['two-light-fill', 2, references.two],
   [flashMeterPractice.id, 2, flashMeterPractice.references],
   ['fill-shadow-direction', 2, studioArtPractice[0].references],
@@ -759,7 +757,7 @@ const pathway = [
   ['ambient-hss', 1, references.sync],
   ['motion-duration', 1, references.duration],
   ['movement-endpoint', 1, studioArtPractice[1].references],
-  ['mood-brief', 2, [{ label: 'Lara Jade, The Light Guide · guide pp. 7–9', url: 'https://www.larajadeeducation.com/pdf-guides/light-guide' }]],
+  ['mood-brief', 2, [citeBook('jade', 'guide pp. 7–9')]],
   ...fickStudies.map(lesson => [lesson.id, lesson.lightCount, lesson.references]),
   ['creative-capstone', 4, references.creative],
   ...[...patternLessons,...workshops].map(lesson => [lesson.id, lesson.lightCount, lesson.references])

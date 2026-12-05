@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 // The capture sequence is an original field exercise. Its two book references
 // cover neutral targets in RAW processing and the appearance of mixed sources.
 export const skinColorPractice = {
@@ -10,8 +11,8 @@ export const skinColorPractice = {
   summary: 'When one cheek changes color between portraits, use a neutral reference to decide whether to adjust the whole series or the light at the sitter.',
   labPreparation: 'Rehearse A only, B only and Full setup with the two softboxes. Check the color of your flashes and any reflection from the cloth with a physical target and RAW photographs.',
   references: [
-    { label: 'Christian Hough · chapter 6, figs. 6.1–6.4 · PDF viewer pp. 261–265', url: 'https://www.crowood.com/book/studio-photography-and-lighting/' },
-    { label: 'Kirk Tuck · Minimalist Lighting · printed pp. 26–27', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' },
+    citeBook('hough', 'chapter 6, figs. 6.1–6.4 · PDF viewer pp. 261–265'),
+    citeBook('tuck', 'printed pp. 26–27'),
     { label: 'Nikon Z f Reference Guide · White Balance, Studio Flash Lighting', url: 'https://onlinemanual.nikonimglib.com/zf/en/white_balance_36.html' }
   ],
   studyBrief: {

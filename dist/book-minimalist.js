@@ -1,9 +1,7 @@
+import { editions } from './book-citations.js?v=0.9.1';
 // Page locators follow the 2009 Amherst Media print layout.
 export const minimalistBook = {
-  id: 'tuck-studio',
-  author: 'Kirk Tuck',
-  title: 'Minimalist Lighting: Professional Techniques for Studio Photography',
-  url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ',
+  ...editions.tuck,
   coverage: 'Amherst Media, 2009. Print ISBN 978-1-58428-250-1. Selected passages and illustrated examples reviewed in the 128-page PDF. Its one-based viewer pages match the printed numbers. Other ebook layouts may differ.',
   topicMap: [
     { topic: "Make space for the camera and sitter", pages: "Printed pp. 13–24 and 116–120", note: "Use the first group for working distances and the later pages for organizing a small room." },

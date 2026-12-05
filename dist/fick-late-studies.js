@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 const lessonId = 'opposite-color-hair-edges';
 
 export const fickLateStudies = [{
@@ -12,7 +13,7 @@ export const fickLateStudies = [{
     {id: 'B', role: 'Blue hair edge', x: -0.75, y: 0.64, z: 1.62, modifier: 'bare', beam: 30, size: 0.08, ev: 1.8, gel: '#50a5ff', target: [-0.10, 0, 1.33]},
     {id: 'C', role: 'Red hair edge', x: 0.75, y: 0.64, z: 1.62, modifier: 'bare', beam: 30, size: 0.08, ev: 1.8, gel: '#ff6554', target: [0.10, 0, 1.33]}
   ],
-  references: [{label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 129–130, PDF pp. 130–131', url: 'https://www.johnfickphotography.com/studio-lighting-decoded'}],
+  references: [citeBook('fick', 'printed pp. 129–130')],
   relatedLessonIds: ['third-light', 'color-spill'],
   studyBrief: {
     lookFor: 'Trace each colored edge from the crown down to the ear. Then look at the middle of the forehead, where the neutral light falls.',
@@ -29,7 +30,7 @@ export const fickLateStudies = [{
     ]
   },
   sections: [
-    {heading: 'Put each color on its own side', text: 'For a salon commission, Fick describes two filtered flashes behind the model and a gridded beauty dish lighting from the front. Our variation uses a 65 cm softbox for the face. Set a small flash behind each side of the head. Look from the camera as you aim each toward the edge of the hair nearest that flash.',
+    {heading: 'Put each color on its own side', text: 'Begin with the 65 cm softbox alone. Save this portrait as a reference for the skin and mark where the hair blends into the background. Set a small flash behind each side of the head. Look from the camera as you aim each toward the edge of the hair nearest that flash.',
       illustration: {src: './assets/lessons/fick-gel-hair-plan.svg', width: 360, height: 310,
         alt: 'Top view. Neutral A stands in front at camera right. Blue B behind at camera left and red C behind at camera right aim inward at opposite edges of the sitter’s hair.',
         caption: 'Workshop floor plan. Read left and right from the camera mark.'}},
@@ -54,8 +55,8 @@ export const fickLateStudies = [{
 
 export const fickLateReadings = [{
   id: 'fick-opposite-color-hair-edges', title: 'Separate two colors at the hairline',
-  pages: 'Printed pp. 129–130 · PDF pp. 130–131', pdfPage: 130, lessonId, fit: 'Adaptable',
-  takeaway: 'Fick’s salon commission pairs a neutral front key with two different colors arriving from behind the model. The lighting account is on p. 129 and the finished photograph is on p. 130.',
+  pages: 'Printed pp. 129–130', lessonId, fit: 'Adaptable',
+  takeaway: 'Look for the boundary between the two colors. Where would you place each rear flash to keep them from mixing across the face?',
   exercise: 'Keep the face light on. Remove each rear flash in turn to trace its color through the hair, ear and neck. Pick one patch of skin that should keep the same color.',
   kitNote: 'Use the S65T for the face. One gel holder can make the two separate edge tests. For both edges in a single exposure, each rear flash needs a securely fitted compatible gel.'
 }];

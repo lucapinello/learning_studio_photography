@@ -1,5 +1,5 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 const backgroundAngle = -115 * Math.PI / 180;
-const publisher = 'https://www.crowood.com/book/studio-photography-and-lighting/';
 
 export const backgroundShadowEdge = {
   id: 'background-shadow-edge', title: 'Control a shadow edge on the background',
@@ -15,10 +15,7 @@ export const backgroundShadowEdge = {
   }],
   relatedLessonIds: ['relative-size', 'place-cast-shadow'],
   labPreparation: 'Isolate the face and background flashes. The lab has no card to move. Make the shadow edges in the room.',
-  references: [{
-    label: 'Christian Hough · Studio Photography and Lighting: Art and Techniques · chapter 4, One Light Setup 2 · PDF viewer pp. 189–192, fig. 4.2 on p. 190',
-    url: publisher
-  }, {
+  references: [citeBook('hough', 'chapter 4, One Light Setup 2 · PDF viewer pp. 189–192, fig. 4.2 on p. 190'), {
     label: 'Institute of Physics · Shadows and rays on a screen · teaching notes',
     url: 'https://spark.iop.org/shadows-and-rays-screen'
   }],
@@ -37,7 +34,7 @@ export const backgroundShadowEdge = {
   },
   sections: [
     {heading: 'What the card hides from the wall', text: 'Move across the wall from the shaded side. First the card hides the entire flash head, then part of it, then none. The partially lit band is the penumbra. With the flash fixed, moving the card away from the wall widens that band.'},
-    {heading: 'Read Hough’s projected pattern', text: 'For figure 4.2 Hough uses a patterned insert and a focused spotlight. PDF viewer p. 191 explains what the lens does. This workshop uses a plain flash and a freestanding card. Card-to-wall distance determines how wide the edge looks with the flash fixed.'},
+    {heading: 'Control the transition on the wall', text: 'A card close to a wall casts a crisp edge. Pull it toward a fixed flash and the band of partial shadow grows wider. Compare the two wall strips at the same scale. If you need a sharply focused pattern across a larger gap, a projection attachment gives you another way to control the edge.'},
     {heading: 'Place the card outside the picture', text: 'For one 85 mm full-frame example, use a vertical camera square to the wall from 3.60 m. Mark the wall 6 cm inside the left frame edge. Set B level with the mark, 90 cm to its left and 1.20 m forward, measured perpendicular to the wall. Start the card’s right edge 9 cm left of the mark at the 12 cm gap, or 34 cm left at the 45 cm gap. Keep the support farther left and check the frame.'}
   ],
   exercise: {

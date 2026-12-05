@@ -72,7 +72,7 @@ The book view connects 41 reading assignments from the four additional books to 
 | Lara Jade, *The Light Guide* | Seven assignments from selected visible passages through guide p. 45 in the supplied preview. Coverage excludes the individual setups in the later diagram collection. [Author](https://www.larajadeeducation.com/pdf-guides/light-guide) | Translate a brief into two observable features. For the symmetry study, judge separately what each softbox does to its own cheek. |
 | John Fick, *Lighting for Studio Photography DECODED* | Fifteen assignments from selected text, diagrams and photographs in the 136-page 2012 Juicekitchen edition. The one-based PDF viewer is one page ahead of print. [Author](https://www.johnfickphotography.com/studio-lighting-decoded) | Rebuild a key from its floor mark and height. In a separate study, use camera position to place a cast shadow in the frame. |
 
-Five guided studies use these pages of Fick’s book in sequence. The source pages were reviewed directly. The practical sequences, diagrams and portraits are original workshop work. [Supplied PDF](https://zaktiller.wordpress.com/wp-content/uploads/2014/06/ebookstudiolighting_secured.pdf) · [John Fick’s book page](https://www.johnfickphotography.com/studio-lighting-decoded).
+Five guided studies use these pages of Fick’s book in sequence. The source pages were reviewed directly. The practical sequences, diagrams and portraits are original workshop work. [John Fick’s book page](https://www.johnfickphotography.com/studio-lighting-decoded).
 
 | Printed pages | PDF viewer pages | Reading and workshop adaptation |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ The bounce-surface exercise starts with Tuck’s direct-flash and white-wall com
 
 Christian Hough’s chapter 6, figures 6.1–6.4 (supplied PDF viewer pp. 261–265), uses a neutral target in RAW processing. Kirk Tuck’s *Minimalist Lighting: Professional Techniques for Studio Photography* (2009, printed pp. 26–27) discusses differently colored sources in one setup. The workshop combines these readings in an original three-portrait test. Photograph the cloth away, beside the fill-side cheek and away again, sampling the same card patch under one fixed RAW white balance. The overhead plan shows the card and cloth positions. [Skin-color field exercise](https://lucapinello.github.io/learning_studio_photography/#lesson/skin-color-series).
 
-The cheek-balance exercise draws on the written Symmetry passage on guide p. 18 of the supplied Jade preview. Jade describes equal roles for light wrapping around a subject from both sides. The opposing 65 cm and 80 cm softboxes, exact settings, original four portraits and cheek-to-eye comparison are workshop material. The later diagram plates are outside the reviewed pages. [The Light Guide preview](https://www.scribd.com/document/554053473/The-Light-Guide).
+The cheek-balance exercise draws on the written Symmetry passage on guide p. 18 of the supplied Jade preview. Jade describes equal roles for light wrapping around a subject from both sides. The opposing 65 cm and 80 cm softboxes, exact settings, original four portraits and cheek-to-eye comparison are workshop material. The later diagram plates are outside the reviewed pages. [Lara Jade Education · The Light Guide](https://www.larajadeeducation.com/pdf-guides/light-guide).
 
 Fick’s printed pp. 61–62 (PDF pp. 62–63) show one portrait and its lighting plan. A bent arm casts a shadow across a bright circular field. The plan identifies a spotlight head on the camera axis. The workshop’s two rendered portraits use a bare flash on a stand and a plain wall. Moving the taking camera from −15° to +10° reveals a different part of the same cast shadow. The circle in Fick’s photograph would require a suitable optical spotlight. [Author’s book page](https://www.johnfickphotography.com/studio-lighting-decoded).
 
@@ -116,7 +116,7 @@ In the folded-arm lesson, Laura Tillinghast’s “How to Direct Your Subject”
 
 The original posing exercises draw on [Laura Tillinghast for Canon](https://www.usa.canon.com/learning/training-articles/training-articles-list/posing-tips-for-successful-portraits), [Gary Small for Nikon](https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/take-better-portraits), [Lindsay Adler for Profoto](https://www.profoto.com/us/en/still-photography/tips-tricks/lighting-artistic-portraits-Profoto-D2/ImportedBlogPage), and [Ana Mireles’s Shotkit guide](https://shotkit.com/portrait-poses/) (updated December 12, 2025). The seven original geometric poses include gentle head tilt and hand near chin. They are starting points for observing light, comfort, contour, and negative space; source photographs and body-ideal rules are not reproduced.
 
-Christopher Grey’s *Studio Lighting Techniques for Photography* (2010), from the [supplied PDF](https://www.greensville.net/brian/photography/studiolighting.pdf), has 13 reading pointers in `dist/book-reading.js`. Page numbers below are printed pages; PDF viewer pages are two higher.
+*Christopher Grey’s Studio Lighting Techniques for Photography* (Amherst Media, 2010, ISBN 978-1-58428-271-6) has 13 reading pointers in `dist/book-reading.js`. Use the printed pages below. [Library record](https://seattle.bibliocommons.com/v2/record/S246C455640).
 
 | Study | Printed pages |
 | --- | --- |

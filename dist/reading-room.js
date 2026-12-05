@@ -1,10 +1,10 @@
-import { lessons } from './course.js?v=0.9.0';
-import { allResources, filterResources } from './resources.js?v=0.9.0';
+import { lessons } from './course.js?v=0.9.1';
+import { allResources, filterResources } from './resources.js?v=0.9.1';
 import { godoxCoverage } from './godox-reading.js?v=0.7.27';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js?v=0.7.50';
-import { bookCoverage, bookStudies } from './book-reading.js';
-import { studioBooks } from './studio-book-map.js?v=0.8.2';
+import { bookCoverage } from './book-reading.js?v=0.9.1';
+import { studioBooks } from './studio-book-map.js?v=0.9.1';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 // Tab-local catalogue state is separate from exported notes and kit data.
@@ -100,11 +100,7 @@ function restoreStudy(results, origin) {
 export const hasReadingVisit = () => readingViews.size > 0;
 const lessonMap = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const statuses = {reviewed: 'Written article reviewed', indexed: 'Index verified · video not watched', reference: 'Course reference · review pending', book: 'Book reading pointer'};
-const greyBookId = 'grey-studio';
-const editions = [...studioBooks, {
-  id: greyBookId, author: 'Christopher Grey', title: bookCoverage.title,
-  url: bookCoverage.sourceUrl, coverage: `${bookCoverage.publicationYear} edition. ${bookCoverage.pageNumbering} ${bookCoverage.editionContext}`
-}];
+const editions = [...studioBooks, bookCoverage];
 const bookRoute = id => '#reading/books/' + id;
 const external = (url, text) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(text)} ↗</a>`;
 const options = (values, selected = '') => `<option value="">All</option>${values.map(([value, label]) => `<option value="${escape(value)}" ${value === selected ? 'selected' : ''}>${escape(label)}</option>`).join('')}`;
@@ -121,7 +117,7 @@ function guidedStudyPath(book, catalogue) {
     const resource = catalogue.find(item => item.lessonId === id);
     const lesson = lessonMap.get(id);
     if (!resource || !lesson) return '';
-    const source = external(book.copyUrl + '#page=' + resource.pdfPage, resource.pageLocator);
+    const source = escape(resource.pageLocator);
     return `<li data-resource-id="${escape(resource.id)}"><a class="lesson-link" href="#lesson/${escape(id)}">${escape(lesson.title)}</a><span>${source}</span></li>`;
   }).join('');
   return `<details class="book-topic-map book-study-path" data-study-path><summary>Five guided lighting studies</summary><ol>${rows}</ol></details>`;
@@ -129,14 +125,14 @@ function guidedStudyPath(book, catalogue) {
 function card(resource, currentBook) {
   const isBook = resource.status === 'book';
   const title = resource.bookId ? escape(resource.title) : external(resource.url, resource.title);
-  const bookId = resource.bookId || greyBookId;
+  const bookId = resource.bookId;
   const bookTitle = isBook && currentBook?.id !== bookId
     ? `<a class="reading-book-title" href="${bookRoute(bookId)}">${escape(resource.bookTitle)}</a>`
     : escape(resource.bookTitle);
   const byline = isBook ? `${bookTitle} · ${escape(resource.author)}` : `${escape(resource.author)} · ${escape(resource.format)}`;
   const pages = isBook ? `<p class="small">${escape(resource.pageLocator)}</p>` : '';
-  const publisher = resource.bookId ? `<p class="small">${external(resource.url, 'Book details')}</p>` : '';
-  const takeaway = resource.bookId || !isBook ? `<p>${escape(resource.takeaway)}</p>` : '';
+  const publisher = resource.bookId ? `<p class="small">${external(resource.url, resource.bookId === bookCoverage.id ? 'Library record' : 'Book details')}</p>` : '';
+  const takeaway = resource.bookId !== bookCoverage.id ? `<p>${escape(resource.takeaway)}</p>` : '';
   return `<article class="lesson-card reading-card" data-resource-id="${escape(resource.id)}">
     <div class="card-meta"><span>${escape(resource.provider)}</span><span>${escape(resource.fit)}</span></div>
     <h3>${title}</h3><p class="reading-byline">${byline}</p>
@@ -151,10 +147,7 @@ function card(resource, currentBook) {
 function bookScope() {
   return `<details><summary>Books · editions and page numbering</summary>
     <p>Use the page labels on each assignment. A printed page number and the position shown by a PDF or ebook reader may differ.</p>
-    <ul>${studioBooks.map(book => `<li>${external(book.url, book.title)} · ${escape(book.author)}<p>${escape(book.coverage)}</p></li>`).join('')}
-    <li>${external(bookCoverage.sourceUrl, bookCoverage.title)} · Christopher Grey
-      <p>${bookStudies.length} assignments in the ${escape(bookCoverage.publicationYear)} edition. ${escape(bookCoverage.pageNumbering)} ${escape(bookCoverage.editionContext)} ${escape(bookCoverage.caveat)}</p>
-    </li></ul></details>`;
+    <ul>${editions.map(book => `<li>${external(book.url, book.title)} · ${escape(book.author)}<p>${escape(book.coverage)}${book.caveat ? ' ' + escape(book.caveat) : ''}</p></li>`).join('')}</ul></details>`;
 }
 function coverage() {
   return `<section class="reading-coverage" aria-labelledby="coverage-heading"><div class="eyebrow">What was checked</div><h2 id="coverage-heading">A transparent reading map.</h2><p>Written review means the accessible article or written companion was read. Index verification covers the public listing and destination; embedded videos are not claimed as watched. Exercises are original course adaptations.</p><details><summary>Godox · Academy and Photography Solutions coverage</summary><p>${escape(godoxCoverage.note)}</p><p>${escape(godoxCoverage.scope)}</p><p>${external(godoxCoverage.indexUrl, 'Open Photography Lighting Academy')} · ${external('https://www.godox.com/solutions-photography/', 'Open Photography Solutions')}</p><details><summary>Excluded listings and reasons (${godoxCoverage.excluded.length})</summary><ul>${godoxCoverage.excluded.map(item => `<li>${external(item.url, item.title)} <span class="small">(${escape(item.collection)})</span><p>${escape(item.reason)}</p></li>`).join('')}</ul></details></details><details><summary>Nikon · focused portrait and flash survey</summary><p>${escape(nikonCoverage.scope)}</p><p>${escape(nikonCoverage.method)}</p><p>${escape(nikonCoverage.exclusions)}</p><ul>${nikonCoverage.series.map(item => `<li>${external(item.url, item.title)} — ${escape(item.note)}</li>`).join('')}</ul></details><details><summary>Other educators · ${educatorCoverage.selected} selected resources from ${educatorCoverage.providerCount} publishers</summary><p>${escape(educatorCoverage.note)}</p><p class="small">${escape(educatorCoverage.providers.join(' · '))}</p></details>${bookScope()}<p class="small">“Current kit” means the original four-flash example and its modifiers. “Adaptable” uses a transferable principle with different equipment. “Extra equipment” identifies practical requirements beyond that example. Check each kit note against your own inventory.</p></section>`;
@@ -170,7 +163,7 @@ export function renderReadingRoom(container, { lessonId = '', restore = null } =
   const remembered = readingViews.get(viewKey) || { lessonId: initialLesson };
   if (!booksOnly) lastReadingView = viewKey;
   const books = allResources.filter(item => item.status === 'book');
-  const catalogue = book ? books.filter(item => (item.bookId || greyBookId) === book.id) : booksOnly ? books : allResources;
+  const catalogue = book ? books.filter(item => item.bookId === book.id) : booksOnly ? books : allResources;
   const heading = book ? escape(book.title) : booksOnly ? 'Book page assignments' : 'Your portrait<br>reading map.';
   const description = book ? `${escape(book.author)} · ${catalogue.length} page assignments` : booksOnly
     ? `${requestedBook ? 'That book link is unavailable. ' : ''}Choose from ${editions.length} books. Find the pages in your copy, then open the linked lesson to try the exercise.`

@@ -1,9 +1,7 @@
+import { editions } from './book-citations.js?v=0.9.1';
 export const lightGuideBook = {
-  id: 'jade-light-guide',
-  author: 'Lara Jade',
-  title: 'The Light Guide',
-  url: 'https://www.larajadeeducation.com/pdf-guides/light-guide',
-  coverage: 'The author identifies this as her studio handbook. Locators refer to the visible page numbers in the supplied Scribd preview. Selected text was accessible through guide p. 45, with gaps. The individual setups in the later diagram collection were outside the reviewed material.',
+  ...editions.jade,
+  coverage: 'Lara Jade Education. Page numbers refer to selected preview passages through guide p. 45, with gaps. These studies exclude the later collection of lighting diagrams.',
   topicMap: [
     { topic: "Translate a brief into a lighting choice", pages: "Guide pp. 7–9 and 22", note: "Read for how an intended mood changes the first setup, then use the prelighting passage to plan a test before the sitter arrives." },
     { topic: "Read source size, fill and aim", pages: "Guide pp. 15–16 and 29", note: "The visible passages discuss the source as the subject sees it, what fill contributes, and how angling a modifier changes its effect." },

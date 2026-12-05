@@ -1,8 +1,8 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 import { cameraPositionFromOrbit } from './camera.js?v=0.7.63';
 
 const fillRadius = Math.hypot(0.4, 1.2);
 const fillAngle = 65 * Math.PI / 180;
-const publisherUrl = 'https://www.crowood.com/book/studio-photography-and-lighting/';
 
 export const studioArtPractice = [{
   id: 'fill-shadow-direction',
@@ -11,7 +11,7 @@ export const studioArtPractice = [{
   summary: 'Isolate the second flash, follow its nose shadow, then bring the key back and decide where the fill belongs.',
   presetId: 'soft-loop', labFocus: 'B', labShortcut: 'solo', labView: 'detail', labForm: 'feminine', labPose: 'neutral', lightCount: 2,
   labLights: [{ id: 'B', x: fillRadius * Math.sin(fillAngle), y: -fillRadius * Math.cos(fillAngle), z: 1.65, modifier: 'bare', size: 0.08, beam: 70, ev: 0 }],
-  references: [{ label: 'Christian Hough, chapter 2, figure 2.12 · The Crowood Press', url: publisherUrl }],
+  references: [citeBook('hough', 'chapter 2, figure 2.12')],
   studyBrief: {
     lookFor: 'Trace the shadow beside the nose toward the cheek on image left. Check which eye is in shadow.',
     change: 'Select B only, then move B’s Direction around subject from +65° through +30° to 0°. Switch to Full setup at each angle to judge the result with the key.',
@@ -60,7 +60,7 @@ export const studioArtPractice = [{
   presetId: 'single-light', labFocus: 'A', labView: 'body', labPose: 'neutral', lightCount: 1,
   relatedLessonIds: ['exposure-control', 'motion-duration'],
   references: [
-    { label: 'Christian Hough · chapter 2, fig. 2.18 · PDF viewer pp. 128–130 · The Crowood Press', url: publisherUrl },
+    citeBook('hough', 'chapter 2, fig. 2.18 · PDF viewer pp. 128–130'),
     { label: 'Nikon Z f Reference Guide · Focus mode and subject detection', url: 'https://onlinemanual.nikonimglib.com/zf/en/focus_guid-c17f653e-5bfd-dc34-6d1b-f69cdc52caa7_25.html' }
   ],
   studyBrief: {
@@ -78,7 +78,7 @@ export const studioArtPractice = [{
         caption: 'Keep the camera and key on their marks. Make one portrait on the finish, then three separate arrivals from camera right. Compare the eye on image left and the cheek beneath it in all four photographs.'
       }
     },
-    { heading: 'What Hough rehearsed', text: 'In chapter 2, figure 2.18, Christian Hough photographed a seated model moving her head. A large silver umbrella lit the finish and a second light lifted the background. Rehearsing the gesture showed him where the face would arrive. This workshop uses that idea for a standing sideways step with one softbox.' },
+    { heading: 'Mark where the face will finish', text: 'Ask the sitter to take one easy step sideways and pause at the end. Mark the landing foot, then check where the nose actually stops. A small lean can carry the face past the mark. Aim the softbox at that finishing position and take a still reference before photographing the step.' },
     { heading: 'Read each arrival', text: 'Compare the position of the eye and the light on the cheek with the held frame. A missed mark or a turned head can change them. If they match, enlarge the same eye. Sharp detail at a different depth suggests a focus error. A streak along a moving edge suggests motion blur. The held photograph gives you a sharpness reference for the actual movement.' }
   ],
   exercise: {
@@ -107,7 +107,7 @@ export const studioArtPractice = [{
   labPreparation: 'Use Without D to find the shoulder light in the preview. Test lens flare and the effect of a matte card with your camera.',
   relatedLessonIds: ['third-light', 'narrow-beams'],
   references: [
-    { label: 'Christian Hough, chapter 3, figs. 3.1 and 3.8 · PDF viewer pp. 134–137, 163–166 · The Crowood Press', url: publisherUrl },
+    citeBook('hough', 'chapter 3, figs. 3.1 and 3.8 · PDF viewer pp. 134–137, 163–166'),
     { label: 'David Tejada / Nikon · Simple Two-Flash Set-up', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/simple-two-flash-set-up' }
   ],
   studyBrief: {
@@ -160,7 +160,7 @@ export const studioArtPractice = [{
   relatedLessonIds: ['know-your-lights', 'softbox-distance-study'],
   labPreparation: 'Locate the two skin patches and rehearse matching the lit cheek with A’s Relative output. Fit and remove the actual S65T front panel for the three photographs.',
   references: [
-    { label: 'Christian Hough, Studio Photography and Lighting (2013) · chapter 3, fig. 3.10, PDF viewer pp. 171–174, especially p. 173', url: publisherUrl },
+    citeBook('hough', 'chapter 3, fig. 3.10, PDF viewer pp. 171–174, especially p. 173'),
     { label: 'Godox ST/SW Series · Inner and Front Diffusers and S65T box contents', url: 'https://www.godox.com/product-d/ST-Series.html' }
   ],
   studyBrief: {
@@ -177,7 +177,7 @@ export const studioArtPractice = [{
     ]
   },
   sections: [
-    { heading: 'What can change inside one box?', text: 'For figure 3.10, Christian Hough describes using a medium softbox with the front diffuser removed to give shadows more definition. On your S65T, the front panel can change both light output and the distribution of brightness across the opening. The inner diffuser still spreads light. Match the cheek first, then judge how gradual the shadow edge looks.' },
+    { heading: 'What can change inside one box?', text: 'Compare the opening with the front panel fitted and removed. Where is the brightest patch in each view? On your S65T, the front panel can change both light output and the distribution of brightness across the opening. The inner diffuser still spreads light. Match the cheek first, then judge how gradual the shadow edge looks.' },
     { heading: 'Find the two landmarks in the lab', text: 'Open the reference with the female model in Straight-on reference and Hair and face detail. Only A is on, with the ungridded 65 cm softbox at −45°, 1.13 m on the floor and 1.65 m high, aimed at Face. Lower Relative output to −1 EV and return to 0 EV to recover the lit cheek. The lab has no separate diffusion-panel controls. Selecting Bare replaces the whole softbox.' }
   ],
   exercise: {
