@@ -69,3 +69,26 @@
 .match-attempt [data-portrait-quality]{position:absolute;bottom:.45rem;left:.4rem;right:.4rem;padding:.3rem .45rem;font-size:.78rem;line-height:1.3;background:#080d14db;color:#fff;border-radius:.4rem;text-align:center}
 .match-lights label{white-space:nowrap}
 .profile [data-dimensions]{font-size:.84rem;color:var(--cyan)}
+
+/* Only the revealed solution offers room and print controls. */
+.match-controls [data-result]:not(:empty){display:grid;gap:.3rem;color:var(--text)}
+.match-controls [data-result] strong{color:var(--accent)}
+.match-controls [data-result] small{font-size:.82rem}
+.solution-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-bottom:1rem}
+.solution-actions a:last-child{margin-left:auto}
+.solution-actions button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+.match-solution [data-room-pair][hidden]{display:none}
+.match-solution [data-room-pair]{margin:0 auto .75rem}
+.matches .match-pair .room-render{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}
+.match-solution [data-plan-title]{color:var(--cyan);font-weight:600;margin-top:0}
+.match-solution [data-adjustments] p{font-size:.9rem;margin:.4rem 0}
+.match-solution .issue{color:var(--orange)}
+.match-solution>div>*{min-width:0;overflow-wrap:anywhere}
+.match-solution ol{padding-left:1.6rem}
+.match-solution li::marker{font-weight:700;color:var(--cyan)}
+@media(max-width:800px){.solution-actions a:last-child{margin:0}.match-solution .solution-map{height:255px}}
+.return-to-match{display:block;padding:.75rem 1rem;font-size:.9rem;color:var(--cyan);text-decoration:underline;text-underline-offset:.2em}
+@media print{
+  .practice-print{display:flex;gap:4mm;margin:3mm 0;break-inside:avoid}
+  .practice-print :is(img,canvas){display:block;height:42mm;width:auto;max-width:48%;object-fit:contain}
+}

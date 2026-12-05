@@ -16,7 +16,7 @@ import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview
 import { attachPlan } from './studio-plan.js?v=0.8.0';
 import {adaptStudio,fitChecks} from './studio-profiles.js?v=0.8.0';
 import {loadStudios,mountProfiles,showDimensions,showFit} from './studio-profile-view.js?v=0.8.0';
-import {mountChallenges} from './challenge-view.js?v=0.8.0';
+import {mountChallenges} from './challenge-view.js?v=0.8.1';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
@@ -52,7 +52,7 @@ catch{saved=emptyStore();}
 let recalled=null;
 const labKit=()=>recalled?.kit ?? saved.kit;
 let kitEditor=null;
-let studioEditor=null,leaveChallenge;
+let studioEditor=null,challengeView;
 const studios=loadStudios();
 let studioProfile=null,studioNotes=[];
 function useStudio(profile){
@@ -474,6 +474,14 @@ function labPage(){
     const summary=$('#my-studio summary');summary?.focus({preventScroll:true});
     return profile?fitChecks(scene,profile,kitScene()).length:0;
   }});
+  const returnId=location.hash.match(/^#lab\/my-studio\/(0[1-9]|1[0-9]|20)$/)?.[1];
+  if(returnId){
+    const link=document.createElement('a');
+    link.href='#challenges/'+returnId;
+    link.className='return-to-match';
+    link.textContent='← Return to portrait '+returnId;
+    $('#my-studio').prepend(link);
+  }
   $('#studio-fit').onclick=e=>{
     if(!e.target.closest('[data-edit-profile]'))return;
     selectInspector('room');$('#my-studio details').open=true;$('#my-studio summary').focus();
@@ -903,8 +911,9 @@ function prepareBrowserPrint(){
   if(lesson){preparePrintPacket(lesson);return;}
   if(main.querySelector(':scope > .print-only[data-scope="course"]'))return;
   const page=location.hash.slice(1).split('/')[0];
-  const sheet=page==='lab'?currentLightingSheet():workshopSummary(page,main,saved.kit);
+  const sheet=challengeView?.sheet()??(page==='lab'?currentLightingSheet():workshopSummary(page,main,saved.kit));
   const packet=sheetContent(sheet);
+  challengeView?.illustrate?.(packet);
   packet.classList.add('print-only');
   packet.dataset.scope='summary';
   main.querySelector(':scope > .print-only[data-scope="summary"]')?.remove();
@@ -1152,7 +1161,7 @@ main.addEventListener('change',e=>{const key=e.target.dataset.render;if(!key)ret
 main.addEventListener('input',e=>{if(e.target.dataset.render){if(e.target.dataset.render==='renderScale')$('#render-scale-value').textContent=Math.round(Number(e.target.value)*100)+'%';return;}if(e.target.id==='lesson-note'){saved.notes[e.target.dataset.lesson]=e.target.value;$('#note-save-status').textContent='Saving…';clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(persist()&&$('#note-save-status'))$('#note-save-status').textContent='Saved in this browser.';},300);}else updateControl(e);});
 main.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.hair-settings')?.open){$('.hair-settings').open=false;$('.hair-settings summary').focus();return;}const tab=e.target.closest('[role="tab"][data-action="inspector-tab"]');if(!tab)return;const tabs=['lights','camera','room','backdrop'];let index=tabs.indexOf(tab.dataset.tab);if(e.key==='ArrowRight')index=(index+1)%tabs.length;else if(e.key==='ArrowLeft')index=(index+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectInspector(tabs[index],{focus:true});});
 function navigate(event){
-  leaveChallenge?.();leaveChallenge=null;
+  challengeView?.destroy?.();challengeView=null;
   leaveHome?.();leaveHome=null;
   detachFieldPhotos?.();
   detachFieldPhotos = undefined;
@@ -1174,9 +1183,14 @@ function navigate(event){
       return;
     }
     if(id&&!lesson)toast('That lesson is unavailable. Showing the light lab.');
-  }else if(page==='challenges')leaveChallenge=mountChallenges(main,id);else if(page==='equipment')equipmentPage(oldHash);else if(page==='journal')journalPage();else if(page==='reading')restoredReading=readingPage(hash.slice('reading/'.length),readingOrigin);else if(page==='about')aboutPage();else coursePage();
+  }else if(page==='challenges')challengeView=mountChallenges(main,id,{profile:defaultStudio(),kit:saved.kit,fromStudio:oldHash==='#lab/my-studio/'+id});else if(page==='equipment')equipmentPage(oldHash);else if(page==='journal')journalPage();else if(page==='reading')restoredReading=readingPage(hash.slice('reading/'.length),readingOrigin);else if(page==='about')aboutPage();else coursePage();
   const pageNames={learn:'Learn',challenges:'Lighting challenges',reading:'Reading room',journal:'Field notes',equipment:'Your kit',about:'About'};
   if(Object.hasOwn(pageNames,page))document.title=pageNames[page]+' · '+siteTitle;
+  if(challengeView?.returnToSolution){
+    $('.match-solution h2').focus({preventScroll:true});
+    $('.match-solution').scrollIntoView({block:'start'});
+    return;
+  }
   const lessonHeading=$('#lesson-heading');
   const exercise=$('.lesson-article .exercise');
   if(exercise && oldHash.split('/')[0]==='#lab' && id===activeLessonId && exerciseOrigin===id){

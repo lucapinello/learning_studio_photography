@@ -68,12 +68,81 @@ function similarity(a,b){
   return geometry*(35+15*fit(a.distance-b.distance,1)+20*fit(a.ev-b.ev,3)
     +15*(a.shape===b.shape)+15*(a.gel===b.gel));
 }
-export function scoreChallenge(challenge,attempt,answer){
-  const actual=attempt.filter(l=>l.on),expected=challenge.lights;
-  function best([first,...rest],available){
-    if(!first||!available.length)return 0;
-    return Math.max(...available.map((l,i)=>similarity(first,l)+best(rest,available.filter((_,j)=>j!==i))));
+// Return the same pairing for scoring and coaching. A learner's letter B can
+// be the key even when the reference calls its key A.
+export function assessChallenge(challenge,attempt,answer){
+  const actual=attempt.map((light,i)=>({light,id:'ABCD'[i]})).filter(s=>s.light.on);
+  const expected=challenge.lights;
+  function best([target,...rest],available){
+    if(!target||!available.length)return {value:0,pairs:[]};
+    // If there are too few lights, the missing one may be anywhere in the rig.
+    let winner=available.length<=rest.length?best(rest,available):null;
+    for(const [i,{light,id}] of available.entries()){
+      const tail=best(rest,available.filter((_,j)=>j!==i));
+      const points=similarity(light,target),value=points+tail.value;
+      if(!winner||value>winner.value)winner={value,pairs:[{id,light,target,points},...tail.pairs]};
+    }
+    return winner;
   }
-  const matched=best(actual,expected)/Math.max(actual.length,expected.length);
-  return (matched===100?85:Math.min(84,Math.round(.85*matched)))+(answer===challenge.answer?15:0);
+  const {value,pairs}=best(expected,actual);
+  const matched=value/Math.max(actual.length,expected.length);
+  const lighting=matched===100?85:Math.min(84,Math.round(.85*matched));
+  const pattern=answer===challenge.answer?15:0;
+  const score=lighting+pattern;
+  let tip;
+  if(actual.length!==expected.length)tip=actual.length<expected.length?
+    'Try enabling another light. Look for a missing highlight or an overly dark shadow.':
+    'Switch off one light and check which shadow changes.';
+  else if(!pattern)tip='Reconsider the pattern. '+challenge.hint;
+  else if(score===100)tip='Exact match.';
+  else tip=adjustment(pairs.reduce((a,b)=>a.points<=b.points?a:b),challenge.lights[0]);
+  return {score,pattern,lighting,tip};
+}
+function adjustment({id,light:l,target:t},key){
+  const turn=((t.angle-l.angle+540)%360)-180;
+  const name='Light '+id+' · ';
+  if(l.aim!==t.aim)return name+'Check the aim. Compare the brightness of the face, hair and backdrop.';
+  if(Math.abs(turn)>=15)return name+'Move the light '+(turn>0?'counterclockwise':'clockwise')+' around the floor plan. Watch where the shadow falls.';
+  if(Math.abs(l.height-t.height)>.15)return name+(l.height<t.height?'Raise':'Lower')+
+    (t===key?' the key height. Watch the nose shadow.':' the light and follow the highlight.');
+  if(l.shape!==t.shape)return name+'Try a different modifier. Compare shadow edges and the spread of light.';
+  if(l.gel!==t.gel)return name+'Check the gel. Follow the color from the hair to the background.';
+  if(l.distance!==t.distance)return name+'Move it '+(l.distance>t.distance?'closer to':'farther from')+' the sitter. Watch softness and falloff.';
+  if(l.ev!==t.ev)return name+(l.ev<t.ev?'Increase':'Reduce')+' power. Compare how bright this area looks against the rest of the portrait.';
+  if(turn)return name+'Fine-tune direction. Compare the edges of the shadows.';
+  return name+'Fine-tune height. Watch where the highlight lands.';
+}
+export function scoreChallenge(challenge,attempt,answer){
+  return assessChallenge(challenge,attempt,answer).score;
+}
+
+export const sliders=[
+  ['angle','Direction',-180,180,5,'°'],['height','Height',.5,2.5,.1,' m'],
+  ['distance','Distance',.5,1.7,.1,' m'],['ev','Power',-4,2,.5,' EV']
+];
+
+// A draft contains only practice controls. Discard malformed or stale values
+// before they reach the plan, the renderer or the score calculation.
+export function restoreAttempt(c,raw){
+  try{
+    const saved=JSON.parse(raw);
+    if(!Array.isArray(saved?.lights)||saved.lights.length!==4)return null;
+    const lights=startingLights();
+    for(let i=0;i<=c.stage;i++){
+      const l=saved.lights[i];
+      if(typeof l?.on!=='boolean'||!Object.hasOwn(modifiers,l.shape)||
+        !Object.hasOwn(aims,l.aim)||!Object.hasOwn(gels,l.gel))return null;
+      if(!c.stage&&(!l.on||l.aim!=='Face'||l.gel!=='White'))return null;
+      for(const [k,,min,max,step] of sliders){
+        if(!Number.isFinite(l[k])||l[k]<min||l[k]>max||Math.abs(l[k]/step-Math.round(l[k]/step))>1e-7)return null;
+      }
+      for(const k of [...fields,'on']){
+        if(typeof l[k]!==typeof lights[i][k])return null;
+        lights[i][k]=l[k];
+      }
+    }
+    return {lights,index:Number.isInteger(saved.index)&&saved.index>=0&&saved.index<=c.stage?saved.index:0,
+      guess:c.options.includes(saved.guess)?saved.guess:'',hints:[1,2].includes(saved.hints)?saved.hints:0,
+      revealed:saved.revealed===true,personal:saved.personal===true,checked:saved.checked===true};
+  }catch{return null;}
 }
