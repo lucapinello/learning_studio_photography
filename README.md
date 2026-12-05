@@ -13,6 +13,22 @@ Open the live workshop: [Learning Studio Photography](https://lucapinello.github
 - For two flashes, use [Lesson 28](https://lucapinello.github.io/learning_studio_photography/#lesson/combined-flash-reading) to compare sources at one mark, then [Lesson 30](https://lucapinello.github.io/learning_studio_photography/#lesson/balance-both-cheeks) to compare two marks with both flashes on.
 - In the studio, expand **Model, pose, framing & setup** and select **Print lighting plan**. Check the comparison label before printing. Choose **Full setup** first to include all active sources.
 
+## Practice in your space
+
+Open [My Studio](https://lucapinello.github.io/learning_studio_photography/#lab/my-studio) under **Light lab → Room & windows**. Adjust room dimensions, subject distance, windows and ambient fill. Choose a backdrop material and reflectance in **Backdrop**. Return to **My Studio** to name and save the space. Backdrop size and tint, stands, booms, doors and furniture are optional. Entering a new name saves another room.
+
+The active room carries into fresh lessons and recipes with your existing **Your kit** assignments and modifier sizes. Expand the line below the plan to see adjustments, missing equipment and fit warnings. Turn off a studio to start future lessons in the workshop room. Reopening a saved setup preserves its own scene.
+
+The plan treats furniture and door swings as floor areas. Stand feet, modifier clearance and 4×5 backdrop coverage are estimates. Check the physical setup on site. The portrait renderer uses the selected material and color across the rear wall. Furniture and support hardware do not cast simulated shadows.
+
+## Match a portrait
+
+[Lighting challenges](https://lucapinello.github.io/learning_studio_photography/#challenges) sits beside **Browse lessons**. Try 20 portraits in four groups. Pick a pattern, set your lights, then compare the reference and your live portrait. Each round offers two hints and a solution with a diagram. All rounds use the same practice space and software rendering so you can compare the light without changing your lab.
+
+The score awards up to 15 points for identifying the pattern and 85 for matching the setup. Light letters can be exchanged. Different setups can produce similar photographs. Best scores before revealing a solution and named studio profiles are stored separately in this browser. Clearing site data removes both. A notebook export includes the scene of each saved setup, but omits challenge scores, profile names and floor obstacles.
+
+To recreate the references locally, run `node scripts/render-challenges.mjs` with Python and Pillow installed. Pass challenge numbers to rebuild a subset.
+
 ## Follow a lesson with the studio alongside
 
 The number on each [lesson card](https://lucapinello.github.io/learning_studio_photography/#learn/library) stays the same when you search or filter. Search for `#39` or `Lesson 39` to jump to a number. **Open studio in new tab** appears on the card, beside the lesson launch controls and next to the exercise. For example, keep [Lesson 39](https://lucapinello.github.io/learning_studio_photography/#lesson/high-key) open while you add the two wall lights in [Studio 39](https://lucapinello.github.io/learning_studio_photography/#lab/high-key).
