@@ -75,6 +75,7 @@ export const minimalistPractice = [{
   },
   comparison: {
     title: 'The same 60 cm shift, twice',
+    focus: {label: 'Lit cheek', x: 42, y: 55, scale: 2.6},
     caption: 'Compare frames 1 and 2, then 3 and 4. The lit cheek changes less in the second pair. The wall also changes when the lamp moves. Use the cheek for this test.',
     images: [
       ['120', '1 · 1.20 m at 0 EV', 'A bright cheek on image left and a soft shadow beside the nose.'],
@@ -92,7 +93,7 @@ export const minimalistPractice = [{
     title: 'Compare two pairs of portraits',
     steps: [
       'Keep the opening frame at 1.20 m and 0 EV. Change only Distance on floor to 1.80 m. Keep that frame and compare the same patch of lit cheek.',
-      'Set A to 2.40 m and +2 EV. Compare the cheek with the first image, then choose Clear frames and keep this new starting frame. Keep +2 EV and move A to 3.00 m. Keep the last frame and compare.',
+      'Set A to 2.40 m and +2 EV. Compare the cheek with the first image. Write down how much the cheek darkened in the first pair before you choose Clear frames. Keep the new starting frame. Keep +2 EV and move A to 3.00 m. Keep the last frame and compare.',
       'Compare the two changes in cheek brightness. Ignore the wall. If your room is too small, use the illustrated second pair.',
       'With your camera, put one sitter or one gray card at two marks in turn, 60 cm apart along the beam. Keep the flash fixed during each pair. Back it up for the second pair and match the first mark with power before repeating.'
     ],

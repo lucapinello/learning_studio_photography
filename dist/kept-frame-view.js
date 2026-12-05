@@ -1,5 +1,5 @@
 import {createKeptFrames, keptFrameSummary} from './kept-frames.js?v=0.7.63';
-import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.8.2';
+import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.8.3';
 
 const store = createKeptFrames();
 let message = '';

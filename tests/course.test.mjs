@@ -461,12 +461,12 @@ test('the folded-arm comparison keeps the key, pose and lens fixed as the camera
   assert.deepEqual([folded.labPose, folded.labForm, folded.labView, folded.labFocus, folded.labShortcut],
     ['arms-crossed', 'feminine', 'body', 'A', 'cameraDirection']);
   assert.deepEqual(folded.comparison.images.map(({src}) => src),
-    ['./assets/lessons/crossed-arm-left.webp', './assets/lessons/crossed-arm-right.webp']);
+    ['./assets/lessons/crossed-arm-left.webp?v=0.8.3', './assets/lessons/crossed-arm-centre.webp', './assets/lessons/crossed-arm-right.webp?v=0.8.3']);
   const preset = presetById.get(folded.presetId);
   const before = structuredClone(preset);
   const start = createReferenceScene(preset, folded);
   const finish = editStudioCamera(start, 'azimuth', 32);
-  for (const [scene, direction] of [[start, -32], [finish, 32]]) {
+  for (const [scene, direction] of [[start, -32], [editStudioCamera(start, 'azimuth', 0), 0], [finish, 32]]) {
     const {position: [x, y, height], target, focalLength} = getCameraPose(scene);
     assert.ok(Math.abs(Math.atan2(x, -y) * 180 / Math.PI - direction) < 1e-8);
     assert.ok(Math.abs(Math.hypot(x, y) - 25 / 12) < 1e-8);
@@ -475,7 +475,7 @@ test('the folded-arm comparison keeps the key, pose and lens fixed as the camera
   const [key] = start.lights;
   assert.deepEqual(start.lights.filter(light => light.on).map(light => light.id), ['A']);
   assert.deepEqual([key.x, key.y, key.z, key.modifier, key.size, key.grid, key.ev, key.target],
-    [0, -1.13, 1.32, 'softbox', .65, false, 0, [0, 0, 1.05]]);
+    [0, -1.13, 1.06, 'softbox', .8, false, -.2, [0, 0, 1.05]]);
   assert.deepEqual({...finish, camera:{...finish.camera, position:start.camera.position}}, start);
   assert.deepEqual(preset, before);
 });

@@ -69,6 +69,31 @@ def check(page, root):
     expect(locate(".portrait-onward a")).to_have_count(1)
     expect(locate(".portrait-onward a")).to_have_attribute("href", "#lesson/shadow-direction")
 
+    page.goto(root + "#lesson/shadow-direction")
+    expect(locate(".quiz .quiz-photos img")).to_have_count(2)
+    locate(".quiz-options button").first.click()
+    expect(locate(".quiz-feedback")).to_contain_text("Trace the shadow")
+    locate(".quiz-options button").nth(1).click()
+    expect(locate(".quiz-feedback")).to_contain_text("75° to 30°")
+
+    page.goto(root + "#lesson/rebuild-key-from-two-views")
+    opener = locate("[data-compare-open]").first
+    opener.click()
+    detail = locate("dialog[open] [data-compare-focus]")
+    detail.click()
+    expect(detail).to_have_attribute("aria-pressed", "true")
+    for frame in range(2, 5):
+        page.keyboard.press("ArrowRight")
+        expect(locate("dialog[open] [role=status]")).to_contain_text(f"{frame} of 4")
+        expect(locate(".show-detail")).to_have_count(int(frame == 2))
+    page.keyboard.press("ArrowRight")
+    expect(detail).to_have_attribute("aria-pressed", "true")
+    page.keyboard.press("Escape")
+    expect(opener).to_be_focused()
+    opener.click()
+    expect(detail).to_have_attribute("aria-pressed", "false")
+    page.keyboard.press("Escape")
+
     page.goto(root + "#lesson/first-observation")
     locate(".lesson-article [data-action=exercise-studio]").first.click()
     expect(locate("#portrait")).to_be_in_viewport()

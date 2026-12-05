@@ -59,7 +59,7 @@ const referenceKey = presets.find(preset => preset.id === 'single-light').lights
 const keyDistance = Math.hypot(referenceKey.x, referenceKey.y);
 const farSoftbox = { x: -2.25 / Math.sqrt(2), y: -2.25 / Math.sqrt(2), z: 2.05 };
 const sideAngle = -75 * Math.PI / 180;
-// Two identical 400 × 500 crops from the reference head-and-shoulders camera.
+// Three identical 400 × 500 crops from the reference head-and-shoulders camera.
 const clamshellCrop = { fullWidth: 800, fullHeight: 1000, left: 200, top: 70 };
 // Keep the collar, sleeve hems and waistband in the same upper-body crop.
 const torsoCrop = { fullWidth: 900, fullHeight: 1125, left: 250, top: 310 };
@@ -67,8 +67,8 @@ const torsoCrop = { fullWidth: 900, fullHeight: 1125, left: 250, top: 310 };
 const hipKey = { x: -referenceKey.x, target: [0, 0, .8] };
 const hipStudy = { openingLesson: 'posing-and-light', samples: 32,
   crop: { fullWidth: 880, fullHeight: 1100, left: 350, top: 383 } };
-// One crop keeps the crown, both elbows and the waistband in the two camera views.
-const crossedArmStudy = { openingLesson: 'crossed-arm-view', samples: 32,
+// One crop keeps the crown, both elbows and the waistband in the three camera views.
+const crossedArmStudy = { openingLesson: 'crossed-arm-view', samples: 32, extraShadowSamples: 64,
   crop: { fullWidth: 720, fullHeight: 900, left: 158, top: 88 } };
 // Register the eyes, jaw and near shoulder in one head-and-shoulders crop.
 const nearShoulderStudy = { openingLesson: 'release-near-shoulder', form: 'masculine', samples: 32,
@@ -100,7 +100,7 @@ const rebuildFootprint = { x: 1.40 * Math.sin(rebuildAngle), y: -1.40 * Math.cos
 const patternCrop = { fullWidth: 600, fullHeight: 750, left: 100, top: 116 };
 function patternFrame(angle, z = 1.65) {
   const theta = -angle * Math.PI / 180;
-  const file = z === 1.65 ? `direction-${angle}.webp` : 'butterfly-high.webp';
+  const file = z === 1.65 ? `direction-${angle}.webp` : z === 1.85 ? 'butterfly-middle.webp' : 'butterfly-high.webp';
   return [file, 'neutral', {x: keyDistance * Math.sin(theta), y: -keyDistance * Math.cos(theta), z},
     'detail', 'single-light', {samples: 32, crop: patternCrop}];
 }
@@ -110,7 +110,16 @@ const frames = [
     { openingLesson: 'fill-shadow-direction', fillAngle, crop: fillDirectionCrop, samples: 24, extraShadowSamples: 32 }]),
   ['window-flash-80.webp', 'neutral', {on: true}, 'portrait', 'single-light', {openingLesson:'window-flash-balance', shutter:80}],
   ['low-key-crown.webp', 'neutral', {}, 'portrait', 'low-key', { samples:32, lightChanges:[{id:'D',target:[.04,.02,1.49]}] }],
-  ...[0, 30, 60, 90].map(angle => patternFrame(angle)), patternFrame(0, 2.05),
+  ...[0, 30, 60, 75, 90].map(angle => patternFrame(angle)), patternFrame(0, 1.85), patternFrame(0, 2.05),
+  ['key-height-195.webp', 'neutral', {z:1.95},'detail','single-light',{samples:32,extraShadowSamples:32}],
+  ['clamshell-strong.webp', 'neutral', {}, 'portrait', 'clamshell',
+    {crop:clamshellCrop,samples:32,extraShadowSamples:32,lightChanges:[{id:'B',on:true,ev:-.5}]}],
+  // Unlabelled transfer questions use a second sitter and a camera-right key.
+  ...[0, 30, 55, 75, 90].map(angle => {
+    const theta = angle * Math.PI / 180;
+    return [`practice-right-${angle}.webp`, 'neutral', {x:keyDistance*Math.sin(theta),y:-keyDistance*Math.cos(theta),z:1.65},
+      'detail','single-light',{form:'masculine',crop:patternCrop,samples:24,extraShadowSamples:32}];
+  }),
   ...[120, 180, 240, 300].map(cm => {
     const offset = -cm / 100 / Math.SQRT2;
     return [`falloff-mark-${cm}.webp`, 'neutral', {x: offset, y: offset, z: 1.25, ev: cm >= 240 ? 2 : 0},
@@ -128,6 +137,7 @@ const frames = [
   ['hip-arm-neutral.webp', 'neutral', hipKey, 'body', 'single-light', hipStudy],
   ['hip-arm-bent.webp', 'hand-hip', hipKey, 'body', 'single-light', hipStudy],
   ['crossed-arm-left.webp', 'arms-crossed', {}, 'body', 'single-light', crossedArmStudy],
+  ['crossed-arm-centre.webp', 'arms-crossed', {}, 'body', 'single-light', { ...crossedArmStudy, cameraEdits: { azimuth: 0 } }],
   ['crossed-arm-right.webp', 'arms-crossed', {}, 'body', 'single-light', { ...crossedArmStudy, cameraEdits: { azimuth: 32 } }],
   ['near-shoulder-lifted.webp', 'shoulder-lift', {}, 'portrait', 'single-light', nearShoulderStudy],
   ['near-shoulder-relaxed.webp', 'neutral', {}, 'portrait', 'single-light', nearShoulderStudy],

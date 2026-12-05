@@ -42,3 +42,56 @@ test('quiz feedback matches the selected action and correct options vary in posi
   assert.ok(Math.max(...positions)<lessons.length/2);
   assert.ok(longest<lessons.length/2);
 });
+
+test('the detail viewer uses a marked feature on registered portrait frames only',()=>{
+  const enabled = [];
+  for(const [i,l] of lessons.entries()){
+    const c = l.comparison;
+    if(!c)continue;
+    const html = comparisonFigure(c,String);
+    assert.equal(html.includes('data-compare-focus'),Boolean(c.focus),l.id);
+    assert.ok(!comparisonFigure(c,String,{print:true}).includes('data-compare-focus'));
+    if(!c.focus)continue;
+    enabled.push(i+1);
+    const {label,x,y,scale}=c.focus;
+    assert.ok(label && scale>1 && scale<3,l.id);
+    for(const frame of c.images){
+      if(frame.height!==500){
+        assert.match(frame.label,/Floor plan|Side elevation/);
+        continue;
+      }
+      assert.equal(frame.width,400);
+      for(const coord of [frame.focusX??x,y])assert.ok(coord>=50/scale && coord<=100-50/scale,l.id);
+    }
+  }
+  assert.deepEqual(enabled,[1,3,4,5,8,11,20,21,25,31,52,53]);
+});
+
+test('new sitter quizzes use their own pictures and give a targeted hint for each miss',()=>{
+  const exercises=lessons.filter(l=>l.quiz.photos);
+  assert.deepEqual(exercises.map(l=>l.id),['shadow-direction','classic-shaping','butterfly-lighting','split-lighting']);
+  const seen = new Set();
+  for(const {quiz,comparison} of exercises){
+    assert.deepEqual(quiz.hints.map(Boolean),quiz.options.map((_,i)=>i!==quiz.answer));
+    for(const photo of quiz.photos){
+      assert.ok(photo.label && photo.alt && !photo.label.includes('°'));
+      assert.ok(!comparison.images.some(i=>i.src===photo.src));
+      assert.ok(!seen.has(photo.src));
+      seen.add(photo.src);
+      assert.equal(readFileSync(new URL('../dist/'+photo.src,import.meta.url)).toString('ascii',8,12),'WEBP');
+    }
+  }
+  assert.equal(seen.size,5);
+});
+
+test('height, direction and lower fill comparisons show the intermediate step used in practice',()=>{
+  for(const [n,files] of [
+    [1,['key-height-165','key-direction-minus75','key-height-230']],
+    [4,['key-height-165','key-height-195','key-height-230']],
+    [31,['clamshell-upper','clamshell-lower-fill','clamshell-strong']],
+    [52,['butterfly-high','butterfly-middle','direction-0']],
+    [53,['direction-90','direction-75','direction-60']]
+  ])assert.deepEqual(lesson(n).comparison.images.map(i=>i.src),files.map(f=>'./assets/lessons/'+f+'.webp'));
+  assert.match(lesson(4).exercise.steps.join(' '),/1.95 m.*2.30 m/);
+  assert.match(lesson(31).exercise.steps.join(' '),/−2 EV.*−0.5 EV/);
+});

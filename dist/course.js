@@ -1,20 +1,20 @@
 import { introductions } from './lesson-introductions.js?v=0.8.2';
-import { directionStudy, frontKey, sideKey, patternLessons } from './classic-patterns.js?v=0.8.2';
+import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=0.8.3';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
 import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=0.8.2';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=0.8.3';
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.8.2';
-import { minimalistPractice } from './minimalist-practice.js?v=0.8.2';
+import { minimalistPractice } from './minimalist-practice.js?v=0.8.3';
 import { fickEarlyStudies } from './fick-early-studies.js?v=0.8.2';
 import { fickMiddleLessons } from './fick-middle-studies.js?v=0.8.2';
 import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
-import { decodedPractice } from './decoded-practice.js?v=0.8.2';
+import { decodedPractice } from './decoded-practice.js?v=0.8.3';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.8.2';
 import { reflectionPractice } from './reflection-practice.js?v=0.8.2';
-import { crossedArmPractice } from './crossed-arm-practice.js?v=0.8.2';
+import { crossedArmPractice } from './crossed-arm-practice.js?v=0.8.3';
 import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.8.2';
 import { shoulderPractice } from './shoulder-practice.js?v=0.7.63';
 import { normalizeRoom, normalizeWindow } from './room.js';
@@ -152,7 +152,14 @@ const coreLessons = [
       { heading: 'Separate observation from labels', text: 'A short nose shadow that does not meet the cheek shadow is often called loop lighting. A lit triangle under the far eye can indicate a Rembrandt pattern. A near-side key gives broad lighting when it illuminates the cheek most visible to the camera; illuminating the smaller visible cheek gives short lighting. These depend on head angle as well as stand position. The simulator’s modeled face is a guide; check a real subject’s eye sockets and nose shape.' }
     ],
     exercise: { title: 'Make a direction contact sheet', steps: ['Use one light and a fixed camera exposure.', 'Photograph the sitter with A at 0°, −30°, −60° and −90°. Keep the floor distance and height fixed.', 'Keep the most useful angle and photograph three different heights.', 'Describe the nose shadow and far cheek. Check catchlights in your camera photographs.'], success: 'You can predict which side of the face will darken before moving the light.' },
-    quiz: { question: 'The stand stays still but the subject turns their head. Can the lighting pattern change?', options: ['No; the stand defines the pattern', 'Yes; direction is relative to the face', 'Only if flash power also changes'], answer: 1, explanation: 'Light direction is measured relative to the surfaces it reaches. Head rotation changes those surfaces.' },
+    quiz: {
+      question: 'The sitter and camera stayed still. In which frame was the softbox closer to the camera axis?',
+      photos: [practicePortrait(75, 'Frame A', 'Only the image-right half of the face is clearly lit. The far eye is barely visible.'),
+        practicePortrait(30, 'Frame B', 'The nose casts a short shadow to image left. Both eyes and much of each cheek are visible.')],
+      options: ['Frame A', 'Frame B', 'Both used the same direction'],
+      answer: 1, hints: ['Trace the shadow from the nose across the cheek in A. How much of the face can the light reach?', null, 'Compare the length and direction of the nose shadows, then check the eye on image left.'],
+      explanation: 'In B the nose casts a shorter shadow and both eyes catch the light. The key moved from 75° to 30° on camera right, the opposite side from the lesson examples.'
+    },
     presetId: 'single-light'
   },
   {
@@ -252,7 +259,7 @@ const coreLessons = [
       steps: [
         'Open the reference. It uses the female model, Gentle head tilt and Hair and face detail framing. The illustrations use Hair on and Chestnut. Only A is on, with the ungridded 65 cm softbox at −45° and Aim at set to Face. At 1.13 m on the floor, 1.65 m high and 0.0 EV, note the wall and cheek tones.',
         'In Lights, set Distance on floor to 2.25 m and Light centre height to 2.05 m. Set Relative output to +0.9 EV. Compare the wall beside the ear with the near reference. Its tone is close. How much darker is the lit cheek?',
-        'At the same far position, set Relative output to +2.0 EV. The lit cheek now comes close to its near-frame brightness. Compare the wall with the near reference again.',
+        'Predict what will happen to the wall when you restore the original cheek brightness. At the same far position, set Relative output to +2.0 EV. Check the cheek first, then compare the wall beside the ear with the near reference.',
         'In the room, mark the sitter, camera and both stand positions. Photograph the cheek and wall with the close key. Keep pose, framing, wall and manual camera exposure fixed. At the far mark, adjust manual flash output until the original wall tone returns and make a photograph. Then match the original cheek and make another. Record the settings your modifier and room need.'
       ],
       success: 'You can choose a key distance for the wall tone you want, then set flash output for the face.'
@@ -306,7 +313,13 @@ const coreLessons = [
       { heading: 'Control what the background receives', text: 'Use the S65T grid when a soft key spills onto the wall. Aim the softbox slightly across the face rather than directly at the wall behind it; this is feathering. Check how the background tone helps or hides the unlit side of the subject. For this lesson, leave every other flash off. Notice any shadow that seems too deep and record it as a specific problem for the next lesson’s fill light, rather than solving everything at once.' }
     ],
     exercise: { title: 'Make a two-look portrait pair', steps: ['Start with A alone at −45°. Keep the loop frame, then set Direction around subject to −57°. Keep the second frame and inspect the triangle below the far eye.', 'Predict what turning the face slightly away from that light will change.', 'Reset to −45° and compare Straight-on reference with Three-quarter turn. With a real sitter, make smaller turns and fine tune the angle for that face.', 'Choose one of the two patterns for the expression. Note the angle, height and floor marks. Rebuild it later with another face using your notes. Check the gap, the far eye and the lit cheek before looking at your original.'], success: 'You can show the gap in loop lighting, the triangle in Rembrandt lighting and recreate your choice with the far eye readable.' },
-    quiz: { question: 'The nose shadow has joined the cheek shadow. A lit triangle remains under the far eye. Which move should restore a loop on this face?', options: ['Move A from −57° toward −45°.', 'Move A farther around toward −90°.', 'Increase A’s output at the same angle.'], answer: 0, hints: [null, "At −90° the far cheek loses even more direct light. Look for a way to reopen the gap.", "More power changes brightness. Which move changes the direction of the shadow?"], explanation: 'Bring the key toward the camera. Look for a gap between the nose and cheek shadows. More output alone leaves the direction unchanged.' },
+    quiz: {
+      question: 'You want a loop on this sitter. Which move should reopen the gap between the nose shadow and the cheek shadow?',
+      photos: [practicePortrait(55, 'Study the cheek on image left', 'A patch of light tapers below the eye on image left. The shadow beside the nose meets the dark outer cheek.')],
+      options: ['Bring the key toward the lens axis.', 'Move the key farther around the side.', 'Increase output at the same angle.'],
+      answer: 0, hints: [null, 'Moving farther sideways lets the nose hide more of the cheek. Which direction shortens its shadow?', 'Power changes brightness. What changes the direction of the shadow?'],
+      explanation: 'The lit triangle is on image left this time. Swing the camera-right key toward the lens until a narrow strip of lit skin separates the two shadows.'
+    },
     presetId: 'single-rembrandt', labFocus: 'A', labShortcut: 'azimuth', labForm: 'feminine', labPose: 'neutral', labView: 'detail',
     // Start at −45° while preserving the Rembrandt recipe's original floor distance.
     labLights: [{ id: 'A', x: -Math.hypot(1, 0.5) / Math.SQRT2, y: -Math.hypot(1, 0.5) / Math.SQRT2 }]
@@ -321,7 +334,7 @@ const coreLessons = [
         text: 'A catchlight is a reflection of a light source in the eye. Reset the setup, choose Hair and face detail and keep a frame with A alone. Switch on B at −2 EV and wait for the image to sharpen before keeping the second frame. Check the reflection and the shadow below the nose together. An eyelid can hide the upper reflection, especially on the male model. Try lowering A slightly. The reflections are approximate, so judge the balance by the shadows on the face.' },
       { heading: 'Explore a crisper variant', text: 'For a separate test, switch off B and move its S65T to the upper light in place of the Lapgood. Photograph the diffused S65T first. If you have its deflector plate, follow the assembly instructions and repeat with the plate. Match cheek brightness and keep the upper stand fixed. Removing diffusion can change both brightness and character, so re-meter or retest. Do not assume a plate exactly duplicates a dedicated rigid beauty dish. A background or hair light is optional; this setup can succeed with just two sources.' }
     ],
-    exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Switch on lower fill B at its starting output of −2 EV.', 'Increase B in small steps, watching for a shadow that starts to fall upward.', 'Compare the nose, chin and eye-socket shadows and return to your preferred balance. With a sitter, check the catchlights in the final photograph.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },
+    exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Switch on lower fill B at its starting output of −2 EV. If that already softens the jaw too much, try −3 EV first.', 'Predict how the jawline will change. Raise B in small steps to −0.5 EV and check the underside of the chin. If you lose the edge of the jaw, back B down until it returns.', 'Compare the nose, chin and eye-socket shadows and return to your preferred balance. With a sitter, check the catchlights in the final photograph.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },
     quiz: { question: 'A new shadow points upward from the nose when you add the lower softbox. What should you try first?', options: ['Reduce the lower fill.', 'Lower the upper light’s output.', 'Raise both lights by the same amount.'], answer: 0, hints: [null, "Weakening the upper light gives the lower light more influence. Which shadow do you want to reduce?", "Moving both stands changes two angles. Try adjusting the source that added the new shadow."], explanation: 'The lower light has begun to dominate. Reduce its output until the nose shadow falls down and the jaw stays distinct from the neck.' },
     presetId: 'clamshell', labFocus: 'B', labShortcut: 'on', labForm: 'feminine', labPose: 'neutral', labView: 'portrait', labStartingFlashes: ['A']
   },
