@@ -10,16 +10,22 @@ Ten lessons include a visual question with a fresh image or comparison. Try [cho
 
 ## Choose a practice session
 
+- With a camera and a window, try [lesson 61](https://lucapinello.github.io/learning_studio_photography/#lesson/window-light-portrait). Choose **0 flashes · daylight** when starting a blank kit. In an unlit room, **Add a window** gives you a first source.
+
 - With one light, open **Guided portrait course** in [Browse lessons](https://lucapinello.github.io/learning_studio_photography/#learn/library). Begin with 01 → 22 → 03 → 04. The five stages take you through 19 existing lessons, from one repeatable exposure to delivering a cover. Home remembers the guided or classic route you choose in this browser. Browsing optional lessons leaves your place intact. Lesson 01 has a printable camera and flash check. Lesson 02 is an optional equipment comparison.
 - In [Lesson 06](https://lucapinello.github.io/learning_studio_photography/#lesson/relative-size), compare the 60, 80 and 65 cm crops on each face. Watch the nose shadow. The 60 cm option is a simulated comparison. The Godox reference remains 65 cm.
 - For two flashes, use [Lesson 28](https://lucapinello.github.io/learning_studio_photography/#lesson/combined-flash-reading) to compare sources at one mark, then [Lesson 30](https://lucapinello.github.io/learning_studio_photography/#lesson/balance-both-cheeks) to compare two marks with both flashes on.
-- In the studio, expand **Model, pose, framing & setup** and select **Print lighting plan**. Check the comparison label before printing. Choose **Full setup** first to include all active sources.
+- In the studio, expand **Model, pose, framing & setup** and select **Print lighting plan**. Check the comparison label before printing. Choose **Full setup** first to include all active sources. The diagram shows stand footprints. Use the offsets from the sitter’s eyes to translate the heights to your own set and check the clearance notes before the first test frame.
 
 ## Professional portrait workshops
 
 [Choose a workshop](https://lucapinello.github.io/learning_studio_photography/#learn/workshops) to practice a client brief. Lessons 54–65 cover team headshots, dramatic monochrome, beauty, cinematic and environmental work, fine art, fashion, window light, gels, a LinkedIn profile, a musician and a high-key commercial portrait. Your workshop count is part of overall course progress. The shorter guided course and classic path keep their original lesson order.
 
 Each assignment opens with a target and one comparison. Expand **Camera and light positions** for the Nikon Zf and 85 mm setup, then open the lab to test the change. Use **Compare your camera photos** to evaluate two exports locally. A printed lesson includes the setup and creative variation. The lab shows color in the monochrome study and the uncropped frame in the profile study.
+
+Use **Compare at full size → Detail** to follow the same area through each pair. For the directory exercise, load two exports and open **View side by side**. In the profile exercise, open **Check both at 80 px** to see the centred circular crop. These proofs use the files in this tab and clear with them.
+
+Lesson 58 uses software preview to show how the window changes with shutter speed. Other lessons keep your preferred preview engine.
 
 Run `node scripts/render-workshops.mjs` to rebuild the 24 opening illustrations and the second sitter in the directory proof from the same plans used in the simulator. Pass lesson numbers to select particular pairs, for example `node scripts/render-workshops.mjs 54 61`. The script needs Python with Pillow.
 
@@ -35,7 +41,9 @@ The plan treats furniture and door swings as floor areas. Stand feet, modifier c
 
 [Lighting challenges](https://lucapinello.github.io/learning_studio_photography/#challenges) sits beside **Browse lessons**. Try 20 portraits in four groups. Pick a pattern, set your lights, then compare the reference and your live portrait. Each round offers two hints and a solution with a diagram. All rounds use the same practice space and software rendering so you can compare the light without changing your lab.
 
-The score awards up to 15 points for identifying the pattern and 85 for matching the setup. Light letters can be exchanged. Different setups can produce similar photographs. Best scores before revealing a solution and named studio profiles are stored separately in this browser. Clearing site data removes both. A notebook export includes the scene of each saved setup, but omits challenge scores, profile names and floor obstacles.
+Open **Detail** to compare the same area of both faces. The reference loads on demand and the lab casts new rays through that region so small catchlights stay visible. **Full portrait** restores the whole frame. Try [challenge 19](https://lucapinello.github.io/learning_studio_photography/#challenges/19) and compare the lower reflections in the eyes. Regenerate the registered crops with `node scripts/render-challenge-details.mjs` or append one or more challenge numbers.
+
+The score awards up to 15 points for identifying the pattern and 85 for matching the setup. A large power error on one light limits the lighting score even in a four-light setup. Light letters can be exchanged. Different setups can produce similar photographs. Best scores before revealing a solution and named studio profiles are stored separately in this browser. Clearing site data removes both. A notebook export includes the scene of each saved setup, but omits challenge scores, profile names and floor obstacles.
 
 **Compare** gives separate scores for pattern and lighting, then suggests one change to try on a specific light. Unfinished attempts, including hints and solution visibility, resume in the same browser tab after navigation or refresh when session storage is available. **Start over** clears that attempt and keeps the best score.
 
@@ -126,6 +134,19 @@ npm run check
 ```
 
 The first command checks lighting relationships, mesh geometry, renderer mappings, and course data. The second checks JavaScript syntax. Browser testing is still needed for visual appearance, GPU rendering, dragging, keyboard controls, and saved notebook behavior. A passing numerical test does not establish that a graphics device can run the GPU renderer.
+
+### Check the release candidate
+
+Use Playwright for Python and a Chromium installation. Set `CHROME_BIN` to the executable path if Chromium is already installed. Run the checks from the repository root.
+
+```sh
+python3 scripts/browser-smoke.py
+python3 scripts/review-course.py
+```
+
+The first script exercises the studio, notebook, handouts and challenge controls. The second opens every lesson at desktop and phone widths, decodes its images and submits its quiz. Neither script measures learning or verifies a physical studio setup.
+
+For the 1.0 pilot, observe whether a beginner can make and explain a two-frame comparison unaided. Check the window-only path on a phone. Have photographers rebuild the corporate and editorial assignments from the printed plans, check lens clearance and compare the observed shadows against the exercise.
 
 ### Rebuild renderer and characters
 
