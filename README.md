@@ -27,6 +27,12 @@ The plan treats furniture and door swings as floor areas. Stand feet, modifier c
 
 The score awards up to 15 points for identifying the pattern and 85 for matching the setup. Light letters can be exchanged. Different setups can produce similar photographs. Best scores before revealing a solution and named studio profiles are stored separately in this browser. Clearing site data removes both. A notebook export includes the scene of each saved setup, but omits challenge scores, profile names and floor obstacles.
 
+**Compare** gives separate scores for pattern and lighting, then suggests one change to try on a specific light. Unfinished attempts, including hints and solution visibility, resume in the same browser tab after navigation or refresh when session storage is available. **Start over** clears that attempt and keeps the best score.
+
+After **Reveal**, choose **Try in My Studio** to compare the original portrait with a new render using the active room and equipment. With just a custom kit you can choose **Try in My kit**. If you haven't saved either, follow **Set up My Studio**, save your room and return to the portrait. The score always uses the practice studio. The additional render runs only when you select the adapted view or resume it.
+
+**Print plan** includes the reference, a floor plan, light positions, relative power, named gels, fit warnings and spaces to record actual flash settings. Printing before reveal shows your own attempt without revealing the solution. The sheet omits personal names but includes the geometry of the selected room and floor areas.
+
 To recreate the references locally, run `node scripts/render-challenges.mjs` with Python and Pillow installed. Pass challenge numbers to rebuild a subset.
 
 ## Follow a lesson with the studio alongside

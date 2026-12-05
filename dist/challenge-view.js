@@ -1,6 +1,7 @@
-import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,scoreChallenge} from './challenges.js?v=0.8.0';
+import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.8.1';
+import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.8.1';
 import {attachPlan} from './studio-plan.js?v=0.8.0';
-import {renderPortrait} from './portrait-renderer.js?v=0.7.64';
+import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.7.64';
 
 const store='workshop-lighting-scores-v1';
 function readScores(){
@@ -11,33 +12,32 @@ function readScores(){
 }
 const photo=c=>`<img src="./assets/challenges/${c.id}.webp" alt="Reference portrait ${c.id}" width="320" height="400" loading="lazy">`;
 const options=(obj,label=k=>k)=>Object.keys(obj).map(k=>`<option value="${k}">${label(k)}</option>`).join('');
-const sliders=[
-  ['angle','Direction',-180,180,5,'°'],['height','Height',.5,2.5,.1,' m'],
-  ['distance','Distance',.5,1.7,.1,' m'],['ev','Power',-4,2,.5,' EV']
-];
-function feedback(c,lights){
-  const key=c.lights[0];
-  const nearby=lights.filter(l=>l.on).map(l=>({...l,delta:Math.abs(l.angle-key.angle)}))
-    .sort((a,b)=>a.delta-b.delta)[0];
-  if(nearby.delta>15)return 'Pattern correct. Check which cheek the key reaches.';
-  if(Math.abs(nearby.height-key.height)>.2)return 'Pattern correct. Compare the nose shadow and adjust key height.';
-  if(nearby.shape!==key.shape)return 'Pattern correct. Compare shadow softness and modifier size.';
-  return 'Pattern correct. Compare light positions, aim, color and power.';
+const draftKey=c=>'workshop-practice-draft-v1-'+c.id;
+function readDraft(c){
+  try{return restoreAttempt(c,sessionStorage.getItem(draftKey(c)));}catch{return null;}
 }
 function gallery(main){
   const scores=readScores();
   main.innerHTML=`<section class="matches"><a href="#learn/library">← Browse lessons</a>
     <h1 tabindex="-1">Lighting challenges</h1>
-    <p>Read the portrait, rebuild the light and check your setup. Each round uses a fixed practice studio. Your lab stays as you left it.</p>
+    <p>Read the portrait, rebuild the light and check your setup. Each round uses a fixed practice studio. You can leave and resume in this tab. Your lab stays as you left it.</p>
     ${stages.map((name,i)=>`<section><h2>${name}</h2><div class="match-cards">${challenges.filter(c=>c.stage===i).map(c=>
-      `<a href="#challenges/${c.id}">${photo(c)}<span>${c.id} <small>${scores[c.id]===undefined?'Try it →':'Best '+scores[c.id]+'/100'}</small></span></a>`).join('')}</div></section>`).join('')}</section>`;
+      `<a href="#challenges/${c.id}">${photo(c)}<span>${c.id} <small>${scores[c.id]===undefined?(readDraft(c)?'Resume →':'Try it →'):(readDraft(c)?'Resume · ':'Best ')+scores[c.id]+'/100'}</small></span></a>`).join('')}</div></section>`).join('')}</section>`;
   main.querySelector('h1').focus({preventScroll:true});
+  return {sheet:()=>({title:'Lighting challenges',intro:'Practice list · five portraits at each level',
+    rows:stages.map((stage,i)=>[stage,...challenges.filter(c=>c.stage===i).map(c=>'Portrait '+c.id+' · '+(scores[c.id]===undefined?'To try':'Best '+scores[c.id]+'/100'))])})};
 }
-export function mountChallenges(main,id){
+export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
   const c=challenges.find(item=>item.id===id);
   if(!c)return gallery(main);
   const next=challenges[Number(c.id)];
-  let lights=startingLights(),index=0,hints=0,solution,frame;
+  const saved=readDraft(c);
+  let lights=saved?.lights||startingLights(),index=saved?.index||0,hints=saved?.hints||0;
+  let solution,frame,saveTimer,personal=false,checked=false,dirty=false;
+  const adaptable=Boolean(profile||kit?.useCustom);
+  const practice=planChallenge(c);
+  let displayed=practice;
+  const studioLabel=profile?'My Studio':'My kit';
   const letters='ABCD'.slice(0,c.stage+1);
   main.innerHTML=`<section class="matches" id="match"><a href="#challenges">← All challenges</a>
     <h1 tabindex="-1">Match portrait ${id} <small>/ 20</small></h1>
@@ -59,13 +59,45 @@ export function mountChallenges(main,id){
       <button class="quiet" data-reset>Start over</button>
     </div></div>
     <section hidden class="match-solution"><h2 tabindex="-1">${c.answer}</h2>
-      <div><canvas inert aria-label="Solution floor plan"></canvas>
-      <div><p>${c.why}</p><p class="small">0° is in front of the sitter. Positive angles go toward camera right. Measure distance along the floor. EV is relative flash output.</p>${c.lights.some(l=>l.angle===0)?'<p>These marks locate the flash heads. Offset the stands with suitable supports and leave the lens a clear view between the lights.</p>':''}<ol type="A">${c.lights.map(l=>`<li>${modifiers[l.shape][0]}, ${l.angle}°, ${l.distance} m away, ${l.height} m high, ${l.ev} EV · ${l.aim}, ${l.gel.toLowerCase()} light</li>`).join('')}</ol>
-      <a href="#challenges${next?'/'+next.id:''}">${next?'Next portrait →':'Back to challenges →'}</a></div></div>
+      <header class="solution-actions">
+      ${adaptable?`<button class="quiet" data-adapt aria-pressed="false">Try in ${studioLabel}</button>`:`<a href="#lab/my-studio/${id}">Set up My Studio →</a>`}
+      <button class="quiet" data-print-plan>Print plan</button>
+      <a href="#challenges${next?'/'+next.id:''}">${next?'Next portrait →':'Back to challenges →'}</a></header>
+      <div><div>
+        <div class="match-pair" data-room-pair hidden>
+          <figure><figcaption>Reference</figcaption>${photo(c)}</figure>
+          <figure class="match-attempt"><figcaption>${studioLabel} <span data-portrait-quality>Preparing…</span></figcaption>
+            <canvas class="room-render" width="320" height="400" aria-label="Predicted portrait with your equipment"></canvas>
+            <span data-portrait-status class="match-status"></span></figure>
+        </div>
+        <canvas class="solution-map" inert aria-label="Solution floor plan"></canvas>
+      </div>
+      <div><p data-plan-title></p><div data-adjustments role="status"></div>
+        <p>${c.why}</p>
+        <ol type="A" data-positions></ol>
+        <p class="small">0° is in front of the sitter. Positive angles go toward camera right. Measure distance along the floor. EV is relative flash output.</p>
+        ${c.lights.some(l=>l.angle===0)?'<p>These marks locate the flash heads. Offset the stands with suitable supports and leave the lens a clear view.</p>':''}
+      </div></div>
     </section></section>`;
   const root=main.querySelector('#match'),$=s=>root.querySelector(s);
   const result=$('[data-result]'),guess=$('#guess');
+  guess.value=saved?.guess||'';
   $('h1').focus({preventScroll:true});
+  function flush(){
+    clearTimeout(saveTimer);
+    if(!dirty)return;
+    try{
+      sessionStorage.setItem(draftKey(c),JSON.stringify({lights,index,hints,guess:guess.value,
+        revealed:Boolean(solution),personal,checked}));
+      dirty=false;
+    }catch{ /* Storage may be disabled. The current attempt remains playable. */ }
+  }
+  function remember(){
+    dirty=true;
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(flush,180);
+  }
+  window.addEventListener('pagehide',flush);
   function sync(){
     const l=lights[index];
     for(const b of root.querySelectorAll('[data-slot]')){
@@ -84,7 +116,7 @@ export function mountChallenges(main,id){
     sliders.forEach(([k,,,,,unit])=>$('[data-value="'+k+'"]').textContent=l[k]+unit);
   }
   function draw(){
-    result.textContent='';
+    checked=false;result.textContent='';
     sync();
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>{
@@ -104,54 +136,135 @@ export function mountChallenges(main,id){
   }
   const plan=attachPlan($('.match-map canvas'),{
     getState:()=>planScene(lights),getSelected:()=>letters[index],
-    onSelect:id=>{if(letters.includes(id)){index=letters.indexOf(id);sync();}},
+    onSelect:id=>{if(letters.includes(id)){index=letters.indexOf(id);sync();remember();}},
     onMove:(id,{x,y})=>{
       if(!letters.includes(id))return;
       index=letters.indexOf(id);
       Object.assign(lights[index],{angle:5*Math.round(Math.atan2(x,-y)*36/Math.PI),
         distance:Math.min(1.7,Math.max(.5,Math.round(Math.hypot(x,y)*10)/10)),on:true});
-      draw();
+      draw();remember();
     }
   });
+  function compare(saveScore){
+    if(!guess.value){result.textContent='Choose a pattern first.';focusGuess();return;}
+    checked=true;
+    const {score,pattern,lighting,tip}=assessChallenge(c,lights,guess.value);
+    const summary=document.createElement('strong');
+    summary.textContent='Setup match '+score+'/100';
+    const breakdown=document.createElement('small');
+    breakdown.textContent='Pattern '+pattern+'/15 · Lighting '+lighting+'/85'+(solution?' · Practice only':'');
+    result.replaceChildren(summary,document.createTextNode(tip),breakdown);
+    if(saveScore&&!solution){
+      const scores=readScores();
+      scores[id]=Math.max(scores[id]||0,score);
+      try{localStorage.setItem(store,JSON.stringify(scores));}catch{result.append(' Score could not be saved.');}
+    }
+  }
+  function showHint(){
+    const b=$('[data-hint]');
+    $('[data-clue]').textContent=hints?c.hint+(hints>1?` Try ${c.lights.length} light${c.stage?'s':''}, starting with a ${modifiers[c.lights[0].shape][0].toLowerCase()} ${c.lights[0].angle===0?'above the lens':c.lights[0].angle<0?'on camera left':'on camera right'}.`:''):'';
+    b.textContent=['Hint','More help','Hints shown'][hints];b.disabled=hints>=2;
+  }
+  function solutionScene(){
+    return {...displayed.scene,lights:displayed.scene.lights.filter(l=>l.on),studioProfile:displayed.profile};
+  }
+  function showSolution(adapt){
+    personal=Boolean(adapt&&adaptable);
+    displayed=personal?planChallenge(c,{profile,kit}):practice;
+    const {scene,issues,notes}=displayed;
+    $('.match-solution').hidden=false;
+    $('[data-room-pair]').hidden=!personal;
+    const toggle=$('[data-adapt]');
+    if(toggle){
+      toggle.setAttribute('aria-pressed',String(personal));
+      toggle.textContent=personal?'Show reference plan':'Try in '+studioLabel;
+    }
+    $('[data-plan-title]').textContent=personal?(profile?.name||'Your kit')+' · Predicted result. Your attempt and score are unchanged.':'Reference setup';
+    const alerts=$('[data-adjustments]');
+    alerts.replaceChildren();
+    for(const [items,kind] of [[issues,'issue'],[notes,'note']]){
+      for(const text of items){
+        const p=document.createElement('p');p.className=kind;p.textContent=text;alerts.append(p);
+      }
+    }
+    if(personal&&issues.length){
+      const a=document.createElement('a');
+      const missing=scene.lights.some((l,i)=>l.kitMissing&&c.lights[i]);
+      a.href=missing?'#equipment':'#lab/my-studio/'+id;
+      a.textContent=missing?'Edit light assignments →':'Edit My Studio →';alerts.append(a);
+    }
+    $('[data-positions]').replaceChildren(...scene.lights.slice(0,c.lights.length).map((l,i)=>{
+      const row=document.createElement('li'),source=c.lights[i];
+      const name=personal&&kit?.useCustom?l.name+' · ':'';
+      const shape=l.modifier==='softbox'?Math.round(l.size*100)+' cm softbox':modifiers[source.shape][0];
+      const angle=Math.round(Math.atan2(l.x,-l.y)*180/Math.PI);
+      row.textContent=l.on?`${name}${shape}, ${angle}°, ${Number(Math.hypot(l.x,l.y).toFixed(2))} m away, ${l.z} m high, ${l.ev} EV · ${source.aim}, ${source.gel.toLowerCase()} light`:'Unassigned · off in this preview';
+      return row;
+    }));
+    solution??=attachPlan($('.solution-map'),{getState:solutionScene,getSelected:()=>''});
+    solution.redraw();
+    if(personal)renderPortrait($('.room-render'),scene,{engine:'software'});
+    else disposePortraits({except:$('.attempt')});
+  }
+  function reset(){
+    lights=startingLights();index=hints=0;guess.value='';
+    showHint();
+    solution?.destroy();solution=null;personal=false;
+    disposePortraits({except:$('.attempt')});
+    $('.match-solution').hidden=true;
+    clearTimeout(saveTimer);dirty=false;
+    try{sessionStorage.removeItem(draftKey(c));}catch{}
+    draw();focusGuess();
+  }
   root.oninput=e=>{
     const t=e.target,k=t.dataset.match;
-    if(t===guess){result.textContent='';return;}
+    if(t===guess){checked=false;result.textContent='';remember();return;}
     if(!k)return;
     lights[index][k]=t.type==='checkbox'?t.checked:t.type==='range'?Number(t.value):t.value;
-    draw();
+    draw();remember();
   };
   root.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-reset')){reset();return;}
+    if(b.hasAttribute('data-print-plan')){window.print();return;}
     if(b.hasAttribute('data-slot')){index=+b.dataset.slot;sync();plan.redraw();}
-    if(b.hasAttribute('data-check')){
-      if(!guess.value){result.textContent='Choose a pattern first.';focusGuess();return;}
-      const score=scoreChallenge(c,lights,guess.value);
-      const count=lights.filter(l=>l.on).length;
-      const tip=count!==c.lights.length?'Check the number of active lights.':guess.value!==c.answer?'Read the pattern again.':score===100?'Exact match.':feedback(c,lights);
-      result.textContent=`Setup match ${score}/100. ${tip} Pattern 15 pts, lighting 85 pts. Other setups can look similar.`;
-      if(!solution){
-        const scores=readScores();
-        scores[id]=Math.max(scores[id]||0,score);
-        try{localStorage.setItem(store,JSON.stringify(scores));}catch{result.textContent+=' Score could not be saved.';}
-      }
-    }
-    if(b.hasAttribute('data-hint')){
-      hints++;
-      $('[data-clue]').textContent=c.hint+(hints>1?` Try ${c.lights.length} light${c.stage?'s':''}, starting with a ${modifiers[c.lights[0].shape][0].toLowerCase()} ${c.lights[0].angle===0?'above the lens':c.lights[0].angle<0?'on camera left':'on camera right'}.`:'');
-      b.textContent=hints===1?'More help':'Hints shown';b.disabled=hints>=2;
-    }
+    if(b.hasAttribute('data-check'))compare(true);
+    if(b.hasAttribute('data-hint')){hints=Math.min(hints+1,2);showHint();}
     if(b.hasAttribute('data-reveal')){
-      $('.match-solution').hidden=false;
-      solution??=attachPlan($('.match-solution canvas'),{getState:()=>planScene(c.lights),getSelected:()=>''});
-      $('.match-solution h2').focus();$('.match-solution').scrollIntoView({block:'nearest'});
+      showSolution(personal);
+      $('.match-solution h2').focus({preventScroll:true});$('.match-solution').scrollIntoView({block:'start'});
     }
-    if(b.hasAttribute('data-reset')){
-      lights=startingLights();index=hints=0;guess.value='';
-      $('[data-hint]').disabled=false;$('[data-hint]').textContent='Hint';$('[data-clue]').textContent='';
-      solution?.destroy();solution=null;$('.match-solution').hidden=true;
-      draw();focusGuess();
-    }
+    if(b.hasAttribute('data-adapt'))showSolution(!personal);
+    remember();
   };
   draw();
-  return ()=>{cancelAnimationFrame(frame);plan.destroy();solution?.destroy();};
+  if(saved){
+    showHint();
+    if(saved.revealed){
+      showSolution(saved.personal||fromStudio);
+      if(fromStudio)remember();
+    }
+    if(saved.checked&&guess.value)compare(false);
+  }
+  return {
+    returnToSolution:Boolean(fromStudio&&solution),
+    illustrate(packet){
+      // The visible canvas may have collapsed under @media print. Draw the
+      // current layout once at the plan's detached-canvas resolution.
+      const strip=document.createElement('figure');
+      strip.className='practice-print';
+      const reference=$('.match-layout img').cloneNode(false);
+      reference.loading='eager';
+      const map=document.createElement('canvas');
+      attachPlan(map,{getState:solution?solutionScene:()=>planScene(lights),getSelected:()=>''}).destroy();
+      strip.append(reference,map);
+      packet.querySelector('h2').after(strip);
+    },
+    sheet:()=>solution?challengeSheet(c,displayed,personal?'Adapted setup':'Reference'):
+      challengeSheet(c,{scene:challengeScene(c,lights),issues:[],notes:[]},'attempt'),
+    destroy(){
+      flush();window.removeEventListener('pagehide',flush);
+      cancelAnimationFrame(frame);plan.destroy();solution?.destroy();
+    }
+  };
 }
