@@ -194,8 +194,8 @@ const backgroundFlash = {
 
 const softboxDistance = {
   focus: {label: 'Nose shadow', x: 51, y: 59, scale: 2.6},
-  title: 'Match the cheek, then compare the wall',
-  caption: 'In both portraits the lit cheek on image left is about equally bright. Compare the lower edge of the nose shadow and the wall just left of the head. The farther softbox gives a slightly crisper shadow edge and a visibly lighter wall.',
+  title: 'Which shadow edge would you keep?',
+  caption: 'Check the lit cheek on image left. At nearly the same brightness, follow the shadow down from the nostril toward the lip. Which transition covers more skin? Enlarge the pair if the difference looks small.',
   images: [
     image('softbox-113.webp', 'Near · 1.13 m on floor · 0 EV', 'Tilted head with a bright image-left cheek. The nose shadow has a soft lower edge, and the wall beside the head is dark gray.'),
     image('softbox-225.webp', 'Far · 2.25 m on floor · +2 EV', 'The same cheek stays bright. The bottom of the nose shadow has a narrower transition, and the wall is lighter gray.')
@@ -448,32 +448,32 @@ export const visualStudies = [
     title: 'Move the softbox back',
     eyebrow: 'One-light field study',
     duration: '12 min',
-    summary: 'Match the lit cheek at two distances, then see what happens to the nose shadow and the wall behind the sitter.',
+    summary: 'Move one softbox along the same line and match the lit cheek. Pick the distance that gives the nose shadow the edge you want.',
     presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'head-tilt',
     studyBrief: {
-      lookFor: 'Follow the lower edge of the nose shadow into the lit skin. Compare its width and the brightness of the wall beside the head.',
+      lookFor: 'Follow the lower edge of the nose shadow into the lit skin. Which frame shows a wider transition?',
       change: 'Move A back from 1.13 m to 2.25 m on the floor. Raise its centre from 1.65 m to 2.05 m to preserve the angle, then increase Relative output to +2.0 EV.',
       keepFixed: 'Keep the 65 cm softbox at −45°, aimed at Face. Use the same subject, Gentle head tilt, camera, wall and exposure in both frames.'
     },
     sections: [
       { heading: 'Keep the light on the same line', text: 'Distance on floor measures across the floor from the subject. The starting softbox centre sits 40 cm above the Face aim point. When you almost double the floor distance, raising the centre to 80 cm above that point keeps the angle of the arriving light nearly the same. The sitter now sees a smaller bright surface, even though it is still the same 65 cm box.' },
       { heading: 'Match one patch of skin', text: 'Moving the box back reduces the light reaching the face at the original output. Before comparing shadow edges, bring the brightness of the lit cheek back to its starting value. About two stops of extra flash output works for this pair. In a studio, meter or compare a patch of skin clear of highlights and adjust for the actual distance and modifier.' },
-      { heading: 'Read two different effects', text: 'Look immediately beneath the nose. The transition from shadow to lit skin is a little wider with the closer box. Now look at the wall left of the head. As seen from the more distant box, the wall is only proportionally a little farther away than the subject, so its brightness comes up relative to the matched cheek.' }
+      { heading: 'Choose the edge first', text: 'The closer box fills more of the sitter’s view, so the transition under the nose is wider. Backing it away makes that edge crisper. Choose the edge that suits the face, then note the wall tone. Lesson 20 uses these same positions to explore the wall.' }
     ],
     exercise: {
       title: 'Make two portraits with the same cheek brightness',
       steps: [
         'Open the reference setup. It uses Gentle head tilt and Hair and face detail framing. The pictures use Hair on and Chestnut. Only A is on, with a 65 cm softbox, Aim at set to Face, Direction around subject at −45° and Relative output at 0.0 EV.',
         'At the starting 1.13 m Distance on floor and 1.65 m Light centre height, note the cheek brightness, the shadow under the nose and the tone of the wall. Predict what will happen to the cheek if you double the distance without changing power. Set Distance on floor to 2.25 m and Light centre height to 2.05 m. Check your prediction before adjusting output.',
-        'Set Relative output to +2.0 EV. Compare the two illustrated frames at the lit cheek, the lower edge of the nose shadow and the wall. Which change is easiest to see?',
-        'In the studio, mark two stand positions along the same line from the sitter. Raise the farther softbox to keep it at the same angle from their face. Match the lit cheek with the flash power, then choose a distance for the wall tone and shadow edge you want.'
+        'Set Relative output to +2.0 EV. Check the lit cheek against the near frame. Trace the lower edge of the nose shadow in both pictures. Where does it fade more gradually?',
+        'In the studio, mark two stand positions along the same line from the sitter. Raise the farther softbox to keep it at the same angle from their face. Match the lit cheek with the flash power, then choose a distance for the edge you want. Note the wall tone for lesson 20.'
       ],
-      success: 'You can match the lit cheek at two softbox distances and identify which frame has the lighter wall and which has the wider shadow transition.'
+      success: 'At similar cheek brightness, you can point to the wider shadow transition and explain which distance you would use for this face.'
     },
     quiz: {
-      question: 'With the lit cheek matched, which pair of changes can you see when this softbox moves farther away?',
-      options: ['A wider nose-shadow transition and a darker wall.', 'A narrower nose-shadow transition and a lighter wall.', 'The nose shadow switches sides and the wall stays the same.'],
-      answer: 1, explanation: 'The farther box appears smaller to the sitter, which narrows the shadow transition. Less light falls off between sitter and wall relative to the light reaching the sitter.'
+      question: 'You like the cheek exposure but want a softer edge under the nose. You have one fixed-size softbox. What would you try?',
+      options: ['Back it away and raise the output.', 'Bring it closer and lower the output.', 'Leave it in place and raise the output.'],
+      answer: 1, explanation: 'The closer box appears larger from the face and gives a wider transition. Reduce flash power to restore the cheek brightness before judging the edge.'
     }
   },
   {
@@ -501,7 +501,7 @@ export const visualStudies = [
         'Lower A until you like the balance between visible eyelids and jaw definition. Record the height and one shadow that guided your choice.',
         'Repeat with a sitter. Record the centre of the modifier relative to their eye level so you can reproduce the result if they sit or stand.'
       ],
-      success: 'You can point to a specific lid, nose or chin shadow that changed when you raised the key.'
+      success: 'You can name the height you chose, show how much of the upper lid remains visible and trace the shadow that separates the jaw from the neck.'
     },
     quiz: {
       question: 'The pose and exposure stayed fixed. Why can the higher frame also look darker?',
@@ -538,7 +538,9 @@ export const visualStudies = [
       success: 'You can identify broad or short light from the lit cheek and the viewpoint, even if the studio plan is hidden.'
     },
     quiz: {
-      question: 'The smaller visible cheek catches the key while the wider cheek falls partly into shadow. Which description fits?',
+      question: 'Look from the nose to each ear. Which lighting pattern do you see on this sitter?',
+      photos: [image('practice-turned.webp','Find the wider cheek','The nose points toward image right. The wider cheek on image left falls into shadow near the ear. The narrower cheek on image right catches the light.')],
+      hints: ['Compare the outer edge of the wider cheek with the cheek on the other side of the nose.', null, 'Look for a sideways difference between the cheeks. Clamshell uses a light above and fill below the lens.'],
       options: ['Broad lighting', 'Short lighting', 'Clamshell lighting'],
       answer: 1, explanation: 'Short lighting places the key on the smaller visible side of a turned face. The name depends on the camera’s view of that face.'
     }

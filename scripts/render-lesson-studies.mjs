@@ -104,7 +104,22 @@ function patternFrame(angle, z = 1.65) {
   return [file, 'neutral', {x: keyDistance * Math.sin(theta), y: -keyDistance * Math.cos(theta), z},
     'detail', 'single-light', {samples: 32, crop: patternCrop}];
 }
+// Quiz frames use a different sitter or wall mark from the teaching examples.
+// Keep poses and camera fixed within each test, including the fill sequence.
+const practice = { form: 'masculine', samples: 32, extraShadowSamples: 48 };
 const frames = [
+  ...[-3,-2,-1].map(ev => ['practice-fill-' + -ev + '.webp','neutral',{},'detail','soft-loop',
+    {...practice,crop:patternCrop,lightChanges:[{id:'B',ev}]}]),
+  ['practice-cross-shadow.webp','neutral',{},'detail','soft-loop',
+    {...practice,openingLesson:'fill-shadow-direction',soloFillAngle:65,crop:fillDirectionCrop}],
+  ['practice-lower-fill.webp','neutral',{},'portrait','clamshell',
+    {...practice,crop:clamshellCrop,lightChanges:[{id:'B',on:true,ev:0}]}],
+  ['practice-turned.webp','three-quarter',{x:.8},'detail','single-light',practice],
+  ...['grid','snoot'].map(modifier => ['practice-pool-'+modifier+'.webp','neutral',{},'body','rembrandt',
+    {...practice,openingLesson:'narrow-beams',lightChanges:[{id:'C',modifier,beam:modifier==='grid'?40:14,target:[.64,1.8,1.25]}]}]),
+  ...[true,false].map(on => ['practice-crown-'+(on?'on':'off')+'.webp','neutral',{},'portrait','three-light',
+    {...practice,openingLesson:'read-both-sides-of-an-edge',crop:{fullWidth:870,fullHeight:1088,left:235,top:75},lightChanges:[{id:'D',on}]}]),
+
   ['fill-oblique-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 30, crop: fillDirectionCrop }],
   ...[65, 30, 0].map(fillAngle => [`fill-both-${fillAngle}.webp`, 'neutral', {}, 'detail', 'soft-loop',
     { openingLesson: 'fill-shadow-direction', fillAngle, crop: fillDirectionCrop, samples: 24, extraShadowSamples: 32 }]),

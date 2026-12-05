@@ -185,4 +185,10 @@ Six more 400 × 500 views compare the relaxed seat, forward lean and supported e
 
 ### Professional portrait assignments
 
-The 24 new 400 × 500 WebP illustrations in lessons 54–65 are original renders of the two clothed CC0 characters described above. Each workshop ID has a `-reference.webp` and a `-test.webp` in `dist/assets/lessons/`. Run `node scripts/render-workshops.mjs` with Python and Pillow installed. The dramatic portrait pair uses the same grayscale conversion on both frames. The profile lesson applies a circular crop in the page and keeps both original rectangles. The texture adjustments and procedural surface relief run locally and require no additional source assets.
+The 24 opening 400 × 500 WebP illustrations in lessons 54–65 are original renders of the two clothed CC0 characters described above. Each workshop ID has a `-reference.webp` and a `-test.webp` in `dist/assets/lessons/`. Run `node scripts/render-workshops.mjs` with Python and Pillow installed. The dramatic portrait pair uses the same grayscale conversion on both frames. The profile lesson applies a circular crop in the page and keeps both original rectangles. The texture adjustments and procedural surface relief run locally and require no additional source assets.
+
+The matching directory example in lesson 54 uses the original first portrait and an additional `corporate-headshot-second.webp` rendered from the same camera and light settings with the other CC0 character. Rebuild the three frames with `node scripts/render-workshops.mjs 54`.
+
+### Visual questions
+
+The ten additional quiz frames for lessons 15, 27, 29, 31, 35 and 47 use the CC0 male character and the workshop’s own simulation. Rebuild them in Bash with `node scripts/render-lesson-studies.mjs practice-{turned,fill-1,fill-2,fill-3,cross-shadow,lower-fill,pool-grid,pool-snoot,crown-on,crown-off}.webp`.

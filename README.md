@@ -6,6 +6,8 @@ The course is tailored to an AD300Pro II, V100N, Nikon SB-5000, and Sigma EF-530
 
 Open the live workshop: [Learning Studio Photography](https://lucapinello.github.io/learning_studio_photography/).
 
+Ten lessons include a visual question with a fresh image or comparison. Try [choosing how much fill to keep](https://lucapinello.github.io/learning_studio_photography/#lesson/two-light-fill) or [deciding which side of a hairline changed](https://lucapinello.github.io/learning_studio_photography/#lesson/read-both-sides-of-an-edge). Each wrong answer points you back to a detail in the picture.
+
 ## Choose a practice session
 
 - With one light, open **Guided portrait course** in [Browse lessons](https://lucapinello.github.io/learning_studio_photography/#learn/library). Begin with 01 → 22 → 03 → 04. The five stages take you through 19 existing lessons, from one repeatable exposure to delivering a cover. Home remembers the guided or classic route you choose in this browser. Browsing optional lessons leaves your place intact. Lesson 01 has a printable camera and flash check. Lesson 02 is an optional equipment comparison.
@@ -19,7 +21,7 @@ Open the live workshop: [Learning Studio Photography](https://lucapinello.github
 
 Each assignment opens with a target and one comparison. Expand **Camera and light positions** for the Nikon Zf and 85 mm setup, then open the lab to test the change. Use **Compare your camera photos** to evaluate two exports locally. A printed lesson includes the setup and creative variation. The lab shows color in the monochrome study and the uncropped frame in the profile study.
 
-Run `node scripts/render-workshops.mjs` to rebuild the 24 illustrations from the same plans used in the simulator. Pass lesson numbers to select particular pairs, for example `node scripts/render-workshops.mjs 54 61`. The script needs Python with Pillow.
+Run `node scripts/render-workshops.mjs` to rebuild the 24 opening illustrations and the second sitter in the directory proof from the same plans used in the simulator. Pass lesson numbers to select particular pairs, for example `node scripts/render-workshops.mjs 54 61`. The script needs Python with Pillow.
 
 ## Practice in your space
 

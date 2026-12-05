@@ -30,13 +30,14 @@ const picks=process.argv.slice(2).map(Number);
 const models=new Map();
 for(const [index,plan] of workshopScenes.entries()){
   if(picks.length&&!picks.includes(index+54))continue;
-  const form=plan.labForm;
-  if(!models.has(form))models.set(form,await loadStudyCharacter(form==='feminine'?'female':'male'));
-  const model=models.get(form);
-  for(const variant of ['reference','test']){
+  const variants=plan.id==='corporate-headshot'?['reference','test','second']:['reference','test'];
+  for(const variant of variants){
+    const form=variant==='second'?'feminine':plan.labForm;
+    if(!models.has(form))models.set(form,await loadStudyCharacter(form==='feminine'?'female':'male'));
+    const model=models.get(form);
     const state=createReferenceScene(presets.find(p=>p.id===plan.presetId),plan);
     state.view=plan.labView;
-    state.subject={form,pose:plan.labPose,hair:'sculpted',hairTone:form==='feminine'?'light':'chestnut'};
+    state.subject={form,pose:plan.labPose,hair:'sculpted',hairTone:form==='feminine'&&variant!=='second'?'light':'chestnut'};
     if(variant==='test'){
       const change=plan.revision;
       const light=state.lights.find(l=>l.id===plan.labFocus);

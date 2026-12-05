@@ -14,7 +14,9 @@ test('portrait evidence pairs a prediction with an observable change',()=>{
   assert.deepEqual(gallery(29,'fill-with-key').images.map(i=>i.label.split(' · ')[1]),
     lesson(29).comparison.images.map(i=>i.label.split(' · ')[1]));
   assert.equal(gallery(32,'crown-detail').images.length,2);
-  assert.match(lesson(34).exercise.steps[0],/Without C.*Save portrait PNG/);
+  assert.match(lesson(34).exercise.steps[0],/Without C.*Keep frame.*Full setup/);
+  assert.ok(lesson(34).exercise.steps.slice(0,-1).every(step=>!step.includes('PNG')));
+  assert.match(lesson(34).exercise.steps.at(-1),/^Optional.*Save portrait PNG.*A only.*D only/);
   assert.match(lesson(38).exercise.steps.at(-1),/Return to Full setup.*1.49 m/);
   assert.match(gallery(43,'moving-hand').title,/simulation/);
   assert.match(lesson(51).exercise.title,/cover/);
@@ -67,9 +69,12 @@ test('the detail viewer uses a marked feature on registered portrait frames only
   assert.deepEqual(enabled,[1,3,4,5,8,11,20,21,25,31,52,53]);
 });
 
-test('new sitter quizzes use their own pictures and give a targeted hint for each miss',()=>{
+test('visual quizzes use their own pictures and give a targeted hint for each miss',()=>{
   const exercises=lessons.filter(l=>l.quiz.photos);
-  assert.deepEqual(exercises.map(l=>l.id),['shadow-direction','classic-shaping','butterfly-lighting','split-lighting']);
+  assert.deepEqual(exercises.map(l=>l.id),[
+    'shadow-direction','broad-short-study','classic-shaping','two-light-fill','fill-shadow-direction',
+    'clamshell-beauty','narrow-beams','read-both-sides-of-an-edge','butterfly-lighting','split-lighting'
+  ]);
   const seen = new Set();
   for(const {quiz,comparison} of exercises){
     assert.deepEqual(quiz.hints.map(Boolean),quiz.options.map((_,i)=>i!==quiz.answer));
@@ -81,7 +86,7 @@ test('new sitter quizzes use their own pictures and give a targeted hint for eac
       assert.equal(readFileSync(new URL('../dist/'+photo.src,import.meta.url)).toString('ascii',8,12),'WEBP');
     }
   }
-  assert.equal(seen.size,5);
+  assert.equal(seen.size,15);
 });
 
 test('height, direction and lower fill comparisons show the intermediate step used in practice',()=>{
@@ -94,4 +99,29 @@ test('height, direction and lower fill comparisons show the intermediate step us
   ])assert.deepEqual(lesson(n).comparison.images.map(i=>i.src),files.map(f=>'./assets/lessons/'+f+'.webp'));
   assert.match(lesson(4).exercise.steps.join(' '),/1.95 m.*2.30 m/);
   assert.match(lesson(31).exercise.steps.join(' '),/−2 EV.*−0.5 EV/);
+});
+
+test('fill and beam decisions match the displayed frames after shuffling',()=>{
+  const fill=lesson(27).quiz, beam=lesson(35).quiz;
+  for(const [quiz,file] of [[fill,'practice-fill-2.webp'],[beam,'practice-pool-snoot.webp']]){
+    const correct=quiz.photos.find(p=>p.label===quiz.options[quiz.answer]);
+    assert.ok(correct.src.endsWith(file));
+    assert.equal(quiz.photos.length,new Set(quiz.photos.map(p=>p.label)).size);
+  }
+});
+
+test('the three distance studies teach separate decisions',()=>{
+  assert.match(lesson(6).exercise.success,/apparent size/);
+  assert.ok(lesson(6).sections.find(s=>s.text.includes('81.25 cm')).optional);
+  assert.match(lesson(8).exercise.success,/wider shadow transition/);
+  assert.match(lesson(20).exercise.success,/restores the wall.*restores the cheek/);
+  assert.match(lesson(20).exercise.steps.join(' '),/\+0\.9 EV.*\+2\.0 EV/);
+});
+
+test('professional assignments separate the directory proof, product check and fill adjustment',()=>{
+  const proof=gallery(54,'directory-proof');
+  assert.equal(proof.images[0].src,lesson(54).comparison.images[0].src);
+  assert.ok(lesson(54).comparison.images.every(frame=>frame.src!==proof.images[1].src));
+  assert.match(lesson(56).introduction,/bare face.*photograph the actual product/);
+  assert.match(lesson(60).quiz.options[lesson(60).quiz.answer],/fill A’s output/);
 });

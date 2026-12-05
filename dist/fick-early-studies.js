@@ -96,7 +96,12 @@ export const fickEarlyStudies = [{
     success: 'You can point to extra light on either side of a hairline and use the rear-flash-off frame to identify which source put it there.'
   },
   quiz: {
-    question: 'Switching off the rear head removes a bright patch just outside the crown. The hair itself stays dark. What was the rear head lighting?',
+    question: 'Only the rear light changes between these two portraits. Where does it add most of the visible light?',
+    photos: [
+      {src:'./assets/lessons/practice-crown-off.webp',label:'Rear light off',alt:'Dark hair sits against an even dark gray background. The eyes and cheek are lit.',width:400,height:500},
+      {src:'./assets/lessons/practice-crown-on.webp',label:'Rear light on',alt:'The gray area outside the head brightens, especially near the crown. The hair remains dark and the cheek looks much the same.',width:400,height:500}
+    ],
+    hints: ['Compare the cheek below the eye on image right in both frames.', null, 'Trace the hairline. Is the brighter patch inside or outside that line?'],
     options: ['The cheek receiving the fill.', 'The wall behind the hair.', 'The hair strands at the crown.'],
     answer: 1, explanation: 'The patch sits on the background side of the contour. Removing the rear head confirms its contribution there.'
   }
