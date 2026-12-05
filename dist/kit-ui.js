@@ -1,4 +1,4 @@
-import {normalizeModifiers,starterKit,defaultKit,normalizeKit,serializeKit,parseKitJSON,KIT_SLOTS,KIT_LIMITS} from './kit.js?v=0.8.2';
+import {normalizeModifiers,starterKit,defaultKit,normalizeKit,serializeKit,parseKitJSON,KIT_SLOTS,KIT_LIMITS} from './kit.js?v=0.9.3';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const option=(id,name,current)=>`<option value="${esc(id)}"${id===current?' selected':''}>${esc(name)}</option>`;
@@ -12,7 +12,7 @@ export function kitEditorMarkup(input,selectedId){
     <p class="kit-explainer">Add the lights you own and assign up to four to the lab. Each entry represents one physical light; add two entries if you have two of the same model. The lessons keep their example recipes.</p>
     <form class="kit-form">
       <div class="kit-start"><label>How many lights do you use?
-        <select data-kit-count>${[1,2,3,4].map(n=>option(n,n+' '+(n===1?'light':'lights'),kit.useCustom?Math.min(4,kit.lights.length):2)).join('')}</select></label>
+        <select data-kit-count>${[0,1,2,3,4].map(n=>option(n,n===0?'0 flashes · daylight':n+' '+(n===1?'light':'lights'),kit.useCustom?Math.min(4,kit.lights.length):2)).join('')}</select></label>
         <button type="button" class="quiet" data-kit-action="start">Start a blank kit</button>
         <span class="small">Replaces this draft. Your saved kit stays until you choose Save kit.</span>
       </div>
@@ -113,8 +113,8 @@ export function mountKitEditor(container,{getKit,onChange,onNotice=()=>{},return
     const action=button.dataset.kitAction;
     if(action==='start'){
       draft=starterKit(Number(container.querySelector('[data-kit-count]').value));
-      selectedId=draft.lights[0].id;render();dirty();
-      container.querySelector('[data-kit-edit="name"]').select();return;
+      selectedId=draft.lights[0]?.id||'';render();dirty();
+      container.querySelector('[data-kit-edit="name"]')?.select();return;
     }
     try{
       // Preserve draft fields before changing which inventory entry is displayed.

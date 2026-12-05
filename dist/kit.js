@@ -95,7 +95,7 @@ export function normalizeModifiers(value={}){
 }
 
 export function starterKit(count){
-  if(!Number.isInteger(count)||count<1||count>4)throw new RangeError('Choose one to four lights.');
+  if(!Number.isInteger(count)||count<0||count>4)throw new RangeError('Choose zero to four lights.');
   const lights=KIT_SLOTS.slice(0,count).map((id,i)=>({id:'light-'+(i+1),name:'My light '+(i+1)}));
   return normalizeKit({version:1,useCustom:true,lights,assignments:Object.fromEntries(lights.map((l,i)=>[KIT_SLOTS[i],l.id]))});
 }
@@ -122,7 +122,7 @@ export function kitModifierName(light,kit){
 export function sizeExercise(kit){
   if(!kit?.useCustom||!kit.modifiers)return '';
   const {box65:a,box80:b}=kit.modifiers;
-  if(a.cm===b.cm)return `Both boxes are ${a.cm} cm. Use one on A and halve its distance along the same line to make it appear larger. Match cheek brightness again. The drawings compare two different sizes.`;
+  if(a.cm===b.cm)return `Your diffuser is ${a.cm} cm. Use one on A and halve its distance along the same line to make it appear larger. Match cheek brightness again. The drawings compare two different sizes.`;
   const label=box=>`${box.name||'Softbox'} · ${box.cm} cm`;
   return `Select A. Keep the starting frame. Switch from ${label(a)} to ${label(b)} at the same distance and keep the second frame. To match the angle in the room, multiply the first diffuser-to-face distance by ${b.cm}/${a.cm}. Enter the diameters in metres (${a.cm/100} and ${b.cm/100}). The illustrations use the workshop sizes.`;
 }
@@ -146,7 +146,7 @@ export function exerciseInstructions(lesson,kit){
   const {box65:a,box80:b}=kit.modifiers;
   const steps=[sizeExercise(kit)];
   if(a.cm===b.cm){
-    steps.push('Try the same diffuser at 1.20 m and 0.60 m from the cheek. Match cheek brightness with flash output for the second picture. Compare the nose shadow.');
+    steps.push('Try the same diffuser at 1.20 m and 0.60 m from the cheek. Keep Direction fixed. Set Floor distance and Light centre height together, first 1.13 m and 1.65 m, then 0.57 m and 1.45 m. Lower the output until the lit cheek matches. Compare the nose shadow.');
   }else{
     const smaller=Math.min(a.cm,b.cm),larger=Math.max(a.cm,b.cm);
     const near=Number((100*smaller/larger).toFixed(2));
