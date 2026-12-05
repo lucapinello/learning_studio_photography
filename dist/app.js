@@ -13,7 +13,10 @@ import { mountKitEditor } from './kit-ui.js?v=0.7.54';
 import { equipment, comparison, technicalNotes, accessoryAdvice, modifierFit } from './equipment.js?v=0.7.54';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.64';
 import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.7.64';
-import { attachPlan } from './studio-plan.js?v=0.7.64';
+import { attachPlan } from './studio-plan.js?v=0.8.0';
+import {adaptStudio,fitChecks} from './studio-profiles.js?v=0.8.0';
+import {loadStudios,mountProfiles,showDimensions,showFit} from './studio-profile-view.js?v=0.8.0';
+import {mountChallenges} from './challenge-view.js?v=0.8.0';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
@@ -49,7 +52,17 @@ catch{saved=emptyStore();}
 let recalled=null;
 const labKit=()=>recalled?.kit ?? saved.kit;
 let kitEditor=null;
-let studioEditor=null;
+let studioEditor=null,leaveChallenge;
+const studios=loadStudios();
+let studioProfile=null,studioNotes=[];
+function useStudio(profile){
+  studioProfile=profile;
+  studioNotes=[];
+  if(!profile)return;
+  const adapted=adaptStudio(scene,profile);
+  scene=adapted.scene;studioNotes=adapted.notes;
+}
+function defaultStudio(){return studios.profiles.find(p=>p.name===studios.active)||null;}
 let cameraSelected=false;
 let currentPreset = presets[0];
 const PREVIEW_STORE='learning-studio-photography-preview-v1';
@@ -171,7 +184,7 @@ let leaveHome;
 function coursePage(){
   disposePortraits();
   main.innerHTML=`<section class="hero"><div><div class="eyebrow">Your portrait lighting workshop</div><h1>Learn to<br>see light.</h1><p>Start with a single source. Shape a face, understand a shadow, then add another light with a purpose. Learn with your gear, experiment here, and make the photograph in your studio.</p><div class="actions">${continueActions()}<a class="button quiet" href="#lab">${activeLessonId?'Resume your experiment':'Explore the light lab'}</a><a class="course-browse-link" href="#learn/library">Browse lessons ↓</a><a class="course-browse-link" href="#equipment">${saved.kit.useCustom?"Edit my kit":"Set up my equipment"}</a></div><div class="studio-warm" hidden><progress aria-label="Studio model download" max="1"></progress><span></span></div></div><div class="hero-art"><span class="hero-label">ONE SOURCE. MANY POSSIBILITIES.</span><img class="hero-portrait" src="./assets/one-light-female.webp" width="640" height="520" alt="Front-facing female model with swept-back brown hair. One softbox lights the image-left cheek and casts a shadow below the nose and along the opposite jaw." fetchpriority="high"><div class="hero-caption"><span>Direction · softness · contrast</span><a href="#lab">Open interactive study</a></div></div></section>
-  <section id="learn/library" aria-labelledby="catalogue-heading"><div class="section-head"><h2 id="catalogue-heading" tabindex="-1">Browse lessons</h2>${progress()}</div>${firstPortraitPath(lessons,completed)}${classicGuide(lessons,esc)}<div id="lesson-library"></div><div class="actions"><button data-action="print" class="quiet">Print the course</button><a class="button quiet" href="#equipment">Explore equipment and edit your kit</a></div></section>`;
+  <section id="learn/library" aria-labelledby="catalogue-heading"><div class="section-head"><h2 id="catalogue-heading" tabindex="-1">Browse lessons</h2><a class="challenge-link" href="#challenges">Lighting challenges →</a>${progress()}</div>${firstPortraitPath(lessons,completed)}${classicGuide(lessons,esc)}<div id="lesson-library"></div><div class="actions"><button data-action="print" class="quiet">Print the course</button><a class="button quiet" href="#equipment">Explore equipment and edit your kit</a></div></section>`;
   mountLessonLibrary($('#lesson-library'), lessons, { completed, escape: esc });
   leaveHome=warmStudio($('.studio-warm'),subjectSettings().form);
 }
@@ -422,8 +435,8 @@ function labPage(){
     <section class="preview-pane"><div class="pane-head"><span>Portrait study</span><span id="render-status">Rendering</span></div><div class="live-study"><div class="live-canvas"><canvas id="portrait" class="portrait-canvas" width="480" height="600" aria-label="Interactive portrait with a detailed human model" aria-busy="true"></canvas><span class="portrait-quality" data-portrait-quality hidden></span><div class="portrait-loader" data-portrait-loader><strong>Opening the studio</strong><progress aria-label="Portrait loading stage" max="1"></progress><span data-loading-stage>Checking model…</span><span class="loading-hint">You can adjust lights now. The first portrait will sharpen as it renders.</span></div></div><div class="live-actions"><strong data-live-label></strong><span data-live-label></span><span data-live-label></span><span data-live-label></span><button type="button" class="quiet" data-action="live-frames">Keep frame</button><button type="button" class="quiet" data-action="manage-frames" hidden>Replace or clear</button><button type="button" class="quiet" data-action="live-expand" aria-expanded="false">Enlarge</button></div></div><p data-shadow-tip hidden class="small">Judging finger shadows? For smoother software shadows choose Balanced under Advanced rendering.</p><div id="comparison-bar" class="comparison-bar">${comparisonControls()}</div><div class="portrait-render-status"><span data-portrait-status role="status">Loading detailed portrait…</span><button type="button" class="quiet save-portrait" data-action="save-portrait" aria-describedby="render-status">Save portrait PNG</button><button type="button" class="quiet keep-frame" data-action="keep-frame">Keep frame</button><button type="button" class="quiet refine-grain" data-action="refine-grain"></button></div>${keptFramePanel(esc)}<details class="renderer-options"><summary>Advanced rendering <span>Quality &amp; speed</span></summary><div id="render-fields">${renderingControls(renderSettings,previewEngine)}</div><p class="small" data-renderer-reason hidden></p><button type="button" class="quiet" data-action="retry-gpu" hidden>Retry GPU preview</button> <span class="small" role="status" data-gpu-retry-status></span></details>
     <div class="camera-controls" aria-label="Exposure settings"><label>Aperture<select data-camera="aperture">${[1.8,2.8,4,5.6,8,11].map(v=>option(v,`f/${v}`,scene.camera.aperture)).join('')}</select></label><label>ISO<select data-camera="iso">${[100,200,400,800].map(v=>option(v,v,scene.camera.iso)).join('')}</select></label><label>Shutter<select data-camera="shutter">${[30,60,80,125,160,200].map(v=>option(v,`1/${v} s`,scene.camera.shutter)).join('')}</select></label></div></section>
     <section class="plan-pane"><div class="pane-head"><span>Studio placement</span><span id="plan-mode-label">Top view</span><label class="plan-zoom">Plan zoom<select id="plan-zoom" data-plan="zoom" title="Magnify the diagram without changing the portrait"><option value="1">Fit room</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><button type="button" class="quiet" data-action="expand-plan" aria-haspopup="dialog" aria-controls="plan-dialog">Expand view</button></div><div class="plan-tools"><div class="plan-view-tabs" role="group" aria-label="Studio view"><button data-action="plan-view" data-mode="top">Top view</button><button data-action="plan-view" data-mode="3d">3D view</button></div><button class="quiet" data-action="camera-settings">Move camera</button><div id="orbit-controls" class="orbit-controls" hidden><label for="plan-yaw">Rotation <output id="plan-yaw-value" aria-hidden="true"></output><input id="plan-yaw" aria-label="Studio rotation" type="range" min="-180" max="180" step="1" data-plan="yaw" value="${planView.yaw}"></label><label for="plan-pitch">Elevation <output id="plan-pitch-value" aria-hidden="true"></output><input id="plan-pitch" aria-label="Studio elevation" type="range" min="10" max="80" step="1" data-plan="pitch" value="${planView.pitch}"></label><button class="quiet" data-action="reset-view">Reset view</button></div></div><canvas id="plan" class="plan-canvas" width="480" height="600" aria-label="Studio placement plan"></canvas><div id="plan-help" class="pane-foot"></div></section><dialog id="plan-dialog" aria-label="Expanded studio placement"></dialog>
-  </div><div id="source-summary" class="source-summary"></div><details class="posing-guide"><summary>Pose &amp; framing guidance</summary><p class="pose-note"><span id="pose-note">${esc((poseStudies[subject.pose]||poseStudies.neutral).cue)}</span> <a href="#lesson/posing-and-light">Study posing and light</a>.</p><p class="small">Framing presets reset the camera position and lens. Two rigged MakeHuman study characters; individual faces and bodies vary. Check hair highlights and body contours in a test photograph.</p></details></div>
-  <aside class="lab-inspector" aria-label="Studio controls"><div class="inspector-tabs" role="tablist" aria-label="Edit your setup">${[['lights','Lights'],['camera','Camera'],['room','Room & windows'],['backdrop','Backdrop']].map(([id,label])=>`<button id="tab-${id}" role="tab" data-action="inspector-tab" data-tab="${id}" aria-selected="${inspectorTab===id}" aria-controls="inspector-panel" tabindex="${inspectorTab===id?'0':'-1'}">${label}</button>`).join('')}</div><div id="inspector-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-${inspectorTab}"><section id="light-controls" class="lab-controls" aria-label="Light controls">${lightControls()}</section><section id="studio-controls" class="studio-controls-panel"></section><section id="ambient-controls" class="ambient-controls"><label class="control-field">Room ambient fill<input type="range" min="0" max=".25" step=".005" value="${esc(scene.ambient||0)}" data-scene="ambient" aria-label="Room ambient fill"></label><p class="small">Broad continuous fill. Shutter speed changes it along with daylight.</p></section><section id="backdrop-controls" class="backdrop-controls"><h3>Your backdrop</h3><div class="control-pair"><label class="control-field">Material<select id="backdrop-select" data-backdrop="preset">${option('custom','Preset / custom tone',scene.backdropPreset||'custom')}${Object.entries(BACKDROPS).map(([id,b])=>option(id,b.label,scene.backdropPreset||'custom')).join('')}</select></label><label class="control-field">Reflectance <output id="background-value" aria-hidden="true">${Math.round(Number(scene.background??.18)*100)}%</output><input type="range" min=".01" max=".9" step=".005" value="${esc(scene.background??.18)}" data-scene="background" aria-label="Backdrop reflectance"></label></div><p class="small">Light controls how bright a backdrop appears. Texture is an illustrative material, not a photograph or a calibrated fabric sample.</p></section></div></aside></div>
+  </div><details id="studio-fit" hidden></details><div id="source-summary" class="source-summary"></div><details class="posing-guide"><summary>Pose &amp; framing guidance</summary><p class="pose-note"><span id="pose-note">${esc((poseStudies[subject.pose]||poseStudies.neutral).cue)}</span> <a href="#lesson/posing-and-light">Study posing and light</a>.</p><p class="small">Framing presets reset the camera position and lens. Two rigged MakeHuman study characters; individual faces and bodies vary. Check hair highlights and body contours in a test photograph.</p></details></div>
+  <aside class="lab-inspector" aria-label="Studio controls"><div class="inspector-tabs" role="tablist" aria-label="Edit your setup">${[['lights','Lights'],['camera','Camera'],['room','Room & windows'],['backdrop','Backdrop']].map(([id,label])=>`<button id="tab-${id}" role="tab" data-action="inspector-tab" data-tab="${id}" aria-selected="${inspectorTab===id}" aria-controls="inspector-panel" tabindex="${inspectorTab===id?'0':'-1'}">${label}</button>`).join('')}</div><div id="inspector-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-${inspectorTab}"><section id="light-controls" class="lab-controls" aria-label="Light controls">${lightControls()}</section><div id="my-studio" hidden></div><section id="studio-controls" class="studio-controls-panel"></section><section id="ambient-controls" class="ambient-controls"><label class="control-field">Room ambient fill<input type="range" min="0" max=".25" step=".005" value="${esc(scene.ambient||0)}" data-scene="ambient" aria-label="Room ambient fill"></label><p class="small">Broad continuous fill. Shutter speed changes it along with daylight.</p></section><section id="backdrop-controls" class="backdrop-controls"><h3>Your backdrop</h3><div class="control-pair"><label class="control-field">Material<select id="backdrop-select" data-backdrop="preset">${option('custom','Preset / custom tone',scene.backdropPreset||'custom')}${Object.entries(BACKDROPS).map(([id,b])=>option(id,b.label,scene.backdropPreset||'custom')).join('')}</select></label><label class="control-field">Reflectance <output id="background-value" aria-hidden="true">${Math.round(Number(scene.background??.18)*100)}%</output><input type="range" min=".01" max=".9" step=".005" value="${esc(scene.background??.18)}" data-scene="background" aria-label="Backdrop reflectance"></label></div><p class="small">Light controls how bright a backdrop appears. Texture is an illustrative material, not a photograph or a calibrated fabric sample.</p></section></div></aside></div>
   <div class="lab-study-notes"><section class="lab-info">${lesson?`<details class="base-recipe"><summary>Base recipe · ${esc(currentPreset.name)}</summary><p class="small">This is the general recipe. Follow the exercise steps above for this lesson’s starting lights and settings.</p>`:''}${labKit().useCustom?'<p class="small">The recipe below describes the example kit. Your assigned lights replace its units in the lab; modifier fit and triggering need your own check.</p>':''}<h3>${esc(currentPreset.name)}</h3><p>${esc(currentPreset.description)}</p><p>${esc(currentPreset.why)}</p><ol>${(currentPreset.steps||[]).map(v=>`<li>${esc(v)}</li>`).join('')}</ol>${lesson?'</details>':''}<p class="small" id="accessory-note"></p></section><p class="model-note">Normal-sync flash and diffuse window daylight. Shutter changes continuous light; aperture and ISO change all light. The GPU preview refines area shadows and approximate room reflections. The software preview uses the same detailed models with direct light and sampled shadows. The perspective camera uses a full-frame crop. Materials and exposure are educational approximations; direct sun, measured skin optics, clipping, depth of field and HSS are not simulated. <a href="#about">Understand the model</a></p></div>`;
   $('#hair-summary').textContent=subject.hair==='none'?'Hair off':subject.hairTone[0].toUpperCase()+subject.hairTone.slice(1);
   if(retainedPortrait)$('#portrait').replaceWith(retainedPortrait);
@@ -454,14 +467,25 @@ function labPage(){
     target.focus({preventScroll:true});
     plan?.redraw();
   });
-  plan=attachPlan($('#plan'),{getState:displayScene,getSelected:()=>selected,getCameraSelected:()=>cameraSelected,onSelectCamera:()=>{cameraSelected=true;selectInspector('camera');plan?.redraw();},onMoveCamera:pos=>{const c=getCameraPose(scene);scene.camera={...scene.camera,position:[pos.x,pos.y,Number.isFinite(pos.z)?pos.z:c.position[2]],target:c.target,focalLength:c.focalLength};cameraSelected=true;requestDraw({controls:'camera'});},getView:()=>planView,onViewChange:v=>{planView=v;updatePlanUI();},onSelect:id=>{selected=id;cameraSelected=false;comparisonMode='';selectInspector('lights');refreshControls();requestDraw();},onMove:(id,pos)=>{const l=scene.lights.find(v=>v.id===id);Object.assign(l,pos);selected=id;cameraSelected=false;requestDraw({controls:'lights'});}});
+  mountProfiles($('#my-studio'),{store:studios,active:studioProfile,getScene:()=>scene,esc,notice:toast,apply:profile=>{
+    useStudio(profile);
+    experimentStart={scene:clone(scene),focus:selected,addition:false};
+    inspectorTab='room';plan?.destroy();plan=null;labPage();
+    const summary=$('#my-studio summary');summary?.focus({preventScroll:true});
+    return profile?fitChecks(scene,profile,kitScene()).length:0;
+  }});
+  $('#studio-fit').onclick=e=>{
+    if(!e.target.closest('[data-edit-profile]'))return;
+    selectInspector('room');$('#my-studio details').open=true;$('#my-studio summary').focus();
+  };
+  plan=attachPlan($('#plan'),{getState:()=>({...displayScene(),studioProfile}),getSelected:()=>selected,getCameraSelected:()=>cameraSelected,onSelectCamera:()=>{cameraSelected=true;selectInspector('camera');plan?.redraw();},onMoveCamera:pos=>{const c=getCameraPose(scene);scene.camera={...scene.camera,position:[pos.x,pos.y,Number.isFinite(pos.z)?pos.z:c.position[2]],target:c.target,focalLength:c.focalLength};cameraSelected=true;requestDraw({controls:'camera'});},getView:()=>planView,onViewChange:v=>{planView=v;updatePlanUI();},onSelect:id=>{selected=id;cameraSelected=false;comparisonMode='';selectInspector('lights');refreshControls();requestDraw();},onMove:(id,pos)=>{const l=scene.lights.find(v=>v.id===id);Object.assign(l,pos);selected=id;cameraSelected=false;requestDraw({controls:'lights'});}});
   studioEditor?.destroy();studioEditor=mountStudioControls($('#studio-controls'),{getState:()=>scene,onChange:(next,change={})=>{scene=next;if(change.kind==='window')comparisonMode='';if(change.kind==='camera')cameraSelected=true;refreshControls();requestDraw();},onNotice:toast});$('#preset-select').addEventListener('change',e=>loadPreset(e.target.value));selectInspector(inspectorTab);updatePlanUI();requestDraw();
 }
 function selectInspector(tab,{focus=false}={}){
   if(!['lights','camera','room','backdrop'].includes(tab)||!$('#inspector-panel'))return;inspectorTab=tab;
   document.querySelectorAll('[data-action="inspector-tab"]').forEach(b=>{const active=b.dataset.tab===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;if(active&&focus)b.focus();});
   $('#inspector-panel').setAttribute('aria-labelledby','tab-'+tab);
-  $('#light-controls').hidden=tab!=='lights';$('#studio-controls').hidden=!['camera','room'].includes(tab);$('#studio-controls').dataset.mode=tab;
+  $('#my-studio').hidden=tab!=='room';$('#light-controls').hidden=tab!=='lights';$('#studio-controls').hidden=!['camera','room'].includes(tab);$('#studio-controls').dataset.mode=tab;
   $('#ambient-controls').hidden=tab!=='room';$('#backdrop-controls').hidden=tab!=='backdrop';
   for(const section of $('#studio-controls').querySelectorAll('.studio-section'))if((tab==='camera'&&section.dataset.studioSection==='camera')||(tab==='room'&&section.dataset.studioSection!=='camera'))section.open=true;
 }
@@ -584,6 +608,8 @@ function updateRefineGrainButton() {
 function requestDraw({controls}={}){const portrait=$('#portrait');if(portrait)portrait.dataset.drawPending='true';if(controls)pendingControlRefresh=controls;cancelAnimationFrame(drawFrame);drawFrame=requestAnimationFrame(()=>{
   const c=$('#portrait');if(!c)return;updateRefineGrainButton();if(pendingControlRefresh==='lights')refreshControls();else if(pendingControlRefresh==='camera')studioEditor?.redraw();pendingControlRefresh=null;const shown=displayScene();$('#render-status').textContent=comparisonMode==='without'?`Without ${selected}`:comparisonMode==='solo'?`${selected} only`:`${activeCount(shown)} flash${activeCount(shown)===1?'':'es'} · ${normalizeWindows(shown.windows,normalizeRoom(shown.room)).filter(w=>w.enabled).length} window${normalizeWindows(shown.windows,normalizeRoom(shown.room)).filter(w=>w.enabled).length===1?'':'s'}`;
   renderPortrait(c,shown,{engine:previewEngine});plan?.redraw();
+  showDimensions($('#my-studio'),scene);
+  showFit($('#studio-fit'),scene,kitScene(),studioProfile,studioNotes,esc);
   const enabled=new Set(kitScene().lights.filter(l=>l.on).map(l=>l.id));
   $('#source-summary').innerHTML=shown.lights.map(l=>`<span class="${l.on?'':'off'}"><i class="source-dot" style="background:${lightColors[l.id]}"></i>${l.id} · ${esc(l.role||l.name)} ${l.on?'':enabled.has(l.id)?'(excluded from preview)':'(off)'}</span>`).join('');
   const current=currentLight(),wallY=normalizeRoom(scene.room).backdropY;
@@ -632,13 +658,22 @@ function preparePreset(id,focus,study){
   scene.subject={...scene.subject,form:previousSubject.form,hair:previousSubject.hair,hairTone:previousSubject.hairTone};
   if(study.view)scene.view=study.view;if(study.form)scene.subject={...subjectSettings(),form:study.form,hairTone:study.form===previousSubject.form?previousSubject.hairTone:preview.tones[study.form]};if(study.pose)scene.subject={...subjectSettings(),pose:study.pose};
   if(activeLessonId)inspectorTab=lessonInspector(activeLessonId);
+  useStudio(defaultStudio());
   selected=focus;cameraSelected=false;comparisonMode='';experimentStart={scene:clone(scene),focus,addition:false};return true;
 }
 function extendStudy(lessonId){
   if(activeLessonId===lessonId){openLab();return;}
   const result=addProgressiveLessonSource(scene,lessonId,{kit:labKit()});
   if(!result.available){toast(result.reason||'Open a matching lesson baseline first.');return;}
-  scene=result.scene;currentPreset=presets.find(preset=>preset.id===result.presetId);activeLessonId=lessonId;
+  scene=result.scene;
+  if(studioProfile){
+    // Preserve the learner's previous positions, ambient light and camera.
+    // Only the newly introduced source needs to be fitted.
+    const fit=adaptStudio(scene,{...studioProfile,room:normalizeRoom(scene.room)});
+    scene.lights=scene.lights.map(l=>l.id===result.slot?fit.scene.lights.find(v=>v.id===l.id):l);
+    studioNotes.push(...fit.notes.filter(note=>note.startsWith(result.slot+' moved')));
+  }
+  currentPreset=presets.find(preset=>preset.id===result.presetId);activeLessonId=lessonId;
   selected=result.slot;cameraSelected=false;comparisonMode='';inspectorTab='lights';
   experimentStart={scene:clone(scene),focus:result.slot,addition:true};openLab();
 }
@@ -720,7 +755,7 @@ function openSavedSetup(setup) {
   currentPreset = presets.find(preset => preset.id === setup.presetId) || presets[0];
   const defaults=recalled ?? {subject:subjectSettings(),render:renderSettings,engine:previewEngine};
   recalled={...defaults,kit:normalizeKit(setup.kit ?? saved.kit)};
-  scene = clone(setup.scene);
+  scene = clone(setup.scene);useStudio(null);
   mobileView='portrait';
   activeLessonId = study?.lessonId || '';
   experimentStart = study ? clone(study.start) : {scene:clone(scene), focus:'A', addition:false};
@@ -1111,12 +1146,13 @@ else if(t.dataset.subject){
   if(t.dataset.subject==='form')scene.subject.hairTone=$('#hair-tone').value=preview.tones[t.value];
   if(t.dataset.subject==='hairTone'&&!recalled)preview.tones[scene.subject.form]=t.value;
   persistPreview();$('#hair-tone').disabled=scene.subject.hair==='none';$('#pose-note').textContent=(poseStudies[scene.subject.pose]||poseStudies.neutral).cue;$('#hair-summary').textContent=scene.subject.hair==='none'?'Hair off':scene.subject.hairTone[0].toUpperCase()+scene.subject.hairTone.slice(1);requestDraw();}
-else if(t.dataset.backdrop){if(t.value==='custom'){delete scene.backdropPreset;return;}scene=applyBackdrop(scene,t.value);$('[data-scene=background]').value=scene.background;$('#background-value').textContent=Math.round(scene.background*100)+'%';requestDraw();}
+else if(t.dataset.backdrop){if(t.value==='custom'){delete scene.backdropPreset;return;}scene=applyBackdrop(scene,t.value);$('#my-studio [name=tint]').value=scene.backdrop.tint;$('[data-scene=background]').value=scene.background;$('#background-value').textContent=Math.round(scene.background*100)+'%';requestDraw();}
 else if(t.dataset.camera){scene.camera[t.dataset.camera]=Number(t.value);requestDraw();}else if(t.dataset.scene){scene[t.dataset.scene]=Number(t.value);if(t.dataset.scene==='background'){delete scene.backdropPreset;$('#backdrop-select').value='custom';$('#background-value').textContent=Math.round(Number(t.value)*100)+'%';}requestDraw();}}
 main.addEventListener('change',e=>{const key=e.target.dataset.render;if(!key)return;const value=e.target.value;if(key==='engine'){previewEngine=value;updateGpuRetryControl();}else{if(['targetSamples','lightBounces','renderScale'].includes(key)&&(value===''||!e.target.validity.valid)){e.target.value=renderSettings[key];toast('Enter a value within the shown range. Your previous setting was kept.');return;}renderSettings=updateRenderSetting(renderSettings,key,value);if(key==='preset')$('#render-fields').innerHTML=renderingControls(renderSettings,previewEngine);else{$('#render-preset').value=renderSettings.preset;e.target.value=renderSettings[key];$('#render-detail-note').textContent=renderDetailNote(renderSettings.lightQuality);}}persistPreview();requestDraw();});
 main.addEventListener('input',e=>{if(e.target.dataset.render){if(e.target.dataset.render==='renderScale')$('#render-scale-value').textContent=Math.round(Number(e.target.value)*100)+'%';return;}if(e.target.id==='lesson-note'){saved.notes[e.target.dataset.lesson]=e.target.value;$('#note-save-status').textContent='Saving…';clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(persist()&&$('#note-save-status'))$('#note-save-status').textContent='Saved in this browser.';},300);}else updateControl(e);});
 main.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.hair-settings')?.open){$('.hair-settings').open=false;$('.hair-settings summary').focus();return;}const tab=e.target.closest('[role="tab"][data-action="inspector-tab"]');if(!tab)return;const tabs=['lights','camera','room','backdrop'];let index=tabs.indexOf(tab.dataset.tab);if(e.key==='ArrowRight')index=(index+1)%tabs.length;else if(e.key==='ArrowLeft')index=(index+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectInspector(tabs[index],{focus:true});});
 function navigate(event){
+  leaveChallenge?.();leaveChallenge=null;
   leaveHome?.();leaveHome=null;
   detachFieldPhotos?.();
   detachFieldPhotos = undefined;
@@ -1126,13 +1162,20 @@ function navigate(event){
   const oldHash = event?.oldURL ? new URL(event.oldURL).hash : '';
   const readingOrigin = readingRoom?.enterReadingRoute(oldHash, location.hash, history.state, activeLessonId);
   let restoredReading = false;
-  if($('#lesson-note')){clearTimeout(noteTimer);saved.notes[$('#lesson-note').dataset.lesson]=$('#lesson-note').value;persist();}disposePortraits();studioEditor?.destroy();studioEditor=null;kitEditor?.destroy();kitEditor=null;plan?.destroy();plan=null;cancelAnimationFrame(drawFrame);const hash=location.hash.slice(1)||'learn';const [page,id]=hash.split('/');document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='lesson'?'learn':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(page==='lesson')lessonPage(id);else if(page==='lab'){
+  if($('#lesson-note')){clearTimeout(noteTimer);saved.notes[$('#lesson-note').dataset.lesson]=$('#lesson-note').value;persist();}disposePortraits();studioEditor?.destroy();studioEditor=null;kitEditor?.destroy();kitEditor=null;plan?.destroy();plan=null;cancelAnimationFrame(drawFrame);const hash=location.hash.slice(1)||'learn';const [page,id]=hash.split('/');document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(['lesson','challenges'].includes(page)?'learn':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(page==='lesson')lessonPage(id);else if(page==='lab'){
     const lesson=lessonsById.get(id);
     if(lesson)visitStudio(lesson);
     labPage();
+    if(id==='my-studio'){
+      selectInspector('room');
+      $('#my-studio details').open=true;
+      $('#my-studio summary').focus({preventScroll:true});
+      $('#my-studio').scrollIntoView({block:'start'});
+      return;
+    }
     if(id&&!lesson)toast('That lesson is unavailable. Showing the light lab.');
-  }else if(page==='equipment')equipmentPage(oldHash);else if(page==='journal')journalPage();else if(page==='reading')restoredReading=readingPage(hash.slice('reading/'.length),readingOrigin);else if(page==='about')aboutPage();else coursePage();
-  const pageNames={learn:'Learn',reading:'Reading room',journal:'Field notes',equipment:'Your kit',about:'About'};
+  }else if(page==='challenges')leaveChallenge=mountChallenges(main,id);else if(page==='equipment')equipmentPage(oldHash);else if(page==='journal')journalPage();else if(page==='reading')restoredReading=readingPage(hash.slice('reading/'.length),readingOrigin);else if(page==='about')aboutPage();else coursePage();
+  const pageNames={learn:'Learn',challenges:'Lighting challenges',reading:'Reading room',journal:'Field notes',equipment:'Your kit',about:'About'};
   if(Object.hasOwn(pageNames,page))document.title=pageNames[page]+' · '+siteTitle;
   const lessonHeading=$('#lesson-heading');
   const exercise=$('.lesson-article .exercise');
@@ -1170,4 +1213,5 @@ main.addEventListener('click',event=>{
   if(!card || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
   history.replaceState({...history.state,returnLesson:card.hash.slice(8),cardTop:card.getBoundingClientRect().top},'');
 });
+if(defaultStudio())useStudio(defaultStudio());
 window.addEventListener('hashchange',navigate);navigate();

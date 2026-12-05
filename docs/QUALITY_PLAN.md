@@ -765,3 +765,22 @@ The female shirt forms the visible bust on the clothed mesh. A one-time adjustme
 The first fit put the tucked hand inside the shirt. Rolling the shoulders forward preserves the low fold and lets the fingers rest on the opposite forearm. The hand near the collarbone now approaches from a wider elbow angle. The supported elbow moves outward with a compensating shoulder drop to keep it on the thigh.
 
 Local checks passed syntax and 384 tests. The new regression checks the extent of the fit, the shading normals, stable geometry after pose changes and hand and forearm clearance in all three adjusted poses. The original rig still has some upper-arm contact with the garment near the armpits. Inspect the crease from oblique angles on physical hardware. The local review used software renders. The Pages workflow runs the Chromium journey.
+
+### 0.8.0 · My Studio and lighting challenges
+
+The main navigation retains five destinations and the lab inspector retains four tabs. My Studio is a collapsed section of Room & windows. Learn has a single challenge link next to Browse lessons. The 20 new portraits total 152,352 bytes and load only on challenge pages. A practice attempt uses a separate scene, including its own camera, lights and subject.
+
+Independent virtual reviewers inspected the local release candidate. The review combined scripted Chromium journeys, code checks and visual inspection of the rendered references.
+
+| Perspective | Finding and response |
+| --- | --- |
+| Working portrait photographer | A gray profile changed the intended backdrop reflectance in six lessons. The fit disclosure now explains the change. Centered lighting recipes include guidance about keeping the lens clear. |
+| Lighting physicist | Reversing every source once scored 78/100. The revised score gives 28–37/100 across the 20 reversed rigs, even with a correct pattern. Modifier clearance is checked separately from a boom’s stand footprint. |
+| Interface designer | The first render lacked status, the sticky image pair could hide the focused question, and the map exposed unavailable slots. Added a draft indicator, centered focus and restricted the plan to usable lights. |
+| First-time learner | The untouched butterfly setup once scored 84/100. It now scores 60 with the right pattern and suggests checking key height. The studio save control shows room dimensions and window count. |
+| Second photographer | Confirmed that the brighter rear lights in 12 and 18 show both contours. Solution notes now explain the angle, floor distance and EV conventions. |
+| Second beginner | At 360 × 730 the pattern question remained visible, the fourth light worked and the direct studio link restored a saved room. The power toggle now says “Enable D” for the selected D light. |
+
+The local test suite covers all 53 lesson openings in a compact room, every challenge setting, slot-independent scoring, floor zones, missing lights, profile normalization and original reference assets. Chromium checks include loading, resetting and scoring an attempt, operating the fourth light, switching rooms, reopening a profile on reload and returning to the standard lab.
+
+Limits remain. Fit checks use approximate geometric bounds, a square door clearance, a common stand footprint and maximum height, and a centered floor-to-height backdrop. They do not calculate rig loads, stability, door mechanics, occlusion or exact light spill. The practice score compares parameters and cannot judge artistic quality or all equivalent lighting designs. Physical phone and GPU tests remain outstanding.

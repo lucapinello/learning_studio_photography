@@ -3,6 +3,8 @@ import {LIGHT_COLORS} from './simulator.js?v=0.7.64';
 import {getCameraPose} from './camera.js?v=0.7.63';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
+import {floorZones,standFor} from './studio-profiles.js?v=0.8.0';
+
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const rad=v=>v*Math.PI/180;
 const add=(a,b)=>a.map((v,i)=>v+b[i]);
@@ -164,6 +166,22 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
       line(tip,add(back,scale(f.tangent,.07)),color,1.5);line(tip,add(back,scale(f.tangent,-.07)),color,1.5);
       label(`${window.id}${window.enabled?'':' off'}`,add(origin,scale(f.normal,.65)),color,0);c.globalAlpha=1;
     }
+    const profile=state.studioProfile;
+    if(profile){
+      const x=Math.min(room.width,profile.width)/2,z=Math.min(room.height,profile.height);
+      line([-x,rear,0],[x,rear,0],'#77cbd8',4);
+      if(is3d)fillPoly([[-x,rear,0],[x,rear,0],[x,rear,z],[-x,rear,z]],'#77cbd815','#77cbd8');
+      for(const zone of floorZones(profile,room)){
+        const {x,y,width,depth}=zone,a=width/2,b=depth/2;
+        fillPoly([[x-a,y-b,0],[x+a,y-b,0],[x+a,y+b,0],[x-a,y+b,0]],'#f4b27a20','#cc976b');
+        label(zone.label,[x,y,0],'#f4b27a');
+      }
+      for(const l of state.lights.filter(l=>l.on)){
+        const {x,y,r}=standFor(l,profile);
+        fillPoly(Array.from({length:32},(_,i)=>[x+r*Math.cos(i*Math.PI/16),y+r*Math.sin(i*Math.PI/16),0]),'#77cbd810','#77cbd888');
+        if(!is3d)line([x,y,0],[l.x,l.y,0],'#77cbd8',2);
+      }
+    }
     const selected=cameraSelected?null:state.lights.find(l=>l.id===getSelected());let selectedEquipment=null;
     // The guide shows the selected source's direction, not a measured beam footprint.
     if(selected){
@@ -233,18 +251,20 @@ export function attachPlan(canvas,{getState,getSelected,onSelect=()=>{},onMove=(
         label(`CAMERA · ${Math.round(camera.focalLength)} mm`,at,'#aab8ca',25,align);
       }else{
         const l=item.light,on=l.on!==false,color=LIGHT_COLORS[l.id]||'#c5f17b',isSelected=!cameraSelected&&l.id===getSelected();
-        const origin=[l.x,l.y,l.z],base=[l.x,l.y,0];c.globalAlpha=on?1:.38;
+        const stand=profile&&on?standFor(l,profile):l;
+        const origin=[l.x,l.y,l.z],base=[stand.x,stand.y,0];c.globalAlpha=on?1:.38;
         if(is3d){
-          circle(base,isSelected?5:3,'#101722',color);line(base,origin,isSelected?color:'#6a7b8b',isSelected?2:1.5);
+          circle(base,isSelected?5:3,'#101722',color);line(base,[stand.x,stand.y,l.z],isSelected?color:'#6a7b8b',isSelected?2:1.5);
+          if(stand!==l)line([stand.x,stand.y,l.z],origin,color,2);
           const ground=P(base);handles.push({kind:'light',id:l.id,action:'floor',x:ground.x,y:ground.y,radius:15,visualRadius:isSelected?5:3,world:origin.slice()});
-          for(const angle of [0,2.1,4.2])line([l.x,l.y,.23],[l.x+.15*Math.cos(angle),l.y+.15*Math.sin(angle),0],'#738294',1.2);
+          for(const angle of [0,2.1,4.2])line([stand.x,stand.y,.23],[stand.x+(stand.r||.15)*Math.cos(angle),stand.y+(stand.r||.15)*Math.sin(angle),0],'#738294',1.2);
           if(l.modifier==='softbox'){
             const f=aimFrame(l),radius=(Number(l.size)||.65)/2,ring=[];
             for(let i=0;i<8;i++){const angle=(i+.5)*Math.PI/4;ring.push(add(origin,add(scale(f.u,Math.cos(angle)*radius),scale(f.v,Math.sin(angle)*radius))));}
             fillPoly(ring,'#c7d5dc24',color+'88');
           }
         }
-        const pos=is3d?origin:base,q=P(pos);handles.push({kind:'light',id:l.id,action:'plane',x:q.x,y:q.y,radius:24,visualRadius:14,world:origin.slice()});
+        const pos=is3d?origin:[l.x,l.y,0],q=P(pos);handles.push({kind:'light',id:l.id,action:'plane',x:q.x,y:q.y,radius:24,visualRadius:14,world:origin.slice()});
         if(isSelected){c.strokeStyle='#f5f7fa';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,21,0,Math.PI*2);c.stroke();}
         c.fillStyle=color;c.beginPath();c.arc(q.x,q.y,14,0,Math.PI*2);c.fill();
         c.fillStyle='#101722';c.textAlign='center';c.textBaseline='middle';c.font='600 13px system-ui, sans-serif';c.fillText(l.id,q.x,q.y);
