@@ -47,9 +47,12 @@ export const studioArtPractice = [{
     success: 'You can identify B’s shadow using the solo frame and explain why its position changes when B moves while A stays in place.'
   },
   quiz: {
-    question: 'With both flashes on, a new shadow appears beside the nose. Which pair of frames most directly identifies whether B caused it?',
-    options: ['B only at +65° and B only at 0° at the same output', 'A only and B only with each cheek exposed to match', 'Full setup and Without B at fixed exposure'],
-    answer: 2, explanation: 'Removing only B reveals where its light changed the combined portrait. B only then shows the direction and shape of its own shadow.'
+    question: 'This is fill B alone. Where should you move B to bring its shadow closer under the nose before you turn the key back on?',
+    photos: [{src:'./assets/lessons/practice-cross-shadow.webp',label:'Fill B only',alt:'The cheek on image right is bright. The nose shadow runs into the dark cheek on image left and most of that eye is hidden.',width:400,height:500}],
+    options: ['Farther around the head on camera right.', 'Higher at the same side angle.', 'Toward the lens from camera right.'],
+    answer: 2,
+    hints: ['The cheek on image left is already in deep shade. What would bring light around the nose?', 'Height changes how far the shadow reaches down the face. Which move would shorten its sideways reach?', null],
+    explanation: 'B lights the cheek on image right. Bring it toward the camera axis at the same height and distance. Restore A and compare Full setup with Without B to check for a second nose shadow.'
   }
 }, {
   id: 'movement-endpoint',

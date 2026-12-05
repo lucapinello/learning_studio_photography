@@ -97,6 +97,20 @@ def check(page, root):
     locate(".quiz-options button").nth(1).click()
     expect(locate(".quiz-feedback")).to_contain_text("75° to 30°")
 
+    page.goto(root + "#lesson/two-light-fill")
+    expect(locate(".quiz .quiz-photos img")).to_have_count(3)
+    locate(".quiz-options button").nth(2).click()
+    expect(locate(".quiz-feedback")).to_contain_text("Check the shadow around the eye")
+    locate(".quiz-options button").first.click()
+    expect(locate(".quiz-feedback")).to_contain_text("Frame 1 uses B at −2 EV")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+    page.goto(root + "#lesson/corporate-headshot")
+    expect(locate(".lesson-article .comparison-study")).to_have_count(2)
+    locate(".lesson-article .comparison-study").nth(1).locator("[data-open-frame='1']").click()
+    expect(locate("dialog[open] .comparison-viewer-label")).to_contain_text("Second sitter")
+    page.keyboard.press("Escape")
+
     page.goto(root + "#lesson/rebuild-key-from-two-views")
     opener = locate("[data-compare-open]").first
     opener.click()

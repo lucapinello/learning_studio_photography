@@ -7,9 +7,17 @@ const briefs = {
     title:'Corporate headshots for a team', minutes:35, reading:'two', related:['two-light-fill','rebuild-key-from-two-views'],
     summary:'Photograph two colleagues for the same staff page. Match the light and scale while letting their expressions differ.',
     predict:'With B switched off, which eye do you expect to lose first?',
-    cue:'Can the shadow eye survive a small turn?',
+    cue:'Choose a reference for the team',
     images:[['Directory choice · A + B','A man with angled shoulders has light in both eyes and a gentle shadow down the image-right cheek.'],['Key alone · A','The image-right eye and cheek are much darker. The nose shadow still points the same way.']],
-    observe:'Compare the eye on image right, then check the line from cheek to ear. Weak frontal fill reveals the eye while leaving one cheek darker.',
+    observe:'These two frames show one sitter. Compare the eye on image right. A little fill reveals the eyelid while keeping one cheek darker. Take that balance into the next sitting.',
+    proof:{
+      id:'directory-proof', title:'Would these portraits work on the same staff page?',
+      caption:'Compare the eye line and the size of each head first. Then follow the shadow beside each nose. The faces have different shapes, so look for the same direction and a similar depth of shadow. Use this pair as a guide when you line up your own files.',
+      images:[
+        {src:'./assets/lessons/corporate-headshot-reference.webp',width:400,height:500,label:'First sitter',alt:'The first sitter faces the camera with turned shoulders, a gentle shadow on image right and both eyes visible.'},
+        {src:'./assets/lessons/corporate-headshot-second.webp',width:400,height:500,label:'Second sitter',alt:'The second sitter has the same head turn and light direction. Both eyes remain visible above a softly shaded cheek.'}
+      ]
+    },
     change:'Keep the reference. Choose Without B and inspect the far eye. Restore Full setup before trying a weaker fill.',
     fixed:'Hold the head turn, camera distance, key height and exposure constant while testing B.',
     build:'Start with A alone. Turn the shoulders slightly and ask for the eyes back to camera. Move A until a short nose shadow points toward the cheek. Add B near the lens at low power. Stop as soon as you can see the far eyelid.',
@@ -19,7 +27,7 @@ const briefs = {
     steps:['Photograph one sitter with and without fill. Choose a reference and mark the chair, camera and stand positions. Record the light height above the eyes.',
       'Seat a second person or change the chair height and reseat the first. Rebuild from the eye line and match the size of the head in the frame.',
       'Export two equal rectangles. Put them side by side at directory size and compare eye level, background tone and cheek contrast.'],
-    slots:['First sitter','Second sitting'], success:'The eye lines and head sizes agree, both pairs of eyes read, and each person still has a distinct expression.',
+    slots:['First sitter','Second sitting'], success:'At directory size, the eye lines and head sizes agree. Both portraits show readable eyes, similar cheek contrast and a natural expression.',
     quiz:['The second sitter is taller and the nose shadow is shorter. Which measurement should you restore first?',1,'The wattage of the fill','Key height above the eyes','The width of the background','Raising the eye line makes a fixed key relatively lower. Restore the vertical separation before changing output.']
   },
   'dramatic-monochrome': {
@@ -52,10 +60,10 @@ const briefs = {
     fixed:'Leave the upper key, facial tilt, exposure, white balance and framing alone.',
     build:'Begin with the large upper box and a clear path for the lens. Check for a short shadow below the nose. Add the smaller lower box a little at a time. Inspect the lip edge before you judge the smoothness of the cheeks.',
     fix:'If the chin blends into the neck, lower B’s output. For a bright streak on gloss, rotate the face a few degrees in a separate take. Check the highlight at full size for lost color.',
-    variation:'Repeat with a matte lip finish or a white card below the chin. Match the bright cheek before comparing texture. The simulator shows the lighting on bare skin. Photograph the actual product on a consenting sitter for the color test.',
+    variation:'Repeat with a white card below the chin in place of the lower flash. Match the lit cheek before comparing the lip edge and the highlight on the product.',
     assignment:'Deliver a beauty crop and a texture check',
-    steps:['Make a neutral reference under the upper light and lock white balance. With the 85 mm, leave enough space to include the chin and both eyes.',
-      'Make one frame with restrained lower fill and one with stronger fill. Keep the product, head angle and exposure unchanged.',
+    steps:['Agree on the product and close-up with the sitter. Photograph a neutral card under the upper light and lock white balance. Include both eyes and the chin in the crop.',
+      'Photograph the actual product with restrained lower fill, then stronger fill. Keep the head angle, camera settings and upper key fixed. Check that highlights retain color.',
       'Compare the lip and cheek at 100%, then at the final crop size. Choose a frame and export it without skin smoothing.'],
     slots:['Lower fill restrained','Lower fill strong'],success:'The product has visible color and texture, the lip edge reads and the jaw remains distinct from the neck.',
     quiz:['The upper key gives a good nose shadow. After adding B the lip loses its lower edge. What should change?',2,'Move both boxes closer.','Increase the lower light further.','Reduce B.','A weaker lower source lets the upper key describe the lip again while retaining some fill.']
@@ -134,7 +142,7 @@ const briefs = {
       'Build the look one source at a time. Shoot with and without the broad fill. With three flashes, leave out C and keep the hair against a lighter part of the wall.',
       'Lay a 4:5 crop over both files. Check the hem, fingertips and fabric texture, then leave breathing room for the editor to tighten the crop.'],
     slots:['All lights','Fill off'],success:'The outline reads at page size. At full size you can still see the chosen fabric detail, and the crop keeps the fingertips intact.',
-    quiz:['The hard chin shadow is right but the shirt disappears under the elbow. Which light should you adjust first?',0,'Raise A slightly.','Increase the hard key and wall light.','Move C onto the face.','A is the broad fill in this setup. It can reveal the fabric while B continues to define the shadow edge.']
+    quiz:['The chin shadow is right, but you lose the fabric under the elbow. Which change would reveal the seam and keep that shadow edge?',0,'Increase fill A’s output slightly.','Move hard key B closer to the lens.','Aim the hair light C at the shirt.','Leave hard key B fixed. Increase the output of broad fill A and check the seam at full size. Stop if the chin shadow starts to disappear.']
   },
   'window-light-portrait': {
     title:'Natural window-light portrait', minutes:25,reading:'window',related:['window-flash-balance','passive-card-fill'],
@@ -270,7 +278,7 @@ export function makeWorkshops(presets,createReferenceScene,references){
         src:'./assets/lessons/'+plan.id+(i?'-test':'-reference')+'.webp',width:400,height:500,label,alt
       }))},
       studyBrief:{lookFor:b.predict,change:b.change,keepFixed:b.fixed},
-      sections:[referenceCard(plan,scene),{heading:'Build the portrait',text:b.build},
+      sections:[referenceCard(plan,scene),{heading:'Build the portrait',text:b.build,comparison:b.proof},
         {heading:'What to correct',text:b.fix},{heading:'Try another version',text:b.variation,optional:true}],
       exercise:{title:b.assignment,steps:b.steps,success:b.success},
       fieldPhotos:{slots:b.slots,prompt:b.success},

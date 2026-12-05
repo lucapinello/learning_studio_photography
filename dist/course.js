@@ -1,16 +1,16 @@
 import { citeBook } from './book-citations.js?v=0.9.1';
-import { makeWorkshops } from './professional-workshops.js?v=0.9.0';
-import { introductions } from './lesson-introductions.js?v=0.9.0';
+import { makeWorkshops } from './professional-workshops.js?v=0.9.2';
+import { introductions } from './lesson-introductions.js?v=0.9.2';
 import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=0.8.3';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
 import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=0.8.3';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.9.1';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=0.9.2';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.9.2';
 import { minimalistPractice } from './minimalist-practice.js?v=0.9.1';
-import { fickEarlyStudies } from './fick-early-studies.js?v=0.9.1';
+import { fickEarlyStudies } from './fick-early-studies.js?v=0.9.2';
 import { fickMiddleLessons } from './fick-middle-studies.js?v=0.9.1';
 import { fickLateStudies } from './fick-late-studies.js?v=0.9.1';
 import { decodedPractice } from './decoded-practice.js?v=0.9.1';
@@ -141,7 +141,11 @@ const coreLessons = [
       },
       success: 'You can choose a flash using its working power setting, edge coverage and observed recycling time.'
     },
-    quiz: { question: 'Which comparison is the most meaningful?', options: ['GN 53 versus GN 34.5 without checking zoom', 'The same target, distance, modifier, ISO, and beam setting', '300 Ws versus GN 53 as if they shared units'], answer: 1, explanation: 'A controlled comparison holds the optical setup constant. Watt-seconds and guide numbers measure different things.' },
+    quiz: {
+      question: 'You need the same softbox exposure for a series of staff portraits. At which settings should you time how soon each flash is ready again?',
+      options: ['Set both units to half power in the box.', 'Match the centre brightness through the same box.', 'Use the same zoom and fire both at full power.'],
+      answer: 1, explanation: 'Time each flash at the output the portrait needs. Half power on different units can give different exposures. Check the edges too, since equal centres can hide uneven coverage.'
+    },
     presetId: 'single-light'
   },
   {
@@ -168,22 +172,32 @@ const coreLessons = [
     id: 'relative-size', labShortcut: 'size', title: 'Softness is about apparent size', eyebrow: 'Quality of light', duration: '20 min',
     summary: 'Compare your 65 cm and 80 cm softboxes at the same distance, then find two distances where they look equally wide to the sitter.',
     sections: [
-      { heading: 'Where to look', text: 'The lab starts at 65 cm, the last picture in each portrait row. First compare the 60 and 80 cm frames. Watch the shaded edge of the nose and the eye socket on image right. The wider box reaches a little farther around the nose. The middle of the shadow can still be dark. Now compare the Godox 65 cm with the Lapgood 80 cm. Expect a smaller difference, especially in a small preview.', comparison:softboxPortraits('female') },
+      { heading: 'In the lab, keep the distance fixed', text: 'The lab starts at 65 cm, the last picture in each portrait row. First compare the 60 and 80 cm frames. Watch the shaded edge of the nose and the eye socket on image right. The wider box reaches a little farther around the nose. The middle of the shadow can still be dark. Now compare the Godox 65 cm with the Lapgood 80 cm. Expect a smaller difference, especially in a small preview.', comparison:softboxPortraits('female') },
       { heading: 'Inspect the shadow above the lip', text: 'Use the same patch of skin in each crop. Predict which diameter produces the widest transition, then switch between frames at full size.', comparison: {
         id:'nose-edge', title:'How far does the edge spread?',
         caption:'All three views use the same face, light position and exposure. A 5 cm change is hard to see here. Compare 60 with 80 first.',
         images:[60,80,65].map(cm=>({src:`./assets/lessons/nose-edge-${cm}.webp`,width:320,height:192,
           label:cm+' cm'+(cm===65?' · Lab start':''),alt:`Lower nose and upper lip with the ${cm} cm diffuser. The shadow fades toward image right.`}))
       }},
-      { heading: 'Change the face, repeat the comparison', text: 'The nose, brow and cheek are different distances apart on each face. Compare the three widths on this model before switching back. Which face makes the change easiest to see?', comparison:softboxPortraits('male') },
-      { heading: 'Measure from the same point', text: 'Use one flash and a compatible Bowens mount. Swap the Godox S65T (65 cm) and Lapgood (32 inches, 80 cm) on that flash, with both diffusion faces in place and grids off. Pick a point at the sitter’s cheek. Measure straight from that point to the centre of the emitting diffuser face. Aim each box directly back at that point so its face is perpendicular to the centreline. At 1.20 m, the wider diffuser occupies more of the sitter’s view. Move the 65 cm box to 0.8125 m and the 80 cm box to 1.00 m for a second pair. For a 60 cm box, use 75 cm. The ratio of width to distance is then 0.80 for all three, so they subtend the same angle at the cheek.' },
+      { heading: 'Change the face, repeat the comparison', optional: true, text: 'The nose, brow and cheek are different distances apart on each face. Compare the three widths on this model before switching back. Which face makes the change easiest to see?', comparison:softboxPortraits('male') },
+      { heading: 'In the room, match the apparent size', text: 'Measure from one cheek to the centre of each diffuser. Aim both faces squarely at that cheek, with the grids off. Start with the 80 cm box at 1 m. Put the 65 cm box about 81 cm away on the same line. From the cheek, the smaller box now fills the same angle.' },
+      { heading: 'Calculate the distance for another box', optional: true, text: 'Multiply the original distance by the new diameter divided by the old diameter. For a 65 cm box replacing an 80 cm box at 100 cm, the mark is 100 × 65 ÷ 80 = 81.25 cm. A 60 cm box would go at 75 cm. Measure to the diffuser face, even if the stand sits farther back.' },
       { heading: 'Match exposure as a separate step', text: 'Two diffusers can subtend the same angle and deliver different exposures. Adjust manual flash output to match the lit cheek, then compare the width of the transition under the nose and chin. The drawings describe the geometry of a flat face. The brightness across a real diffuser, its shape and light reflected by the room can change the shadow you photograph.' },
-      { heading: 'Softness is not low contrast', text: 'Softness describes how gradually a shadow edge changes. Contrast describes the brightness difference between lit and shaded regions. One large softbox in a dark room can create very soft edges and deep shadows. A small bare flash with strong fill can create crisp edges and modest contrast. Change the fill level to explore contrast; change the key’s apparent size to explore softness.' },
-      { heading: 'Spread is a third variable', text: 'A grid limits where light travels. A snoot makes a narrow patch. Neither automatically turns a small source into a large soft one. A fabric grid on a softbox can preserve a broad source while reducing spill, though its angle and close placement affect the result. A small plastic dome mainly redistributes light; it becomes useful for softening when nearby walls and ceilings provide a larger bounce source.' },
-      { heading: 'Watch reflections separately', text: 'A soft shadow does not guarantee an absence of shine. Skin and eyeglasses can reflect the source toward the camera, and a larger source may create a broader reflection. Observe those highlights while changing light angle. The lab’s approximate materials are not calibrated skin, eyes, or glass. Inspect sheen, reflections, and catchlights in real photographs.' }
+      { heading: 'Compare the edge and the depth separately', text: 'Softness describes how gradually a shadow edge changes. Contrast describes the brightness difference between lit and shaded regions. One large softbox in a dark room can create very soft edges and deep shadows. A small bare flash with strong fill can create crisp edges and modest contrast. Change fill to explore contrast. Change the key’s apparent size to explore softness.' },
+      { heading: 'Spread is a third variable', optional: true, text: 'A grid limits where light travels. A snoot makes a narrow patch. Neither automatically turns a small source into a large soft one. A fabric grid on a softbox can preserve a broad source while reducing spill, though its angle and close placement affect the result. A small plastic dome mainly redistributes light; it becomes useful for softening when nearby walls and ceilings provide a larger bounce source.' },
+      { heading: 'Watch reflections separately', optional: true, text: 'A soft shadow does not guarantee an absence of shine. Skin and eyeglasses can reflect the source toward the camera, and a larger source may create a broader reflection. Observe those highlights while changing light angle. The lab’s approximate materials are not calibrated skin, eyes, or glass. Inspect sheen, reflections, and catchlights in real photographs.' }
     ],
-    exercise: { title: 'Match the angle with two different softboxes', steps: ['In Lights, select A. Use Keep frame at 65 cm · S65T before changing Softbox diameter to 80 cm · Lapgood. Keep the second frame. The reference shows 1.13 m for Distance on floor. Its straight-line distance from the diffuser centre to the Face aim point is 1.20 m. For the wider comparison, select 60 cm and use Replace frame 1. This keeps the 80 cm reference in frame 2. Keep A at 0.0 EV throughout the lab test.', 'With a sitter, place each diffuser centre at 1.20 m from the same cheek point along the same line. Match the cheek exposure with flash output and photograph each box. Look under the chin and nose for the transition into shadow.', 'For a second pair, mark 1.00 m for the 80 cm box and 81.25 cm for the 65 cm box. Keep the diffuser facing the cheek as you move its centre along the same line. Match the cheek exposure again and compare the shadow edges.', 'Record the distances and flash settings. Which pair gave you the more similar transitions on this sitter?'], success: 'You can measure a matched apparent angle and check what that predicts in an exposure-matched pair of photographs.' },
-    quiz: { question: 'Your 80 cm diffuser is 1.00 m from the cheek. Where would the 65 cm diffuser subtend the same angle?', options: ['1.00 m from the cheek', '0.8125 m from the cheek', '1.20 m from the cheek'], answer: 1, explanation: 'Both diameter-to-distance ratios then equal 0.80. Keep the diffuser faces perpendicular to the line to the cheek and match exposure separately.' },
+    exercise: {
+      title: 'Compare equal distance with equal apparent size',
+      steps: [
+        'In Lights, select A. Use Keep frame at 65 cm · S65T before changing Softbox diameter to 80 cm · Lapgood. Keep the second frame. Leave A at 0.0 EV. Compare the edge under the nose. The 1.13 m floor distance gives 1.20 m from the diffuser centre to the Face aim point.',
+        'In the room, put each diffuser centre 1.20 m from the same cheek in turn. Keep the angle fixed. Match cheek brightness with flash output and photograph each box.',
+        'For the second pair, mark 1.00 m for the 80 cm box and 81.25 cm for the 65 cm box. Match cheek brightness again. Photograph both without moving the sitter.',
+        'Compare the edge above the lip in each pair. Which pair looks more alike? Record the distances and power settings, even if the difference is slight.'
+      ],
+      success: 'You can place a smaller box to match the apparent size of a larger one and show whether the shadow edges agree at matched cheek brightness.'
+    },
+    quiz: { question: 'Your 80 cm diffuser is 1.00 m from the cheek. Where would a 65 cm diffuser look just as wide to the sitter?', options: ['1.00 m from the cheek', '0.8125 m from the cheek', '1.20 m from the cheek'], answer: 1, explanation: 'Both diameter-to-distance ratios then equal 0.80. Keep the diffuser faces perpendicular to the line to the cheek and match exposure separately.' },
     presetId: 'single-light', labFocus: 'A', labView: 'detail', relatedLessonIds: ['softbox-distance-study']
   },
   {
@@ -254,7 +268,7 @@ const coreLessons = [
     sections: [
       { heading: 'Keep the sitter on one mark', text: 'In David Hobby’s Strobist distance study, the sitter stays in place in front of the same wall while the light moves. In the near frame, find the lit cheek below the eye on image left and the plain wall just left of the ear on that side. Compare those same two patches in each frame. The lab’s subject-to-wall distance is 1.80 m throughout.' },
       { heading: 'Keep the same lighting direction', text: 'Distance on floor measures horizontally. When the softbox moves from 1.13 m to 2.25 m on the floor, raise its centre from 1.65 m to 2.05 m. The Face aim point is 1.25 m high, so the box sits about twice as far away and twice as far above the face. For a compact source, doubling the distance gives roughly one quarter of the illumination, a two-stop loss. With a real diffuser, use that estimate to get close, then check the cheek.' },
-      { heading: 'Choose which patch to restore', text: 'Backing up nearly doubles the key-to-face distance. The key-to-wall distance grows by a smaller proportion, so the wall receives more light relative to the cheek. Once the stand reaches the far mark, increasing output brightens both patches together. The diffuser also looks smaller to the sitter at the far mark. Compare the lower nose-shadow edge in the near and far cheek-matched portraits to see that separate effect.' }
+      { heading: 'Choose which patch to restore', text: 'Backing up nearly doubles the key-to-face distance. The key-to-wall distance grows by a smaller proportion, so the wall receives more light relative to the cheek. Once the stand reaches the far mark, increasing output brightens both patches together. This drop in illumination with distance is called falloff. For a lighter wall at the same cheek brightness, start farther away and bring up the power. For a darker wall, start closer and reduce the power.' }
     ],
     exercise: {
       title: 'Match the wall, then match the cheek',
@@ -264,7 +278,7 @@ const coreLessons = [
         'Predict what will happen to the wall when you restore the original cheek brightness. At the same far position, set Relative output to +2.0 EV. Check the cheek first, then compare the wall beside the ear with the near reference.',
         'In the room, mark the sitter, camera and both stand positions. Photograph the cheek and wall with the close key. Keep pose, framing, wall and manual camera exposure fixed. At the far mark, adjust manual flash output until the original wall tone returns and make a photograph. Then match the original cheek and make another. Record the settings your modifier and room need.'
       ],
-      success: 'You can choose a key distance for the wall tone you want, then set flash output for the face.'
+      success: 'You can show which far frame restores the wall and which restores the cheek, then choose a distance and power for the portrait you want.'
     },
     quiz: { question: 'At the far stand position, the cheek matches the near frame but the wall is lighter. What happens if you lower flash output to match the wall?', options: ['The cheek also darkens.', 'The cheek keeps its brightness.', 'The wall shadow moves to the other side.'], answer: 0, explanation: 'Both patches receive light from A. Moving the stand changed their relative illumination. Lowering power at that position reduces the light reaching both.' },
     presetId: 'single-light', labFocus: 'A', labShortcut: 'distance', labView: 'detail', labForm: 'feminine', labPose: 'head-tilt', labRoom: {backdropY: 1.80},
@@ -337,7 +351,13 @@ const coreLessons = [
       { heading: 'Explore a crisper variant', text: 'For a separate test, switch off B and move its S65T to the upper light in place of the Lapgood. Photograph the diffused S65T first. If you have its deflector plate, follow the assembly instructions and repeat with the plate. Match cheek brightness and keep the upper stand fixed. Removing diffusion can change both brightness and character, so re-meter or retest. Do not assume a plate exactly duplicates a dedicated rigid beauty dish. A background or hair light is optional; this setup can succeed with just two sources.' }
     ],
     exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Switch on lower fill B at its starting output of −2 EV. If that already softens the jaw too much, try −3 EV first.', 'Predict how the jawline will change. Raise B in small steps to −0.5 EV and check the underside of the chin. If you lose the edge of the jaw, back B down until it returns.', 'Compare the nose, chin and eye-socket shadows and return to your preferred balance. With a sitter, check the catchlights in the final photograph.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },
-    quiz: { question: 'A new shadow points upward from the nose when you add the lower softbox. What should you try first?', options: ['Reduce the lower fill.', 'Lower the upper light’s output.', 'Raise both lights by the same amount.'], answer: 0, hints: [null, "Weakening the upper light gives the lower light more influence. Which shadow do you want to reduce?", "Moving both stands changes two angles. Try adjusting the source that added the new shadow."], explanation: 'The lower light has begun to dominate. Reduce its output until the nose shadow falls down and the jaw stays distinct from the neck.' },
+    quiz: {
+      question: 'You like the light from above. After you switch on the lower softbox, the underside of the chin brightens as shown. How would you restore a stronger jawline?',
+      photos: [{src:'./assets/lessons/practice-lower-fill.webp',label:'Both boxes on',alt:'A front-facing sitter has light under the nose and chin. The jaw and neck are close in brightness.',width:400,height:500}],
+      options: ['Reduce the lower fill.', 'Lower the upper light’s output.', 'Raise both stands together.'], answer: 0,
+      hints: [null, 'Weakening the upper light gives the lower box even more influence. Which light is reaching under the chin?', 'Moving the upper box changes the nose shadow you liked. Which source can you adjust on its own?'],
+      explanation: 'Reduce B in small steps until a shadow separates jaw and neck. Check that the eyes still read. Keep the upper key fixed while you decide.'
+    },
     presetId: 'clamshell', labFocus: 'B', labShortcut: 'on', labForm: 'feminine', labPose: 'neutral', labView: 'portrait', labStartingFlashes: ['A']
   },
   {
@@ -345,10 +365,19 @@ const coreLessons = [
     summary: 'Control the face, shadows, background, and accent independently, then test for unwanted overlap.',
     sections: [
       { heading: 'Assign roles, not permanent identities', text: 'For this recipe, use AD300 + S65T for key, V100 + Lapgood 80 cm for fill, bare SB-5000 for the background, and Sigma + SR adapter + AK-R1 snoot for a small hair accent. This allocation saves the diffused jobs for convenient sources with headroom and puts the snoot on the light serving a small area. It does not mean the Sigma must always be the accent or the Nikon cannot be a key.' },
-      { heading: 'Add only the missing job', text: 'Keep the key, fill, and restrained hair accent from the three-light study. Add only the Nikon background source, leaving those three lights and the camera unchanged. Choose a background tone rather than automatically making it white. Compare the new source on and off: the backdrop should change while the face and hair retain their earlier shape. Then photograph each source alone and all together. If background light changes the face, or an accent reaches the wall, correct its aim, position, or beam control.' },
+      { heading: 'Add only the missing job', text: 'Keep the key, fill, and restrained hair accent from the three-light study. Add only the Nikon background source, leaving those three lights and the camera unchanged. Choose a background tone rather than automatically making it white. Compare the new source on and off: the backdrop should change while the face and hair retain their earlier shape. If the cheek changes, aim C away from the sitter or block the spill and check the wall again.' },
       { heading: 'Four lights are a capacity, not a quota', text: 'A small home room can accumulate wall bounce rapidly. More sources can erase the shape you established with the key. Switch off any light whose job is already supplied by another source or the room. All four active sources need appropriate support; the plan diagram’s stand symbols do not imply four owned stands. Maintain a clear route around the camera and subject, and keep the narrow accent beam out of the camera lens.' }
     ],
-    exercise: { title: 'Create a six-frame lighting record', steps: ['Start with Without C and use Save portrait PNG. Return to Full setup and compare the wall and the cheek. Then select A, choose A only and save it. Repeat for B only, C only and D only. The comparison tray holds two frames at a time.', 'Choose Full setup and save a sixth PNG. Label your files without C, key A, fill B, background C, hair D and full portrait.', 'Name the intended surface for each light and identify spill elsewhere.', 'Remove one light and decide exactly what is lost or improved.'], success: 'Every active light has a visible purpose, and the complete setup preserves the facial shape of the key.' },
+    exercise: {
+      title: 'Check the background light in two frames',
+      steps: [
+        'Choose Without C and use Keep frame. Restore Full setup and keep the second frame. The comparison tray holds two frames.',
+        'Compare the wall just outside the head, then the lit cheek and the edge of the hair. Which parts changed when C came on?',
+        'If the cheek brightens, aim C away from the sitter or block the spill in the room. Repeat the pair before changing any other light.',
+        'Optional lighting record. Use Save portrait PNG for Without C and Full setup. Then select each light in turn and save A only, B only, C only and D only. Label the six files and note any light reaching an unintended surface.'
+      ],
+      success: 'The wall changes tone between the two frames while the cheek and hair retain their shape. You can identify and correct any spill from C.'
+    },
     quiz: { question: 'The background looks right with C on, but the cheek brightens too. How can you keep the wall tone and protect the cheek?', options: ['Turn down the key and leave C alone.', 'Aim or flag C away from the sitter.', 'Close the aperture and turn the key up.'], answer: 1, hints: ["Changing the key also changes the facial shadows you liked. Which light caused the new spill?", null, "Closing the aperture also darkens the wall. Look for a way to redirect the spill."], explanation: 'Compare Without C with Full setup. If C is spilling onto the face, control its path and check the wall again before changing the portrait lights.' },
     presetId: 'classic-four', labFocus: 'C', labShortcut: 'without', labForm: 'feminine', labPose: 'neutral', labView: 'portrait'
   },
@@ -378,7 +407,7 @@ const coreLessons = [
       'Keep the Full setup frame with D aimed at 0.00 m. Predict where the wall will darken. Move only D’s Horizontal aim offset to +1.00 m and keep the second frame.',
       'Use the same white headline on both exported portraits in your layout editor, or compare the supplied covers. Pick one and explain why you rejected the other using the lettering and cheek.',
       'Record light positions, aim, power, camera settings and crop. Rebuild from notes at a later sitting. Then move the headline to the opposite side and solve the new brief.',
-      'Optional portfolio extension. Repeat the brief with a soft classic look and a colored edge to create a three-portrait series.'
+      'Optional portfolio extension. Repeat the brief with a soft classic look and a colored edge for a three-portrait series. For a new client, take your notes to lesson 65 and try dark type on a bright backdrop.'
     ], success: 'You can deliver a readable headline, preserve the chosen expression and facial shadow, and repeat the lighting from notes.' },
     quiz: { question: 'The cheek and nose shadow are right, but the white headline disappears into the bright wall on image left. What should you try first?', options: ['Lower the hard key and keep D fixed.', 'Close the aperture to darken the entire cover.', 'Aim D toward image right.'], answer: 2, hints: ["The hard key gives the face its shape. Try leaving it fixed.", "That darkens the face as well. Which flash controls the patch behind the text?", null], explanation: 'Move the background pool away from the lettering. Compare the same cheek and nose shadow in both versions to check that the face lighting held.' },
     presetId: 'hard-editorial',
@@ -461,11 +490,21 @@ const additionalLessons = [
     sections: [
       { heading: 'Name the problem first', text: 'Build a single-light portrait you like. If the shaded cheek is too dark for the intended mood, that is a reason to add fill. Do not move the key merely to brighten the far side if you already like its direction. Fill gives a separate control over shadow depth while preserving the key’s main pattern.' },
       { heading: 'Keep the fill visually quiet', text: 'Fit the second softbox to a separate Bowens speedlight bracket near the camera axis. Aim it at the face. The large apparent size and frontal direction help lift existing shadows without adding a strong competing direction. Keep AD300 + S65T 65 cm unchanged from the baseline, and add V100 + Lapgood 80 cm as fill. Begin with weak fill and increase it gradually. Equal power fractions on two different flashes do not guarantee equal contributions at the face.' },
-      { heading: 'Name the two things you compare', text: 'Make key-only, fill-only and combined pictures. At one meter mark, a fill reading two stops below the key means the key adds four units of light for every one from the fill. The key-to-fill ratio there is 4:1. The lab starts B at −2 EV, but its position and diffuser affect how much light reaches the face. The slider alone cannot tell you the measured ratio.' },
-      { heading: 'Where does 5:1 come from?', text: 'Imagine the lit cheek gets four units from the key and one from the fill. The shaded cheek gets the same one unit of fill and no key. Five units against one gives 5:1 across the face. Now let one unit of key reach the shaded cheek too. The same bright side against two units gives 5:2, or 2.5:1. Look for detail in the far eye before deciding how much fill to keep.' }
+      { heading: 'Measure the two lights separately', optional: true, text: 'Make key-only, fill-only and combined pictures. At one meter mark, a fill reading two stops below the key means the key adds four units of light for every one from the fill. The key-to-fill ratio there is 4:1. The lab starts B at −2 EV, but its position and diffuser affect how much light reaches the face. The slider alone cannot tell you the measured ratio.' },
+      { heading: 'Compare a 5:1 cheek ratio with a 4:1 source ratio', optional: true, text: 'Imagine the lit cheek gets four units from the key and one from the fill. The shaded cheek gets the same one unit of fill and no key. Five units against one gives 5:1 across the face. Now let one unit of key reach the shaded cheek too. The same bright side against two units gives 5:2, or 2.5:1. Look for detail in the far eye before deciding how much fill to keep.' }
     ],
-    exercise: { title: 'Find your preferred shadow depth', steps: ['Choose Without B and use Keep frame for the key alone. Predict what frontal fill will change.', 'Choose Full setup. B starts at −2 EV. Keep a second frame. Save setup stores the whole scene in either view.', 'Compare B at −3, −2 and −1 EV in Full setup. Leave A in place.', 'Compare the far cheek and nose shadow; choose the weakest fill that achieves your intention.'], success: 'Shadow depth changes while the key’s direction and shadow-edge softness remain recognizable.' },
-    quiz: { question: 'Do matching power fractions on the AD300 and V100 guarantee equal face exposure?', options: ['Yes, when both flashes fire through the same modifier', 'No, distance, modifier and maximum output matter', 'Yes, as long as both units are fully charged before firing'], answer: 1, explanation: 'A fraction is relative to each unit’s own output. The light arriving at the face also depends on the optical setup.' },
+    exercise: { title: 'Find your preferred shadow depth', steps: ['Choose Without B and use Keep frame for the key alone. Predict what frontal fill will change.', 'Choose Full setup. B starts at −2 EV. Keep a second frame. Save setup stores the whole scene in either view.', 'Compare B at −3, −2 and −1 EV in Full setup. Leave A in place.', 'Start at −3 EV and step up. Stop at the weakest setting where you can trace the far eyelid and still see the nose shadow. Record what changed at the next brighter setting, if available.'], success: 'You can point to the eyelid detail the fill recovered and the nose shadow that still gives the face shape.' },
+    quiz: {
+      question: 'Your sitter wants more detail around the eye on image right than in the darkest frame, but more cheek shadow than in the brightest. Which frame fits both requests?',
+      photos: [
+        {src:'./assets/lessons/practice-fill-2.webp',label:'Frame 1',alt:'The eye on image right is visible above a softly shaded cheek. A shadow still follows the nose.',width:400,height:500},
+        {src:'./assets/lessons/practice-fill-1.webp',label:'Frame 2',alt:'The cheeks are closest in brightness here. The shadow beneath the eye on image right is faint.',width:400,height:500},
+        {src:'./assets/lessons/practice-fill-3.webp',label:'Frame 3',alt:'The deepest shadow falls below the eye and across the cheek on image right. The nose shadow is prominent.',width:400,height:500}
+      ],
+      options: ['Frame 1', 'Frame 2', 'Frame 3'], answer: 0,
+      hints: [null, 'The eye is clear. Which frame keeps more shadow on the cheek without going all the way back to the darkest version?', 'Check the shadow around the eye on image right. Which frame opens it a little more?'],
+      explanation: 'Frame 1 uses B at −2 EV. It opens the eye more than frame 3 at −3 EV and keeps more cheek shadow than frame 2 at −1 EV. The key stayed fixed. A different brief could favor either extreme.'
+    },
     presetId: 'soft-loop', labFocus: 'B', labShortcut: 'without', labForm: 'feminine', labPose: 'neutral', labView: 'portrait'
   },
   {
@@ -512,11 +551,21 @@ const additionalLessons = [
         'Open the lab. Only C is on, with the Nikon aimed at the backdrop and Grid selected. The camera frames the wall to the right of the sitter. Find the centre of the lit patch and its outer edge.',
         'In Lights, change C’s Modifier from Grid to Snoot. Leave position, aim, exposure and Relative output unchanged. Compare the centre and the outer margin. Try Bare as a third view, then return to Grid.',
         'In your room, aim one flash at a neutral wall. Mark the stand and camera positions and fix white balance. Photograph each attachment in turn. Adjust output if necessary to match the patch centres before comparing widths; the physical accessories can transmit different amounts of light.',
-        'Restore the portrait key as a separate test. Aim the accent beside the lit cheek and then beside the shadow cheek. Decide where the illuminated wall best separates the sitter. To judge shadow softness, put a hand a fixed distance in front of the wall and compare the edge of its cast shadow.'
+        'Restore the portrait key. Aim the patch beside the shadow cheek. Choose the attachment that separates the cheek while keeping the rest of the wall as dark as you want.',
+        'Optional softness test. Put a hand a fixed distance in front of the wall. Compare the transition across its cast shadow with each attachment. This is a different edge from the outside of the beam.'
       ],
-      success: 'You can choose a beam for the area it covers and use a separate cast-shadow comparison to assess softness.'
+      success: 'At similar centre brightness, you can show which beam covers the intended patch and where the other one spills beyond it.'
     },
-    quiz: { question: 'Which accessory best preserves a large soft source while reducing its spill?', options: ['A fabric grid on the softbox', 'A small snoot on a bare flash', 'A narrower zoom setting alone'], answer: 0, explanation: 'The softbox remains the apparent source; the fabric grid limits the directions in which it sends light.' },
+    quiz: {
+      question: 'The centres are about equally bright. You need a small patch behind one cheek with as little light as possible on the surrounding wall. Which frame fits?',
+      photos: [
+        {src:'./assets/lessons/practice-pool-snoot.webp',label:'Frame 1',alt:'A compact gray pool sits on an otherwise dark wall.',width:400,height:500},
+        {src:'./assets/lessons/practice-pool-grid.webp',label:'Frame 2',alt:'A gray pool with a similar centre covers much more wall, reaching the shoulder outline on the lower left.',width:400,height:500}
+      ],
+      options: ['Frame 1', 'Frame 2', 'Both cover the same area.'], answer: 0,
+      hints: [null, 'Trace the edge of the patch toward the shoulder. How much surrounding wall also lights up?', 'Compare the widths across the middle of the two patches.'],
+      explanation: 'The snoot in frame 1 confines the patch. The grid in frame 2 covers a larger area. To judge shadow softness, compare a shadow cast by an object in the beam.'
+    },
     presetId: 'rembrandt', labFocus: 'C', labShortcut: 'modifier', labView: 'body', labPose: 'neutral', labStartingFlashes: ['C'],
     labCamera: { position: [0, -2.1, 1.25], target: [0.55, 1.8, 1.25], focalLength: 65 },
     labLights: [{ id: 'C', role: 'Background patch', modifier: 'grid', beam: 40, size: 0.08, target: [0.8, 1.8, 1.25] }]
@@ -567,7 +616,11 @@ additionalLessons.push(
       ],
       success: 'You can change how much light reaches the wall and check what that turn costs at the face.'
     },
-    quiz: { question: 'Does feathering automatically make shadows softer?', options: ['Yes, the edge of the beam always wraps farther.', 'Yes, if the flash output stays fixed during the turn.', 'No, the apparent face of the source still matters.'], answer: 2, explanation: 'Rotation changes the source’s apparent shape and where its light goes. It does not guarantee softer shadow edges.' },
+    quiz: {
+      question: 'You turn the softbox and the wall gets darker. The lit cheek also dims. How can you tell whether the new aim reduced spill relative to the face?',
+      options: ['Compare the wall at the two unequal cheek exposures.', 'Move the stand closer until the wall brightens.', 'Restore the cheek with flash power and compare the wall.'],
+      answer: 2, explanation: 'Hold the new aim and stand position. If the wall stays darker after you match the cheek, the turn helped. Check shadow softness separately at the nose.'
+    },
     presetId: 'single-light', labFocus: 'A', labView: 'portrait', labForm: 'feminine', labPose: 'neutral', labShortcut: 'aimX'
   },
   {
@@ -607,7 +660,11 @@ additionalLessons.push(
       },
       success: 'You can show the two-stop ambient change with the flash-off pair and explain how much flash lift the same setting delivered at each shutter.'
     },
-    quiz: { question: 'What is a useful reason to choose HSS for a static portrait?', options: ['Keep a wide aperture above normal sync speed', 'Increase usable flash range at the same aperture', 'Shorten the flash to freeze motion in a dark room'], answer: 0, explanation: 'HSS permits faster shutter speeds with a compatible chain, usually at a cost in usable flash output. It does not add radio control.' },
+    quiz: {
+      question: 'At 1/800 s outdoors, how do you check how much light the flash adds to the cheek?',
+      options: ['Compare flash off and on at 1/800 s.', 'Compare both flash-on frames at different shutters.', 'Compare both flash-off frames at different shutters.'],
+      answer: 0, explanation: 'At one shutter speed the daylight contribution stays steady if the sun holds. Compare the same cheek patch with flash off and on. Repeat at 1/200 s to see how the flash contribution differs.'
+    },
     presetId: 'single-light', labWindows: true, labFocus: 'A', labView: 'portrait', labPose: 'neutral', labShortcut: 'without'
   },
   {
@@ -846,7 +903,7 @@ const studyBriefs = {
     keepFixed: 'Keep the subject, camera, key, fill, and hair accent unchanged; compare the fourth source against the same three-light reference.'
   },
   'narrow-beams': {
-    lookFor: 'Compare patch width, edge transition, and spill independently; a narrower beam is not the same thing as a softer source.',
+    lookFor: 'Trace the area each beam covers at similar centre brightness. Which one leaves more of the surrounding wall dark?',
     change: 'Only C is on. Compare Grid, Snoot and Bare at fixed output. With real attachments, measure the centre again and adjust power separately to match it.',
     keepFixed: 'Keep that flash’s position, aim, and camera exposure fixed; switch the other sources off so their spill cannot mask the comparison.'
   },

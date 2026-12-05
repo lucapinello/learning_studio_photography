@@ -11,15 +11,15 @@ export const introductions = {
 
   'rebuild-key-from-two-views': 'Imagine coming back tomorrow to finish a portrait series after the stands have been put away. A floor plan tells you where the light stood. A side view adds its height and tilt. Use both to recreate the shadows under the nose and brows.',
 
-  'relative-size': 'Keep a soft edge under the nose when you switch to a smaller softbox. Move the smaller box closer until it looks as wide as the original from the sitter’s position. Match the brightness of the lit cheek, then compare the shadow edges.',
+  'relative-size': 'You have a smaller softbox and want to keep the same soft shadow under the nose. Compare both boxes at one distance. Then bring the smaller one closer until it looks as wide to the sitter. Match cheek brightness and see how closely the edges agree.',
 
   'front-diffuser-test': 'The front diffuser is the translucent fabric across the opening of a softbox. Taking it off can change both brightness and the area that glows strongly. Match the brightness of the lit cheek in your photographs so you can judge the edge of the nose shadow.',
 
-  'softbox-distance-study': 'Choose a softbox distance that gives you the wall tone and shadow edge you want. Move the box back along the same line and increase flash power to match the lit cheek. Compare the brightness of the wall and the sharpness of the nose shadow.',
+  'softbox-distance-study': 'How far back can you move one softbox before the nose shadow looks too sharp? Move it away along the same line, then use flash power to restore the lit cheek. The width of the shadow edge tells you which distance suits the portrait.',
 
   'face-body-contours': 'Choose how strongly the portrait shows the curve of the torso. Move one softbox from in front of the sitter toward the side and follow the change in tone across the shirt. Use the sleeve and waist to decide how much shape to emphasize.',
 
-  'posing-and-light': 'When a sitter turns toward the key, a cheek that was in shadow may catch the light. A small change in arm position can also open a gap against the waist. Keep the light still and learn which changes you can make simply by directing the pose.',
+  'posing-and-light': 'Try two ways to shape the portrait without moving the light. Turn the face to brighten a shaded cheek, then change the arm position to open a gap at the waist. These two comparisons show when a small posing cue can save you a lighting adjustment.',
 
   'crossed-arm-view': 'Folded arms can look relaxed in person while a hand seems to disappear in the photograph. The camera angle determines how the wrists, hands and elbows overlap. Find a viewpoint that makes the pose easy to read without asking the sitter to move.',
 
@@ -39,7 +39,7 @@ export const introductions = {
 
   'portrait-prop-reflection': 'A glossy bottle can reflect a bright strip of light straight over the name on its label. A lit white card gives you a reflection you can move. Plan the face light in the studio, then use a real bottle to find where to place the card so the lettering stays readable.',
 
-  'distance-falloff': 'Falloff is the drop in illumination as you move farther from a light. A nearby key can light the face while leaving the wall behind it quite dark. Move the key back and match the cheek again to see how the distance changes the contrast between face and wall.',
+  'distance-falloff': 'The face looks right, but the wall behind it is too dark. Move the key back and try two power settings, one to match the original wall and one to match the original cheek. You’ll see how distance controls the difference in brightness between them.',
 
   'two-seat-falloff': 'How much freedom can you give a sitter who likes to move? A 60 cm shift makes a bigger difference to exposure when the light is close. Recreate that change in distance by moving the light, then choose a starting position that keeps the face more consistent.',
 
@@ -67,7 +67,7 @@ export const introductions = {
 
   'rim-flare-test': 'A rim light shines from behind the sitter to draw a bright edge along a shoulder or the hair. Stray light reaching the lens can also wash out dark tones. Test whether shading the lens restores detail in the clothing while preserving that bright outline.',
 
-  'four-light-separation': 'A background light lets you change the tone of the wall independently of the key, fill and hair light. Watch the wall brighten behind the sitter, then check the face and hair. Any change there is a clue that light is reaching somewhere you did not intend.',
+  'four-light-separation': 'Brighten the wall without changing the portrait you built with three lights. Switch the background flash off and on, then compare the wall, cheek and hair. If the cheek brightens too, you know where to look for stray light.',
 
   'narrow-beams': 'Place a pool of light behind the shaded cheek to separate it from the wall. Compare a grid and a snoot at the same aim, then match their centre brightness. Choose the beam that covers the intended area with the least unwanted spill.',
 
@@ -107,9 +107,9 @@ export const introductions = {
 
   'split-lighting': 'Use a side key to divide the face into light and shade for a dramatic portrait. Move it toward the camera until the far eye and a small triangle of cheek catch the light. Choose how much of the expression you want the shadow to reveal.',
 
-  'corporate-headshot': 'A staff directory needs a consistent look across different faces. Build a soft key and fill, then rebuild the setup from the sitter’s eye level. You’ll learn which measurements let the next colleague look like part of the same team.',
+  'corporate-headshot': 'A staff directory needs a consistent look across different faces. First choose enough fill to show both eyes. Then rebuild the setup for a second sitting using the light height above the eyes. Compare the two crops at directory size.',
   'dramatic-monochrome': 'Make a black-and-white portrait that holds the viewer’s attention on one eye. Move a gridded softbox around the face until only a small patch of light remains on the far cheek, then compare two prints to decide how much shadow the expression can carry.',
-  'beauty-campaign': 'A cosmetics client needs to see the lip color and finish. Add light below the lens in small steps, using the shadow beneath the lip to decide when the fill begins to erase the shape you need to show.',
+  'beauty-campaign': 'A cosmetics client needs to see lip color and finish. In the lab, use the bare face to find how much lower fill preserves the shadow beneath the lip. Then photograph the actual product to judge its color and texture.',
   'cinematic-portrait': 'Make a portrait feel like a still from a film. Place a narrow blue light behind one shoulder and let a neutral key describe the face. The direction of the blue edge gives the viewer a clue about the scene outside the frame.',
   'environmental-portrait': 'Show a person and the place where they work in one frame. Balance a flash-lit face against a visible window by changing the shutter speed, then compose around one object that tells the viewer what the person does.',
   'fine-art-profile': 'Make a portrait recognizable from its outline. Move a gridded light just behind a profile and use the empty space in front of the nose to direct the gaze. You’ll decide how much of the cheek to reveal before the picture loses its graphic quality.',
