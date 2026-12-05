@@ -1,11 +1,11 @@
-import { lessons } from './course.js?v=0.9.0';
+import { lessons } from './course.js?v=0.9.1';
 import { readingList, readingReviewedOn } from './reading.js';
 import { nikonExtraReadingList } from './nikon-extra-reading.js';
 import { godoxReadingList } from './godox-reading.js?v=0.7.27';
 import { educatorReadingList } from './educator-reading.js?v=0.7.50';
 import { portraitReadingList } from './portrait-reading.js';
-import { bookStudies, bookCoverage } from './book-reading.js';
-import { studioBooks } from './studio-book-map.js?v=0.8.2';
+import { bookStudies, bookCoverage } from './book-reading.js?v=0.9.1';
+import { studioBooks } from './studio-book-map.js?v=0.9.1';
 
 // Keep meaningful video queries and PDF page anchors; remove URL presentation differences.
 export function canonicalResourceUrl(value) {
@@ -57,18 +57,18 @@ for (const book of studioBooks) {
   }
 }
 bookStudies.forEach(item => add({
-  ...item, id: `book-${item.id}`, title: item.topic,
-  url: `${bookCoverage.sourceUrl}#page=${item.pageStart + 2}`,
+  ...item, id: `book-${item.id}`, bookId: bookCoverage.id, title: item.topic,
+  url: bookCoverage.url,
   provider: 'Christopher Grey · book', author: 'Christopher Grey', status: 'book',
   bookTitle: bookCoverage.title,
-  pageLocator: `Printed pp. ${item.pageRange} · PDF pages ${item.pageStart + 2}–${item.pageEnd + 2}`,
+  pageLocator: `Printed pp. ${item.pageRange}`,
   checkedOn: bookCoverage.checkedOn, format: 'Book reading pointer', level: 'Study',
   takeaway: 'A focused reading assignment with an original practice prompt.',
   fit: item.id === 'meter-placement' ? 'Extra equipment' : 'Adaptable',
   kitNote: item.realStudioOnly ? 'Make this comparison in the real studio; consult the chapter for the equipment it uses.' : 'Use the linked lesson to adapt the principle to your own lights.'
 }));
 // These remain honest pointers: no newly reviewed article or video claim is inferred.
-const bookTitleUrls = new Set(studioBooks.map(book => canonicalResourceUrl(book.url)));
+const bookTitleUrls = new Set([...studioBooks, bookCoverage].map(book => canonicalResourceUrl(book.url)));
 for (const lesson of lessons) for (const reference of lesson.references || []) {
   if (reference.url.startsWith('https://lucapinello.github.io/learning_studio_photography/#lesson/')) continue;
   const key = canonicalResourceUrl(reference.url);
@@ -78,7 +78,7 @@ for (const lesson of lessons) for (const reference of lesson.references || []) {
     existing.lessonIds = [...new Set([...existing.lessonIds, lesson.id])];
     continue;
   }
-  if (/studiolighting\.pdf|product-|\/support\/|onlinemanual\.|\/p\/sb-5000|specifications|guide-number|manual|broch(?:ure)?/i.test(`${reference.url} ${reference.label}`)) continue;
+  if (/product-|\/support\/|onlinemanual\.|\/p\/sb-5000|specifications|guide-number|manual|broch(?:ure)?/i.test(`${reference.url} ${reference.label}`)) continue;
   add({
     title: reference.label, url: reference.url, provider: providerFor(reference.url),
     author: 'See the original source', topic: lesson.title, level: 'Study',

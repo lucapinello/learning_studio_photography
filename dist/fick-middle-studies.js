@@ -1,7 +1,4 @@
-const authorPage = 'https://www.johnfickphotography.com/studio-lighting-decoded';
-function reference(printedPages, pdfPages) {
-  return [{label: `John Fick · Lighting for Studio Photography DECODED · 2012 · printed pp. ${printedPages}, PDF pp. ${pdfPages}`, url: authorPage}];
-}
+import { citeBook } from './book-citations.js?v=0.9.1';
 const cardId = 'two-passive-returns';
 const monoId = 'monochrome-separation';
 
@@ -20,7 +17,7 @@ export const fickMiddleLessons = [{
   },
   labLights: [{id: 'A', x: -1.13, y: 0, z: 1.65}],
   labPreparation: 'Inspect the unfilled cheek and chin in the lab. Set up the white and silver reflectors with a real sitter or stand-in for the four-frame test.',
-  references: reference('65–66', '66–67'), relatedLessonIds: ['passive-card-fill', 'clamshell-beauty'],
+  references: [citeBook('fick', 'printed pp. 65–66')], relatedLessonIds: ['passive-card-fill', 'clamshell-beauty'],
   studyBrief: {
     lookFor: 'Compare the cheek below the eye on image right and the strip of neck immediately under the chin. Use the directly lit cheek on image left as a reference.',
     change: 'In the room, photograph the same face with neither reflector, the upright white board alone, the low silver reflector alone, then both together.',
@@ -36,7 +33,7 @@ export const fickMiddleLessons = [{
     ]
   },
   sections: [
-    {heading: 'Read the portrait and the plan', text: 'Printed p. 65 shows a close portrait with bright skin on image left and a shaded cheek on image right. On p. 66 the plan identifies one side softbox, a white reflector beside the sitter and a silver reflector lower in front. A finished photograph cannot tell you exactly how much each surface contributed. Removing one at a time lets you find out in your room.'},
+    {heading: 'Choose two shadow checks', text: 'Start with the key alone. Pick a patch of the far cheek and a second patch under the jaw. Predict which will brighten more when you add the upright board. Compare the result with the key alone, then repeat with just the low reflector. If both patches lift, use the size of each change to decide where the reflector is most useful.'},
     {heading: 'Aim the shiny surface', text: 'An upright matte white board scatters some of the light it receives back toward the face. A silver surface can be more directional. With the silver just below the frame, tilt its near edge until a test frame shows a return under the jaw. Use a stand or a helper so the sitter can keep their chin still. If either return misses the intended area, adjust that reflector alone, mark the new angle and start the four frames from the beginning.'}
   ],
   exercise: {
@@ -70,7 +67,7 @@ export const fickMiddleLessons = [{
   lightCount: 1, presetId: 'single-light', labFocus: 'A', labView: 'portrait', labForm: 'feminine', labPose: 'neutral',
   labLights: [{id: 'A', x: -0.65, y: -1.00, z: 1.65}],
   labPreparation: 'Save the color portrait from the lab. The three lesson pictures show the comparison. Use a monochrome channel mixer in your editor to make your own versions.',
-  references: reference('81–82', '82–83'), relatedLessonIds: ['skin-color-series', 'face-body-contours'],
+  references: [citeBook('fick', 'printed pp. 81–82')], relatedLessonIds: ['skin-color-series', 'face-body-contours'],
   studyBrief: {
     lookFor: 'Start where the short sleeve ends on image left. Compare the shirt with the skin just below it. Check the bare gray wall beside the head as a neutral reference.',
     change: 'Make two grayscale versions of one color file. Give red most of the weight in one and blue most of the weight in the other.',
@@ -87,7 +84,7 @@ export const fickMiddleLessons = [{
   },
   sections: [
     {heading: 'Predict from the color frame', text: 'A warm forearm reflects proportionally more red light than the teal fabric beside it. Giving more weight to the red channel opens a tonal gap at the hem. Giving most weight to blue brings part of the sleeve much closer to the forearm. Use the neutral wall to check whether the whole picture shifted in brightness.'},
-    {heading: 'Use the book as a visual prompt', text: 'On printed p. 81, Fick presents a pale-haired portrait with much of the hair and skin rendered in grays, with color still visible around the lips and eyes. The setup on p. 82 identifies three lights. Our single-flash portrait tests a different decision: how to keep the edge of colored clothing legible when converting the entire file to monochrome. Fick does not specify a channel mix on those pages.'}
+    {heading: 'Check the edge at delivery size', text: 'Shrink both conversions to the size of a profile picture. Can you still follow the sleeve hem from one side of the arm to the other? If it disappears, move a little weight from blue to red and recheck the face. The two mixes here are workshop test settings. Pick the least adjustment that keeps the sleeve distinct without making skin look too bright.'}
   ],
   exercise: {
     title: 'Make two readings of the same sleeve',
@@ -107,15 +104,15 @@ export const fickMiddleLessons = [{
 }];
 
 export const fickMiddleReadings = [{
-  id: 'fick-two-reflectors', title: 'Account for both passive returns', pages: 'Printed pp. 65–66 · PDF pp. 66–67',
-  pdfPage: 66, lessonId: cardId, fit: 'Adaptable',
-  takeaway: 'The close portrait and facing plan pair a side softbox with an upright white reflector and a lower silver one. The plan supplies their positions. A single finished picture cannot isolate the contribution of either reflector.',
+  id: 'fick-two-reflectors', title: 'Account for both passive returns', pages: 'Printed pp. 65–66',
+  lessonId: cardId, fit: 'Adaptable',
+  takeaway: 'A finished portrait can suggest where light returned to the face. What would you have to remove to test that prediction?',
   exercise: 'Photograph neither reflector, white alone, silver alone and both. Follow the shadow cheek and the underside of the chin through all four frames. Decide which surfaces to keep.',
   kitNote: 'Use the AD300Pro II and S65T plus a white board and silver reflector in the room. The lab provides the one-light reference.'
 }, {
-  id: 'fick-monochrome-edge', title: 'Read separation after removing color', pages: 'Printed pp. 81–82 · PDF pp. 82–83',
-  pdfPage: 82, lessonId: monoId, fit: 'Adaptable',
-  takeaway: 'A styled portrait combines pale gray hair and skin with small areas of color. The facing plan names a gridded beauty dish, softbox and background snoot. The book gives no channel-mixer recipe for this picture.',
+  id: 'fick-monochrome-edge', title: 'Read separation after removing color', pages: 'Printed pp. 81–82',
+  lessonId: monoId, fit: 'Adaptable',
+  takeaway: 'Find an edge you can recognize by color alone. Predict whether you will still see it when the picture is reduced to gray tones.',
   exercise: 'Use one original color portrait. Compare two full monochrome conversions at a sleeve and forearm. Find a treatment that keeps the edge as legible as your brief requires.',
   kitNote: 'Use the lab color PNG or a single-flash color portrait made with the Zf. Make the two conversions in an image editor. This workshop tests the conversion using a different portrait and lighting arrangement.'
 }];

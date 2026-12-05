@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 // Original workshop practice informed by Kirk Tuck's discussions of reflector panels and group exposure.
 export const minimalistPractice = [{
   id: 'passive-card-fill',
@@ -106,5 +107,5 @@ export const minimalistPractice = [{
     explanation: 'The relative increase drops from 50% to 25%. Direct light still falls, but the change in stops is smaller.'
   },
   relatedLessonIds: ['distance-falloff', 'movement-endpoint'],
-  references: [{ label: 'Kirk Tuck, Minimalist Lighting · printed pp. 33–35', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }]
+  references: [citeBook('tuck', 'printed pp. 33–35')]
 }];

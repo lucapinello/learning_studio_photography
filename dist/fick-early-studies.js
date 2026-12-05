@@ -1,4 +1,4 @@
-const bookUrl = 'https://www.johnfickphotography.com/studio-lighting-decoded';
+import { citeBook } from './book-citations.js?v=0.9.1';
 
 export const fickEarlyStudies = [{
   id: 'fill-the-umbrella', title: 'How much of the umbrella is working?',
@@ -17,7 +17,7 @@ export const fickEarlyStudies = [{
     }]
   },
   labPreparation: 'Compare the shadow from two softbox diameters in the lab. Use a real shoot-through umbrella to test flash-to-fabric spacing.',
-  references: [{label: 'John Fick, Lighting for Studio Photography DECODED · printed p. 23, PDF p. 24', url: bookUrl}],
+  references: [citeBook('fick', 'printed p. 23')],
   relatedLessonIds: ['first-observation', 'feathering'],
   studyBrief: {
     lookFor: 'Find the boundary between bright and dim fabric. In the portraits, compare the transition from lit skin to shadow beside the nose.',
@@ -33,7 +33,7 @@ export const fickEarlyStudies = [{
     ]
   },
   sections: [
-    { heading: 'Read the fabric from the sitter’s mark', text: 'Fick’s umbrella page suggests watching the illuminated area as the spacing changes. An umbrella can look enormous beside a face while most of its fabric receives little light. A wider bright area at the same distance can soften a shadow edge. A patch of light on the wall beside the umbrella is spill and adds no area to the glowing fabric itself.' },
+    { heading: 'Read the fabric from the sitter’s mark', text: 'Imagine drawing a circle around the bright part of the fabric in each test frame. Which circle looks larger from the sitter’s mark? A large umbrella can still act like a small source if only its centre glows. A wider bright area at the same distance can soften a shadow edge. A patch of light on the wall beside the umbrella is spill and adds no area to the glowing fabric itself.' },
     { heading: 'Rehearse the portrait observation', text: 'Open the lab on the male model. In Lights, A starts with the 65 cm S65T softbox. Change Softbox diameter to 80 cm · Lapgood and compare the nose-shadow edge at the same exposure. Both modeled boxes emit across their faces. To find out how much of a particular umbrella your flash actually fills, do the fabric test below.' }
   ],
   exercise: {
@@ -66,7 +66,7 @@ export const fickEarlyStudies = [{
   presetId: 'three-light', labFocus: 'D', labShortcut: 'without', labView: 'portrait', labForm: 'feminine', labPose: 'neutral',
   labRoom: { backdropY: 1.8 }, labBackground: 0.12,
   labLights: [{ id: 'D', role: 'Separation', x: .60, y: .30, z: 1.55, target: [0, 1.8, 1.25], beam: 32, ev: 0.5 }],
-  references: [{label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 43–46, PDF pp. 44–47', url: bookUrl}],
+  references: [citeBook('fick', 'printed pp. 43–46')],
   relatedLessonIds: ['third-light', 'rim-flare-test'],
   studyBrief: {
     lookFor: 'Start where the image-right hairline meets the wall above the ear. Follow that boundary up toward the crown. Which side gets brighter?',
@@ -83,7 +83,7 @@ export const fickEarlyStudies = [{
   },
   sections: [
     { heading: 'Read a contour in two places', text: 'Look a little outside the hairline, then a little inside it. Bright wall behind dark hair creates separation even when the hair stays dark. Illuminating the hair itself puts the accent on the sitter and can leave the wall subdued. Check the ear and cheek as well. A highlight there tells you the beam has reached beyond the intended hair.' },
-    { heading: 'Read the two lighting plans', text: 'Fick’s plans on printed pp. 44 and 46 list the same key and fill readings. One assigns the snooted head to the background, the other to the hair. This workshop variation parks D behind the sitter on camera right and swivels it from a single mark so you can test that difference directly.' }
+    { heading: 'Check your guess by switching off D', text: 'Park the rear stand on camera right. Aim D at the wall and alternate between the full setup and the frame without D. Watch one spot just beyond the crown. Now aim D at the hair and repeat the comparison at the same spot. If the bright area follows the strands as the sitter turns slightly, you have another clue about which surface caught the light.' }
   ],
   exercise: {
     title: 'Give one rear flash two different jobs',
@@ -103,15 +103,15 @@ export const fickEarlyStudies = [{
 }];
 
 export const fickEarlyReadings = [{
-  id: 'fick-umbrella-footprint', title: 'Find the working area of an umbrella', pdfPage: 24, pages: 'Printed p. 23 · PDF p. 24',
+  id: 'fick-umbrella-footprint', title: 'Find the working area of an umbrella', pages: 'Printed p. 23',
   lessonId: 'fill-the-umbrella', fit: 'Extra equipment',
-  takeaway: 'Beside the translucent umbrella example, Fick points out that spacing changes the area covered by the flash.',
+  takeaway: 'How much of the canopy glows from the sitter’s point of view? Predict what changing the flash position will do to the shadow under the nose.',
   exercise: 'Hold one shoot-through canopy at a marked distance from the sitter. Change head-to-fabric spacing and photograph the bright patch, then test whether a portrait shadow changes at matched cheek brightness.',
   kitNote: 'Add a translucent shoot-through umbrella and matching bracket to a manual speedlight. The lab compares fully lit softboxes.'
 }, {
-  id: 'fick-wall-or-hair', title: 'Decide which side of a hairline to light', pdfPage: 44, pages: 'Printed pp. 43–46 · PDF pp. 44–47',
+  id: 'fick-wall-or-hair', title: 'Decide which side of a hairline to light', pages: 'Printed pp. 43–46',
   lessonId: 'read-both-sides-of-an-edge', fit: 'Current kit',
-  takeaway: 'Two sets of portraits and plans assign a snooted flash to different surfaces while retaining the same listed key and fill readings.',
+  takeaway: 'Before looking at the plans, pick one bright point near the hairline. Decide whether it belongs to hair or to the wall behind it.',
   exercise: 'Keep one rear stand parked. Try the snoot on the wall and then on the hair. Remove that source from each setup and point to the part of the contour it lit.',
   kitNote: 'Use the S65T on A, the Lapgood 80 cm on B with its own bracket, and the shared SR adapter and AK-R1 snoot on D with the usual manual triggering arrangement.'
 }];

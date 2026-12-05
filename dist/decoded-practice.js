@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 import { cameraPositionFromOrbit } from './camera.js?v=0.7.63';
 
 const referenceDirection = -60 * Math.PI / 180;
@@ -33,7 +34,7 @@ export const decodedPractice = [
     },
     sections: [
       { heading: 'Record the footprint', text: 'Imagine asking someone else to set the stand while you stay at the camera. Give them the direction from the subject and the floor distance from the subject mark to the centre of the box projected onto the floor. Either value alone leaves several possible positions.' },
-      { heading: 'Add the missing height', text: 'Fick pairs an overhead diagram with a perspective view. For this exercise, draw a plain side elevation so you can record height directly. Two sources can share a footprint and make different shadows. Mark the modifier’s centre above eye level and the point it faces. Include the sitter’s eye height if someone will reconstruct it with a different chair.' }
+      { heading: 'Add the missing height', text: 'Sketch the room from above, then draw the same stand from the side to record its height. Two sources can share a footprint and make different shadows. Mark the modifier’s centre above eye level and the point it faces. Include the sitter’s eye height if someone will reconstruct it with a different chair.' }
     ],
     exercise: {
       title: 'Diagnose one deliberate setup error',
@@ -62,7 +63,7 @@ export const decodedPractice = [
       target: castShadowTarget, focalLength: 50
     },
     labLights: [{ id: 'A', x: -0.22, y: -1.40, z: 1.45, modifier: 'bare', size: 0.07, beam: 95, ev: 0.2, target: [0, 0, 1.25] }],
-    references: [{ label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 61–62, PDF pp. 62–63', url: 'https://www.johnfickphotography.com/studio-lighting-decoded' }],
+    references: [citeBook('fick', 'printed pp. 61–62')],
     relatedLessonIds: ['camera-perspective', 'posing-and-light'],
     studyBrief: {
       lookFor: 'At −15°, the head shadow mostly hides behind the sitter. A rounded patch of shadow shows left of the neck and gray wall shows inside the bent elbow. At +10°, a rounded head shadow appears above the image-right shoulder and the real elbow opening darkens.',
@@ -71,7 +72,7 @@ export const decodedPractice = [
     },
     sections: [
       { heading: 'Find the second outline', text: 'A head or elbow can hide part of its own shadow from the camera. Start at the edge of the hair and trace the wall beside it. Then look through the opening between the arm and the waist. Stepping sideways changes which part of the wall you see through that opening. The light and sitter keep casting the same shadow in the same place.' },
-      { heading: 'Read the photograph beside its plan', text: 'On printed p. 61, Fick places a bent arm against a bright circular field. A dark cast shadow follows the elbow. The plan on p. 62 shows one spotlight head in line with the camera. Our two camera marks are a workshop variation using bare flash and a plain wall. Making Fick’s sharply defined circle would require a suitable optical spotlight.' }
+      { heading: 'Check what actually moved', text: 'Choose a fixed point on the wall, such as a seam. As you move the camera, compare that point with the shadow and then with the elbow. The shadow stays in place on the wall, while the nearer arm shifts against it in the frame. If the shadow moved relative to the seam, check whether the sitter or flash moved between exposures.' }
     ],
     exercise: {
       title: 'Choose a camera mark for the shadow',

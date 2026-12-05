@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 export const reflectionPractice = [{
   id: 'portrait-prop-reflection',
   labPreparation: 'Place the face light in the lab. Use a real bottle and card to locate the reflection.',
@@ -6,8 +7,8 @@ export const reflectionPractice = [{
   lightCount: 1, presetId: 'single-light', labFocus: 'A', labView: 'portrait',
   summary: 'Make a portrait for a maker who wants both their face and the name on a glossy bottle to read. Use the lab to plan the face light. Photograph the bottle and white card with your camera.',
   references: [
-    { label: 'Christian Hough · Studio Photography and Lighting · chapter 5, figure 5.14', url: 'https://www.crowood.com/book/studio-photography-and-lighting/' },
-    { label: 'Kirk Tuck · Minimalist Lighting · printed pp. 105–107', url: 'https://play.google.com/store/books/details/Kirk_Tuck_Minimalist_Lighting?id=cbG9BQAAQBAJ' }
+    citeBook('hough', 'chapter 5, figure 5.14'),
+    citeBook('tuck', 'printed pp. 105–107')
   ],
   studyBrief: {
     lookFor: 'Find the bright stripe on the glossy bottle. Check the lettering beneath it, then check the sitter’s eye and cheek.',

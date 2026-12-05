@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 // The two reading assignments provide examples of metering sources separately.
 // The prediction and measurement exercise is original to this workshop.
 export const flashMeterPractice = {
@@ -11,8 +12,8 @@ export const flashMeterPractice = {
   summary: 'Meter two flashes separately at one mark. Predict how much brighter that point will be when both fire, then check your prediction.',
   labPreparation: 'Rehearse with A only, B only and Full setup. The flash-meter readings and RAW values in this exercise come from your own equipment.',
   references: [
-    { label: 'Christian Hough, Studio Photography and Lighting · chapter 4, fig. 4.4, PDF pp. 198–199', url: 'https://www.crowood.com/book/studio-photography-and-lighting/' },
-    { label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 13–14', url: 'https://www.johnfickphotography.com/studio-lighting-decoded' },
+    citeBook('hough', 'chapter 4, fig. 4.4, PDF pp. 198–199'),
+    citeBook('fick', 'printed pp. 13–14'),
     { label: 'Sekonic L-758 Series Operating Manual · printed pp. 21 and 44, PDF viewer pp. 27 and 50', url: 'https://sekonic.com/content/Files/manual/L-758/l-758_operating_manual_en.pdf#page=27' }
   ],
   studyBrief: {

@@ -1,3 +1,4 @@
+import { citeBook } from './book-citations.js?v=0.9.1';
 export const moodPractice = [{
   id:'mood-brief', title:'Turn a portrait brief into a lighting test', eyebrow:'Portrait assignment', duration:'15 min',
   summary:'A musician wants an intimate portrait in which you can still read both eyes. Decide what that means in the picture, then show two candidates made with the same key.',
@@ -36,7 +37,7 @@ export const cheekBalancePractice = {
     { id: 'A', role: 'Image-left softbox', x: -cheekStandX, y: cheekStandY, z: 1.55, ev: 0 },
     { id: 'B', role: 'Image-right softbox', x: cheekStandX, y: cheekStandY, z: 1.55, ev: -2 }
   ],
-  references: [{ label: 'Lara Jade · The Light Guide · guide p. 18, Symmetry', url: 'https://www.larajadeeducation.com/pdf-guides/light-guide' }],
+  references: [citeBook('jade', 'guide p. 18, Symmetry')],
   relatedLessonIds: ['two-light-fill', 'fill-shadow-direction'],
   studyBrief: {
     lookFor: 'Pick a patch of cheek below each outer eye, halfway toward the mouth. Compare the two patches, then look under both nostrils and into both eye sockets.',
@@ -44,7 +45,7 @@ export const cheekBalancePractice = {
     keepFixed: 'Leave A at 0 EV. Keep both stands, their Face aim, the straight-on pose, camera and exposure fixed.'
   },
   sections: [
-    { heading: 'Give each cheek its own light', text: 'In the Symmetry passage on guide p. 18, Lara Jade describes using sources on opposite sides to wrap light evenly around a subject. This workshop tries that idea with the Godox S65T 65 cm on image left and the Lapgood 80 cm on image right, each on its own compatible Bowens mount. The stand marks, four frames and output settings are original to this exercise.' },
+    { heading: 'Give each cheek its own light', text: 'Put the Godox S65T 65 cm on image left and the Lapgood 80 cm on image right, each on its own compatible Bowens mount. Pick matching patches below the eyes. Turn on one light at a time and see how far it reaches across the nose. A bright far cheek tells you that both sources will contribute there when you combine them.' },
     { heading: 'Try exchanging the boxes', text: 'After the four frames below, mark both front diffuser positions. Swap just the S65T and Lapgood, keeping each flash on its original side. Return the diffuser faces to the marks, then match each cheek again with its own light. Compare the two balanced portraits. Does the softer nose-shadow edge follow the larger box? If the difference is hard to see, compare the solo frames. Record that result too.' },
     { heading: 'Measure two positions with both flashes on', text: 'For an optional incident-light check, mark the cheek positions with the sitter facing the camera. Keep both flashes on and move the meter from image left to image right, keeping its dome toward the camera. Hold ISO and shutter speed fixed and keep room light negligible. Equal readings give 1:1 illumination at those marks. The photographed cheeks can still differ in tone because of skin, reflections and surface angle. Try f/8 on image left and f/4 on image right. The left mark receives four times the light.' },
     { heading: 'Check the center of the face', text: 'One softbox alone leaves a strong shadow on the far side of the nose. The other produces a shadow in the opposite direction. When both cheeks look similarly bright, small shadows can still sit on either side beneath the nose and under the brows. Compare the eyes and nose in the two combined frames before choosing between them.' }
