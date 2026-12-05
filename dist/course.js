@@ -1,4 +1,5 @@
-import { introductions } from './lesson-introductions.js?v=0.8.2';
+import { makeWorkshops } from './professional-workshops.js?v=0.9.0';
+import { introductions } from './lesson-introductions.js?v=0.9.0';
 import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=0.8.3';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
 import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
@@ -700,6 +701,7 @@ const references = {
 
 const fickStudies = [...fickEarlyStudies, ...fickMiddleLessons, ...fickLateStudies];
 
+const workshops = makeWorkshops(presets,createReferenceScene,references);
 const pathway = [
   ['first-observation', 1, references.first],
   ['know-your-lights', 1, references.gear],
@@ -760,7 +762,7 @@ const pathway = [
   ['mood-brief', 2, [{ label: 'Lara Jade, The Light Guide · guide pp. 7–9', url: 'https://www.larajadeeducation.com/pdf-guides/light-guide' }]],
   ...fickStudies.map(lesson => [lesson.id, lesson.lightCount, lesson.references]),
   ['creative-capstone', 4, references.creative],
-  ...patternLessons.map(lesson => [lesson.id, lesson.lightCount, lesson.references])
+  ...[...patternLessons,...workshops].map(lesson => [lesson.id, lesson.lightCount, lesson.references])
 ];
 
 // Each brief turns a lesson into one controlled visual experiment.
@@ -882,7 +884,7 @@ const studyBriefs = {
   }
 };
 
-const lessonById = new Map([...patternLessons, sn04Study, ...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, backgroundShadowEdge, ...minimalistPractice, ...decodedPractice, ...fickStudies, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
+const lessonById = new Map([...workshops, ...patternLessons, sn04Study, ...coreLessons, ...additionalLessons, ...visualStudies, ...studioArtPractice, leanFromHipsPractice, crossedArmPractice, shoulderPractice, backgroundShadowEdge, ...minimalistPractice, ...decodedPractice, ...fickStudies, ...moodPractice, cheekBalancePractice, ...reflectionPractice, flashMeterPractice, skinColorPractice].map(lesson => [lesson.id, lesson]));
 export const lessons = pathway.map(([id, lightCount, sources]) => {
   const lesson = lessonById.get(id);
   return {
@@ -909,7 +911,7 @@ export function createReferenceScene(preset, lesson) {
   }
   if (lesson?.labWindows) {
     scene.room = normalizeRoom(scene.room);
-    scene.windows = [normalizeWindow({ id: 'window-1' }, scene.room)];
+    scene.windows = [normalizeWindow({ id: 'window-1', ...(lesson.labWindows === true ? {} : lesson.labWindows) }, scene.room)];
   }
   if (lesson?.labStartingFlashes) {
     for (const light of scene.lights) light.on = lesson.labStartingFlashes.includes(light.id);

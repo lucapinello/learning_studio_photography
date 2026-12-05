@@ -105,5 +105,18 @@ export const introductions = {
 
   'butterfly-lighting': 'Butterfly lighting, also called Paramount lighting, uses a key centred above the camera to cast a small, symmetrical shadow directly beneath the nose. Adjust the height until you can see that shape and still read the expression in both eyes.',
 
-  'split-lighting': 'Use a side key to divide the face into light and shade for a dramatic portrait. Move it toward the camera until the far eye and a small triangle of cheek catch the light. Choose how much of the expression you want the shadow to reveal.'
+  'split-lighting': 'Use a side key to divide the face into light and shade for a dramatic portrait. Move it toward the camera until the far eye and a small triangle of cheek catch the light. Choose how much of the expression you want the shadow to reveal.',
+
+  'corporate-headshot': 'A staff directory needs a consistent look across different faces. Build a soft key and fill, then rebuild the setup from the sitter’s eye level. You’ll learn which measurements let the next colleague look like part of the same team.',
+  'dramatic-monochrome': 'Make a black-and-white portrait that holds the viewer’s attention on one eye. Move a gridded softbox around the face until only a small patch of light remains on the far cheek, then compare two prints to decide how much shadow the expression can carry.',
+  'beauty-campaign': 'A cosmetics client needs to see the lip color and finish. Add light below the lens in small steps, using the shadow beneath the lip to decide when the fill begins to erase the shape you need to show.',
+  'cinematic-portrait': 'Make a portrait feel like a still from a film. Place a narrow blue light behind one shoulder and let a neutral key describe the face. The direction of the blue edge gives the viewer a clue about the scene outside the frame.',
+  'environmental-portrait': 'Show a person and the place where they work in one frame. Balance a flash-lit face against a visible window by changing the shutter speed, then compose around one object that tells the viewer what the person does.',
+  'fine-art-profile': 'Make a portrait recognizable from its outline. Move a gridded light just behind a profile and use the empty space in front of the nose to direct the gaze. You’ll decide how much of the cheek to reveal before the picture loses its graphic quality.',
+  'editorial-fashion': 'An editor needs room to crop a fashion portrait without losing the gesture or garment. Combine a hard key with broad fill and direct the bent arm away from the body so the viewer can read both the silhouette and the cloth.',
+  'window-light-portrait': 'Make an expressive portrait with a single window and no flash. Hold the shoulders still and turn the face a few degrees at a time. You can place the shadow precisely even when the light source cannot move.',
+  'gel-portrait': 'A blue backdrop can turn pale when you brighten the face. Isolate the gelled flash, then add white fill in steps to find where it spills onto the wall. This lets you keep the skin neutral and the blue rich in the same exposure.',
+  'linkedin-portrait': 'A profile picture has to work when it is barely larger than a fingertip. Bring a large softbox toward the lens axis, then test a circular crop at thumbnail size to see whether both eyes and the expression still read.',
+  'musician-portrait': 'Make a dark press portrait that keeps the performer distinct from the background. Add a narrow beam behind the shoulder and use its position to draw one edge while keeping the viewer’s attention on the eyes.',
+  'commercial-high-key': 'A commercial layout needs a clean, bright area for type and a clear edge around pale hair. Light the sitter first, then aim two flashes across the backdrop. Compare the corners and the hairline to find where extra light starts to cost you detail.'
 };

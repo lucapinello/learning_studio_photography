@@ -13,6 +13,14 @@ Open the live workshop: [Learning Studio Photography](https://lucapinello.github
 - For two flashes, use [Lesson 28](https://lucapinello.github.io/learning_studio_photography/#lesson/combined-flash-reading) to compare sources at one mark, then [Lesson 30](https://lucapinello.github.io/learning_studio_photography/#lesson/balance-both-cheeks) to compare two marks with both flashes on.
 - In the studio, expand **Model, pose, framing & setup** and select **Print lighting plan**. Check the comparison label before printing. Choose **Full setup** first to include all active sources.
 
+## Professional portrait workshops
+
+[Choose a workshop](https://lucapinello.github.io/learning_studio_photography/#learn/workshops) to practice a client brief. Lessons 54–65 cover team headshots, dramatic monochrome, beauty, cinematic and environmental work, fine art, fashion, window light, gels, a LinkedIn profile, a musician and a high-key commercial portrait. Your workshop count is part of overall course progress. The shorter guided course and classic path keep their original lesson order.
+
+Each assignment opens with a target and one comparison. Expand **Camera and light positions** for the Nikon Zf and 85 mm setup, then open the lab to test the change. Use **Compare your camera photos** to evaluate two exports locally. A printed lesson includes the setup and creative variation. The lab shows color in the monochrome study and the uncropped frame in the profile study.
+
+Run `node scripts/render-workshops.mjs` to rebuild the 24 illustrations from the same plans used in the simulator. Pass lesson numbers to select particular pairs, for example `node scripts/render-workshops.mjs 54 61`. The script needs Python with Pillow.
+
 ## Practice in your space
 
 Open [My Studio](https://lucapinello.github.io/learning_studio_photography/#lab/my-studio) under **Light lab → Room & windows**. Adjust room dimensions, subject distance, windows and ambient fill. Choose a backdrop material and reflectance in **Backdrop**. Return to **My Studio** to name and save the space. Backdrop size and tint, stands, booms, doors and furniture are optional. Entering a new name saves another room.
@@ -83,7 +91,7 @@ The Reading room loads on first visit. Opening a study from a reading entry and 
 
 ## What is included
 
-- Fifty-three searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. All fifty-three lessons include original workshop portraits or technical diagrams. Compare an 85 mm portrait from two camera positions, rotate a fixed softbox to change wall spill, or study how a hand changes the cheek shadow. Use Compare at full size to alternate the images. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
+- Sixty-five searchable lessons, each with a **Look for / Change / Keep fixed** study brief, a practical exercise, a short knowledge check, and linked further reading. All sixty-five lessons include original workshop portraits or technical diagrams. Compare an 85 mm portrait from two camera positions, rotate a fixed softbox to change wall spill, or study how a hand changes the cheek shadow. Use Compare at full size to alternate the images. Filter by flash count or illustrated lessons, then open the reference setup to repeat the comparison.
 - Try [balancing the two cheeks](https://lucapinello.github.io/learning_studio_photography/#lesson/balance-both-cheeks) with the Godox S65T and Lapgood 80 cm on separate Bowens mounts. [Resize an SN-04 wall spot](https://lucapinello.github.io/learning_studio_photography/#lesson/sn04-spot-size) keeps the V100N in the Lapgood and uses the AD300Pro II with AD-AS for the snoot. Compare three workshop frames or load your own local photographs. The lab distinguishes this snoot from the AK-R1 magnetic attachment.
 - Fourteen starting configurations, from ambient-only and single-light studies to classic and creative four-light portraits.
 - A rotatable orthographic 3D studio plan that starts overhead. Drag camera and light icons across the floor in either view. In 3D, drag the selected equipment’s Height handle (or Shift-drag the icon) to raise or lower it. Drag empty space to orbit without moving equipment.
@@ -179,6 +187,7 @@ Notebook exports can contain personal observations. Keep exports, portraits, rec
 | `dist/app.js` | Navigation, lessons, lab controls, and local notebook |
 | `dist/styles.css` | Responsive presentation |
 | `dist/course.js` | Original lessons, study briefs, exercises, quizzes, and scene presets |
+| `dist/professional-workshops.js`, `dist/workshop-scenes.js` | Professional assignments, reference cards and scene definitions shared with the offline renderer |
 | `dist/reading.js`, `dist/nikon-extra-reading.js`, `dist/godox-reading.js`, `dist/educator-reading.js`, `dist/portrait-reading.js` | Tutorial mappings and bounded review coverage |
 | `dist/studio-book-map.js` | Four additional book maps with edition-specific locators, practical assignments and kit notes |
 | `dist/book-reading.js` | Christopher Grey’s original thirteen page assignments |

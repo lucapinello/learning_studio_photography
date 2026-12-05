@@ -182,3 +182,7 @@ Four original 400 × 500 renders show both CC0 figures seated square and turned 
 ### Seated variations and eye reflections
 
 Six more 400 × 500 views compare the relaxed seat, forward lean and supported elbow on each rig. Two original eye crops show the upper key alone and lower fill added. All are workshop software renders using the same CC0 characters, lighting controls and textures. Rebuild in Bash with `node scripts/render-lesson-studies.mjs seated-{lean,elbow,relaxed}-{feminine,masculine}.webp catchlight-{upper,pair}.webp clamshell-{upper,lower-fill}.webp`.
+
+### Professional portrait assignments
+
+The 24 new 400 × 500 WebP illustrations in lessons 54–65 are original renders of the two clothed CC0 characters described above. Each workshop ID has a `-reference.webp` and a `-test.webp` in `dist/assets/lessons/`. Run `node scripts/render-workshops.mjs` with Python and Pillow installed. The dramatic portrait pair uses the same grayscale conversion on both frames. The profile lesson applies a circular crop in the page and keeps both original rectangles. The texture adjustments and procedural surface relief run locally and require no additional source assets.

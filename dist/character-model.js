@@ -97,6 +97,62 @@ function fitEyeNormals(mesh){
   normal.needsUpdate=true;
 }
 
+// Surface relief stays in the rig's UV coordinates when the sitter moves.
+// Combine two scales of smooth slopes. No random per-frame or screen noise.
+function skinRelief(){
+  const size=1024, bytes=new Uint8Array(size*size*4);
+  let seed=731;
+  const heights=new Uint8Array(size*size);
+  for(let i=0;i<heights.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    heights[i]=seed>>>24;
+  }
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=y*size+x, k=i*4;
+    const gx=heights[i+1]-heights[i-1]||0, gy=heights[i+size]-heights[i-size]||0;
+    const low=(y>>1)*size+(x>>1);
+    bytes[k]=128+Math.round(gx*.16+((heights[low+1]-heights[low-1])||0)*.07);
+    bytes[k+1]=128+Math.round(gy*.16+((heights[low+size]-heights[low-size])||0)*.07);
+    bytes[k+2]=255;bytes[k+3]=255;
+  }
+  const map=new THREE.DataTexture(bytes,size,size);
+  map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps=true;map.needsUpdate=true;
+  return map;
+}
+
+// The stock eye map has a highly saturated red iris. Reduce only its
+// excess red chroma, preserving the pupil, white of the eye and coverage.
+function balanceIris(map){
+  const source=map?.image;
+  if(!source||source.width!==512||source.height!==512)return;
+  let data;
+  if(source.data)data=source.data;
+  else if(typeof document!=='undefined'){
+    const canvas=document.createElement('canvas');
+    canvas.width=source.width;canvas.height=source.height;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    ctx.drawImage(source,0,0);
+    data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  }
+  if(!data||data.length!==512*512*4)return;
+  for(let i=0;i<data.length;i+=4){
+    const red=Math.max(0,data[i]-Math.max(data[i+1],data[i+2])-12);
+    data[i]-=Math.round(red*.45);
+    data[i+1]+=Math.round(red*.25);
+    data[i+2]+=Math.round(red*.15);
+  }
+  if(!source.data){
+    const pixels=new THREE.DataTexture(new Uint8Array(data.buffer),512,512);
+    pixels.colorSpace=map.colorSpace;pixels.flipY=map.flipY;
+    pixels.generateMipmaps=true;pixels.minFilter=THREE.LinearMipmapLinearFilter;
+    pixels.magFilter=THREE.LinearFilter;pixels.needsUpdate=true;
+    return pixels;
+  }
+  map.needsUpdate=true;
+}
+
 /** Normalize an imported character once, then preserve its authored mesh,
  * skinning and UV materials through all subsequent lighting experiments. */
 export function prepareCharacter(gltf){
@@ -112,8 +168,19 @@ export function prepareCharacter(gltf){
     for(const mat of Array.isArray(node.material)?node.material:[node.material]){
       const eyes=/^portrait_eyes\b/.test(mat.name);
       mat.metalness=0;mat.roughness=clamp(finite(mat.roughness,.6),eyes?.13:.32,.95);
-      if(eyes)fitEyeNormals(node);
-      if(/^portrait_skin\b/.test(mat.name))mat.roughness=.48;
+      if(eyes){
+        fitEyeNormals(node);
+        const balanced=balanceIris(mat.map);
+        if(balanced){mat.map.image.close?.();mat.map.dispose();mat.map=balanced;}
+      }
+      if(/^portrait_skin\b/.test(mat.name)){
+        mat.roughness=.48;
+        if(!mat.normalMap&&mat.map?.image?.width===2048){
+          mat.normalMap=skinRelief();
+          mat.normalScale.set(.12,-.12);
+        }
+      }
+      if(/^portrait_fabric_shirt\b/.test(mat.name))mat.normalScale.set(.74,-.74);
       mat.emissive?.setRGB(0,0,0);mat.emissiveIntensity=0;
       if(/hair|brow|lash/i.test(node.name+' '+mat.name)){
         // These cards encode strand coverage, including partially covered
@@ -512,7 +579,7 @@ export function applyCharacterPose(asset,subject={}){
     // space for the lighter finish while keeping its strand variation.
     if(hair&&subject.hairTone==='light')mat.color.multiply(new THREE.Color(1.85,2.12,1.92));
     else if(hair&&['dark','chestnut'].includes(subject.hairTone)){
-      mat.color.multiply(new THREE.Color(subject.hairTone==='dark'?'#30211a':'#79523a'));
+      mat.color.multiply(new THREE.Color(subject.hairTone==='dark'?'#3d2e27':'#99725a'));
     }
   }
   asset.source.traverse(node=>{if(node.isMesh&&/hair/i.test(node.name+' '+node.material?.name))node.visible=subject.hair!=='none';});
