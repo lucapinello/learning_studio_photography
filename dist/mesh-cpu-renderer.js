@@ -230,7 +230,7 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
     const rgb=[0,0,0],view=norm(origin.map((v,i)=>v-point[i]));
     const eye=meshHit?.info.eye,skin=meshHit?.info.skin;
     for(const light of lights){
-      let diffuse=0,specular=0,minVisibility=1,maxVisibility=0;
+      let diffuse=0,specular=0,sheen=0,minVisibility=1,maxVisibility=0;
       const floor=!meshHit&&roomHit.wall==='floor';
       const probes=floor?light.floorSamples:light.samples;
       let count=light.baseCount;
@@ -262,8 +262,7 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
           // Broad, pigmented reflection keeps the individual hair cards from
           // reading as a sheet of gray plastic under a grazing accent.
           if(meshHit.info.scalpHair){
-            const sheen=value*.023*Math.max(0,dot(normal,half))**5;
-            for(let c=0;c<3;c++)rgb[c]+=sheen*Math.sqrt(color[c])*light.color[c]/light.baseCount;
+            sheen+=value*.033*incidence*Math.max(0,dot(normal,half))**7;
             continue;
           }
           const exponent=skin?2/(roughness**4)-2:Math.max(8,2/(roughness*roughness+.015));
@@ -271,7 +270,9 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
         }
       }
       if(eye)specular+=count*eyeReflection(point,normal,view,light,pixelCone*meshHit.distance,visible);
-      for(let c=0;c<3;c++)rgb[c]+=(diffuse*color[c]*DISPLAY_SCALE+specular)*light.color[c]/count;
+      // Normalize sheen over the same final sample count as diffuse light.
+      for(let c=0;c<3;c++)rgb[c]+=(diffuse*color[c]*DISPLAY_SCALE+specular+
+        (sheen?sheen*Math.sqrt(color[c]):0))*light.color[c]/count;
     }
     for(const window of daylight){
       const exact=window.radiance*rectangleIrradiance(point,normal,window.corners,window.normal);if(exact<=0)continue;
@@ -317,7 +318,7 @@ function writeDisplayPixel(data,pixel,rgb){
   data[i+3]=255;
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.64')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.9.0')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;

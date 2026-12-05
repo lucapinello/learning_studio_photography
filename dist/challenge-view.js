@@ -1,7 +1,7 @@
 import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.8.1';
 import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.8.2';
 import {attachPlan} from './studio-plan.js?v=0.8.0';
-import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.8.2';
+import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.9.0';
 
 const store='workshop-lighting-scores-v1';
 function readScores(){

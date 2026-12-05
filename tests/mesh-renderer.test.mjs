@@ -593,3 +593,31 @@ test('the female shirt gains depth only at the front of the upper torso and keep
   applyCharacterPose(asset, {pose: 'neutral'});
   assert.deepEqual(position.array, fitted);
 });
+
+test('iris correction preserves pupil, sclera and coverage while reducing excess red',()=>{
+  const {gltf,body}=fixture();
+  const pixels=new Uint8Array(512*512*4);
+  pixels.set([110,25,19,204, 3,3,3,255, 218,210,209,186]);
+  body.material.map=new THREE.DataTexture(pixels,512,512);
+  body.material.name='portrait_eyes.001';
+  const asset=prepareCharacter(gltf);
+  assert.ok(pixels[0]<110 && pixels[1]>25 && pixels[2]>19);
+  assert.deepEqual([...pixels.slice(3,12)],[204,3,3,3,255,218,210,209,186]);
+  disposeCharacter(asset);
+});
+
+test('the skin relief stays attached across poses and is released with the rig',()=>{
+  const {gltf,body}=fixture();
+  body.material.name='portrait_skin.001';
+  body.material.map=new THREE.DataTexture(new Uint8Array(4),2048,2048);
+  const asset=prepareCharacter(gltf),normal=body.material.normalMap;
+  assert.equal(normal.image.width,1024);
+  assert.ok(normal.image.data.some((x,i)=>i%4===0 && x!==128));
+  assert.ok(body.material.normalScale.x>0 && body.material.normalScale.x<.2);
+  applyCharacterPose(asset,{pose:'head-tilt'});
+  assert.equal(body.material.normalMap,normal);
+  let released=0;
+  normal.addEventListener('dispose',()=>released++);
+  disposeCharacter(asset);
+  assert.equal(released,1);
+});

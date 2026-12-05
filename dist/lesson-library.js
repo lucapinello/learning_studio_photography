@@ -1,4 +1,5 @@
-const filters = { query: '', flashes: '', illustrated: false };
+const chapterFilters = { query: '', flashes: '', illustrated: false };
+const libraryFilters = { query: '', flashes: '', illustrated: false };
 
 function hasIllustration(lesson) {
   return Boolean(lesson.comparison?.images?.length || lesson.sections.some(section =>
@@ -17,7 +18,7 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
   if (flashes && String(lesson.lightCount) !== flashes) return false;
   if (illustrated && !hasIllustration(lesson)) return false;
   const topics = searchable([
-    lesson.id === 'two-seat-falloff' ? '' : lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.introduction, lesson.eyebrow,
+    lesson.id === 'two-seat-falloff' ? '' : lesson.id.replaceAll('-', ' '), lesson.title, lesson.summary, lesson.introduction, lesson.eyebrow, lesson.chapter,
     ...(lesson.firstFrame || []).flat(), ...comparisonTopics(lesson.comparison), ...(lesson.exercise?.steps || []),
     ...lesson.sections.flatMap(section => [section.heading, section.text, ...comparisonTopics(section.comparison),
       section.illustration?.caption, section.illustration?.alt])
@@ -130,12 +131,16 @@ export function studioLink(lesson, escape) {
     aria-label="Open studio in new tab for ${escape(lesson.title)}">Open studio in new tab <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M4 4h8v8"/></svg></a>`;
 }
 
-export function mountLessonLibrary(root, lessons, { completed, escape }) {
-  const counts = [...new Set(lessons.map(lesson => lesson.lightCount))].sort((a, b) => a - b);
+export function mountLessonLibrary(root, lessons, { completed, escape, workshopsOnly=false }) {
+  const filters=workshopsOnly?chapterFilters:libraryFilters;
+  const catalog=workshopsOnly?lessons.filter(l=>l.chapter):lessons;
+  const chapterLink=lessons.some(l=>l.chapter)
+    ? (workshopsOnly?'<a href="#learn/library">All lessons</a>':'<a href="#learn/workshops">Portrait workshops →</a>') : '';
+  const counts = [...new Set(catalog.map(lesson => lesson.lightCount))].sort((a, b) => a - b);
   root.innerHTML = `
     <div class="course-filters">
       <label class="course-search">Search lessons
-        <input type="search" placeholder="Try #39, shadows or SN-04" value="${escape(filters.query)}" aria-controls="course-results">
+        <input type="search" placeholder="${workshopsOnly?'Try #57, window or beauty':'Try #39, shadows or SN-04'}" value="${escape(filters.query)}" aria-controls="course-results">
       </label>
       <label>Flash count
         <select aria-controls="course-results">
@@ -147,6 +152,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
     </div>
     <div class="course-results-meta">
       <p class="small" role="status" aria-live="polite"></p>
+      ${chapterLink}
       <button type="button" class="quiet" hidden>Clear filters</button>
     </div>
     <div class="lesson-grid" id="course-results"></div>`;
@@ -167,10 +173,10 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
     const query = searchable(filters.query.trim());
     const numbered = query.match(/^(?:#|lesson\s+)0*(\d+)(?:\s+|$)/);
     const terms = query.slice(numbered?.[0].length || 0);
-    const count = terms.match(/^([1-4])\s*(?:lights?|flash(?:es)?)\b/);
+    const count = terms.match(/^([0-4])\s*(?:lights?|flash(?:es)?)\b/);
     const words = terms.slice(count?.[0].length || 0).split(/\s+/).filter(Boolean);
     const visible = lessons.map((lesson,index) => ({lesson,index})).filter(({lesson,index}) =>
-      (!numbered || Number(numbered[1]) === index + 1) &&
+      (!workshopsOnly || lesson.chapter) && (!numbered || Number(numbered[1]) === index + 1) &&
       (!count || lesson.lightCount === Number(count[1])) && lessonMatches(lesson, words, filters.flashes, filters.illustrated));
     if(words.length){
       const phrase=words.join(' ');
@@ -186,13 +192,17 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
     clear.hidden = !filters.query && !filters.flashes && !filters.illustrated;
     status.textContent = visible.length === 0
       ? 'No matching lessons. Try another search or clear the filters.'
-      : `${visible.length} of ${lessons.length} lessons`;
+      : `${visible.length} of ${catalog.length} lessons`;
+    const chapterStart = visible.find(({lesson})=>lesson.chapter);
     results.innerHTML = visible.map(({lesson,index}) => {
-      const flashLabel = `${lesson.lightCount} ${lesson.lightCount === 1 ? 'flash' : 'flashes'}`;
+      const flashLabel = lesson.lightCount===0?'Window only':`${lesson.lightCount} ${lesson.lightCount === 1 ? 'flash' : 'flashes'}`;
       const format = hasIllustration(lesson) ? ' · Illustrated' : '';
-      return `<article class="lesson-card"><a class="card-lesson" href="#lesson/${escape(lesson.id)}">
+      const divider=!workshopsOnly && !words.length && visible[0]!==chapterStart && chapterStart?.index===index
+        ? `<h3 class="chapter-heading">${escape(lesson.chapter)}</h3>` : '';
+      return `${divider}<article class="lesson-card"><a class="card-lesson" href="#lesson/${escape(lesson.id)}">
         <div class="card-meta"><span class="lesson-number"><span class="visually-hidden">Lesson </span>${lessonNumber(index)}</span><span>${escape(lesson.eyebrow)}</span><span class="light-count">${flashLabel}</span></div>
-        <h3>${escape(lesson.title)}</h3><p>${escape(lesson.summary)}</p>
+        ${workshopsOnly?`<div class="brief-title"><img src="${escape(lesson.comparison.images[0].src)}" alt="" width="72" height="90" loading="lazy"><h3>${escape(lesson.title)}</h3></div>`:`<h3>${escape(lesson.title)}</h3>`}
+        <p>${escape(lesson.summary)}</p>
         <div class="card-bottom"><span>${escape(lesson.duration)}${format}</span><span>${completed(lesson.id) ? 'Completed ✓' : 'Open lesson →'}</span></div>
       </a>${studioLink(lesson,escape)}</article>`;
     }).join('');
@@ -223,7 +233,7 @@ export function comparisonFigure(comparison, escape, { print = false } = {}) {
     </figure>`).join('');
   return `<section class="comparison-study">
     <h2>${escape(comparison.title)}</h2>
-    <div class="comparison-study-images">${images}</div>
+    <div class="comparison-study-images${comparison.circle?' profile-crops':''}">${images}</div>
     <p>${escape(comparison.caption)}</p>
     ${print ? '' : `<button type="button" class="quiet" data-compare-open aria-haspopup="dialog">Compare at full size</button>
       ${comparisonDialog(comparison.title, titleId, escape, comparison.focus)}`}
