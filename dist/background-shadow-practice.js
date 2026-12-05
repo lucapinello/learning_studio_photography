@@ -53,7 +53,7 @@ export const backgroundShadowEdge = {
   },
   quiz: {
     question: 'The midpoint is on its mark, but the edge at 45 cm is too gradual. How can you narrow it with both flashes fixed?',
-    options: ['Raise the background flash output.', 'Move the card closer to the wall and line the midpoint up again.', 'Aim the face softbox closer to the background.'],
-    answer: 1, explanation: 'With the card closer to the wall, a shorter distance across the wall separates seeing none of the source from seeing all of it. Moving the card sideways puts that narrower edge back on the mark.'
+    options: ['Raise the background flash output.', 'Aim the face softbox closer to the background.', 'Move the card closer to the wall and line the midpoint up again.'],
+    answer: 2, explanation: 'With the card closer to the wall, a shorter distance across the wall separates seeing none of the source from seeing all of it. Moving the card sideways puts that narrower edge back on the mark.'
   }
 };

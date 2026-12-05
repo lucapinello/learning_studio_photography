@@ -38,7 +38,7 @@ export const reflectionPractice = [{
   },
   quiz: {
     question: 'A bright stripe still covers the label after you remove the card. What is the most informative next check?',
-    options: ['Increase flash output while keeping everything in place.', 'From the camera, identify another bright surface reflected in that patch, such as the softbox.', 'Change aperture to move the stripe around the bottle.'],
-    answer: 1, explanation: 'Removing the card isolates its contribution. A stripe that survives that change points to another reflecting source in the room.'
+    options: ['Find what else reflects into the lens at that angle.', 'Raise flash power until the label and stripe both brighten.', 'Stop down the aperture until the stripe falls below clipping.'],
+    answer: 0, explanation: 'Removing the card isolates its contribution. A stripe that survives that change points to another reflecting source in the room.'
   }
 }];

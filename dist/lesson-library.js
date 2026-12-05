@@ -27,47 +27,64 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
 
 export const lessonNumber = index => String(index + 1).padStart(2, '0');
 
-// This sequence uses the existing lessons and their completion records.
-const oneLightPath = [
-  ['first-observation', 'Meet your key light'],
-  ['shadow-direction', 'Read the nose shadow'],
-  ['key-height-study', 'Check the eyes'],
-  ['relative-size', 'Soften the edge'],
-  ['classic-shaping', 'Make a Rembrandt triangle']
+// Catalogue numbers and notebook IDs stay fixed. Both entry points share
+// the same ordered IDs for Home, lesson footers and optional detours.
+export const portraitStages = [
+  ['Control light', ['first-observation','exposure-control','shadow-direction','key-height-study']],
+  ['Shape a face', ['butterfly-lighting','split-lighting','classic-shaping','rebuild-key-from-two-views']],
+  ['Control contrast', ['relative-size','softbox-distance-study','distance-falloff','passive-card-fill']],
+  ['Build a studio', ['two-light-fill','fill-shadow-direction','clamshell-beauty','third-light','four-light-separation']],
+  ['Work to a brief', ['mood-brief','creative-capstone']]
 ];
-
-export function followsPortraitPath(ids) {
-  return ids.includes('first-observation') && ids.every(id=>id==='know-your-lights'||oneLightPath.some(([step])=>step===id));
+const paths = {
+  guided: portraitStages.flatMap(([,ids]) => ids),
+  classic: ['first-observation','two-light-fill','third-light','four-light-separation']
+};
+const pathNames = {guided:'Portrait course',classic:'Classic setups'};
+const routeKey = 'portrait-learning-route-v1';
+export function readRoute() {
+  try {
+    const route=JSON.parse(localStorage.getItem(routeKey));
+    if(Object.hasOwn(paths,route?.path) && paths[route.path].includes(route.id))return route;
+  }catch{/* Browsing and deep links also work with storage disabled. */}
+  return {path:'guided',id:''};
 }
-
-export function nextPortraitStep(completed) {
-  return oneLightPath.find(([id])=>!completed(id))?.[0];
+export function visitRoute(route,id,path) {
+  if(Object.hasOwn(paths,path)&&paths[path].includes(id)) route.path=path;
+  if(!paths[route.path].includes(id))return;
+  route.id=id;
+  try{localStorage.setItem(routeKey,JSON.stringify(route));}catch{/* Keep the in-memory choice. */}
 }
-
-export function firstPortraitPath(lessons, completed, current = '') {
-  const index = oneLightPath.findIndex(([id]) => id === current);
-  if (current && index < 0) return '';
-  const next = nextPortraitStep(completed);
-  const link = step => {
-    const [id, goal] = step;
-    const number = lessonNumber(lessons.findIndex(item => item.id === id));
-    return `<a href="#lesson/${id}">
-      <span>${number}${completed(id) ? ' ✓' : ''}</span>${goal}</a>`;
-  };
-  if (current) {
-    const following = oneLightPath[index + 1];
-    const onward = following ? link(following) : '<a href="#learn/library">Choose another setup →</a>';
-    const courseNext=lessons[lessons.findIndex(l=>l.id===current)+1];
-    const alternate=courseNext && courseNext.id!==following?.[0]
-      ? `<a class="course-alternate" href="#lesson/${courseNext.id}">${index===0?'Optional · 02 · Compare four flashes':'Course order · '+lessonNumber(lessons.indexOf(courseNext))+' · '+courseNext.title}</a>` : '';
-    return `<nav class="portrait-onward" aria-label="One-light path"><span>One-light path · ${index+1} of ${oneLightPath.length}</span>${onward}
-      ${alternate}</nav>`;
+export function nextPortraitStep(completed, {path='guided',id=''}={}) {
+  const ids=paths[path];
+  const start=Math.max(0,ids.indexOf(id));
+  return [...ids.slice(start),...ids.slice(0,start)].find(step=>!completed(step));
+}
+export function routeAction(lessons,completed,route) {
+  const next=nextPortraitStep(completed,route);
+  if(!next)return '<a class="button primary" href="#journal">Review your field notes</a>';
+  const label=!route.id && next===paths.guided[0]?'Start with one light':
+    'Continue '+pathNames[route.path].toLowerCase()+' · '+lessonNumber(lessons.findIndex(l=>l.id===next));
+  return `<a class="button primary" data-route="${route.path}" href="#lesson/${next}">${label}</a>`;
+}
+export function firstPortraitPath(lessons, completed, current='', route={path:'guided',id:''}, escape=String) {
+  const number=id=>lessonNumber(lessons.findIndex(l=>l.id===id));
+  const link=(id,path='guided')=>`<a href="#lesson/${id}" data-route="${path}"><span>${number(id)}${completed(id)?' ✓':''}</span>${escape(lessons.find(l=>l.id===id).title)}</a>`;
+  if(current) {
+    const ids=paths[route.path],index=ids.indexOf(current);
+    if(index<0&&!route.id)return '';
+    const next=index<0?nextPortraitStep(completed,route):ids.slice(index+1).find(id=>!completed(id)) ||
+      ids.slice(0,index).find(id=>!completed(id));
+    const label=index<0?'Return to '+pathNames[route.path].toLowerCase():pathNames[route.path]+' · '+(index+1)+' of '+ids.length;
+    return `<nav class="portrait-onward" aria-label="${pathNames[route.path]}"><span>${label}</span>
+      ${next?link(next,route.path):'<a href="#journal">Review your field notes →</a>'}
+      ${current==='first-observation'?'<a class="course-alternate" href="#lesson/know-your-lights">Optional · 02 · Compare four flashes</a>':''}</nav>`;
   }
-  const cue=!next?'All five complete':next==='first-observation'?'Start with 01':'Continue at '+lessonNumber(lessons.findIndex(l=>l.id===next));
+  const next=nextPortraitStep(completed,route.path==='guided'?route:undefined);
   return `<details class="portrait-path">
-    <summary>Your first portrait with one light <span>${cue}</span></summary>
-    <p>Follow five short studies in the simulator or with one flash. Begin with the shaded cheek and finish by shaping a triangle of light. Lesson 01 includes a camera and flash check.</p>
-    <nav aria-label="One-light path">${oneLightPath.map(link).join('')}</nav>
+    <summary>Guided portrait course <span>${!next?'Complete ✓':(next===paths.guided[0]?'Start with ':'Continue at ')+number(next)}</span></summary>
+    <p>Start with one flash and finish with a cover portrait. Pick a stage or follow the sequence. Other lessons are optional.</p>
+    ${portraitStages.map(([name,ids],i)=>`<h3>${i+1}. ${name}</h3><nav aria-label="${name}">${ids.map(id=>link(id)).join('')}</nav>`).join('')}
     <p>Optional detour · <a href="#lesson/know-your-lights">02 · Compare the workshop’s four flashes</a></p>
   </details>`;
 }
@@ -101,7 +118,7 @@ export function classicGuide(lessons, escape) {
   return `<nav class="classic-guide" aria-label="Classic lighting setups">
     <h3>Classic setups</h3>
     <div class="setup-path">${steps.map(([id, name, frame], i) =>
-      `<a href="#lesson/${id}"><img src="${escape(frame.src)}" alt="${escape(frame.alt)}" width="400" height="500">
+      `<a href="#lesson/${id}" data-route="classic"><img src="${escape(frame.src)}" alt="${escape(frame.alt)}" width="400" height="500">
         <span><small>${i+1} ${i?'lights':'light'} · #${number(id)}</small>${name}</span></a>`).join('')}</div>
     <div class="pattern-links">${patterns.map(([id,name])=>
       `<a href="#lesson/${id}">${name} <span>#${number(id)}</span></a>`).join('')}</div>
@@ -197,10 +214,11 @@ export function mountLessonLibrary(root, lessons, { completed, escape }) {
 export function comparisonFigure(comparison, escape, { print = false } = {}) {
   if (!comparison) return '';
   const titleId = comparison.id ? 'comparison-viewer-title-' + comparison.id : 'comparison-viewer-title';
-  const images = comparison.images.map(image => `
+  const images = comparison.images.map((image,index) => `
     <figure class="comparison-study-frame">
+      ${print?'':`<button class="study-zoom" data-open-frame="${index}" aria-label="Enlarge ${escape(image.label)}" aria-haspopup="dialog">`}
       <img src="${escape(image.src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"
-        loading="${print ? 'eager' : 'lazy'}" decoding="async">
+        loading="${print ? 'eager' : 'lazy'}" decoding="async">${print?'':'</button>'}
       <figcaption>${escape(image.label)}</figcaption>
     </figure>`).join('');
   return `<section class="comparison-study">
@@ -225,7 +243,10 @@ export function comparisonDialog(title, titleId, escape) {
 
 export function mountComparisonViewer(root, comparison) {
   if (!comparison?.images.length) return;
-  mountFrameViewer(root, () => comparison.images);
+  const open=mountFrameViewer(root, () => comparison.images);
+  for(const button of root.querySelectorAll('[data-open-frame]')){
+    button.addEventListener('click',()=>open(button,Number(button.dataset.openFrame)));
+  }
 }
 
 export function mountFrameViewer(root, getFrames) {
@@ -254,10 +275,10 @@ export function mountFrameViewer(root, getFrames) {
     }
   }
   let opener = trigger;
-  function open(button) {
+  function open(button, start=0) {
     if (!getFrames().length) return;
     opener = button;
-    show(0);
+    show(start);
     dialog.showModal();
   }
   trigger.addEventListener('click', () => open(trigger));

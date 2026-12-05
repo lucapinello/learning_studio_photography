@@ -1,5 +1,5 @@
-import { fickEarlyReadings } from './fick-early-studies.js?v=0.7.58';
-import { fickMiddleReadings } from './fick-middle-studies.js?v=0.7.43';
+import { fickEarlyReadings } from './fick-early-studies.js?v=0.8.2';
+import { fickMiddleReadings } from './fick-middle-studies.js?v=0.8.2';
 import { fickLateReadings } from './fick-late-studies.js?v=0.7.41';
 
 // Original reading prompts for selected pages of John Fick's 2012 book.

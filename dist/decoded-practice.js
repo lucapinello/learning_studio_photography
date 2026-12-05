@@ -46,7 +46,7 @@ export const decodedPractice = [
     },
     quiz: {
       question: 'The stand is back at the correct floor direction and distance, but the brow shadow now extends lower. Which record helps find a possible placement error?',
-      options: ['The softbox centre height relative to the eyes and its aim.', 'The floor sketch alone.', 'The flash manufacturer’s maximum power rating.'],
+      options: ['Height above the eyes and the aim point.', 'The distance from the stand base to the backdrop.', 'The diffuser diameter and the recorded flash output.'],
       answer: 0, explanation: 'The overhead measurements leave source elevation undetermined. With pose and camera fixed, compare the recorded height and aim to restore the direction seen by the face.'
     }
   },
@@ -84,8 +84,8 @@ export const decodedPractice = [
     },
     quiz: {
       question: 'The shadow of the head shows beside the sitter in your second frame. Only the taking camera changed position. What changed?',
-      options: ['The flash cast its shadow on a different part of the wall.', 'The camera now sees a part of the shadow that the sitter hid from the first mark.', 'The flash became a smaller source.'],
-      answer: 1, explanation: 'The flash and sitter determine where the shadow falls. The taking position determines which part of it the sitter hides in the frame.'
+      options: ['The flash cast its shadow on a different part of the wall.', 'The flash became a smaller source.', 'The camera now sees a part of the shadow that the sitter hid from the first mark.'],
+      answer: 2, explanation: 'The flash and sitter determine where the shadow falls. The taking position determines which part of it the sitter hides in the frame.'
     }
   }
 ];

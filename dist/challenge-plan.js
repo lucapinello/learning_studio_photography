@@ -1,5 +1,5 @@
 import {challengeScene,gels} from './challenges.js?v=0.8.1';
-import {applyKitToScene,referenceLight} from './kit.js?v=0.7.54';
+import {applyKitToScene,referenceLight} from './kit.js?v=0.8.2';
 import {adaptStudio,fitChecks} from './studio-profiles.js?v=0.8.0';
 import {lightingSheet} from './workshop-sheet.js?v=0.7.63';
 

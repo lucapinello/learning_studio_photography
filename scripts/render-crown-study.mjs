@@ -26,6 +26,7 @@ const frames=[
   ['background-flash-on',four],
   ['crown-spill',comparisonScene(side,'solo','D'),crop],
   ['crown-isolated',comparisonScene(three,'solo','D'),crop],
+  ['crown-without',comparisonScene(three,'without','D'),crop],
   ['crown-combined',three,crop]
 ];
 try{

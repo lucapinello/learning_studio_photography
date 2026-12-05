@@ -18,7 +18,7 @@ export const moodPractice = [{
     'For a middle option, lower B by one stop with Full setup selected. Record which comparison meets your criteria and what still bothers you.',
     'With the camera and sitter in place, repeat your two preferred versions. Let the sitter choose between the unlabeled photographs and save the settings of their selection.'
   ],success:'You can explain a lighting choice with a visible feature in the selected portrait and reproduce it while keeping the key fixed.'},
-  quiz:{question:'Your sitter likes the darker cheek but wants the far eye clearer. Which first comparison isolates that request?', options:['Change the pose and move the camera.','Hold the key and pose fixed and compare two fill levels.','Raise the key, then change the background.'],answer:1,explanation:'Changing only the fill lets both of you judge how much shadow detail to reveal while preserving the original direction.'}
+  quiz:{question:'Your sitter likes the darker cheek but wants the far eye clearer. Which first comparison isolates that request?', options:['Change the pose and move the camera.','Raise the key, then change the background.','Hold the key and pose fixed and compare two fill levels.'],answer:2,explanation:'Changing only the fill lets both of you judge how much shadow detail to reveal while preserving the original direction.'}
 }];
 
 const cheekStandAngle = 65 * Math.PI / 180;
@@ -62,7 +62,7 @@ export const cheekBalancePractice = {
   },
   quiz: {
     question: 'The cheeks now look equally bright. What should you check before choosing this portrait?',
-    options: ['Whether both flash heads show the same power fraction', 'Whether the stands can move closer to the face', 'Whether the shadows under the nose and around both eyes suit the portrait'],
+    options: ['Whether both flash heads show the same power fraction', 'Whether both stands are the same distance from the nose', 'The nose shadow and both eye sockets'],
     answer: 2, explanation: 'Matching cheek patches answers one question about brightness. The two directions of light can still leave shadows that change how the eyes and nose read.'
   }
 };

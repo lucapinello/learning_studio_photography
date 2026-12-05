@@ -124,7 +124,7 @@ export function sizeExercise(kit){
   const {box65:a,box80:b}=kit.modifiers;
   if(a.cm===b.cm)return `Both boxes are ${a.cm} cm. Use one on A and halve its distance along the same line to make it appear larger. Match cheek brightness again. The drawings compare two different sizes.`;
   const label=box=>`${box.name||'Softbox'} · ${box.cm} cm`;
-  return `Select A. Switch from ${label(a)} to ${label(b)} at the same distance. To match the angle in the room, multiply the first diffuser-to-face distance by ${b.cm}/${a.cm}. Enter the diameters in metres (${a.cm/100} and ${b.cm/100}). The illustrations use the workshop sizes.`;
+  return `Select A. Keep the starting frame. Switch from ${label(a)} to ${label(b)} at the same distance and keep the second frame. To match the angle in the room, multiply the first diffuser-to-face distance by ${b.cm}/${a.cm}. Enter the diameters in metres (${a.cm/100} and ${b.cm/100}). The illustrations use the workshop sizes.`;
 }
 
 // Suggest moving an idle flash only. A reference never silently changes the kit.

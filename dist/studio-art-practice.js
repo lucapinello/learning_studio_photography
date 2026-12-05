@@ -14,19 +14,25 @@ export const studioArtPractice = [{
   references: [{ label: 'Christian Hough, chapter 2, figure 2.12 · The Crowood Press', url: publisherUrl }],
   studyBrief: {
     lookFor: 'Trace the shadow beside the nose toward the cheek on image left. Check which eye is in shadow.',
-    change: 'Select B only, then move B’s Direction around subject from +65° to 0°. Switch to Full setup at each angle to judge the result with the key.',
+    change: 'Select B only, then move B’s Direction around subject from +65° through +30° to 0°. Switch to Full setup at each angle to judge the result with the key.',
     keepFixed: 'Leave B’s output, floor distance and height alone. Keep A, camera exposure and head position fixed.'
   },
   comparison: {
     title: 'Where does B put the nose shadow?',
-    caption: 'Two detail crops from the workshop show B only. The bare fill stays 1.26 m from the subject on the floor, with its centre at 1.65 m. Follow the nose and the eye on image left. The soft key returns when you choose Full setup.',
+    caption: 'Start with B only. At +65° the far eye disappears into shadow. Pause at +30° to see the edge separate from the cheek, then follow it toward the nostrils at 0°. The bare fill stays 1.26 m from the subject on the floor, with its centre at 1.65 m. Follow the nose and the eye on image left. The soft key returns when you choose Full setup.',
     images: [
       { src: './assets/lessons/fill-side-solo.webp', label: 'B only · +65°', alt: 'A hard edge runs beside the nose. The nose shadow joins the dark image-left cheek, and the eye on that side is hidden in shadow.', width: 400, height: 500 },
+      { src: './assets/lessons/fill-oblique-solo.webp', label: 'B only · +30°', alt: 'The image-left eye comes back into view above a distinct nose shadow extending toward that cheek.', width:400, height:500 },
       { src: './assets/lessons/fill-front-solo.webp', label: 'B only · 0°', alt: 'Both cheeks and eyes are visible. The shadow from the nose is tucked underneath it, close to the nostrils.', width: 400, height: 500 }
     ]
   },
   sections: [
-    { heading: 'Give each shadow a source', text: 'A small second flash aimed across the face can draw a shadow of its own. The key may brighten that shadow enough to make it easy to miss. Isolate B to see its direction, then restore both lights and judge whether the extra edge helps the portrait.' },
+    { heading: 'Give each shadow a source', comparison:{
+      id:'fill-with-key',title:'Which edge survives when the key returns?',
+      caption:'A stays on throughout. Follow the edge just beside the nostril on image left. Compare each angle with its B-only frame above, then choose a fill direction for the portrait.',
+      images:[65,30,0].map(angle=>({src:`./assets/lessons/fill-both-${angle}.webp`,width:400,height:500,
+        label:'A + B · '+(angle?'+':'')+angle+'°',alt:`The soft key lights the image-left cheek with fill at ${angle} degrees. ${angle?'Look for a faint second edge by the nose.':'The fill shadow lies almost directly underneath the nose.'}`}))
+    }, text: 'A small second flash aimed across the face can draw a shadow of its own. The key may brighten that shadow enough to make it easy to miss. Isolate B to see its direction, then restore both lights and judge whether the extra edge helps the portrait.' },
     { heading: 'What a ratio leaves out', text: 'Two fill positions can give the same meter reading and cast different nose shadows. Photograph B alone from each position. With a meter, match the two B readings at one fixed mark by adjusting output, then compare the direction of the shadow. In the lab, use the pictures to judge direction and leave the numerical comparison for the studio.' },
     { heading: 'Adjust direction before strength', text: 'Bringing B toward the lens axis moves its cast shadow closer behind the nose from the camera’s point of view. The key still lights from the side. After you choose the position, reduce B’s output if the face looks flatter than you intended.' }
   ],
@@ -34,7 +40,7 @@ export const studioArtPractice = [{
     title: 'Identify the fill by switching it out',
     steps: [
       'Open the lab with B selected. A is the soft key on image left. B is a bare flash on image right at +65°. Compare Full setup, Without B and B only. Find the shadow each source casts beside the nose.',
-      'In B only, move Direction around subject to 0°. Watch the image-left eye as the nose shadow retreats. Return to Full setup and find the shadow that A still casts.',
+      'In B only, move Direction around subject to +30°. Check Full setup there, then repeat at 0°. Watch the image-left eye as the nose shadow retreats. Return to Full setup and find the shadow that A still casts.',
       'Return B to +65°, then back to 0°. Choose which placement better opens the shadow cheek for this portrait. Only now reduce Relative output if you want stronger contrast.',
       'In the studio, use one soft key and a second manual flash. Photograph each flash alone, then together at the original camera exposure. Keep the fill at a constant distance from the sitter as you move it toward the camera.'
     ],
@@ -42,8 +48,8 @@ export const studioArtPractice = [{
   },
   quiz: {
     question: 'With both flashes on, a new shadow appears beside the nose. Which pair of frames most directly identifies whether B caused it?',
-    options: ['Two frames with different apertures', 'Full setup and Without B at the same exposure', 'Two frames with different head angles'],
-    answer: 1, explanation: 'Removing only B reveals where its light changed the combined portrait. B only then shows the direction and shape of its own shadow.'
+    options: ['B only at +65° and B only at 0° at the same output', 'A only and B only with each cheek exposed to match', 'Full setup and Without B at fixed exposure'],
+    answer: 2, explanation: 'Removing only B reveals where its light changed the combined portrait. B only then shows the direction and shape of its own shadow.'
   }
 }, {
   id: 'movement-endpoint',
@@ -135,8 +141,8 @@ export const studioArtPractice = [{
   },
   quiz: {
     question: 'With the card in place the shoulder rim disappears. What should you change before judging the dark fabric?',
-    options: ['Increase the rear flash power', 'Move the card clear of the path to the shoulder while keeping the lens shaded', 'Open the aperture until the shoulder brightens again'],
-    answer: 1, explanation: 'The shoulder is a control for light reaching the sitter. Restore that edge with the card outside the picture, then compare the same dark fold with and without the card.'
+    options: ['Increase the rear flash power without moving the card', 'Move the shoulder farther behind the near edge of the card', 'Keep the lens shaded and clear the path to the shoulder'],
+    answer: 2, explanation: 'The shoulder is a control for light reaching the sitter. Restore that edge with the card outside the picture, then compare the same dark fold with and without the card.'
   }
 }, {
   id: 'front-diffuser-test', title: 'Test the front diffuser on your softbox',

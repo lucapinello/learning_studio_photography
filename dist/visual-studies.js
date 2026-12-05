@@ -156,8 +156,8 @@ const clamshellFill = {
   ]
 };
 
-const hairAccentFrame = image('hair-accent-on.webp?v=0.7.58', 'A + B + D · Sigma hair accent on',
-  'A narrow highlight runs along the image-right crown. The forehead stays shaded and the wall behind the head is dark gray.');
+const hairAccentFrame = image('hair-accent-on.webp?v=0.8.2', 'A + B + D · Sigma hair accent on',
+  'A narrow highlight runs along the image-right crown. A thin highlight reaches the temple. The wall behind the head is dark gray.');
 
 const shoulderRim = {
   title: 'What does D add to the shoulder?',
@@ -170,7 +170,7 @@ const shoulderRim = {
 
 const hairAccent = {
   title: 'Find the small change at the hairline',
-  caption: 'Follow the crown from the part toward image right. The snooted Sigma adds a highlight along the hair while the forehead stays shaded. Watch for a fine line at the ear. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select D and compare Without D with Full setup. Add accent to my setup uses your own portrait as the starting frame.',
+  caption: 'Follow the crown from the part toward image right. The snooted Sigma adds a highlight along the hair with a trace of spill on the temple. Watch for a fine line at the ear. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select D and compare Without D with Full setup. Add accent to my setup uses your own portrait as the starting frame.',
   images: [
     image('fill-on.webp', 'A + B · Without D', 'The soft key and fill light the face. The dark hair above the image-right ear meets the gray wall with little separation.'),
     hairAccentFrame
@@ -182,7 +182,7 @@ const backgroundFlash = {
   caption: 'The bare Nikon brightens the gray wall, most visibly on image right. Compare the cheek and the edge of the hair against that brighter background. To reproduce the pair, choose Load reference setup, the female model with Chestnut hair on, Straight-on reference and Head and shoulders. Select C and compare Without C with Full setup. Add background light to my setup keeps your own starting portrait.',
   images: [
     { ...hairAccentFrame, label: 'A + B + D · Without C' },
-    image('background-flash-on.webp?v=0.7.58', 'A + B + D + C · Nikon background flash on', 'The wall behind the head and image-right shoulder is lighter. The central cheek and highlighted patch of hair keep their earlier brightness.')
+    image('background-flash-on.webp?v=0.8.2', 'A + B + D + C · Nikon background flash on', 'The wall behind the head and image-right shoulder is lighter. The central cheek and highlighted patch of hair keep their earlier brightness.')
   ]
 };
 
@@ -207,11 +207,12 @@ const wallOrCheek = {
 
 const windowAndFlash = {
   title: 'Separate the shutter change from the flash change',
-  caption: 'Follow the cheek on image left and the wall beside it across the two window-only frames. Both darken at 1/160 s. At that same shutter speed, adding A makes the eye on image right visible and brightens the wall too. All three frames use the same left-wall window, female model with Chestnut hair on, Straight-on reference and Head and shoulders framing.',
+  caption: 'Follow the cheek on image left and the wall beside it across the two window-only frames. Both darken at 1/160 s. At that same shutter speed, adding A makes the eye on image right visible and brightens the wall too. In frame four, A stays on while the shutter returns to 1/80 s. Compare the daylight on the cheek with frame three. All four frames use the same left-wall window, female model with Chestnut hair on, Straight-on reference and Head and shoulders framing.',
   images: [
     image('window-only-80.webp', 'Window only · 1/80 s', 'Daylight lights the image-left side of the face and shirt. The image-right eye is in deep shadow.'),
     image('window-only-160.webp', 'Window only · 1/160 s', 'The lit cheek, shirt and gray wall grow darker. The nose shadow stays on the same side.'),
-    image('window-flash-160.webp', 'Window + A · 1/160 s', 'The softbox adds light to the face and shirt. Both eyes can now be seen, and the wall behind the sitter is lighter.')
+    image('window-flash-160.webp', 'Window + A · 1/160 s', 'The softbox adds light to the face and shirt. Both eyes can now be seen, and the wall behind the sitter is lighter.'),
+    image('window-flash-80.webp', 'Window + A · 1/80 s', 'Both eyes remain visible. More daylight reaches the image-left side of the face and the wall.')
   ]
 };
 
@@ -284,11 +285,12 @@ const wallBalance = {
 
 const lowKeyWall = {
   title: 'The nearer wall brightens while the lit cheek holds its tone',
-  caption: 'Look just outside the ear on image right. With the wall 1.80 m behind the subject, it is almost black there. At 0.70 m the same dark surface catches more of the key and appears gray. The bright cheek under the image-left eye stays in place at the same brightness. The first two frames use just the gridded 65 cm key. For the third, restore the distant wall and add D to reveal the hair against black. In your room, check how much light the wall also reflects back onto the face.',
+  caption: 'Look just outside the ear on image right. With the wall 1.80 m behind the subject, it is almost black there. At 0.70 m the same dark surface catches more of the key and appears gray. The bright cheek under the image-left eye stays in place at the same brightness. The first two frames use just the gridded 65 cm key. Compare frames one and three for the effect of D at the same wall distance. The bright strip on the temple is spill. In frame four only the aim rises. Notice how little of the hair edge remains. In your room, check how much light the wall also reflects back onto the face.',
   images: [
     image('low-key-wall-180.webp', 'Starting setup · wall at 1.80 m', 'The wall beside the shadow-side ear is nearly black. Light from image left describes the opposite cheek.'),
     image('low-key-wall-070.webp', 'Wall at 0.70 m', 'A charcoal-gray patch now outlines the ear on image right. The bright cheek and forehead retain their earlier tones.'),
-    image('low-key-hair.webp', 'Back to 1.80 m · add D', 'The wall is dark again. A fine highlight picks out the crown and the image-right edge of the hair.')
+    image('low-key-hair.webp', '1.80 m · D at 1.37 m · spill', 'The wall is dark again. D catches the temple and ear on image right.'),
+    image('low-key-crown.webp', '1.80 m · D aimed higher at 1.49 m', 'The temple darkens with the beam aimed higher. The outline on the crown is very faint.')
   ]
 };
 
@@ -396,7 +398,7 @@ export const visualStudies = [
     },
     quiz: {
       question: 'The ceiling-bounce frame is darker than the side-wall frame and the eyes look deeply shaded. What would make the comparison fair?',
-      options: ['Raise manual flash power to match the fixed face-level target, then compare the shadows under both brows.', 'Move the target closer to the speedlight until it reads the same.', 'Change the camera angle until the nose shadow disappears.'],
+      options: ['Match face exposure with flash power, then compare brows.', 'Move the sitter toward the wall until the cheeks match.', 'Tilt the head back until the eye sockets brighten equally.'],
       answer: 0, explanation: 'Matching the target separates an overall exposure change from a change in direction. If the eyes remain too dark at matched exposure, try a different bounce patch or use the wall.'
     }
   },
@@ -494,8 +496,8 @@ export const visualStudies = [
     },
     quiz: {
       question: 'The pose and exposure stayed fixed. Why can the higher frame also look darker?',
-      options: ['The shutter blocks a greater fraction of the flash.', 'The raised source is farther from the face and the light arrives at a steeper angle.', 'The camera switches metering mode when the stand moves.'],
-      answer: 1, explanation: 'With the stand base fixed, raising the head changes both its angle and its distance from the face. The shadow boundaries help you recognize the directional change.'
+      options: ['Moving the key up shortens the pulse at the same power setting.', 'The diffuser looks larger from the face as the stand rises.', 'The light is farther away and strikes at a steeper angle.'],
+      answer: 2, explanation: 'With the stand base fixed, raising the head changes both its angle and its distance from the face. The shadow boundaries help you recognize the directional change.'
     }
   },
   {

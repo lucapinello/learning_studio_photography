@@ -9,7 +9,7 @@ export const fickEarlyStudies = [{
     groups: [{
       id: 'canopy', heading: 'Compare the canopy photographs',
       slots: ['Canopy · 20 cm', 'Canopy · 40 cm'], clearLabel: 'Clear canopy photographs',
-      prompt: 'Use the two unclipped photographs made from the sitter’s eye mark. Measure each gap from the flash face to the centre of the fabric. Keep flash power, flash zoom, camera exposure and processing fixed. Follow the last bright rib or seam toward the rim in each file.'
+      prompt: 'Use the two unclipped photographs made from the sitter’s eye mark. Measure each gap from the flash face to the centre of the fabric. Keep flash power, flash zoom, camera exposure and processing fixed. Follow the same rib from center to rim in each file. Estimate the fraction of its length that is brightly lit.'
     }, {
       id: 'portrait', heading: 'Compare the portraits',
       slots: ['Portrait · 20 cm', 'Portrait · 40 cm'], clearLabel: 'Clear portrait photographs',
@@ -41,12 +41,12 @@ export const fickEarlyStudies = [{
     steps: [
       'Add a translucent shoot-through umbrella and a compatible bracket to your kit. Set a manual speedlight on the concave side, pointing along the shaft. Mark the canopy and the sitter at a comfortable portrait distance. Keep the canopy pointed at the face and lock the flash zoom.',
       'With the sitter out of the frame, photograph the canopy from their eye mark. Start with the flash face 20 cm from the fabric centre. Set the camera exposure so the bright centre keeps detail. Keep that exposure and flash power for a second fabric photograph at 40 cm. Keep the canopy on its original mark as you reposition the flash.',
-      'Compare each lit patch against the whole canopy. Record the furthest rib or seam that is still visibly bright and whether light spills beyond the rim. If both frames look solid white, reduce camera exposure and repeat both.',
+      'Compare each lit patch against the whole canopy. Along the same rib, estimate what fraction of its length is brightly lit. Record any spill beyond the rim. If both frames look solid white, reduce camera exposure and repeat both.',
       'Return the sitter and portrait camera to their marks. Make portraits at both spacings with unchanged camera exposure, matching the lit cheek by adjusting flash output between frames if necessary. Record that adjustment. Compare the width of the nose-shadow transition. If the two portraits look alike, keep that result alongside the canopy photographs.'
     ],
     fieldRecord: {
       caption: 'Shoot-through umbrella · flash face to fabric centre',
-      columns: ['Camera file', 'Manual flash power', 'Last bright rib / rim spill', 'Nose-shadow edge at matched cheek brightness'],
+      columns: ['Camera file', 'Manual flash power', 'Lit fraction of rib / rim spill', 'Nose-shadow edge at matched cheek brightness'],
       rows: [
         ['Canopy · 20 cm', '', '', '—'], ['Canopy · 40 cm', '', '', '—'],
         ['Portrait · 20 cm', '', '—', ''], ['Portrait · 40 cm', '', '—', '']
@@ -56,7 +56,7 @@ export const fickEarlyStudies = [{
   },
   quiz: {
     question: 'Both portraits look similar. Which pair of frames tells you whether the flash filled more of the umbrella?',
-    options: ['Two fixed-exposure, unclipped photographs of the fabric from the sitter’s mark.', 'Two portraits made at different camera apertures.', 'Two photographs showing only the umbrella’s outer rim.'],
+    options: ['Unclipped canopy views at fixed exposure from the sitter’s mark.', 'Two portraits at matched cheek brightness from the camera mark.', 'Two canopy views metered separately for the brightest patch of fabric.'],
     answer: 0, explanation: 'With the same camera settings and flash power, you can compare the extent of the bright patch across the actual canopy before judging its effect on the face.'
   }
 }, {

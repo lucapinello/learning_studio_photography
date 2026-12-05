@@ -19,7 +19,7 @@ mkdirSync(output, { recursive: true });
 
 const characters = new Map();
 
-async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, form = 'feminine', hairTone = 'chestnut', crop, aperture, shutter, withWindow, samples = 16, extraShadowSamples=0, soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
+async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 'single-light', { openingLesson, form = 'feminine', hairTone = 'chestnut', crop, aperture, shutter, withWindow, samples = 16, extraShadowSamples=0, soloFillAngle, fillAngle = soloFillAngle, comparison, cameraEdits, roomEdits, lightChanges = [] } = {}) {
   const lesson = lessons.find(item => item.id === openingLesson);
   if (openingLesson && !lesson) throw new Error(`Unknown illustration lesson: ${openingLesson}`);
   if (!characters.has(form)) characters.set(form, await loadStudyCharacter(form === 'masculine' ? 'male' : 'female'));
@@ -33,13 +33,13 @@ async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 
   if (withWindow) setup.windows = [normalizeWindow({ id: 'W1', wall: 'left' }, normalizeRoom(setup.room))];
   if (shutter) setup.camera.shutter = shutter;
   if (aperture) setup.camera.aperture = aperture;
-  if (soloFillAngle !== undefined) {
+  if (fillAngle !== undefined) {
     const fill = setup.lights.find(light => light.id === 'B');
     const radius = Math.hypot(fill.x, fill.y);
-    const radians = soloFillAngle * Math.PI / 180;
+    const radians = fillAngle * Math.PI / 180;
     fill.x = radius * Math.sin(radians);
     fill.y = -radius * Math.cos(radians);
-    setup = comparisonScene(setup, 'solo', 'B');
+    if (soloFillAngle !== undefined) setup = comparisonScene(setup, 'solo', 'B');
   }
   if (comparison) setup = comparisonScene(setup, comparison.mode, comparison.source);
   for (const [key, value] of Object.entries(cameraEdits || {})) setup = editStudioCamera(setup, key, value);
@@ -105,6 +105,11 @@ function patternFrame(angle, z = 1.65) {
     'detail', 'single-light', {samples: 32, crop: patternCrop}];
 }
 const frames = [
+  ['fill-oblique-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 30, crop: fillDirectionCrop }],
+  ...[65, 30, 0].map(fillAngle => [`fill-both-${fillAngle}.webp`, 'neutral', {}, 'detail', 'soft-loop',
+    { openingLesson: 'fill-shadow-direction', fillAngle, crop: fillDirectionCrop, samples: 24, extraShadowSamples: 32 }]),
+  ['window-flash-80.webp', 'neutral', {on: true}, 'portrait', 'single-light', {openingLesson:'window-flash-balance', shutter:80}],
+  ['low-key-crown.webp', 'neutral', {}, 'portrait', 'low-key', { samples:32, lightChanges:[{id:'D',target:[.04,.02,1.49]}] }],
   ...[0, 30, 60, 90].map(angle => patternFrame(angle)), patternFrame(0, 2.05),
   ...[120, 180, 240, 300].map(cm => {
     const offset = -cm / 100 / Math.SQRT2;

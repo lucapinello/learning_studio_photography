@@ -1,7 +1,7 @@
 import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.8.1';
-import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.8.1';
+import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.8.2';
 import {attachPlan} from './studio-plan.js?v=0.8.0';
-import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.7.64';
+import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.8.2';
 
 const store='workshop-lighting-scores-v1';
 function readScores(){
@@ -152,7 +152,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
     const summary=document.createElement('strong');
     summary.textContent='Setup match '+score+'/100';
     const breakdown=document.createElement('small');
-    breakdown.textContent='Pattern '+pattern+'/15 · Lighting '+lighting+'/85'+(solution?' · Practice only':'');
+    breakdown.textContent='Pattern '+pattern+'/15 · Lighting '+lighting+'/85'+(solution?' · Practice only':'')+' · This score compares setups. A different arrangement can give a similar portrait.';
     result.replaceChildren(summary,document.createTextNode(tip),breakdown);
     if(saveScore&&!solution){
       const scores=readScores();
