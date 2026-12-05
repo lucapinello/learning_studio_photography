@@ -1,10 +1,10 @@
-import {renderPortrait as renderCompatibilityPortrait} from './simulator.js?v=0.7.63';
+import {renderPortrait as renderCompatibilityPortrait} from './simulator.js?v=0.7.64';
 import {paintLoader} from './studio-loading.js?v=0.7.59';
 import {preloadCharacter,watchCharacter} from './character-source.js?v=0.7.59';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
-export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.63'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.63'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.64'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.64'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
 function loadModule(mode){

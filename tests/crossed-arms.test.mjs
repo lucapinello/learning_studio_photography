@@ -57,6 +57,7 @@ for (const model of ['female', 'male']) test(`crossed arms clear the ${model} sh
   assert.equal(clips.length, 1);
   const changed = clips[0].tracks.filter((track, i) => track !== original.tracks[i]);
   assert.deepEqual(changed.map(track => track.name).sort(), [
+    ...(model === 'female' ? ['clavicle_l.quaternion', 'clavicle_r.quaternion'] : []),
     'hand_l.quaternion', 'hand_r.quaternion', 'lowerarm_l.quaternion',
     'lowerarm_r.quaternion', 'upperarm_l.quaternion', 'upperarm_r.quaternion'
   ]);

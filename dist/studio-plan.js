@@ -1,5 +1,5 @@
 import {poseDrop,isSeated,seatOffset,seatedLimbs,poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.63';
-import {LIGHT_COLORS} from './simulator.js?v=0.7.63';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.64';
 import {getCameraPose} from './camera.js?v=0.7.63';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 

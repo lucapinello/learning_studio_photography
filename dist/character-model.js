@@ -39,6 +39,37 @@ function fitBoots(asset){
   }
 }
 
+// The GLB omits skin under the shirt. Shape its front panel once in the
+// normalized bind pose, before skinning, so folds follow the spine in every
+// pose. The cloth bridges the centre and tapers to the sleeves and waist.
+function fitFemaleBodice(asset){
+  const shirt=asset.source.getObjectByName('female_casualsuit01');
+  if(!shirt?.isSkinnedMesh)return;
+  const geometry=shirt.geometry,{position,normal}=geometry.attributes;
+  const world=shirt.matrixWorld,local=world.clone().invert(),p=new THREE.Vector3();
+  const {smoothstep}=THREE.MathUtils;
+  const original=normal.clone(),changed=new Uint8Array(position.count);
+  for(let i=0;i<position.count;i++){
+    p.fromBufferAttribute(position,i).applyMatrix4(world);
+    const x=Math.abs(p.x);
+    const height=smoothstep(p.y,.835,.946)*(1-smoothstep(p.y,.975,1.092));
+    const front=smoothstep(p.z,.050,.10)*(1-smoothstep(x,.062,.130));
+    const weight=height*front;
+    if(!weight)continue;
+    p.z+=weight*(.021+.010*smoothstep(x,0,.058));
+    p.x+=weight*.068*p.x;
+    p.applyMatrix4(local);
+    position.setXYZ(i,p.x,p.y,p.z);
+    changed[i]=1;
+  }
+  position.needsUpdate=true;
+  geometry.computeVertexNormals();
+  // Preserve the authored normals at UV seams on the collar, sleeves and back.
+  for(let i=0;i<position.count;i++)if(!changed[i])normal.copyAt(i,original,i);
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+}
+
 // The imported iris is a recessed, textured surface without a separate
 // cornea. Fit a convex shading normal over each eye in bind space so both
 // renderers follow the same smooth curvature as the head turns.
@@ -98,12 +129,13 @@ export function prepareCharacter(gltf){
   const asset={group,source:gltf.scene,animations:gltf.animations,mixer:new THREE.AnimationMixer(gltf.scene),materials,faceHeight,scale};
   applyCharacterPose(asset,{pose:'neutral'});
   fitBoots(asset);
+  fitFemaleBodice(asset);
   const extraClips = [
     ...createOrientationClips(asset), ...createTempleClip(asset), ...createForwardLeanClip(asset), ...createShoulderLiftClip(asset), ...createSeatedClips(asset)
   ];
   const fittedClips = asset.animations.map(clip => {
     if (clip.name === 'hand-hip') return fitHandToHip(asset, clip);
-    if (clip.name === 'arms-crossed') return fitCrossedArms(asset, clip);
+    if (clip.name === 'arms-crossed' || clip.name === 'hand-chin') return fitArmPose(asset, clip);
     return clip;
   });
   asset.animations = [...fittedClips, ...extraClips];
@@ -204,12 +236,14 @@ function replacePoseTracks(base, name, values) {
 // forearm. The right hand tucks behind the left elbow and clears the shirt.
 const crossedArmRotations = {
   Portrait_female_rig: {
-    upperarm_l: [-0.385861546, 0.213364929, 0.592773080, -0.673948348],
-    lowerarm_l: [0.232231066, -0.0259554330, -0.493770331, 0.837607324],
-    hand_l: [-0.230833218, -0.521200776, 0.451869786, -0.686206520],
-    upperarm_r: [0.238994077, 0.156345859, 0.533340931, 0.796231925],
-    lowerarm_r: [-0.269917309, 0.0691571981, -0.688374579, -0.669703245],
-    hand_r: [-0.00834937580, 0.372987270, -0.115027279, -0.920640767]
+    clavicle_r: [0.117384605, 0.086426591, 0.750698899, 0.644362058],
+    clavicle_l: [0.117384605, -0.086426591, -0.750698899, 0.644362058],
+    upperarm_r: [0.186401892, 0.153653381, 0.462228756, 0.853223041],
+    lowerarm_r: [-0.348239433, -0.01897664, -0.659141954, -0.666258955],
+    hand_r: [-0.008349376, 0.37298727, -0.115027279, -0.920640767],
+    upperarm_l: [-0.338019337, 0.25035701, 0.500435982, -0.75672197],
+    lowerarm_l: [0.273750625, -0.107019691, -0.481697892, 0.825575238],
+    hand_l: [-0.230833218, -0.521200776, 0.451869786, -0.68620652]
   },
   Portrait_male_rig: {
     upperarm_l: [-0.363008797, 0.181345344, 0.599484026, -0.689896643],
@@ -221,10 +255,21 @@ const crossedArmRotations = {
   }
 };
 
-function fitCrossedArms(asset, base) {
-  const rig = Object.keys(crossedArmRotations).find(name => asset.source.getObjectByName(name));
+// Bring the wrist forward and angle the fingers back towards the chin.
+// Moving the elbow out also keeps the forearm clear of the new drape.
+const chinArmRotations = {
+  Portrait_female_rig: {
+    upperarm_r: [0.304706733, 0.223089119, 0.455277688, 0.806292302],
+    lowerarm_r: [-0.736409218, -0.065703339, -0.575302868, -0.34987339],
+    hand_r: [0.170676831, -0.532187648, -0.209916733, 0.802234817]
+  }
+};
+
+function fitArmPose(asset, base) {
+  const rotations = base.name === 'hand-chin' ? chinArmRotations : crossedArmRotations;
+  const rig = Object.keys(rotations).find(name => asset.source.getObjectByName(name));
   if (!rig) return base;
-  const values = new Map(Object.entries(crossedArmRotations[rig]).map(([bone, rotation]) =>
+  const values = new Map(Object.entries(rotations[rig]).map(([bone, rotation]) =>
     [bone + '.quaternion', new THREE.Quaternion(...rotation)]));
   return replacePoseTracks(base, base.name, values);
 }
@@ -365,10 +410,10 @@ function createSeatedClips(asset){
       for(const [i,side] of [-1,1].entries()){
         const [upper,lower,hand]=['upperarm','lowerarm','hand'].map(n=>get(n+(side===1?'_l':'_r')));
         if(elbow&&side===-1){
-          turn(get('clavicle_r'),0,0,1,female?.092:.07);
+          turn(get('clavicle_r'),0,0,1,female?.235:.07);
           const point=(b,child,direction)=>applyWorldRotation(b,new Q().setFromUnitVectors(
             position(child).sub(position(b)).normalize(),direction.normalize()).multiply(worldRotation(b)));
-          point(upper,lower,new V(.10,-1,.10));
+          point(upper,lower,new V(female?-.04:.10,-1,.10));
           point(lower,hand,new V(.05,.8,.72));
           applyWorldRotation(hand,rests[i]);
           turn(hand,1,0,0,-1.48);
