@@ -1,5 +1,5 @@
-import { lessons } from './course.js?v=0.9.3';
-import { allResources, filterResources } from './resources.js?v=0.9.3';
+import { lessons } from './course.js?v=0.9.4';
+import { allResources, filterResources } from './resources.js?v=0.9.4';
 import { godoxCoverage } from './godox-reading.js?v=0.7.27';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js?v=0.7.50';

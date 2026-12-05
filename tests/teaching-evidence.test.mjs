@@ -66,7 +66,7 @@ test('the detail viewer uses a marked feature on registered portrait frames only
       for(const coord of [frame.focusX??x,y])assert.ok(coord>=50/scale && coord<=100-50/scale,l.id);
     }
   }
-  assert.deepEqual(enabled,[1,3,4,5,8,11,20,21,25,31,52,53]);
+  assert.deepEqual(enabled,[1,3,4,5,8,11,20,21,25,31,52,53,54,55,56,57,58,59,60,61,62,63,64,65]);
 });
 
 test('visual quizzes use their own pictures and give a targeted hint for each miss',()=>{

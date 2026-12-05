@@ -1,3 +1,4 @@
+import {fromEyes,eyeHeight,fieldPlan,planFigure} from './field-plan.js?v=0.9.4';
 import {getCameraPose} from './camera.js?v=0.7.63';
 import {normalizeRoom, normalizeWindows, windowFrame} from './room.js';
 import {lightMeasurement} from './studio-feedback.js?v=0.7.47';
@@ -7,14 +8,14 @@ const ev=n=>(n>0?'+':'')+n.toFixed(1)+' EV';
 
 // "shown" already accounts for kit assignments, solo, exclusions and room light.
 // Only copy the physical settings. Names and notebook text stay in the editor.
-export function lightingSheet(shown,{title,pose,selected,mode}){
+export function lightingSheet(shown,{title,pose,selected,mode,includePlan=false,profile=null}){
   const room=normalizeRoom(shown.room);
-  const camera=getCameraPose(shown);
+  const camera=getCameraPose(shown),stance=shown.subject?.pose;
   const {iso,aperture,shutter}=shown.camera;
   const comparison=mode==='solo'?selected+' only':mode==='without'?'Without '+selected:'Full setup';
   const rows=[
     ['Camera',`ISO ${iso} · f/${aperture} · 1/${shutter} s · ${Number(camera.focalLength.toFixed(1))} mm · ${pose}`,
-      `Position (${point(camera.position)}) · Aim (${point(camera.target)})`],
+      `Lens ${fromEyes(camera.position[2],stance)} · Position (${point(camera.position)}) · Aim (${point(camera.target)})`],
     ['Room',`${room.width} × ${room.depth} × ${room.height} m · Backdrop ${room.backdropY} m behind subject`,
       `Backdrop reflectance ${Number(((shown.background??.18)*100).toFixed(1))}% · Ambient ${shown.ambient||0}`]
   ];
@@ -28,7 +29,7 @@ export function lightingSheet(shown,{title,pose,selected,mode}){
     const color=gel&&gel.toLowerCase()!=='#ffffff'?' · Gel '+gel:'';
     const direction=Math.hypot(x,y)>.001?Math.round(Math.atan2(x,-y)*180/Math.PI)+'° · ':'';
     rows.push([`${light.id} · ${optic} · ${ev(light.ev)}${beamText}${color}`,
-      `${direction}${Math.hypot(x,y).toFixed(2)} m on floor · ${z.toFixed(2)} m high · ${lightMeasurement(light,room.backdropY)}`,
+      `${direction}${Math.hypot(x,y).toFixed(2)} m on floor · ${z.toFixed(2)} m high (${fromEyes(z,stance)}) · ${lightMeasurement(light,room.backdropY)}`,
       `Position (${point([x,y,z])}) · Aim (${point(light.target)})`,
       'Group ______    Actual flash power ____________    Meter reading ____________']);
   }
@@ -38,7 +39,8 @@ export function lightingSheet(shown,{title,pose,selected,mode}){
     const center=windowFrame(w,room).center;
     rows.push([`Window ${i+1} · ${w.wall} wall · ${ev(w.ev)}`,`${w.width} × ${w.windowHeight} m · Centre (${point(center)}) · ${w.color}`]);
   }
-  return {title:title||'Light lab',intro:`${comparison} · ${active} ${active===1?'flash':'flashes'} · ${windows.length} ${windows.length===1?'window':'windows'}`,
+  const plan=includePlan?fieldPlan(shown,profile):null;
+  return {plan,eye:eyeHeight(stance),title:title||'Light lab',intro:`${comparison} · ${active} ${active===1?'flash':'flashes'} · ${windows.length} ${windows.length===1?'window':'windows'}`,
     rows,foot:'All coordinates are in metres (right, toward backdrop, height) from the floor under the subject. 0° places a light in front of the subject, +90° at room right. Only sources in this view are listed. EV is relative. Record actual power and exposure after a test frame.'};
 }
 
@@ -74,6 +76,21 @@ export function sheetContent(sheet){
   };
   add(root,'h2',sheet.title);
   add(root,'p',sheet.intro);
+  if(sheet.plan){
+    const panel=document.createElement('div');
+    panel.className='field-plan';
+    const notes=document.createElement('div'),plan=sheet.plan;
+    panel.append(planFigure(plan),notes);
+    add(notes,'h3','Set the eye line');
+    add(notes,'p',`The model’s eyes are at ${sheet.eye.toFixed(2)} m. Use the offsets below with your sitter’s measured eye height. Check the crop and aim again.`);
+    add(notes,'p',`Dashed circles show ${Math.round(plan.diameter*100)} cm stand footprints${plan.custom?' from My Studio':' by default'}. Blue lines mark windows.`);
+    if(plan.issues.length){
+      add(notes,'h3','Check clearance');
+      for(const warning of plan.issues)add(notes,'p',warning);
+    }
+    add(notes,'p','Verify support, clearances and backdrop coverage on site.');
+    root.append(panel);
+  }
   for(const [heading,...lines] of sheet.rows){
     const section=document.createElement('section');
     add(section,'h3',heading);

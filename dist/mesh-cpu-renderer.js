@@ -364,6 +364,11 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
     }
     const rect=canvas.getBoundingClientRect(),aspect=(rect.width||400)/(rect.height||500),settings=normalizeRenderSettings(state.render);
     const pose=getCameraPose({...state,room:normalizeRoom(state.room)},aspect),started=performance.now(),passes=softwareRenderPasses(settings,aspect);
+    // A detail comparison samples its own camera rays at the normal display
+    // resolution. Camera position and perspective stay fixed across both views.
+    const crop=state.studyCrop;
+    const rayAt=crop?(u,v)=>makeCameraRay(pose,crop.x/100+(u-.5)/crop.scale,crop.y/100+(v-.5)/crop.scale,aspect):
+      (u,v)=>makeCameraRay(pose,u,v,aspect);
     let resolveFirst;const firstImage=new Promise(resolve=>{resolveFirst=value=>{resolve(value);if(pendingFirst===resolveFirst)pendingFirst=null;};pendingFirst=resolveFirst;});
     const backing=document.createElement('canvas'),ctx=backing.getContext('2d');
     const cssWidth=rect.width||400,cssHeight=rect.height||500,dpr=Math.min(1.5,globalThis.devicePixelRatio||1);
@@ -373,7 +378,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
       const {width,height,samples,extraShadowSamples=0}=passes[index],world=createCpuScene(asset.group,state,{samples,extraShadowSamples,mesh});
       backing.width=width;backing.height=height;const image=ctx.createImageData(width,height);let pixel=0,lastProgress=-1;
       const stage=index?'Refining detailed model':'Rendering detailed model';
-      const pixelCone=pose.sensorHeight/pose.focalLength/height;
+      const pixelCone=pose.sensorHeight/pose.focalLength/height/(crop?.scale||1);
       const refineHair=index===passes.length-1&&settings.lightQuality!=='draft'&&mesh.materials.some(info=>info.scalpHair);
       const previousHair=refineHair?new Uint8Array(width):null,primaryHit=refineHair?{}:null;
       const troughs=[];
@@ -393,7 +398,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
           do{
             const target=troughs[start++],x=target%width,y=Math.floor(target/width),sum=[0,0,0];
             for(const dy of [.25,.75])for(const dx of [.25,.75]){
-              const ray=makeCameraRay(pose,(x+dx)/width,(y+dy)/height,aspect);
+              const ray=rayAt((x+dx)/width,(y+dy)/height);
               const rgb=world.trace(ray.origin,ray.direction,pixelCone/2);
               for(let c=0;c<3;c++)sum[c]+=rgb[c]*.25;
             }
@@ -416,7 +421,7 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
               // An odd-width draft puts the center ray exactly on the mirrored
               // mesh seam. A subpixel offset avoids ambiguous edge hits.
               const center=2*x+1===width ? .501 : .5;
-              const ray=makeCameraRay(pose,(x+center)/width,(row+.5)/height,aspect);
+              const ray=rayAt((x+center)/width,(row+.5)/height);
               const rgb=world.trace(ray.origin,ray.direction,pixelCone,0,1,primaryHit);
               writeDisplayPixel(image.data,pixel,rgb);
               if(previousHair){

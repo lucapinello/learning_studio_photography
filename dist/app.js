@@ -1,8 +1,8 @@
 import {heightStudy,sourceCounts,exerciseControl} from './lesson-adaptation.js?v=0.9.3';
 import {poseMark,aimForPose,isSeated} from './pose-directions.js?v=0.7.63';
 import {warmStudio} from './studio-loading.js?v=0.7.59';
-import {lightingSheet, workshopSummary, sheetContent} from './workshop-sheet.js?v=0.7.63';
-import { lessons, presets, createReferenceScene } from './course.js?v=0.9.3';
+import {lightingSheet, workshopSummary, sheetContent} from './workshop-sheet.js?v=0.9.4';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.9.4';
 import { mountFlashMeterCheck, mountCheekCheck } from './flash-meter-check.js?v=0.7.57';
 import { getCameraPose } from './camera.js?v=0.7.63';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -13,16 +13,16 @@ import { assignmentAdvice, exerciseInstructions, sizeExercise, referenceLight, k
 import { mountKitEditor } from './kit-ui.js?v=0.9.3';
 import { equipment, comparison, technicalNotes, accessoryAdvice, modifierFit } from './equipment.js?v=0.7.54';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.64';
-import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.9.0';
+import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.9.4';
 import { attachPlan } from './studio-plan.js?v=0.8.0';
 import {adaptStudio,fitChecks} from './studio-profiles.js?v=0.8.0';
 import {loadStudios,mountProfiles,showDimensions,showFit} from './studio-profile-view.js?v=0.8.0';
-import {mountChallenges} from './challenge-view.js?v=0.9.3';
+import {mountChallenges} from './challenge-view.js?v=0.9.4';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.9.3';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.9.3';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.9.4';
 
 import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.9.3';
 import { keptFrameMetadata } from './kept-frames.js?v=0.9.3';
@@ -279,7 +279,7 @@ function lessonPage(id){
     });
     const loadPhotos = async () => {
       try {
-        const { mountFieldPhotoView } = await import('./field-photo-view.js?v=0.7.45');
+        const { mountFieldPhotoView } = await import('./field-photo-view.js?v=0.9.4');
         if (host.isConnected) {
           detachFieldPhotos = mountFieldPhotoView(host, {id, ...l.fieldPhotos});
           if (l.chapter && !host.contains(document.activeElement)) host.querySelector('.field-photo-picker').open=false;
@@ -447,8 +447,9 @@ function labLessonGuide(){
   const source = esc(experimentStart?.focus || lesson.labFocus || 'A');
   const shortcutLabels = {aperture:'Find aperture', shutter:'Find shutter speed', height: `Find ${source}’s height`, on: `Find ${source}’s On switch`,solo: `Find “${source} only”`, without: `Find “Without ${source}”`, azimuth: `Find ${source}’s direction`, distance: `Find ${source}’s floor distance`, ev: `Find ${source}’s relative output`, aimX: `Find ${source}’s horizontal aim offset`, modifier: `Find ${source}’s modifier`, size: `Find ${source}’s softbox diameter`, backdropY: 'Find subject-to-wall distance', cameraDirection: 'Find camera direction', pose: 'Find the pose control'};
   const advice=labKit().useCustom?assignmentAdvice(referenceSources(lesson),labKit()):'';
-  const switchKit=workshopKit||advice||studioProfile&&['first-observation','key-height-study','relative-size'].includes(lesson.id);
-  const warning=switchKit?`<div class="small kit-warning">${workshopKit?'Using the workshop room and kit for this exercise. Your saved settings are unchanged.':advice?esc(advice)+' <a href="#equipment">Edit my kit</a>':'Targets account for the stand and ceiling. Switching setups restarts this exercise.'} <button class="quiet" data-action="switch-study-kit">${workshopKit?'Restore my setup':'Try workshop setup'}</button></div>`:'';
+  const missingDaylight=studioProfile&&lesson.labWindows&&!studioProfile.windows.some(w=>w.enabled);
+  const switchKit=workshopKit||advice||missingDaylight||studioProfile&&['first-observation','key-height-study','relative-size'].includes(lesson.id);
+  const warning=switchKit?`<div class="small kit-warning">${workshopKit?'Using the workshop room and kit for this exercise. Your saved settings are unchanged.':missingDaylight?'This lesson needs a window. Your saved room has none switched on.':advice?esc(advice)+' <a href="#equipment">Edit my kit</a>':'Targets account for the stand and ceiling. Switching setups restarts this exercise.'} <button class="quiet" data-action="switch-study-kit">${workshopKit?'Restore my setup':'Try workshop setup'}</button></div>`:'';
   const control=exerciseControl(lesson,labKit());
   const needsLight=!['pose','backdropY','cameraDirection','shutter','aperture'].includes(lesson.labShortcut);
   const missing=needsLight&&labKit().useCustom&&(!labKit().assignments[source]||
@@ -851,7 +852,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.9.3').then(module => {
+  import('./reading-room.js?v=0.9.4').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -966,7 +967,7 @@ function currentLightingSheet(){
   return lightingSheet(displayScene(),{
     title:lesson?`Studio ${numberOf(lesson)} · ${lesson.title}`:'Light lab · setup sheet',
     pose:[$('#subject-form'),$('#subject-pose')].map(control=>control.selectedOptions[0].textContent).join(' · '),
-    selected,mode:comparisonMode
+    selected,mode:comparisonMode,includePlan:true,profile:studioProfile
   });
 }
 function previewLightingSheet(){

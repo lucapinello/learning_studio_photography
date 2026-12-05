@@ -1,7 +1,8 @@
+import {detailStudy,solutionView} from './challenge-details.js?v=0.9.4';
 import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.9.3';
-import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.9.3';
+import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.9.4';
 import {attachPlan} from './studio-plan.js?v=0.8.0';
-import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.9.0';
+import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.9.4';
 
 const store='workshop-lighting-scores-v1';
 function readScores(){
@@ -35,6 +36,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
   let lights=saved?.lights||startingLights(),index=saved?.index||0,hints=saved?.hints||0;
   let solution,frame,saveTimer,personal=false,checked=false,dirty=false;
   const adaptable=Boolean(profile||kit?.useCustom);
+  const detail=detailStudy(id);
   const practice=planChallenge(c);
   let displayed=practice;
   const studioLabel=profile?'My Studio':'My kit';
@@ -42,8 +44,9 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
   main.innerHTML=`<section class="matches" id="match"><a href="#challenges">← All challenges</a>
     <h1 tabindex="-1">Match portrait ${id} <small>/ 20</small></h1>
     <div class="match-layout"><div>
-      <div class="match-pair"><figure><figcaption>Reference</figcaption>${photo(c)}</figure>
-      <figure class="match-attempt"><figcaption>Your light <span data-portrait-quality>Preparing…</span></figcaption><canvas class="attempt" width="320" height="400" aria-label="Your rendered portrait"></canvas><span data-portrait-status class="match-status">Preparing portrait…</span></figure></div>
+      <div class="match-pair"><figure><figcaption>Reference</figcaption><div class="match-crop">${photo(c)}</div></figure>
+      <figure class="match-attempt"><figcaption>Your light</figcaption><div class="match-crop"><span data-portrait-quality>Preparing…</span><canvas class="attempt" width="320" height="400" aria-label="Your rendered portrait"></canvas><span data-portrait-status class="match-status">Preparing portrait…</span></div></figure></div>
+      <button type="button" class="quiet match-detail" data-inspect aria-pressed="false">Detail · ${detail.label}</button>
     </div>
     <div class="match-controls">
       <label>Which pattern do you see?<select id="guess"><option value="">Choose a pattern…</option>${c.options.map(o=>`<option>${o}</option>`).join('')}</select></label>
@@ -115,13 +118,21 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
     $('fieldset').disabled=!l.on;
     sliders.forEach(([k,,,,,unit])=>$('[data-value="'+k+'"]').textContent=l[k]+unit);
   }
+  function renderAttempt(){
+    const scene=challengeScene(c,lights);
+    if($('[data-inspect]').getAttribute('aria-pressed')==='true'){
+      const {x,y,scale}=detail;
+      scene.studyCrop={x,y,scale};
+    }
+    renderPortrait($('.attempt'),scene,{engine:'software'});
+  }
   function draw(){
     checked=false;result.textContent='';
     sync();
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>{
       // Both frames use direct software lighting for a like-for-like comparison.
-      renderPortrait($('.attempt'),challengeScene(c,lights),{engine:'software'});
+      renderAttempt();
       plan.redraw();
     });
   }
@@ -162,7 +173,11 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
   }
   function showHint(){
     const b=$('[data-hint]');
-    $('[data-clue]').textContent=hints?c.hint+(hints>1?` Try ${c.lights.length} light${c.stage?'s':''}, starting with a ${modifiers[c.lights[0].shape][0].toLowerCase()} ${c.lights[0].angle===0?'above the lens':c.lights[0].angle<0?'on camera left':'on camera right'}.`:''):'';
+    const first=result.textContent.includes(c.hint)?detail.clue:c.hint;
+    const {score,tip}=assessChallenge(c,lights,c.answer);
+    const next=score===100?'Try changing the '+modifiers[c.lights[0].shape][0].toLowerCase()+' to a different modifier. Watch which shadow changes first.':tip;
+    $('[data-clue]').textContent=hints===0?'':hints===1?first:
+      detail.clue+(result.textContent.includes(next)?'':' '+next);
     b.textContent=['Hint','More help','Hints shown'][hints];b.disabled=hints>=2;
   }
   function solutionScene(){
@@ -203,15 +218,26 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
     }));
     const map=$('.solution-map');
     // Centred clamshell lights occupy nearly the same floor mark.
-    const stacked=scene.lights.filter(l=>l.on&&Math.abs(l.x)<.06&&l.y<0).length>1;
+    const view=solutionView(scene),stacked=view.mode==='3d';
     map.setAttribute('aria-label',stacked?'Side view showing upper and lower lights':'Solution floor plan');
     solution?.destroy();
-    solution=attachPlan(map,{getState:solutionScene,getSelected:()=>'',getView:()=>stacked?{mode:'3d',yaw:85,pitch:12}:{mode:'top'}});
+    solution=attachPlan(map,{getState:solutionScene,getSelected:()=>'',getView:()=>view});
     solution.redraw();
     if(personal)renderPortrait($('.room-render'),scene,{engine:'software'});
     else disposePortraits({except:$('.attempt')});
   }
+  function inspect(active){
+    const control=$('[data-inspect]');
+    control.setAttribute('aria-pressed',String(active));
+    control.textContent=active?'Full portrait':'Detail · '+detail.label;
+    const reference=$('.match-crop img');
+    reference.src='./assets/challenges/'+id+(active?'-detail':'')+'.webp';
+    reference.alt=active?'Reference detail · '+detail.label:'Reference portrait '+id;
+    $('.attempt').setAttribute('aria-label',active?'Your light · '+detail.label:'Your rendered portrait');
+    renderAttempt();
+  }
   function reset(){
+    inspect(false);
     lights=startingLights();index=hints=0;guess.value='';
     showHint();
     solution?.destroy();solution=null;personal=false;
@@ -230,6 +256,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
   };
   root.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-inspect')){inspect(b.getAttribute('aria-pressed')!=='true');return;}
     if(b.hasAttribute('data-reset')){reset();return;}
     if(b.hasAttribute('data-print-plan')){window.print();return;}
     if(b.hasAttribute('data-slot')){index=+b.dataset.slot;sync();plan.redraw();}
@@ -259,9 +286,12 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
       const strip=document.createElement('figure');
       strip.className='practice-print';
       const reference=$('.match-layout img').cloneNode(false);
+      reference.src='./assets/challenges/'+id+'.webp';
+      reference.alt='Reference portrait '+id;
       reference.loading='eager';
       const map=document.createElement('canvas');
-      attachPlan(map,{getState:solution?solutionScene:()=>planScene(lights),getSelected:()=>''}).destroy();
+      const state=solution?solutionScene():planScene(lights);
+      attachPlan(map,{getState:()=>state,getView:()=>solutionView(state),getSelected:()=>''}).destroy();
       strip.append(reference,map);
       packet.querySelector('h2').after(strip);
     },

@@ -904,3 +904,17 @@ body:has(#plan-dialog[open]){overflow:hidden}
 .brief-title { display: flex; gap: .9rem; align-items: center; margin: 0 0 .35rem; }
 .brief-title img { border-radius: .35rem; flex: none; }
 .brief-title h3 { margin: 0; overflow-wrap: anywhere; }
+
+/* Use the same scaled diagram in the preview and the printed field sheet. */
+.field-plan{display:grid;grid-template-columns:1fr 1.16fr;align-items:center;gap:1rem;margin:.75rem 0;break-inside:avoid}
+.field-plan svg{display:block;width:100%;height:auto;background:white;border-radius:.4rem}
+.field-plan h3:not(:first-child){margin-top:.6rem;color:var(--orange)}
+.field-plan p{font-size:.86rem;line-height:1.35}
+@media screen and (max-width:600px){.field-plan{grid-template-columns:1fr;gap:.7rem}.field-plan svg{max-height:12rem}}
+@media print{
+  .field-plan{grid-template-columns:45% 1fr;gap:4mm;margin:2mm 0}
+  .field-plan h3,.field-plan h3:not(:first-child){font-size:10pt;color:#111;margin:2pt 0}
+  .field-plan p{font-size:9pt;line-height:1.22;margin:1.5pt 0}
+  .workshop-sheet:has(.field-plan) section{padding:3pt 0}
+  .workshop-sheet:has(.field-plan) section p{font-size:9pt;line-height:1.2;margin:1pt 0}
+}
