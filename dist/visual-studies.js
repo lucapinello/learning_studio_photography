@@ -5,11 +5,13 @@ function image(file, label, alt) {
 }
 
 const keyDirection = {
-  title: 'What happens to the cheek farthest from the softbox?',
-  caption: 'Follow the cheek on image right, from the nose toward the ear. At −45° you can see the skin below the eye. At −75° that patch falls into deep shadow while the opposite cheek still catches light. Both frames use the female model, Straight-on reference pose and Hair and face detail framing.',
+  focus: {label: 'Brow and cheek', x: 54, y: 51, scale: 2.1},
+  title: 'What changes when you move the light sideways or up?',
+  caption: 'Compare the first two faces. Moving the light sideways darkens the cheek on image right. Now compare the first and third faces. Raising the light from its starting position deepens the shadows under the brows and chin.',
   images: [
     image('key-height-165.webp', 'Starting position · A at −45°', 'Front-facing portrait with a lit image-left cheek. The image-right eye and the cheek below it are still visible.'),
-    image('key-direction-minus75.webp', 'Farther to the side · A at −75°', 'The same face with most of the image-right cheek and eye in deep shadow. The image-left cheek and ear are still lit.')
+    image('key-direction-minus75.webp', 'Farther to the side · A at −75°', 'The same face with most of the image-right cheek and eye in deep shadow. The image-left cheek and ear are still lit.'),
+    image('key-height-230.webp', 'Higher · back at −45°, now 2.30 m', 'The light returns to the starting side. The eyebrows cast deeper shadows and a dark band extends below the chin.')
   ]
 };
 
@@ -34,10 +36,12 @@ const featheringAim = {
 };
 
 const keyHeight = {
+  focus: {label: 'Upper lids', x: 50, y: 49, scale: 2.7},
   title: 'Follow the shadow from brow to eye',
   caption: 'The 65 cm softbox stays over the same spot on the floor. Raising it steepens the light angle and increases its distance from the face. Compare the shadow above each eye, then look under the nose and chin.',
   images: [
     image('key-height-165.webp', 'Light centre at 1.65 m', 'Front-facing portrait. Both eyes are visible, with a small nose shadow and a narrow shadow under the chin.'),
+    image('key-height-195.webp', 'Light centre at 1.95 m', 'The shadow reaches down over the upper lids while light still catches the eye on image left. The chin shadow extends farther down the neck.'),
     image('key-height-230.webp', 'Light centre at 2.30 m', 'Same portrait with darker eye sockets and a larger shadow spreading from the chin across the neck.')
   ]
 };
@@ -148,11 +152,13 @@ export const fixedShoulderTurn = {
 };
 
 const clamshellFill = {
+  focus: {label: 'Chin and neck', x: 50, y: 71, scale: 2.1},
   title: 'Find the lower fill under the chin',
-  caption: 'Start just below the point of the chin. With A alone, a dark band separates the jaw from the neck. Switch B on at −2 EV and that band becomes much lighter. Next compare the smaller shadow below the nose. These are matching crops of the female model in Straight-on reference and Head and shoulders framing.',
+  caption: 'Follow the dark band beneath the jaw. At −2 EV the neck brightens and the jaw still has a clear edge. At −0.5 EV the underside of the chin and nose catch more light. Decide where you would stop. The camera and upper key stay fixed, so the whole face also brightens.',
   images: [
     image('clamshell-upper.webp', 'Upper key A alone', 'Front-facing portrait with shadows below the nose and lower lip, and a dark band across the upper neck.'),
-    image('clamshell-lower-fill.webp', 'Upper key A and lower fill B at −2 EV', 'The same face with a brighter upper neck and a shallower shadow below the nose. The jawline is still visible.')
+    image('clamshell-lower-fill.webp', 'Upper key A and lower fill B at −2 EV', 'The same face with a brighter upper neck and a shallower shadow below the nose. The jawline is still visible.'),
+    image('clamshell-strong.webp', 'Stronger lower fill · B at −0.5 EV', 'The chin blends more closely into the neck. The underside of the nose is lighter and the face is brighter overall.')
   ]
 };
 
@@ -187,6 +193,7 @@ const backgroundFlash = {
 };
 
 const softboxDistance = {
+  focus: {label: 'Nose shadow', x: 51, y: 59, scale: 2.6},
   title: 'Match the cheek, then compare the wall',
   caption: 'In both portraits the lit cheek on image left is about equally bright. Compare the lower edge of the nose shadow and the wall just left of the head. The farther softbox gives a slightly crisper shadow edge and a visibly lighter wall.',
   images: [
@@ -196,6 +203,7 @@ const softboxDistance = {
 };
 
 const wallOrCheek = {
+  focus: {label: 'Wall and lit cheek', x: 26, y: 54, scale: 2.2},
   title: 'Choose what to match when the light moves',
   caption: 'Look at the gray wall just left of the image-left ear and the lit cheek below the eye on that side. In both far portraits A is 2.25 m away on the floor and 2.05 m high. At +0.9 EV the wall patch nearly matches the near reference. At +2 EV the cheek recovers and the wall is lighter.',
   images: [
@@ -230,7 +238,7 @@ const castShadowView = {
   title: 'Find the head outline on the wall',
   caption: 'Follow the backdrop beside the shoulders. At −15°, the sitter hides most of the cast head. At +10°, its rounded outline appears on image right. Farther down that side, gray wall shows through the opening inside the shadow of the bent arm. Both crops use the same bare flash, Hand on hip pose and camera distance.',
   images: [
-    image('cast-shadow-camera-minus15.webp', 'Camera at −15°', 'A sitter in a teal shirt stands with a hand on the hip. A dark sliver peeks past the neck on image left. Lit gray wall shows inside the bent elbow on image right.'),
+    image('cast-shadow-camera-minus15.webp', 'Camera at −15°', 'A sitter in a teal shirt stands with a hand on the hip. A small rounded shadow appears beside the neck on image left. Lit gray wall shows inside the bent elbow on image right.'),
     image('cast-shadow-camera-plus10.webp', 'Camera at +10°', 'A rounded head shadow appears beside the sitter’s image-right shoulder. Farther right, a triangle of lit wall shows inside the shadow of the arm.')
   ]
 };
@@ -304,6 +312,7 @@ const torsoContours = {
 };
 
 const classicShadows = {
+  focus: {label: 'Nose and cheek shadows', x: 61, y: 61, scale: 2.4},
   title: 'Follow the nose shadow into the cheek',
   caption: 'Trace the nose shadow toward image right. At −45° a strip of lit skin separates its tip from the cheek shadow. At −57° the shadows meet and a triangular patch of light remains below the eye. Both pictures are the same crop of the female model in Straight-on reference. Move only A’s Direction around subject; the gridded 65 cm box stays at 1.12 m on the floor and 1.70 m high, aimed at Face.',
   images: [
@@ -455,7 +464,7 @@ export const visualStudies = [
       title: 'Make two portraits with the same cheek brightness',
       steps: [
         'Open the reference setup. It uses Gentle head tilt and Hair and face detail framing. The pictures use Hair on and Chestnut. Only A is on, with a 65 cm softbox, Aim at set to Face, Direction around subject at −45° and Relative output at 0.0 EV.',
-        'At the starting 1.13 m Distance on floor and 1.65 m Light centre height, note the cheek brightness, the shadow under the nose and the tone of the wall. In Lights, set Distance on floor to 2.25 m and Light centre height to 2.05 m. Observe the dimmer face at the original output.',
+        'At the starting 1.13 m Distance on floor and 1.65 m Light centre height, note the cheek brightness, the shadow under the nose and the tone of the wall. Predict what will happen to the cheek if you double the distance without changing power. Set Distance on floor to 2.25 m and Light centre height to 2.05 m. Check your prediction before adjusting output.',
         'Set Relative output to +2.0 EV. Compare the two illustrated frames at the lit cheek, the lower edge of the nose shadow and the wall. Which change is easiest to see?',
         'In the studio, mark two stand positions along the same line from the sitter. Raise the farther softbox to keep it at the same angle from their face. Match the lit cheek with the flash power, then choose a distance for the wall tone and shadow edge you want.'
       ],
@@ -476,19 +485,19 @@ export const visualStudies = [
     presetId: 'single-light', labFocus: 'A', labView: 'detail', labForm: 'feminine', labPose: 'neutral',
     studyBrief: {
       lookFor: 'Follow the lower edge of the brow shadow. Note how much of the upper eyelid it covers and where the chin shadow ends on the neck.',
-      change: 'Raise A from 1.65 m to 2.30 m with Light centre height. Then find a height between them that suits the expression.',
+      change: 'Raise A from 1.65 m to 1.95 m, then 2.30 m. At which height does the brow begin to obscure the eye?',
       keepFixed: 'Use the straight-on pose, Hair and face detail framing, the same face aim, floor position, modifier, output and camera exposure.'
     },
     sections: [
       { heading: 'Read three landmarks', text: 'Start at the lit eye. Can you see the fold of the upper lid beneath the brow? Now find the bottom edge of the nose shadow and the point where the chin shadow meets the neck. Those three landmarks make a more precise comparison than asking whether the whole face looks too dark.' },
       { heading: 'Try height before adding fill', text: 'If the forehead has light but the eyes disappear into the sockets, lower the source in small steps while watching the lid. The useful height will depend on the sitter’s brow and chin angle. If the shadow lands where you want it but is still too deep, that is a good point to start a separate fill experiment.' },
-      { heading: 'Account for the stand movement', text: 'When the stand base stays fixed, raising the softbox also moves it farther from the face. A darker second frame is expected at fixed output. Compare where each shadow lands first. In the real studio, take another pair with the lit cheek exposure matched if you want to judge the shadow shape at similar brightness.' }
+      { heading: 'Account for the stand movement', text: 'When the stand base stays fixed, raising the softbox also moves it farther from the face. Expect the face to darken as the light rises at fixed output. Compare where each shadow lands first. In the real studio, take another pair with the lit cheek exposure matched if you want to judge the shadow shape at similar brightness.' }
     ],
     exercise: {
       title: 'Choose a working height',
       steps: [
         'Open the lab. Source A starts at −45°, 1.65 m high, with a 65 cm softbox aimed at the face. Check that B, C and D are off.',
-        'In Lights, raise Light centre height to 2.30 m. You can also drag the Height handle in 3D view while watching the value. Compare the eyes, nose and chin with the first frame.',
+        'In Lights, set Light centre height to 1.95 m. Check the upper lid on image left. Predict how much of it will still be visible at 2.30 m, then raise the key and check.',
         'Lower A until you like the balance between visible eyelids and jaw definition. Record the height and one shadow that guided your choice.',
         'Repeat with a sitter. Record the centre of the modifier relative to their eye level so you can reproduce the result if they sit or stand.'
       ],

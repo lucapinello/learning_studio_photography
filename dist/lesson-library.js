@@ -226,16 +226,17 @@ export function comparisonFigure(comparison, escape, { print = false } = {}) {
     <div class="comparison-study-images">${images}</div>
     <p>${escape(comparison.caption)}</p>
     ${print ? '' : `<button type="button" class="quiet" data-compare-open aria-haspopup="dialog">Compare at full size</button>
-      ${comparisonDialog(comparison.title, titleId, escape)}`}
+      ${comparisonDialog(comparison.title, titleId, escape, comparison.focus)}`}
   </section>`;
 }
 
-export function comparisonDialog(title, titleId, escape) {
+export function comparisonDialog(title, titleId, escape, focus) {
   return `<dialog class="comparison-viewer" aria-labelledby="${escape(titleId)}">
         <div class="comparison-viewer-header"><h2 id="${escape(titleId)}">${escape(title)}</h2>
           <button type="button" class="quiet" data-compare-close autofocus>Close</button></div>
         <div class="comparison-viewer-image"><img alt=""></div>
         <div class="comparison-viewer-controls"><button type="button" class="quiet" data-compare-previous>Previous</button>
+          ${focus ? `<button type="button" class="quiet" data-compare-focus aria-pressed="false" aria-label="Detail · ${escape(focus.label)}">Detail</button>` : ''}
           <button type="button" class="quiet" data-compare-next>Next</button></div>
         <p class="comparison-viewer-label" role="status" aria-atomic="true"></p>
       </dialog>`;
@@ -243,18 +244,43 @@ export function comparisonDialog(title, titleId, escape) {
 
 export function mountComparisonViewer(root, comparison) {
   if (!comparison?.images.length) return;
-  const open=mountFrameViewer(root, () => comparison.images);
+  const open=mountFrameViewer(root, () => comparison.images, comparison.focus);
   for(const button of root.querySelectorAll('[data-open-frame]')){
     button.addEventListener('click',()=>open(button,Number(button.dataset.openFrame)));
   }
 }
 
-export function mountFrameViewer(root, getFrames) {
+export function mountFrameViewer(root, getFrames, focus) {
   const trigger = root.querySelector('[data-compare-open]');
   const dialog = root.querySelector('.comparison-viewer');
   const image = dialog.querySelector('img');
   const label = dialog.querySelector('[role=status]');
-  let index = 0;
+  const toggle = dialog.querySelector('[data-compare-focus]');
+  let index = 0, magnified = false;
+  // Coordinates are percentages of each registered portrait. A floor plan or
+  // elevation between portraits is always shown intact, even in detail mode.
+  function updateFocus(frame) {
+    if (!toggle) return;
+    const portrait = frame.width * 5 === frame.height * 4;
+    const active = magnified && portrait;
+    // Keep keyboard focus inside the dialog when leaving a portrait.
+    if (!portrait && document.activeElement === toggle) {
+      dialog.querySelector('[data-compare-next]').focus({preventScroll: true});
+    }
+    toggle.hidden = !portrait;
+    toggle.setAttribute('aria-pressed', String(active));
+    image.parentElement.classList.toggle('show-detail', active);
+    if (active) {
+      image.style.transform = `scale(${focus.scale}) translate(${50 - (frame.focusX ?? focus.x)}%, ${50 - focus.y}%)`;
+      label.textContent += ' · ' + focus.label;
+    } else {
+      image.style.removeProperty('transform');
+    }
+  }
+  toggle?.addEventListener('click', () => {
+    magnified = !magnified;
+    show(index);
+  });
   function show(frameIndex) {
     const frames = getFrames();
     if (!frames.length) return;
@@ -265,8 +291,9 @@ export function mountFrameViewer(root, getFrames) {
       image.height = frame.height;
     }
     image.alt = frame.alt;
-    image.src = frame.src;
+    if (image.getAttribute('src') !== frame.src) image.src = frame.src;
     label.textContent = `${index + 1} of ${frames.length} · ${frame.label}`;
+    updateFocus(frame);
     if (frame.detail) {
       const detail = document.createElement('span');
       detail.className = 'frame-view-detail';
@@ -278,6 +305,7 @@ export function mountFrameViewer(root, getFrames) {
   function open(button, start=0) {
     if (!getFrames().length) return;
     opener = button;
+    magnified = false;
     show(start);
     dialog.showModal();
   }

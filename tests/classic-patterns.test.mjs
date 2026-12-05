@@ -34,8 +34,10 @@ test('named patterns and direction sweep use the same physical key and match the
   }
   const sweep = lessons[2].comparison.images;
   assert.deepEqual(sweep.map(f=>f.label.split(' · ')[0]), ['0°','−30°','−60°','−90°']);
-  assert.equal(lessons[51].comparison.images[1].src, sweep[0].src);
-  assert.equal(lessons[52].comparison.images[1].src, sweep[2].src);
+  assert.equal(lessons[51].comparison.images[1].src, './assets/lessons/butterfly-middle.webp');
+  assert.equal(lessons[52].comparison.images[1].src, './assets/lessons/direction-75.webp');
+  assert.equal(lessons[51].comparison.images[2].src, sweep[0].src);
+  assert.equal(lessons[52].comparison.images[2].src, sweep[2].src);
 });
 
 test('the one sitter movement rehearsal preserves its old note key and permits all four distances', () => {

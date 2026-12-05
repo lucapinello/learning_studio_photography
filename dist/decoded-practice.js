@@ -17,6 +17,7 @@ export const decodedPractice = [
     }],
     comparison: {
       title: 'Same floor mark, different shadows',
+      focus: {label: 'Brow and nose', x: 49, y: 54, scale: 2.6},
       caption: 'Both frames use the female reference model, Chestnut hair on, and a 65 cm softbox at −60° and 1.40 m on the floor. Compare the shadow beneath the image-left brow and the slant of the shadow from the nose. At 1.50 m the source is closer to the face as well as lower.',
       images: [
         { src: './assets/lessons/rebuild-180.webp', label: 'Reference · 1.80 m centre height', alt: 'Close portrait with a dark shadow below the image-left brow and the nose shadow slanting across the opposite cheek.', width: 400, height: 500 },
@@ -40,7 +41,7 @@ export const decodedPractice = [
         'Open the lab and let the reference portrait settle. A is selected. In Lights, read Direction around subject (−60°), Distance on floor (1.40 m) and Light centre height (1.80 m). The softbox aims at Face. Before moving it, sketch the footprint and side view and note where the brow and nose shadows end.',
         'Move A to a different direction and distance. Lower its centre to 1.50 m. Use only your footprint sketch to restore direction and floor distance, leaving the height at 1.50 m. Compare the nose and brow with your reference.',
         'Use the side view to restore the original centre height. The model’s eye anchor is 1.25 m, so the reference centre is 55 cm above the eyes. Check if the two shadow landmarks return to their original positions.',
-        'Repeat with the AD300Pro II and S65T. Mark the sitter and stand positions, write the box height relative to the actual eyes, and photograph the starting portrait. Rebuild the setup from your notes and compare the two photographs.'
+        'Repeat with the AD300Pro II and S65T. Mark the sitter, the stand base and the point on the floor directly below the centre of the diffuser. Tilting the box can move its centre away from the stand. Record its height above the eyes and photograph the starting portrait. Rebuild the setup from your notes and compare the two photographs.'
       ],
       success: 'You can identify a wrong source height from the portrait even when the stand footprint is correct, then reproduce the starting shadows.'
     },
@@ -64,7 +65,7 @@ export const decodedPractice = [
     references: [{ label: 'John Fick, Lighting for Studio Photography DECODED · printed pp. 61–62, PDF pp. 62–63', url: 'https://www.johnfickphotography.com/studio-lighting-decoded' }],
     relatedLessonIds: ['camera-perspective', 'posing-and-light'],
     studyBrief: {
-      lookFor: 'At −15°, the head shadow mostly hides behind the sitter. A dark sliver shows left of the neck and gray wall shows inside the bent elbow. At +10°, a rounded head shadow appears above the image-right shoulder and the real elbow opening darkens.',
+      lookFor: 'At −15°, the head shadow mostly hides behind the sitter. A rounded patch of shadow shows left of the neck and gray wall shows inside the bent elbow. At +10°, a rounded head shadow appears above the image-right shoulder and the real elbow opening darkens.',
       change: 'In Camera, change Camera direction from −15° to +10°. This moves the taking camera around the sitter. The Direction around subject control in Lights moves the flash.',
       keepFixed: 'Leave the sitter in Hand on hip, the bare flash on its stand, and the wall at 0.70 m. Keep the 50 mm lens, camera height, distance and aim point fixed.'
     },
@@ -78,7 +79,7 @@ export const decodedPractice = [
         'Open the lab at −15° Camera direction. The pictured frames use the female model with Chestnut hair on, Hand on hip and Upper body framing. Find the edge of the head shadow and note what shows between the elbow and waist. Predict which side of the head will reveal more shadow from the second mark.',
         'Use the guide button to reach Camera direction. Set it to +10°. Keep the 50 mm lens, Distance to aim point on floor and Camera height unchanged. Compare the head and the elbow opening again. Return to −15° to check the first composition.',
         'In the room, stand a sitter near a plain matte wall and place one bare flash on a stand slightly to the side of the camera axis. Mark the feet and stand. Choose a comfortable bent-arm pose and keep it through both frames.',
-        'Mark two camera positions on an arc at the same distance from the sitter. From each mark use the same lens, camera height and exposure, and aim at the same point on the sitter. Choose the frame that best hides or reveals the shadow. Point to one place where the sitter’s outline and its shadow meet or separate.'
+        'Mark two camera positions on an arc at the same distance from the sitter. Have the sitter keep looking at one fixed spot as you move. Use the same lens, camera height, exposure and aim point at both marks. Choose the frame that best hides or reveals the shadow. Point to one place where the sitter’s outline and its shadow meet or separate.'
       ],
       success: 'You can show how two camera positions change the overlap between a sitter and a shadow without moving either the sitter or the light.'
     },

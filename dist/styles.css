@@ -434,6 +434,11 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 .comparison-study img{display:block;width:100%;height:auto;border-radius:8px;background:var(--panel)}
 .comparison-study figcaption{padding:.55rem 0 0;font-size:.9375rem;font-weight:600;line-height:1.35}
 .comparison-study>p{margin-top:.65rem;max-width:max(70ch,35em)}
+.quiz-photos { display: flex; gap: .75rem; margin: .75rem 0 1rem; }
+.quiz-photos figure { margin: 0; flex: 0 1 14rem; min-width: 0; }
+.quiz-photos img { display: block; width: 100%; height: auto; border-radius: .5rem; }
+.quiz-photos figcaption { font-size: .9rem; font-weight: 600; margin-top: .3rem; }
+@media print { .print-review .quiz-photos figure { flex-basis: 33mm; } }
 .comparison-viewer {
   width: min(48rem, calc(100% - 1rem));
   max-width: none;
@@ -459,6 +464,21 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
   background: var(--bg);
 }
 .comparison-viewer-image img { width: 100%; height: 100%; object-fit: contain; background: transparent; }
+/* Apply the crop to the 4:5 portrait itself, excluding the viewer letterbox. */
+.comparison-viewer-image.show-detail {
+  container-type: size;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+.comparison-viewer-image.show-detail img { width: min(100%, 80cqh); height: auto; }
+.comparison-viewer-controls [aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.comparison-viewer-controls [hidden] { display: none; }
+@media (max-width: 390px), (max-height: 500px) {
+  .comparison-viewer-controls { gap: .25rem; flex-wrap: wrap; }
+  .comparison-viewer-controls .quiet { padding-inline: .55rem; }
+}
 .comparison-viewer .comparison-viewer-label { min-height: 3em; margin: .6rem 0 0; color: var(--text); }
 @media (min-width: 600px) and (max-height: 500px) {
   .comparison-viewer[open] {

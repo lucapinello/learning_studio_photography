@@ -37,6 +37,8 @@ To recreate the references locally, run `node scripts/render-challenges.mjs` wit
 
 ## Follow a lesson with the studio alongside
 
+Open a comparison and choose **Detail** in [Lesson 25](https://lucapinello.github.io/learning_studio_photography/#lesson/classic-shaping). Use the arrow keys or **Previous** and **Next** to watch the gap between the nose and cheek shadows close. Select **Detail** again to return to the full portrait. Lessons 03, 25, 52 and 53 finish with a photograph-based question on a second simulated sitter.
+
 The number on each [lesson card](https://lucapinello.github.io/learning_studio_photography/#learn/library) stays the same when you search or filter. Search for `#39` or `Lesson 39` to jump to a number. **Open studio in new tab** appears on the card, beside the lesson launch controls and next to the exercise. For example, keep [Lesson 39](https://lucapinello.github.io/learning_studio_photography/#lesson/high-key) open while you add the two wall lights in [Studio 39](https://lucapinello.github.io/learning_studio_photography/#lab/high-key).
 
 Studio links contain only the lesson ID. They start a fresh reference using the active kit, including its unassigned lights. A reload starts the reference again. Use **Save setup** in the studio to keep changes. Use **Resume** in the original tab to continue its own experiment. The tabs have independent scenes and kept frames, with shared browser notes and saved setups.
