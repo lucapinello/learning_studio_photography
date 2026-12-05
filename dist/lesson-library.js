@@ -76,7 +76,7 @@ export function firstPortraitPath(lessons, completed, current='', route={path:'g
     if(index<0&&!route.id)return '';
     const next=index<0?nextPortraitStep(completed,route):ids.slice(index+1).find(id=>!completed(id)) ||
       ids.slice(0,index).find(id=>!completed(id));
-    const label=index<0?'Return to '+pathNames[route.path].toLowerCase():pathNames[route.path]+' · '+(index+1)+' of '+ids.length;
+    const label=index<0?'Return to '+pathNames[route.path].toLowerCase():pathNames[route.path]+' · Step '+(index+1)+' of '+ids.length;
     return `<nav class="portrait-onward" aria-label="${pathNames[route.path]}"><span>${label}</span>
       ${next?link(next,route.path):'<a href="#journal">Review your field notes →</a>'}
       ${current==='first-observation'?'<a class="course-alternate" href="#lesson/know-your-lights">Optional · 02 · Compare four flashes</a>':''}</nav>`;
@@ -170,7 +170,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape, workshops
     filters.query = search.value;
     filters.flashes = flashSelect.value;
     filters.illustrated = illustratedOnly.checked;
-    const query = searchable(filters.query.trim());
+    const query = searchable(filters.query.trim()).replace(/^(?:no flash(?:es)?|without flash|zero flash(?:es)?)\b/,'0 flashes');
     const numbered = query.match(/^(?:#|lesson\s+)0*(\d+)(?:\s+|$)/);
     const terms = query.slice(numbered?.[0].length || 0);
     const count = terms.match(/^([0-4])\s*(?:lights?|flash(?:es)?)\b/);
@@ -182,6 +182,7 @@ export function mountLessonLibrary(root, lessons, { completed, escape, workshops
       const phrase=words.join(' ');
       const score=({lesson})=>{
         const title=searchable(lesson.title);
+        if(phrase==='daylight'&&lesson.lightCount===0)return -1;
         if(searchable(lesson.id)===phrase||title===phrase)return 0;
         if(title.includes(phrase))return 1;
         if(words.every(word=>title.includes(word)))return 2;

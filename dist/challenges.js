@@ -86,7 +86,11 @@ export function assessChallenge(challenge,attempt,answer){
   }
   const {value,pairs}=best(expected,actual);
   const matched=value/Math.max(actual.length,expected.length);
-  const lighting=matched===100?85:Math.min(84,Math.round(.85*matched));
+  // A single badly exposed source can overwhelm the rest of a multi-light setup.
+  // Keep ordinary fine tuning gradual and prevent dilution across multiple lights.
+  const worstPower=pairs.reduce((max,pair)=>Math.max(max,Math.abs(pair.light.ev-pair.target.ev)),0);
+  const powerLimit=Math.max(40,85-Math.round(12*Math.max(0,worstPower-1)));
+  const lighting=matched===100?85:Math.min(84,powerLimit,Math.round(.85*matched));
   const pattern=answer===challenge.answer?15:0;
   const score=lighting+pattern;
   let tip;
@@ -95,6 +99,10 @@ export function assessChallenge(challenge,attempt,answer){
     'Switch off one light and check which shadow changes.';
   else if(!pattern)tip='Reconsider the pattern. '+challenge.hint;
   else if(score===100)tip='Exact match.';
+  else if(worstPower>=2){
+    const {id,light,target}=pairs.find(p=>Math.abs(p.light.ev-p.target.ev)===worstPower);
+    tip='Light '+id+' · '+(light.ev>target.ev?'Reduce':'Increase')+' power. Check the '+({Face:'lit cheek and shadow under the chin',Hair:'hair edge',Background:'wall behind the sitter'}[target.aim]||'highlight')+' against the reference.';
+  }
   else tip=adjustment(pairs.reduce((a,b)=>a.points<=b.points?a:b),challenge.lights[0]);
   return {score,pattern,lighting,tip};
 }

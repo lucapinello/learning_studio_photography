@@ -1,5 +1,5 @@
-import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.8.1';
-import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.8.2';
+import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.9.3';
+import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.9.3';
 import {attachPlan} from './studio-plan.js?v=0.8.0';
 import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.9.0';
 
@@ -53,7 +53,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
       ${sliders.map(([k,name,min,max,step])=>`<label>${name}<output data-value="${k}"></output><input type="range" min="${min}" max="${max}" step="${step}" data-match="${k}"></label>`).join('')}
       ${c.stage?`<div class="match-extra"><label>Aim<select data-match="aim">${options(aims)}</select></label><label>Gel<select data-match="gel">${options(gels)}</select></label></div>`:''}
       </fieldset>
-      <div class="match-buttons"><button data-check>Compare</button><button class="quiet" data-hint>Hint</button><button class="quiet" data-reveal>Reveal</button></div>
+      <div class="match-buttons"><button data-check>Compare</button><button class="quiet" data-hint>Hint</button><button class="quiet" data-reveal aria-describedby="practice-rule">Reveal</button></div><small id="practice-rule">After Reveal, comparisons are practice only. Your best unaided score stays saved.</small>
       <p role="status" data-result></p><p data-clue></p>
       <details class="match-map"><summary>Move lights on the floor plan</summary><canvas aria-label="Drag your lights, or use Direction and Distance above"></canvas></details>
       <button class="quiet" data-reset>Start over</button>
@@ -201,7 +201,12 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
       row.textContent=l.on?`${name}${shape}, ${angle}°, ${Number(Math.hypot(l.x,l.y).toFixed(2))} m away, ${l.z} m high, ${l.ev} EV · ${source.aim}, ${source.gel.toLowerCase()} light`:'Unassigned · off in this preview';
       return row;
     }));
-    solution??=attachPlan($('.solution-map'),{getState:solutionScene,getSelected:()=>''});
+    const map=$('.solution-map');
+    // Centred clamshell lights occupy nearly the same floor mark.
+    const stacked=scene.lights.filter(l=>l.on&&Math.abs(l.x)<.06&&l.y<0).length>1;
+    map.setAttribute('aria-label',stacked?'Side view showing upper and lower lights':'Solution floor plan');
+    solution?.destroy();
+    solution=attachPlan(map,{getState:solutionScene,getSelected:()=>'',getView:()=>stacked?{mode:'3d',yaw:85,pitch:12}:{mode:'top'}});
     solution.redraw();
     if(personal)renderPortrait($('.room-render'),scene,{engine:'software'});
     else disposePortraits({except:$('.attempt')});
@@ -228,8 +233,8 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
     if(b.hasAttribute('data-reset')){reset();return;}
     if(b.hasAttribute('data-print-plan')){window.print();return;}
     if(b.hasAttribute('data-slot')){index=+b.dataset.slot;sync();plan.redraw();}
-    if(b.hasAttribute('data-check'))compare(true);
-    if(b.hasAttribute('data-hint')){hints=Math.min(hints+1,2);showHint();}
+    if(b.hasAttribute('data-check')){compare(true);if(guess.value)result.scrollIntoView({block:'nearest'});}
+    if(b.hasAttribute('data-hint')){hints=Math.min(hints+1,2);showHint();$('[data-clue]').scrollIntoView({block:'nearest'});}
     if(b.hasAttribute('data-reveal')){
       showSolution(personal);
       $('.match-solution h2').focus({preventScroll:true});$('.match-solution').scrollIntoView({block:'start'});

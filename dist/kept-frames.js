@@ -93,7 +93,7 @@ export function keptFrameMetadata({lessonTitle, presetTitle, formLabel, poseLabe
   facts.wall='Back wall '+room.backdropY.toFixed(2)+' m';
   facts.dimensions='Room '+[room.width,room.depth,room.height].map(n=>n.toFixed(2)).join(' × ')+' m';
   details.push(facts.wall,facts.dimensions);
-  if(draft)details.unshift('Draft captured while refining');
+
   details.push(placement.detail, Object.values(exposure).filter(Boolean).join(', '));
   for (const light of lights) {
     const position = lightPosition(light), parts = Object.values(position);
@@ -164,7 +164,7 @@ export function createKeptFrames(urls = URL) {
       const blob = capture instanceof Blob ? capture : capture?.blob;
       if (!(blob instanceof Blob) || !blob.size) return 'unavailable';
       const renderFacts = describePortraitRender(capture?.render).facts;
-      const frameDetail = [detail, ...Object.values(renderFacts)].filter(Boolean).join(' · ');
+      const frameDetail = [draft && 'Draft captured while refining',detail, ...Object.values(renderFacts)].filter(Boolean).join(' · ');
       const previewUrl = urls.createObjectURL(blob);
       const replaced = frames[slot];
       frames[slot] = Object.freeze({previewUrl, label, draft, lessonTitle, detail: frameDetail, facts: Object.freeze({...capturedFacts, ...renderFacts})});
