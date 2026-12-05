@@ -4,7 +4,7 @@ Build a useful learning experience around visible, controlled experiments. A mor
 
 ## Release checkpoint
 
-The workshop uses two rigged MakeHuman/MPFB characters. The female character has fuller proportions, fitted clothing and a long ponytail. Both bodies have one subdivision level, seven embedded poses, nine additional poses built from the rig, shared standing and seated face heights and optional hair. Assets and rebuild inputs are recorded in `ASSET_LICENSES.md` and the character manifest.
+The workshop uses two rigged MakeHuman/MPFB characters. The female character has fuller proportions, fitted clothing and a long ponytail. Both bodies have one subdivision level, seven embedded poses, twelve additional poses built from the rig, shared standing and seated face heights and optional hair. Assets and rebuild inputs are recorded in `ASSET_LICENSES.md` and the character manifest.
 
 The GPU path tracer supports sampled area shadows and approximate room reflections. Browsers without suitable WebGL use the same posed meshes in a progressive software renderer with direct light. Neither path is a calibrated flash meter or a photographic skin model. Keep these distinctions clear in lessons and UI.
 
@@ -757,3 +757,11 @@ Confirmed the previous release at ada9e6b, Pages run 47413081497. Six independen
 **Release checks.** All 383 tests, syntax and Chromium smoke passed. Both models rendered all three new poses in software and at 8 samples in Chromium SwiftShader. All 53 lessons decoded 152 image placements per width at 390 and 1440 px without page overflow. The new six-frame seated and two-frame eye viewers worked at 320, 390 and 1440 px. At 390 px replaced a draft after refinement, verified keyboard focus, switched frames, cleared and changed rigs. Eight new original renders plus six refreshed originals, no new character downloads.
 
 **Next checks.** Confirm deployed files and interactions. Profile the extra skin probes and low-sample grain on physical hardware. Test actual touch dragging. Inspect the standing female thumb against the trousers in neutral and Hand on hip, and remaining neck facets under lower fill. No physical GPU or touchscreen validation in this pass.
+
+### 0.7.64 · Female portrait fit
+
+The female shirt forms the visible bust on the clothed mesh. A one-time adjustment to the front panel adds up to 31 mm of depth in studio coordinates and a small amount of width. It tapers into the original collar, sides and waist. Both renderers use the same fitted vertices. The simplified fallback profile also gains 30 mm of front depth. The model files and saved scene format are unchanged.
+
+The first fit put the tucked hand inside the shirt. Rolling the shoulders forward preserves the low fold and lets the fingers rest on the opposite forearm. The hand near the collarbone now approaches from a wider elbow angle. The supported elbow moves outward with a compensating shoulder drop to keep it on the thigh.
+
+Local checks passed syntax and 384 tests. The new regression checks the extent of the fit, the shading normals, stable geometry after pose changes and hand and forearm clearance in all three adjusted poses. The original rig still has some upper-arm contact with the garment near the armpits. Inspect the crease from oblique angles on physical hardware. The local review used software renders. The Pages workflow runs the Chromium journey.

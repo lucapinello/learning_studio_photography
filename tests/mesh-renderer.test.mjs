@@ -560,3 +560,36 @@ for(const form of ['female','male'])test(form+' lean and elbow poses fit the clo
   applyCharacterPose(asset,{pose:'neutral'});
   assert.equal(shirt.geometry.attributes.skinIndex,standing);
 });
+
+test('the female shirt gains depth only at the front of the upper torso and keeps its fit across poses', async t => {
+  const gltf = await geometryOnlyGlb('female');
+  const shirt = gltf.scene.getObjectByName('female_casualsuit01');
+  const before = shirt.geometry.attributes.position.clone();
+  const asset = prepareCharacter(gltf);
+  t.after(() => disposeCharacter(asset));
+  const {position, normal} = shirt.geometry.attributes;
+  const leftAndRight = [0, 0], a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < position.count; ++i) {
+    a.fromBufferAttribute(before, i).applyMatrix4(shirt.matrixWorld);
+    b.fromBufferAttribute(position, i).applyMatrix4(shirt.matrixWorld);
+    if (a.equals(b)) continue;
+    assert.ok(a.y > .83 && a.y < 1.10 && Math.abs(a.x) < .13 && a.z > .05, 'Keep waist, back, sleeves and collar intact');
+    near(a.y, b.y);
+    const side = Number(a.x > 0);
+    leftAndRight[side] = Math.max(leftAndRight[side], b.z - a.z);
+    near(b.fromBufferAttribute(normal, i).length(), 1);
+  }
+  for (const depth of leftAndRight) assert.ok(depth > .028 && depth < .034);
+  const fitted = position.array.slice();
+  const skin = asset.source.getObjectByName('Portrait_female_skin');
+  for (const pose of ['arms-crossed', 'hand-chin', 'seated-elbow']) {
+    applyCharacterPose(asset, {pose});
+    const cloth = skinnedSurface(shirt, /./);
+    const arms = skinnedSurface(skin, /^(lowerarm|hand|thumb|index|middle|ring|pinky)/);
+    assert.equal(cloth.boundsTree.intersectsGeometry(arms, new THREE.Matrix4()), false, pose + ' forearms and hands clear the shirt');
+    cloth.dispose();
+    arms.dispose();
+  }
+  applyCharacterPose(asset, {pose: 'neutral'});
+  assert.deepEqual(position.array, fitted);
+});

@@ -101,13 +101,19 @@ GLBs use meters, +Y up, +Z forward, and soles at Y=0. The empty
 source revision, file size, and archive hashes. The app scales each character
 uniformly to put this anchor at a standing height of 1.25 studio meters.
 
+After normalization, the female shirt receives a local fit in `dist/character-model.js`.
+The exported model omits the skin behind this panel. The fit adds up to 31 mm
+of forward depth in studio coordinates before skinning and updates the surface
+normals. The GLB and its MakeHuman control values stay unchanged.
+
 The seven clips are `neutral`, `three-quarter`, `chin-down`, `hand-hip`,
 `arms-crossed`, `head-tilt`, and `hand-chin`. They are static posing references,
 not animated human motion or a cloth simulation. For Hand on hip the app fits
 the left arm and wrist to each rig so the fingers rest along the front of the
 clothing. The source clip provides the torso, head and opposite arm.
 For Arms crossed, each rig has a fitted pair of upper arms, forearms and wrists.
-The source clip supplies its finger curl and the rest of the pose.
+The female rig also rolls both shoulders forward for this fold and adjusts
+the right arm for Hand near collarbone. The source clips supply the finger curl.
 Twelve additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
 head. Hand near temple lifts the right arm while holding the head still. Slight
 chin lift rotates the neck and head while keeping the shoulders fixed. Three-quarter,
