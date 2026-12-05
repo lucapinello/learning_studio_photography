@@ -92,3 +92,9 @@
   .practice-print{display:flex;gap:4mm;margin:3mm 0;break-inside:avoid}
   .practice-print :is(img,canvas){display:block;height:42mm;width:auto;max-width:48%;object-fit:contain}
 }
+.match-crop{position:relative;overflow:hidden;aspect-ratio:4/5}
+.match-crop [data-portrait-quality]{z-index:1}
+.match-detail{display:block;margin:.45rem auto 0;padding:.42rem .85rem;font-size:.86rem;min-height:38px}
+.match-detail[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+.match-controls #practice-rule{font-size:.8rem;color:var(--muted);line-height:1.35}
+@media(max-width:800px){.match-layout .match-pair{max-width:min(100%,49vh)}}

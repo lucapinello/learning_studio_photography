@@ -225,6 +225,20 @@ function mountPhotoSet(host, {id, slots, prompt, pairs = [], heading = 'Compare 
     return slider;
   });
   comparison.append(filter, caption, stage, choices, zoom, crop, boundary);
+  // A proof uses the same in-memory exports as the viewer. No additional files
+  // or names are persisted when a learner changes the comparison or clears it.
+  const round=id==='linkedin-portrait';
+  const proof=node('details','','delivery-proof');
+  const proofGrid=node('div','',round?'proof-grid round-proof':'proof-grid');
+  proof.append(node('summary',round?'Check both at 80 px':'View side by side'),proofGrid);
+  if(round)proof.append(node('p','Centred circular crops at 80 CSS pixels. Check the hairline, chin and both eyes.','small'));
+  if(id==='corporate-headshot')proof.append(node('p','Compare the size of each head and the height of the eyes. Export matching crops before you judge the pair.','small'));
+  const proofs=[0,1].map(()=>{
+    const figure=node('figure'),image=node('img'),label=node('figcaption');
+    figure.append(image,label);proofGrid.append(figure);
+    return {image,label};
+  });
+  comparison.append(proof);
   section.append(comparison);
   host.replaceChildren(section);
 
@@ -252,6 +266,14 @@ function mountPhotoSet(host, {id, slots, prompt, pairs = [], heading = 'Compare 
     });
     clear.hidden = !frames.some(Boolean) && !pending.some(Boolean);
     comparison.hidden = !available.length;
+    proof.hidden=available.length!==2;
+    if(proof.hidden)proof.open=false;
+    proofs.forEach(({image,label},i)=>{
+      const index=available[i],src=proof.hidden?'':frames[index]?.src;
+      if(src&&image.getAttribute('src')!==src)image.src=src;
+      if(!src)image.removeAttribute('src');
+      image.alt=label.textContent=src?slots[index]:'';
+    });
     filter.hidden = !pairs.length || frames.filter(Boolean).length < 2;
     pairs.forEach(({slots: indexes}, i) => { select.options[i + 1].disabled = !indexes.every(n => frames[n]); });
     select.value = view.pair;

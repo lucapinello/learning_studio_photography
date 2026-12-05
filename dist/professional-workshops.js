@@ -1,3 +1,4 @@
+import {fromEyes,eyeHeight} from './field-plan.js?v=0.9.4';
 import {workshopScenes} from './workshop-scenes.js?v=0.9.0';
 
 // Each assignment asks for a deliverable, a controlled test and a decision
@@ -250,7 +251,7 @@ function referenceCard(plan,scene) {
   const shift=n=>m(n)+(n<0?' left':' right');
   const power=n=>(n>0?'+':'')+n+' EV';
   const rows=[
-    ['Camera',`Nikon Zf · ${focalLength} mm · f/${aperture} · 1/${shutter} s · ISO ${iso}. Centre the lens ${m(position[1])} from the sitter’s floor mark, ${m(position[2])} high. ${target[0]?'Aim '+shift(target[0])+' of centre.':'Aim straight ahead.'}`]
+    ['Camera',`Nikon Zf · ${focalLength} mm · f/${aperture} · 1/${shutter} s · ISO ${iso}. Centre the lens ${m(position[1])} from the sitter’s floor mark, ${m(position[2])} high (${fromEyes(position[2],plan.labPose)}). ${target[0]?'Aim '+shift(target[0])+' of centre.':'Aim straight ahead.'}`]
   ];
   for(const l of scene.lights.filter(l=>l.on)){
     const angle=Math.round(Math.atan2(l.x,-l.y)*180/Math.PI);
@@ -258,23 +259,39 @@ function referenceCard(plan,scene) {
       l.modifier==='bare'?'bare head':l.modifier+' · '+l.beam+'°';
     const [x,y,z]=l.target;
     const aim=(y>1?'wall':'sitter')+(x?', '+shift(x):'')+', '+m(z)+' high';
-    rows.push([l.id+' · '+l.name,`${modifier}${l.gel!=='#ffffff'?' with blue gel':''} · ${power(l.ev)}. ${angle}° at ${m(Math.hypot(l.x,l.y))} on the floor, centre ${m(l.z)} high. Aim at the ${aim}.`]);
+    rows.push([l.id+' · '+l.name,`${modifier}${l.gel!=='#ffffff'?' with blue gel':''} · ${power(l.ev)}. ${angle}° at ${m(Math.hypot(l.x,l.y))} on the floor, centre ${m(l.z)} high (${fromEyes(l.z,plan.labPose)}). Aim at the ${aim}.`]);
   }
   for(const w of scene.windows||[]){
     rows.push(['Window',`${w.wall==='back'?'Rear':'Left'} wall · ${m(w.width)} wide by ${m(w.windowHeight)} high. Centre ${m(w.height)} above the floor${w.offset?', '+shift(w.offset)+' of the wall centre':''} · ${power(w.ev)}.`]);
   }
   return {heading:'Camera and light positions',optional:true,rows,
-    text:`The lab opens with the first lighting setup. Use ${plan.labForm==='feminine'?'light hair':'chestnut hair'} to match the reference. ${plan.lightCount?'Angles start at the camera. Negative means camera left. Measure from the sitter to the point below the light centre. ':''}EV values describe the simulation. Set real exposure with test frames.`};
+    text:`The lab opens with the first lighting setup. The model’s eyes are at ${eyeHeight(plan.labPose).toFixed(2)} m. Measure your sitter’s eye height, then use the offsets below. Use ${plan.labForm==='feminine'?'light hair':'chestnut hair'} to match the reference. ${plan.lightCount?'Angles start at the camera. Negative means camera left. Measure from the sitter to the point below the light centre. ':''}EV values describe the simulation. Set real exposure with test frames.`};
 }
 
+// Each centre is registered to the paired photographs, in percentages.
+const details={
+  'corporate-headshot':['Far eyelid and cheek',63,36,2.85],
+  'dramatic-monochrome':['Light below the eye',56,39,2.85],
+  'beauty-campaign':['Lower lip and jaw',51,55,2.85],
+  'cinematic-portrait':['Cool edge at the ear',74,38,2.7],
+  'environmental-portrait':['Window and lit cheek',54,33,1.62],
+  'fine-art-profile':['Brow, nose and lip',45,37,2.85],
+  'editorial-fashion':['Elbow and waist',69,60,2.55],
+  'window-light-portrait':['Nose shadow',45,36,2.85],
+  'gel-portrait':['Ear and blue wall',69,35,2.6],
+  'linkedin-portrait':['Eyes at the same scale',45,35,2.85],
+  'musician-portrait':['Ear and collar',53,40,2.85],
+  'commercial-high-key':['Hair against the wall',50,26,2.1]
+};
 export function makeWorkshops(presets,createReferenceScene,references){
   return workshopScenes.map(plan=>{
     const b=briefs[plan.id];
     const scene=createReferenceScene(presets.find(p=>p.id===plan.presetId),plan);
     const [question,answer,one,two,three,explanation]=b.quiz;
+    const [label,x,y,scale]=details[plan.id];
     return {...plan,chapter:'Professional portrait workshops',eyebrow:'Professional workshop',
       title:b.title,summary:b.summary,duration:b.minutes+' min',references:references[b.reading],relatedLessonIds:b.related,
-      comparison:{title:b.cue,caption:b.observe,circle:b.circle,images:b.images.map(([label,alt],i)=>({
+      comparison:{title:b.cue,focus:{label,x,y,scale},caption:b.observe,circle:b.circle,images:b.images.map(([label,alt],i)=>({
         src:'./assets/lessons/'+plan.id+(i?'-test':'-reference')+'.webp',width:400,height:500,label,alt
       }))},
       studyBrief:{lookFor:b.predict,change:b.change,keepFixed:b.fixed},

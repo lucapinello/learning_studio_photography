@@ -1,5 +1,5 @@
 import { citeBook } from './book-citations.js?v=0.9.1';
-import { makeWorkshops } from './professional-workshops.js?v=0.9.2';
+import { makeWorkshops } from './professional-workshops.js?v=0.9.4';
 import { introductions } from './lesson-introductions.js?v=0.9.2';
 import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=0.8.3';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
