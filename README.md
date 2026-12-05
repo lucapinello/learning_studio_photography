@@ -135,7 +135,7 @@ npm run check
 
 The first command checks lighting relationships, mesh geometry, renderer mappings, and course data. The second checks JavaScript syntax. Browser testing is still needed for visual appearance, GPU rendering, dragging, keyboard controls, and saved notebook behavior. A passing numerical test does not establish that a graphics device can run the GPU renderer.
 
-### Check the release candidate
+### Check the published course locally
 
 Use Playwright for Python and a Chromium installation. Set `CHROME_BIN` to the executable path if Chromium is already installed. Run the checks from the repository root.
 
@@ -146,7 +146,7 @@ python3 scripts/review-course.py
 
 The first script exercises the studio, notebook, handouts and challenge controls. The second opens every lesson at desktop and phone widths, decodes its images and submits its quiz. Neither script measures learning or verifies a physical studio setup.
 
-For the 1.0 pilot, observe whether a beginner can make and explain a two-frame comparison unaided. Check the window-only path on a phone. Have photographers rebuild the corporate and editorial assignments from the printed plans, check lens clearance and compare the observed shadows against the exercise.
+For a field test, observe whether a beginner can make and explain a two-frame comparison unaided. Check the window-only path on a phone. Have photographers rebuild the corporate and editorial assignments from the printed plans, check lens clearance and compare the observed shadows against the exercise.
 
 ### Rebuild renderer and characters
 
