@@ -1,5 +1,5 @@
 import {createKeptFrames, keptFrameSummary} from './kept-frames.js?v=0.7.63';
-import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.7.55';
+import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.8.2';
 
 const store = createKeptFrames();
 let message = '';
@@ -43,6 +43,10 @@ function refresh() {
   const quick=panel.parentElement.querySelector('[data-action="live-frames"]');
   if(quick){
     quick.textContent=busy?'Keeping…':full?'Compare frames':count?'Keep second':'Keep frame';
+    if(!busy&&!full&&panel.parentElement.querySelector('#portrait')?.dataset.renderDraft==='true'){
+      quick.dataset.readyLabel=quick.textContent;
+      quick.textContent='Keep when ready';
+    }
     quick.setAttribute('aria-disabled',String(busy));
     if(full) quick.setAttribute('aria-haspopup','dialog');
     else quick.removeAttribute('aria-haspopup');
@@ -111,17 +115,18 @@ export function mountKeptFrames(pane, capture, metadata) {
     const slot = replacing ? Number(button.dataset.slot) : nextSlot();
     if (slot < 0 || (replacing && !store.frames[slot])) return;
     const info=metadata();
-    const task = store.keep(slot, capture, info);
-    message = `Keeping frame ${slot + 1}…`;
+    const waitForDetail=info.draft && !replacing;
+    const task = store.keep(slot, () => capture({waitForDetail}), waitForDetail?{...info,draft:false}:info);
+    message = waitForDetail?'Waiting for the finished portrait. Changing the setup cancels this frame.':`Keeping frame ${slot + 1}…`;
     refresh();
     const result = await task;
     if (result === 'cancelled') return;
     if (result === 'saved') {
       message = replacing ? `Frame ${slot + 1} replaced.`
         : slot === 0 ? 'Frame 1 kept. Keep a second frame to compare.' : 'Both frames are ready to compare.';
-      if(info.draft)message='Frame '+(slot+1)+' kept as a draft. For a sharper image, wait for refining to finish and replace it.';
+      if(info.draft&&!waitForDetail)message='Frame '+(slot+1)+' kept as a draft. For a sharper image, wait for refining to finish and replace it.';
     } else if (result === 'unavailable') {
-      message = 'The portrait is updating. Try again when the image is ready.';
+      message = waitForDetail?'Frame cancelled. Keep the new portrait when ready.':'The portrait is updating. Try again when the image is ready.';
     }
     refresh();
   });

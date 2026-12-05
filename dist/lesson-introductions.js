@@ -11,13 +11,13 @@ export const introductions = {
 
   'rebuild-key-from-two-views': 'Imagine coming back tomorrow to finish a portrait series after the stands have been put away. A floor plan tells you where the light stood. A side view adds its height and tilt. Use both to recreate the shadows under the nose and brows.',
 
-  'relative-size': 'A soft shadow fades gradually into the light. How gradual that transition looks depends on how much of the sitter’s view the glowing surface fills. Compare two softboxes, then discover how moving the smaller one closer can give it the same apparent size.',
+  'relative-size': 'Keep a soft edge under the nose when you switch to a smaller softbox. Move the smaller box closer until it looks as wide as the original from the sitter’s position. Match the brightness of the lit cheek, then compare the shadow edges.',
 
   'front-diffuser-test': 'The front diffuser is the translucent fabric across the opening of a softbox. Taking it off can change both brightness and the area that glows strongly. Match the brightness of the lit cheek in your photographs so you can judge the edge of the nose shadow.',
 
-  'softbox-distance-study': 'Pull a softbox away and it looks smaller to the sitter, which can give the nose shadow a sharper edge. Restore the brightness of the face with flash power and look again. You may find that the wall has changed even more than the shadow.',
+  'softbox-distance-study': 'Choose a softbox distance that gives you the wall tone and shadow edge you want. Move the box back along the same line and increase flash power to match the lit cheek. Compare the brightness of the wall and the sharpness of the nose shadow.',
 
-  'face-body-contours': 'Light skimming across a curved surface makes the change from bright to dark easier to see. Use the folds and shading of a shirt to read the shape of the torso, then decide how much of that shape you want the portrait to emphasize.',
+  'face-body-contours': 'Choose how strongly the portrait shows the curve of the torso. Move one softbox from in front of the sitter toward the side and follow the change in tone across the shirt. Use the sleeve and waist to decide how much shape to emphasize.',
 
   'posing-and-light': 'When a sitter turns toward the key, a cheek that was in shadow may catch the light. A small change in arm position can also open a gap against the waist. Keep the light still and learn which changes you can make simply by directing the pose.',
 
@@ -47,17 +47,17 @@ export const introductions = {
 
   'bounce-surface': 'When you bounce a flash, the illuminated patch of wall or ceiling becomes a large light source for the sitter. Its position determines where the shadows fall. Compare real bounce photographs at the same face brightness and see which surface leaves the eyes more open.',
 
-  'window-flash-balance': 'A window can light both the face and the room. At normal flash sync, a slower shutter collects more daylight while recording about the same brief flash. Start with the window alone, then decide where a little flash would improve the portrait.',
+  'window-flash-balance': 'Bring detail back to the shaded eye while keeping the room as bright as you want it. At normal sync, choose a shutter speed for the window light first. Add manual flash and adjust its output while watching the eye and the wall.',
 
-  'classic-shaping': 'In Rembrandt lighting, the nose and cheek shadows meet, leaving a small triangle of light under the eye on the shaded side. In loop lighting, a bright gap separates those shadows. Move the key light to see when the gap closes.',
+  'classic-shaping': 'Choose how much of the far cheek to shade while keeping the eye readable. In loop lighting, a gap separates the nose shadow from the cheek shadow. Move the key sideways toward Rembrandt lighting. When the nose and cheek shadows meet, look for a triangle of light under the far eye.',
 
   'passive-card-fill': 'A white card beside the sitter can bounce light into a dark cheek. A black card can deepen the shadow by blocking light that would bounce back from the room. This is called negative fill. Try both in the same spot and watch the cheek change.',
 
   'two-light-fill': 'The key sets the direction of the shadows. A second light, called the fill, lets you decide how much detail to reveal inside them. Try to bring back the shaded eye while keeping the nose shadow that gives the face its shape.',
 
-  'combined-flash-reading': 'When two flashes reach the same point, their light adds together. A fill light two stops below the key contributes a quarter as much light there. Use separate meter readings to predict how much the exposure will rise when both flashes fire.',
+  'combined-flash-reading': 'Keep the face exposure predictable when you add fill. Meter each flash separately at the same mark, then predict the aperture for both together. You can now choose how much to stop down before checking the shadow cheek.',
 
-  'fill-shadow-direction': 'Even a light meant to soften shadows can cast a shadow of its own. Look at the fill by itself to find its direction, then bring the key back. Choose a fill position that opens the dark cheek without drawing a second outline beside the nose.',
+  'fill-shadow-direction': 'A fill light can brighten a shadow and still cast one of its own. Look at the fill by itself to find its direction, then bring the key back. Choose a fill position that opens the dark cheek without drawing a second outline beside the nose.',
 
   'balance-both-cheeks': 'An evenly lit portrait can still have strong shadows around the eyes and nose. Give each cheek its own softbox and balance the brightness of the two sides. Then look at the centre of the face to decide whether the symmetry works.',
 
@@ -69,11 +69,11 @@ export const introductions = {
 
   'four-light-separation': 'A background light lets you change the tone of the wall independently of the key, fill and hair light. Watch the wall brighten behind the sitter, then check the face and hair. Any change there is a clue that light is reaching somewhere you did not intend.',
 
-  'narrow-beams': 'A grid uses small cells to limit the directions light can travel. A snoot uses a tube to confine the beam. Compare the patches they make on the wall to see how tightly you can place light and how quickly it fades at the edge.',
+  'narrow-beams': 'Place a pool of light behind the shaded cheek to separate it from the wall. Compare a grid and a snoot at the same aim, then match their centre brightness. Choose the beam that covers the intended area with the least unwanted spill.',
 
   'sn04-spot-size': 'A snoot projects a narrow pool of light that spreads as it travels. Move it farther from the wall and the spot grows wider while its centre usually gets dimmer. Use distance to choose the size of the spot, then power to recover its brightness.',
 
-  'background-shadow-edge': 'A card blocking part of a light casts a shadow with a transition from dark to bright called the penumbra. Close to the wall that edge can look crisp. Move the card away from the wall to explore how a softer edge changes the portrait.',
+  'background-shadow-edge': 'Choose a crisp or gradual background edge beside the sitter’s shoulder while keeping the cheek light steady. Move an opaque card away from the wall to widen the transition, then slide it sideways to keep the midpoint in place.',
 
   'low-key': 'Low key lighting uses mostly dark tones to draw attention to a few illuminated features. Keep the light on the face steady and change the distance to the wall. Watch how a small patch of light behind the ear changes the outline of the head.',
 
@@ -91,7 +91,7 @@ export const introductions = {
 
   'mood-brief': 'What does “intimate” mean in a portrait of a musician? You might want deep shadows and just enough light to read both eyes. Turn that idea into a test by varying the fill and choosing the frame that best carries the expression.',
 
-  'fill-the-umbrella': 'A large umbrella can give surprisingly hard shadows if the flash lights only a small patch of fabric. Look at the canopy from the sitter’s position. Changing the space between flash and fabric can change how much of the umbrella acts as a light source.',
+  'fill-the-umbrella': 'Find out whether your umbrella can soften the edge of the nose shadow. Photograph the canopy from the sitter’s position with the flash 20 cm and 40 cm from the fabric. Compare portraits at matched cheek brightness to see whether the larger lit area changes the shadow.',
 
   'read-both-sides-of-an-edge': 'Dark hair can disappear against a dark wall. You can reveal its outline by brightening the wall just outside the hair or by lighting the hair itself. Aim the same rear flash both ways and decide which edge draws less attention from the face.',
 
@@ -105,5 +105,5 @@ export const introductions = {
 
   'butterfly-lighting': 'Butterfly lighting, also called Paramount lighting, uses a key centred above the camera to cast a small, symmetrical shadow directly beneath the nose. Adjust the height until you can see that shape and still read the expression in both eyes.',
 
-  'split-lighting': 'Split lighting divides the face into a lit half and a shaded half. A light directly beside the sitter gives a dramatic starting point. Bring it toward the camera and watch for the first patch of light under the far eye.'
+  'split-lighting': 'Use a side key to divide the face into light and shade for a dramatic portrait. Move it toward the camera until the far eye and a small triangle of cheek catch the light. Choose how much of the expression you want the shadow to reveal.'
 };

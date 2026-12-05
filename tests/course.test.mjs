@@ -187,7 +187,8 @@ test('the low-key wall comparison keeps the gridded key and camera fixed at both
   assert.deepEqual(getCameraPose(near), getCameraPose(reference));
   assert.deepEqual(near.camera, reference.camera);
   assert.equal(near.background, reference.background);
-  assert.equal(lesson.comparison.images.length, 3);
+  assert.equal(lesson.comparison.images.length, 4);
+  assert.match(lesson.comparison.images[3].label, /1\.49 m/);
   for (const frame of lesson.comparison.images) {
     const file = readFileSync(new URL('../dist/' + frame.src, import.meta.url));
     assert.equal(file.toString('ascii', 8, 12), 'WEBP');
@@ -474,7 +475,7 @@ test('the folded-arm comparison keeps the key, pose and lens fixed as the camera
   const [key] = start.lights;
   assert.deepEqual(start.lights.filter(light => light.on).map(light => light.id), ['A']);
   assert.deepEqual([key.x, key.y, key.z, key.modifier, key.size, key.grid, key.ev, key.target],
-    [-.8, -.8, 1.65, 'softbox', .65, false, 0, [0, 0, 1.25]]);
+    [0, -1.13, 1.32, 'softbox', .65, false, 0, [0, 0, 1.05]]);
   assert.deepEqual({...finish, camera:{...finish.camera, position:start.camera.position}}, start);
   assert.deepEqual(preset, before);
 });
@@ -581,7 +582,7 @@ test('daylight and clamshell lessons open with window alone or upper key alone',
   }
 });
 
-test('the window shutter sequence reproduces its middle frame on launch', () => {
+test('the window shutter sequence reproduces its second frame on launch', () => {
   const lesson = lessons.find(item => item.id === 'window-flash-balance');
   const opening = createReferenceScene(presetById.get(lesson.presetId), lesson);
   assert.deepEqual(opening.camera, { iso: 100, aperture: 5.6, shutter: 160 });
@@ -590,7 +591,8 @@ test('the window shutter sequence reproduces its middle frame on launch', () => 
   ]);
   assert.equal(opening.lights[0].ev, 0);
   assert.match(lesson.comparison.images[1].label, /Window only.*1\/160/);
-  assert.equal(lesson.comparison.images.length, 3);
+  assert.equal(lesson.comparison.images.length, 4);
+  assert.match(lesson.comparison.images[3].label, /Window \+ A.*1\/80/);
   for (const image of lesson.comparison.images) {
     const file = readFileSync(new URL('../dist/' + image.src, import.meta.url));
     assert.equal(file.toString('ascii', 8, 12), 'WEBP');

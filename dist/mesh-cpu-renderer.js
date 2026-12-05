@@ -259,6 +259,13 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
         const value=light.strength*beam*transmission/Math.max(.0064,distance*distance);diffuse+=value*incidence;
         if(meshHit&&!eye){
           const half=norm(wi.map((v,i)=>v+view[i]));
+          // Broad, pigmented reflection keeps the individual hair cards from
+          // reading as a sheet of gray plastic under a grazing accent.
+          if(meshHit.info.scalpHair){
+            const sheen=value*.023*Math.max(0,dot(normal,half))**5;
+            for(let c=0;c<3;c++)rgb[c]+=sheen*Math.sqrt(color[c])*light.color[c]/light.baseCount;
+            continue;
+          }
           const exponent=skin?2/(roughness**4)-2:Math.max(8,2/(roughness*roughness+.015));
           specular+=value*Math.max(0,dot(normal,half))**exponent*(skin?.11*incidence:.035);
         }
@@ -405,7 +412,10 @@ export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onEr
             const end=Math.min(total,pixel+8);
             for(;pixel<end;pixel++){
               const x=pixel%width,row=Math.floor(pixel/width);
-              const ray=makeCameraRay(pose,(x+.5)/width,(row+.5)/height,aspect);
+              // An odd-width draft puts the center ray exactly on the mirrored
+              // mesh seam. A subpixel offset avoids ambiguous edge hits.
+              const center=2*x+1===width ? .501 : .5;
+              const ray=makeCameraRay(pose,(x+center)/width,(row+.5)/height,aspect);
               const rgb=world.trace(ray.origin,ray.direction,pixelCone,0,1,primaryHit);
               writeDisplayPixel(image.data,pixel,rgb);
               if(previousHair){

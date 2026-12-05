@@ -61,8 +61,8 @@ export const fickMiddleLessons = [{
   },
   quiz: {
     question: 'Which pair tells you what the low silver reflector adds when the upright white board is already helping?',
-    options: ['Neither reflector and silver alone.', 'White alone and both reflectors.', 'Silver alone and white alone.'],
-    answer: 1, explanation: 'The white board stays on its mark in both frames. Adding silver is the only change, so you can examine its additional effect on cheek and neck.'
+    options: ['Neither reflector and silver alone.', 'Silver alone and white alone.', 'White alone and both reflectors.'],
+    answer: 2, explanation: 'The white board stays on its mark in both frames. Adding silver is the only change, so you can examine its additional effect on cheek and neck.'
   }
 }, {
   id: monoId, title: 'Keep the sleeve edge in a monochrome portrait', eyebrow: 'Black-and-white portrait editing', duration: '12 min',
@@ -101,7 +101,7 @@ export const fickMiddleLessons = [{
   },
   quiz: {
     question: 'The neutral wall stays the same gray while the teal sleeve becomes lighter relative to the forearm. What best explains this comparison?',
-    options: ['The flash was moved closer to the sleeve.', 'The second crop included a brighter wall.', 'The monochrome mix gave different weights to the colors of skin and fabric.'],
+    options: ['The key moved closer to the sleeve between the photographs.', 'A brighter wall changed the camera’s automatic exposure.', 'The monochrome mix weighted the two colors differently.'],
     answer: 2, explanation: 'Both versions use the same exposure and pixels. Changing channel weights changes the gray assigned to a colored surface while a neutral pixel retains its value when those weights sum to one.'
   }
 }];

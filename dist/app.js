@@ -1,31 +1,31 @@
 import {poseMark,aimForPose,isSeated} from './pose-directions.js?v=0.7.63';
 import {warmStudio} from './studio-loading.js?v=0.7.59';
 import {lightingSheet, workshopSummary, sheetContent} from './workshop-sheet.js?v=0.7.63';
-import { lessons, presets, createReferenceScene } from './course.js?v=0.7.63';
+import { lessons, presets, createReferenceScene } from './course.js?v=0.8.2';
 import { mountFlashMeterCheck, mountCheekCheck } from './flash-meter-check.js?v=0.7.57';
 import { getCameraPose } from './camera.js?v=0.7.63';
 import { normalizeRoom, normalizeWindows } from './room.js';
 import { lightFloorDistanceLimit, mountStudioControls } from './studio-controls.js?v=0.7.63';
-import { notebookExport, reconcileTabs, readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.7.63';
+import { notebookExport, reconcileTabs, readStandaloneSetup, mergeNotebook, normalizeSetupStudy, NOTEBOOK_LIMITS } from './notebook-merge.js?v=0.8.2';
 import { lightMeasurement, quickReadout } from './studio-feedback.js?v=0.7.47';
-import { assignmentAdvice, exerciseInstructions, sizeExercise, referenceLight, kitModifierName, defaultKit, normalizeKit, applyKitToScene } from './kit.js?v=0.7.54';
-import { mountKitEditor } from './kit-ui.js?v=0.7.54';
+import { assignmentAdvice, exerciseInstructions, sizeExercise, referenceLight, kitModifierName, defaultKit, normalizeKit, applyKitToScene } from './kit.js?v=0.8.2';
+import { mountKitEditor } from './kit-ui.js?v=0.8.2';
 import { equipment, comparison, technicalNotes, accessoryAdvice, modifierFit } from './equipment.js?v=0.7.54';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.64';
-import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.7.64';
+import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.8.2';
 import { attachPlan } from './studio-plan.js?v=0.8.0';
 import {adaptStudio,fitChecks} from './studio-profiles.js?v=0.8.0';
 import {loadStudios,mountProfiles,showDimensions,showFit} from './studio-profile-view.js?v=0.8.0';
-import {mountChallenges} from './challenge-view.js?v=0.8.1';
+import {mountChallenges} from './challenge-view.js?v=0.8.2';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.7.13';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.7.63';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.8.2';
 
-import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.7.63';
+import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=0.8.2';
 import { keptFrameMetadata } from './kept-frames.js?v=0.7.63';
-import { followsPortraitPath, nextPortraitStep, firstPortraitPath, firstFrame, classicGuide, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.7.55';
+import { readRoute, visitRoute, routeAction, firstPortraitPath, firstFrame, classicGuide, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=0.8.2';
 
 const $ = (s, root = document) => root.querySelector(s);
 const main = $('#main');
@@ -168,23 +168,19 @@ window.addEventListener('storage',event=>{
 function activeCount(p){return p.lights.filter(l=>l.on).length;}
 function completed(id){return saved.completed.includes(id);}
 function lightCount(lesson){return lesson.lightCount ?? activeCount(presets.find(p=>p.id===lesson.presetId)||presets[0]);}
-function nextLesson(){return lessons.find(l=>!completed(l.id))||lessons[0];}
 function progress(){const n=lessons.filter(l=>completed(l.id)).length;return `<div class="progress-block"><div class="progress-label"><span>Your learning journey</span><span>${n} / ${lessons.length}</span></div><div class="progress-track" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${n}"><span style="width:${100*n/lessons.length}%"></span></div></div>`;}
-function continueActions(){
-  const course=nextLesson();
-  const step=lessonsById.get(nextPortraitStep(completed));
-  if(!saved.completed.length)return '<a class="button primary" href="#lesson/first-observation">Start with one light</a>';
-  const inPath=step && followsPortraitPath(saved.completed);
-  const mainLesson=inPath?step:course;
-  const label=inPath?'Continue one-light path':'Continue course';
-  const second=inPath&&course!==step?`<a class="course-browse-link" href="#lesson/${course.id}">Course order · ${numberOf(course)}</a>`:'';
-  return `<a class="button primary" href="#lesson/${mainLesson.id}">${label} · ${numberOf(mainLesson)}</a>${second}`;
-}
+const learningRoute=readRoute();
+function continueActions(){return routeAction(lessons,completed,learningRoute);}
+main.addEventListener('click',event=>{
+  const a=event.target.closest('a[data-route]');
+  if(!a||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  visitRoute(learningRoute,a.hash.split('/')[1],a.dataset.route);
+});
 let leaveHome;
 function coursePage(){
   disposePortraits();
   main.innerHTML=`<section class="hero"><div><div class="eyebrow">Your portrait lighting workshop</div><h1>Learn to<br>see light.</h1><p>Start with a single source. Shape a face, understand a shadow, then add another light with a purpose. Learn with your gear, experiment here, and make the photograph in your studio.</p><div class="actions">${continueActions()}<a class="button quiet" href="#lab">${activeLessonId?'Resume your experiment':'Explore the light lab'}</a><a class="course-browse-link" href="#learn/library">Browse lessons ↓</a><a class="course-browse-link" href="#equipment">${saved.kit.useCustom?"Edit my kit":"Set up my equipment"}</a></div><div class="studio-warm" hidden><progress aria-label="Studio model download" max="1"></progress><span></span></div></div><div class="hero-art"><span class="hero-label">ONE SOURCE. MANY POSSIBILITIES.</span><img class="hero-portrait" src="./assets/one-light-female.webp" width="640" height="520" alt="Front-facing female model with swept-back brown hair. One softbox lights the image-left cheek and casts a shadow below the nose and along the opposite jaw." fetchpriority="high"><div class="hero-caption"><span>Direction · softness · contrast</span><a href="#lab">Open interactive study</a></div></div></section>
-  <section id="learn/library" aria-labelledby="catalogue-heading"><div class="section-head"><h2 id="catalogue-heading" tabindex="-1">Browse lessons</h2><a class="challenge-link" href="#challenges">Lighting challenges →</a>${progress()}</div>${firstPortraitPath(lessons,completed)}${classicGuide(lessons,esc)}<div id="lesson-library"></div><div class="actions"><button data-action="print" class="quiet">Print the course</button><a class="button quiet" href="#equipment">Explore equipment and edit your kit</a></div></section>`;
+  <section id="learn/library" aria-labelledby="catalogue-heading"><div class="section-head"><h2 id="catalogue-heading" tabindex="-1">Browse lessons</h2><a class="challenge-link" href="#challenges">Lighting challenges →</a>${progress()}</div>${firstPortraitPath(lessons,completed,'',learningRoute,esc)}${classicGuide(lessons,esc)}<div id="lesson-library"></div><div class="actions"><button data-action="print" class="quiet">Print the course</button><a class="button quiet" href="#equipment">Explore equipment and edit your kit</a></div></section>`;
   mountLessonLibrary($('#lesson-library'), lessons, { completed, escape: esc });
   leaveHome=warmStudio($('.studio-warm'),subjectSettings().form);
 }
@@ -195,12 +191,14 @@ function lessonNavigation(lesson) {
   }).join('');
   return `<div class="lesson-page-nav"><a href="#learn/library">← Browse lessons</a>
     <button type="button" class="quiet" data-action="print-lesson">Print this lesson</button>
-    <form class="lesson-jump"><label>Jump to lesson<select name="lesson">${choices}</select></label>
-    <button type="submit" class="quiet">Go</button></form></div>`;
+    <details class="lesson-picker"><summary>Jump</summary><form class="lesson-jump"><label>Jump to lesson<select name="lesson">${choices}</select></label>
+    <button type="submit" class="quiet">Go</button></form></details></div>`;
+}
+function lessonIllustration(image, print = false) {
+  return image ? `<figure class="lesson-detail-figure"><a href="${esc(image.src)}" target="_blank" rel="noopener" title="Open the full-size comparison in a new tab"><img src="${esc(image.src)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" loading="${print ? 'eager' : 'lazy'}"></a><figcaption>${esc(image.caption)}</figcaption></figure>` : '';
 }
 function lessonSection(section, print = false) {
-  const image = section.illustration;
-  const figure = image ? `<figure class="lesson-detail-figure"><a href="${esc(image.src)}" target="_blank" rel="noopener" title="Open the full-size comparison in a new tab"><img src="${esc(image.src)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" loading="${print ? 'eager' : 'lazy'}"></a><figcaption>${esc(image.caption)}</figcaption></figure>` : '';
+  const figure=lessonIllustration(section.illustration,print);
   return `<section class="lesson-section"><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p>${figure}${comparisonFigure(section.comparison, esc, { print })}</section>`;
 }
 function relatedLessonLinks(lesson) {
@@ -213,7 +211,24 @@ function lessonPage(id){
   const l=lessons.find(x=>x.id===id);if(!l){location.hash='learn';return;}
   document.title=`Lesson ${numberOf(l)} · ${l.title}`;
   const idx=lessons.indexOf(l);
-  const onward=firstPortraitPath(lessons,completed,id);
+  const onward=firstPortraitPath(lessons,completed,id,learningRoute,esc);
+  // Move the first visual up without duplicating it in the accessible tree.
+  const lead=l.comparison?null:l.sections.find(s=>s.illustration);
+  // Lead with the evidence. Keep the setup diagrams and stationary checks
+  // beside their instructions, and preserve the full printed lesson.
+  const featuredId={'relative-size':'softbox-female','motion-duration':'moving-hand','third-light':'crown-detail'}[id];
+  const featured=featuredId && l.sections.find(section=>section.comparison?.id===featuredId);
+  const opening=featured?.comparison||l.comparison;
+  const study=opening?comparisonFigure(opening,esc):lessonIllustration(lead?.illustration);
+  const sections=l.sections.map(s=>{
+    if(s===lead)return {...s,illustration:null};
+    if(s===featured)return {...s,comparison:l.comparison};
+    return s;
+  });
+  const details=sections.map(s=>{
+    if(!s.optional)return lessonSection(s);
+    return `<details class="pose-option"><summary>${esc(s.heading)}</summary>${lessonSection(s)}</details>`;
+  }).join('');
   const equipmentLink = id === 'know-your-lights'
     ? '<p><a class="button quiet" href="#equipment/guide-numbers">View the Nikon and Sigma guide-number table</a></p>'
     : '';
@@ -221,7 +236,12 @@ function lessonPage(id){
   const returnLink = returnRoute || readingRoom?.hasReadingVisit()
     ? `<p class="small"><a class="lesson-reading-return" href="${esc(returnRoute || '#reading')}"${returnRoute ? ' data-reading-return' : ''}>← Return to your reading results</a></p>`
     : '';
-  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">The learning path</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${lessonNumber(i)}${completed(v.id)?' ✓':''} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">Lesson ${numberOf(l)} · ${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1 id="lesson-heading" tabindex="-1">${esc(l.title)}</h1><p class="lede">${esc(l.introduction)}</p>${lessonLabActions(l)}${firstFrame(l)}${lessonKit(l)}${challengeBrief(l)}${comparisonFigure(l.comparison, esc)}${studyBrief(l)}${l.sections.map(s=>lessonSection(s)).join('')}<section class="exercise" tabindex="-1" aria-labelledby="exercise-heading"><div class="eyebrow">Make it real</div><h3 id="exercise-heading">${esc(l.exercise.title)}</h3>${exerciseActions(l)}<ol>${exerciseInstructions(l,saved.kit).map(s=>`<li>${esc(adaptSize(s,saved.kit))}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p>${equipmentLink}</section>${l.fieldPhotos ? '<div class="field-photo-target" data-field-photos tabindex="-1" role="region" aria-label="Compare your camera photos"></div>' : ''}${relatedLessonLinks(l)}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>Record the setting you changed, what you expected, and what the photograph showed.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${challengeDebrief(l)}${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${onward?'':idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div>${onward}</article></div>`;
+  main.innerHTML=`<div class="lesson-layout"><aside class="lesson-aside"><div class="eyebrow">All lessons</div>${lessons.map((v,i)=>`<a class="${v.id===id?'active':''}" href="#lesson/${esc(v.id)}" ${v.id===id?'aria-current="page"':''}>${lessonNumber(i)}${completed(v.id)?' ✓':''} &nbsp; ${esc(v.title)}</a>`).join('')}</aside><article class="lesson-article">${lessonNavigation(l)}${returnLink}<div class="eyebrow">Lesson ${numberOf(l)} · ${esc(l.eyebrow)} · ${lightCount(l)} light${lightCount(l)===1?'':'s'}</div><h1 id="lesson-heading" tabindex="-1">${esc(l.title)}</h1><p class="lede">${esc(l.introduction)}</p>${study}${lessonLabActions(l)}${firstFrame(l)}${lessonKit(l)}${challengeBrief(l)}${studyBrief(l)}${details}<section class="exercise" tabindex="-1" aria-labelledby="exercise-heading"><div class="eyebrow">Make it real</div><h3 id="exercise-heading">${esc(l.exercise.title)}</h3>${exerciseActions(l)}<ol>${exerciseInstructions(l,saved.kit).map(s=>`<li>${esc(adaptSize(s,saved.kit))}</li>`).join('')}</ol><p class="success">Look for: ${esc(l.exercise.success)}</p>${equipmentLink}</section>${l.fieldPhotos ? '<div class="field-photo-target" data-field-photos tabindex="-1" role="region" aria-label="Compare your camera photos"></div>' : ''}${relatedLessonLinks(l)}${id==='classic-shaping'?'<p class="transfer-practice">Try a different face in <a href="#challenges/03">Challenge 03</a> or <a href="#challenges/04">Challenge 04</a>. Identify the pattern from the nose shadow before checking the solution.</p>':''}<section class="quiz"><div class="eyebrow">Before you move on</div><h3>${esc(l.quiz.question)}</h3><div class="quiz-options">${l.quiz.options.map((v,i)=>`<button class="quiet" data-action="quiz" data-lesson="${esc(id)}" data-answer="${i}">${esc(v)}</button>`).join('')}</div><p class="quiz-feedback" role="status"></p></section><section class="lesson-section"><h2>Your observation</h2><p>What did you predict? Note the one change you made, where you saw its effect and the settings you would use to recreate it.</p><label for="lesson-note" class="small">Notes for this lesson</label><textarea id="lesson-note" data-lesson="${esc(id)}" placeholder="I moved the light closer and noticed…">${esc(saved.notes[id]||'')}</textarea><div class="actions"><button data-action="save-note" data-id="${esc(id)}">Save observation</button><span id="note-save-status" class="small" role="status">Notes save automatically in this browser.</span></div></section>${challengeDebrief(l)}${l.references?.length?`<section class="lesson-section"><h2>Further exploration</h2>${sourceLinks(l.references)}</section>`:''}<div class="actions"><button class="primary" data-action="complete" data-id="${esc(id)}">${completed(id)?'Completed ✓':'Mark lesson complete'}</button>${onward?'':idx<lessons.length-1?`<a class="button quiet" href="#lesson/${lessons[idx+1].id}">Next lesson</a>`:'<a class="button quiet" href="#journal">Review your field notes</a>'}</div>${onward}</article></div>`;
+  main.querySelector('[data-exercise-jump]').addEventListener('click',()=>{
+    const exercise=main.querySelector('.exercise');
+    exercise.focus({preventScroll:true});
+    exercise.scrollIntoView({block:'start'});
+  });
   preparePrintPacket(l);
   if (id === 'balance-both-cheeks') mountCheekCheck(main.querySelector('.study-brief'));
   if (id === 'combined-flash-reading') mountFlashMeterCheck(main.querySelector('.study-brief'));
@@ -244,7 +264,7 @@ function lessonPage(id){
     };
     loadPhotos();
   }
-  const comparisons = [l.comparison, ...l.sections.map(section => section.comparison)].filter(Boolean);
+  const comparisons = [opening, ...sections.map(section => section.comparison)].filter(Boolean);
   main.querySelectorAll('.comparison-study').forEach((gallery, index) => mountComparisonViewer(gallery, comparisons[index]));
   main.querySelector('[data-reading-return]')?.addEventListener('click', event => {
     if (!event.defaultPrevented && event.button === 0 && !event.metaKey &&
@@ -269,7 +289,7 @@ const challenges={
   'low-key':{
     title:'A silhouette with a readable face',
     brief:'A musician wants a quiet portrait against black. Keep the wall at 1.80 m and the lit cheek steady. Make two frames that differ only at the hair edge. Where does your eye land first?',
-    solution:'Compare A alone with A plus D at −2 EV. Look above the image-right ear. If that edge pulls your eye before the face, lower D or leave it off. A lost edge can help the portrait feel quieter. With only A, judge the two 1.80 m pictures in the gallery.'
+    solution:'Compare A alone with A plus D at −2 EV. Look above the image-right ear. If that edge pulls your eye before the face, lower D or leave it off. A lost edge can help the portrait feel quieter. Compare frames 1 and 3 for D, then 3 and 4 for aim. Check the temple as well as the hair.'
   },
   'color-spill':{
     title:'Blue behind the sitter, natural skin',
@@ -327,10 +347,12 @@ function lessonLabActions(lesson){
   if(step && !step.available && !resume){
     primary=reference.replace('class="quiet"','class="primary" aria-describedby="lesson-launch-note"');
     reference='';
-    note='Start with the reference. '+note;
+    note=`The reference includes ${step.slot}. Choose Without ${step.slot} for the starting frame, then Full setup to see its effect.`;
+    if(saved.kit.useCustom)note+=' '+step.reason;
   }
+  const exerciseJump='<button type="button" class="quiet" data-exercise-jump>Go to exercise</button>';
   const photoJump = lesson.fieldPhotos ? '<button type="button" class="quiet" data-field-photo-jump>Compare your camera photos</button>' : '';
-  return `<div class="actions">${primary}${reference}${studioLink(lesson,esc)}${photoJump}<span class="small">${esc(lesson.duration||'15 min')}</span><a class="button quiet" href="#reading/${esc(lesson.id)}">Related tutorials</a></div><p id="lesson-launch-note" class="small lesson-lab-note">${esc(note)}${step?' Loading the reference replaces the current lighting and camera setup in this tab.':''} A new tab starts fresh with this lesson’s reference${saved.kit.useCustom?' and your kit':''}.</p>`;
+  return `<div class="actions">${primary}${reference}${studioLink(lesson,esc)}${exerciseJump}${photoJump}<span class="small">${esc(lesson.duration||'15 min')}</span><a class="button quiet" href="#reading/${esc(lesson.id)}">Related tutorials</a></div><p id="lesson-launch-note" class="small lesson-lab-note">${esc(note)}${step?' Loading the reference replaces the current lighting and camera setup in this tab.':''} A new tab starts fresh with this lesson’s reference${saved.kit.useCustom?' and your kit':''}.</p>`;
 }
 function adaptSize(text,kit=labKit()) {
   return kit.useCustom && kit.modifiers
@@ -440,7 +462,7 @@ function labPage(){
   <div class="lab-study-notes"><section class="lab-info">${lesson?`<details class="base-recipe"><summary>Base recipe · ${esc(currentPreset.name)}</summary><p class="small">This is the general recipe. Follow the exercise steps above for this lesson’s starting lights and settings.</p>`:''}${labKit().useCustom?'<p class="small">The recipe below describes the example kit. Your assigned lights replace its units in the lab; modifier fit and triggering need your own check.</p>':''}<h3>${esc(currentPreset.name)}</h3><p>${esc(currentPreset.description)}</p><p>${esc(currentPreset.why)}</p><ol>${(currentPreset.steps||[]).map(v=>`<li>${esc(v)}</li>`).join('')}</ol>${lesson?'</details>':''}<p class="small" id="accessory-note"></p></section><p class="model-note">Normal-sync flash and diffuse window daylight. Shutter changes continuous light; aperture and ISO change all light. The GPU preview refines area shadows and approximate room reflections. The software preview uses the same detailed models with direct light and sampled shadows. The perspective camera uses a full-frame crop. Materials and exposure are educational approximations; direct sun, measured skin optics, clipping, depth of field and HSS are not simulated. <a href="#about">Understand the model</a></p></div>`;
   $('#hair-summary').textContent=subject.hair==='none'?'Hair off':subject.hairTone[0].toUpperCase()+subject.hairTone.slice(1);
   if(retainedPortrait)$('#portrait').replaceWith(retainedPortrait);
-  mountKeptFrames($('.preview-pane'), () => capturePortraitFrame($('#portrait')), () => {
+  mountKeptFrames($('.preview-pane'), options => capturePortraitFrame($('#portrait'),options), () => {
     const subject = subjectSettings();
     const pose = Object.hasOwn(poseStudies, subject.pose) ? poseStudies[subject.pose] : poseStudies.neutral;
     return keptFrameMetadata({
@@ -784,7 +806,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.7.63').then(module => {
+  import('./reading-room.js?v=0.8.2').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {
@@ -855,7 +877,7 @@ function preparePrintPacket(lesson) {
   if (existing) existing.replaceWith(node);
   else main.append(node);
   if (lesson) {
-    const ready = import('./print-readings.js?v=0.7.58').then(({handoutReferences}) => {
+    const ready = import('./print-readings.js?v=0.8.2').then(({handoutReferences}) => {
       if (node.isConnected) node.querySelector('.print-sources').innerHTML = printSourceList(handoutReferences(lesson));
     });
     // Primary references are already printable if the edition index is offline.
@@ -1024,7 +1046,7 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
     requestDraw();
   }
   else if(action==='reset')resetExperiment();
-  else if(action==='quiz'){const l=lessons.find(x=>x.id===b.dataset.lesson),answer=Number(b.dataset.answer);b.closest('.quiz-options').querySelectorAll('button').forEach(x=>x.classList.remove('correct','incorrect'));b.classList.add(answer===l.quiz.answer?'correct':'incorrect');$('.quiz-feedback').textContent=(answer===l.quiz.answer?'Yes. ':'Try again. ')+l.quiz.explanation;}
+  else if(action==='quiz'){const l=lessons.find(x=>x.id===b.dataset.lesson),answer=Number(b.dataset.answer);b.closest('.quiz-options').querySelectorAll('button').forEach(x=>x.classList.remove('correct','incorrect'));b.classList.add(answer===l.quiz.answer?'correct':'incorrect');$('.quiz-feedback').textContent=(answer===l.quiz.answer?'Yes. '+l.quiz.explanation:'Try again. '+(l.quiz.hints?.[answer]||l.quiz.explanation));}
   else if(action==='challenge-note'){
     const note=$('#lesson-note');
     note.focus({preventScroll:true});
@@ -1035,6 +1057,7 @@ main.addEventListener('click',e=>{const hair=$('.hair-settings');if(hair?.open&&
     if(added)saved.completed.push(id);
     if($('#lesson-note'))saved.notes[id]=$('#lesson-note').value;
     if(!persist()){if(added)saved.completed=saved.completed.filter(item=>item!==id);return;}
+    visitRoute(learningRoute,id);
     b.textContent='Completed ✓';toast('Lesson completed. Keep experimenting.');}
   else if(action==='save-setup'){
     const name = prompt('Name this lighting study',lessonsById.get(activeLessonId)?.title||currentPreset.name)?.trim();

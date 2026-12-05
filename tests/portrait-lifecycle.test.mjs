@@ -334,3 +334,25 @@ test('the live draft badge stays readable across software passes and vanishes on
  assert.equal(badge.hidden,true);assert.equal(canvas.dataset.renderDraft,'false');
  renderer.disposePortraits();
 });
+
+test('keep when ready waits for detail and cancels on a different scene',async()=>{
+ const canvas=canvasFixture().parent.current;
+ let signals,captures=0;
+ canvas.toBlob=done=>{captures++;done(new Blob(['finished']));};
+ const renderer=createPortraitRenderer({loadCpu:async()=>({createMeshCpuPortraitRenderer:(_,callbacks)=>{
+   signals=callbacks;
+   return {update(){signals.onStatus('Refining detailed model',false);signals.onCaptureReady(true);},dispose(){}};
+ }})});
+ await renderer.renderPortrait(canvas,{id:'a'},{engine:'software'});
+ const pending=renderer.capturePortraitFrame(canvas,{waitForDetail:true});
+ assert.equal(captures,0);
+ signals.onStatus('Detailed model ready',true);
+ assert.equal((await pending).blob.size,8);
+ await renderer.renderPortrait(canvas,{id:'b'},{engine:'software'});
+ const cancelled=renderer.capturePortraitFrame(canvas,{waitForDetail:true});
+ await renderer.renderPortrait(canvas,{id:'c'},{engine:'software'});
+ signals.onStatus('Detailed model ready',true);
+ assert.equal(await cancelled,null);
+ assert.equal(captures,1);
+ renderer.disposePortraits();
+});

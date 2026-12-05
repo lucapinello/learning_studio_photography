@@ -81,7 +81,7 @@ export const patternLessons = [{
     success: 'You can distinguish the divided face from a lit triangle and choose which portrait fits the intended mood.'
   },
   quiz: {question: 'Which observation most clearly separates split from Rembrandt lighting on this face?',
-    options: ['The background is dark', 'There is only one flash', 'The far cheek loses its small triangle of direct light'],
+    options: ['The shadow under the nose points downward', 'The far eye shows a reflection from the key', 'The far cheek loses its lit triangle'],
     answer: 2, explanation: 'Both looks can use one flash and the same wall. The placement of light across the face distinguishes them.'},
   relatedLessonIds: ['classic-shaping', 'broad-short-study', 'low-key'],
   references: [{label: 'Dawn M. Wayand · Loop, Rembrandt and split lighting', url: 'https://www.adorama.com/alc/3-essential-lighting-styles-better-portraiture/'}]

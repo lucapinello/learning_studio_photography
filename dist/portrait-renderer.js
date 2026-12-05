@@ -4,7 +4,7 @@ import {preloadCharacter,watchCharacter} from './character-source.js?v=0.7.59';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
-export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.64'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.64'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.64'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.8.2'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
 function loadModule(mode){
@@ -35,6 +35,17 @@ function status(record,message,finished=false){
   const draft=record.mode==='cpu'&&!finished;
   const refining=draft||record.mode==='gpu'&&message.includes('Refining light');
   record.canvas.dataset.renderDraft=String(refining);
+  const keep=pane?.querySelector('[data-action="keep-frame"]');
+  if(keep)keep.textContent=refining?'Keep when ready':'Keep frame';
+  const quick=pane?.querySelector('[data-action="live-frames"]');
+  if(quick && !quick.hasAttribute('aria-haspopup') && quick.getAttribute('aria-disabled')!=='true'){
+    if(refining && quick.textContent!=='Keep when ready'){
+      quick.dataset.readyLabel=quick.textContent;
+      quick.textContent='Keep when ready';
+    }else if(!refining && quick.textContent==='Keep when ready'){
+      quick.textContent=quick.dataset.readyLabel||'Keep frame';
+    }
+  }
   const badge=pane?.querySelector('[data-portrait-quality]');
   if(badge){
     const samples=message.match(/(\d+) samples \/ (\d+)/);
@@ -221,9 +232,21 @@ function retryGpuPreview(canvas){
   updateTrial(trial,owner.state,owner.revision);
   return trial.completion;
 }
-async function capturePortraitFrame(canvas){
+async function capturePortraitFrame(canvas,{waitForDetail=false}={}){
   const record=records.get(canvas);
-  if(!record||record.canvas!==canvas||record.disposed||!record.canCapture||canvas.dataset.drawPending)return null;
+  if(!record||record.canvas!==canvas||record.disposed||(!record.canCapture&&!waitForDetail)||canvas.dataset.drawPending)return null;
+  if(waitForDetail){
+    // Only accept the image that was being refined at click time. A new
+    // edit, navigation or renderer swap invalidates the pending request.
+    const revision=record.revision;
+    const deadline=Date.now()+90000;
+    while(canvas.dataset.renderDraft==='true'){
+      await new Promise(resolve=>setTimeout(resolve,100));
+      if(record.disposed||record.revision!==revision||record.canvas!==canvas||
+        canvas.dataset.drawPending||Date.now()>=deadline)return null;
+    }
+    if(!record.canCapture)return null;
+  }
   const render={path:record.mode};
   if(record.mode==='gpu'){
     const composite=record.controller?.redrawForCapture();

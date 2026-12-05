@@ -7,7 +7,7 @@ import {modifierFit} from '../dist/equipment.js';
 
 const lesson=lessons.find(l=>l.id==='relative-size');
 test('both face studies begin with the widest difference and keep the actual 65 cm reference',()=>{
-  const groups=lesson.sections.filter(s=>s.comparison).map(s=>s.comparison);
+  const groups=lesson.sections.filter(s=>s.comparison?.id.startsWith('softbox-')).map(s=>s.comparison);
   assert.deepEqual(groups.map(g=>g.id),['softbox-female','softbox-male']);
   for(const group of groups){
     assert.equal(group.images.length,3);

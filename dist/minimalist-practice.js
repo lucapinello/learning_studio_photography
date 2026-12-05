@@ -13,13 +13,13 @@ export const minimalistPractice = [{
   summary: 'See how much fill your room already provides. Compare three photographs made with the same key and a white or black surface beside the sitter.',
   comparison: {
     title: 'Where should the card stand?',
-    caption: 'Look down on the sitter with the camera at the bottom. The longer arrow shows where the softbox points. The short arrow beside each card points out of its working face, toward the shadow cheek. Put tape at both ends of the board so you can keep its position and angle when you change the surface. Make the three photographs in your room.',
+    caption: 'Look down on the sitter with the camera at the bottom. The longer arrow shows where the softbox points. The short arrow beside each card marks its orientation toward the shadow cheek. The black card blocks reflected light. Put tape at both ends of the board so you can keep its position and angle when you change the surface. Make the three photographs in your room.',
     images: [
       { src: './assets/lessons/passive-card-empty.svg', width: 320, height: 285, label: 'No card · room fill',
         alt: 'Overhead plan. The sitter faces the camera. One softbox in front and to camera left aims at the sitter. The space between the shadow cheek on camera right and a pale wall is open.' },
-      { src: './assets/lessons/passive-card-white.svg', width: 320, height: 285, label: 'White card · same key',
+      { src: './assets/lessons/passive-card-white.svg', width: 320, height: 285, label: 'White card · arrow shows facing',
         alt: 'The white board stands at the two floor marks on camera right, slightly forward of the sitter and between cheek and wall. Its white face points back toward the shadow cheek and can receive light from the key.' },
-      { src: './assets/lessons/passive-card-black.svg', width: 320, height: 285, label: 'Black card · same marks',
+      { src: './assets/lessons/passive-card-black.svg', width: 320, height: 285, label: 'Black card · arrow shows facing',
         alt: 'The same camera, sitter, light and two floor marks. The matte black face now points toward the shadow cheek, with the pale wall behind the card.' }
     ]
   },
@@ -54,8 +54,8 @@ export const minimalistPractice = [{
   },
   quiz: {
     question: 'The white card brightens the far cheek, but the black card looks like the no-card frame. What is a plausible explanation?',
-    options: ['The black card needs a stronger flash of its own', 'The board added a return path in white, while little light was arriving from the wall behind it', 'The key moved closer in every frame'],
-    answer: 1,
+    options: ['Black and white both reflect as much light as the wall did.', 'The black surface cancels the key as well as the wall reflection.', 'White adds light. The wall returned very little.'],
+    answer: 2,
     explanation: 'White can return light that previously missed the face. Black can remove existing return light only where that light passes through the board’s position.'
   }
 }, {
@@ -100,7 +100,7 @@ export const minimalistPractice = [{
   },
   quiz: {
     question: 'Why does another 60 cm usually matter less at 2.40 m than at 1.20 m?',
-    options: ['The extra distance is a smaller fraction of the starting distance', 'The softbox gets physically wider', 'The camera automatically changes ISO'],
+    options: ['It is a smaller fraction of the distance.', 'The same softbox subtends a larger angle farther away.', 'The wall begins receiving less light relative to the face.'],
     answer: 0,
     explanation: 'The relative increase drops from 50% to 25%. Direct light still falls, but the change in stops is smaller.'
   },

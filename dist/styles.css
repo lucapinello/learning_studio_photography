@@ -838,3 +838,24 @@ body:has(#plan-dialog[open]){overflow:hidden}
  .live-actions [data-action=manage-frames]{font-size:.73rem}
 }
 .live-actions [hidden],.kept-frame-row button[hidden]{display:none}
+
+/* Keep the photograph directly under the opening, with tools below it. */
+.lesson-picker{display:none}
+.study-zoom,.study-zoom:hover,.study-zoom:focus{display:block;padding:0;border:0;width:100%;min-height:0;background:transparent;cursor:zoom-in;border-radius:8px}
+.study-zoom:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.transfer-practice a{color:var(--cyan);text-decoration:underline;text-underline-offset:.2em}
+.pose-option{margin:1rem 0;border-top:1px solid var(--line)}
+.pose-option summary,.lesson-picker summary{padding:.8rem 0;color:var(--cyan);cursor:pointer;font-weight:600}
+.pose-option .lesson-section>h2{display:none}
+.pose-option .lesson-section{margin-top:.2rem}
+.lesson-article .lede+.comparison-study{margin-top:1.25rem}
+@media screen and (max-width:720px){
+  .lesson-picker{display:block}
+  .lesson-picker[open]{flex-basis:100%}
+  .lesson-picker .lesson-jump{display:flex}
+  .lesson-page-nav{display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap}
+  .lesson-page-nav>button{font-size:.82rem;padding:.45rem .55rem}
+  .lesson-article .lede{margin-bottom:1rem}
+  .lesson-article .lede+.comparison-study>h2{font-size:1.18rem;line-height:1.3}
+  .lesson-article .comparison-study-images:has(img[src$=".svg"]){grid-template-columns:1fr}
+}
