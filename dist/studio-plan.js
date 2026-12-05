@@ -1,6 +1,6 @@
-import {poseDrop,isSeated,poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.62';
-import {LIGHT_COLORS} from './simulator.js?v=0.7.62';
-import {getCameraPose} from './camera.js?v=0.7.62';
+import {poseDrop,isSeated,seatOffset,seatedLimbs,poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.63';
+import {LIGHT_COLORS} from './simulator.js?v=0.7.63';
+import {getCameraPose} from './camera.js?v=0.7.63';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -63,7 +63,7 @@ export function subjectPlanGeometry(subject={}) {
   const {bodyYaw,headYaw}=poseFacing(pose);
   const headRoll=pose==='head-tilt'?.174533:0;
   const leaning=pose==='forward-lean',pitch=mannequinHeadPitch(pose),pivot=[0,0,1.08];
-  const shift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
+  const shift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:seatOffset(pose);
   const drop=poseDrop(pose),seated=isSeated(pose);
   const bodyHeight=z=>.985+(z-.985)*.663-drop;
   const bodyPoint=([x,y,z])=>[x*Math.cos(bodyYaw)-y*Math.sin(bodyYaw),x*Math.sin(bodyYaw)+y*Math.cos(bodyYaw),bodyHeight(z)];
@@ -72,16 +72,22 @@ export function subjectPlanGeometry(subject={}) {
   const torsoPoint=p=>{
     const point=bodyPoint(p);
     if(leaning)return add(point,schematicLeanOffset(point[2]));
+    if(seated){
+      const shift=seatedLimbs(pose,Math.sign(p[0])).shoulder;
+      const factor=Math.max(0,Math.min(1,(p[2]-.54)/.36));
+      return add(point,[shift[0]*factor,shift[1]*factor,shift[2]*factor*.663]);
+    }
     point[2]+=shoulderContourRise(p[0],p[2],shoulder,lift);
     return point;
   };
   const shoulderShift=leaning?schematicLeanOffset(bodyHeight(.90)):[0,0,0];
   const armPoint=p=>{
+    if(seated)return torsoPoint(p);
     const point=add(bodyPoint(p),shoulderShift);
     if(p[0]<0)point[2]+=lift;
     return point;
   };
-  const neckBase=leaning?add([0,.02,.94],schematicLeanOffset(.94)):[0,.02,.94-drop];
+  const neckBase=leaning?add([0,.02,.94],schematicLeanOffset(.94)):add([0,.02,.94-drop],seatOffset(pose).map(v=>v*.75));
   const headPoint=([x,y,z])=>{
     x*=.72;y*=.72;z=1.25+(z-1.25)*.72;
     const dy=y-pivot[1],dz=z-pivot[2],yy=dy*Math.cos(pitch)-dz*Math.sin(pitch),zz=dy*Math.sin(pitch)+dz*Math.cos(pitch);
@@ -92,14 +98,14 @@ export function subjectPlanGeometry(subject={}) {
   const outline=[[-hip,.04,base],[-waist,.04,.54],[-shoulder,.04,.90],[-.08,.04,1.00],[.08,.04,1.00],[shoulder,.04,.90],[waist,.04,.54],[hip,.04,base]].map(torsoPoint);
   const arms=[-1,1].map(side=>{
     const a=[side*shoulder,.035,.90];let b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18];
-    if(seated)return [a,[side*.22,-.04,.81],[side*.125,-.16,.69],[side*.11,-.27,.62]].map(bodyPoint);
+    if(seated)return [torsoPoint(a),...seatedLimbs(pose,side).arm.map(bodyPoint)];
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];}
     if(pose==='arms-crossed'){b=[side*(shoulder+.01),side===-1?-.04:-.075,side===-1?.59:.565];c=[-side*.125,side===-1?-.20:-.255,side===-1?.72:.675];}
     if(pose==='hair-tuck'&&side===-1)return [a,...templeArm].map(bodyPoint);
     if(pose==='hand-chin'&&side===1)return [a,[.28,-.04,.70],[.07,-.16,1.14],[.04,-.18,1.18]].map(bodyPoint);
     return [a,b,c].map(armPoint);
   });
-  const legs=seated?[-1,1].map(side=>[[side*.09,0,.54],[side*.11,-.32,.46],[side*.14,-.30,-.02]].map(bodyPoint)):[];
+  const legs=seated?[-1,1].map(side=>seatedLimbs(pose,side).leg.map(bodyPoint)):[];
   return {feminine,pose,legs,bodyYaw,headYaw,headRoll,outline,arms,neckBase,head:headPoint([0,0,1.25]),headTop:headPoint([0,0,1.44]),nose:headPoint([0,-.22,1.25]),noseTriangle:[[-.055,-.13,1.25],[0,-.24,1.25],[.055,-.13,1.25]].map(headPoint),shoulders:[[-shoulder,.035,.90],[shoulder,.035,.90]].map(armPoint)};
 }
 

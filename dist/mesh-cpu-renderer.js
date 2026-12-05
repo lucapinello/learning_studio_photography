@@ -1,9 +1,9 @@
 import {THREE,MeshBVH,StaticGeometryGenerator} from './vendor/mesh-vendor.js';
-import {getCameraPose,makeCameraRay} from './camera.js?v=0.7.62';
+import {getCameraPose,makeCameraRay} from './camera.js?v=0.7.63';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 import {clamp,evToFactor,flashExposure,ambientExposure,beamFactor,hexToLinear} from './light-math.js';
 import {rectangleIrradiance} from './daylight-math.js';
-import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.62';
+import {backdropReflectance,roomOccludes} from './mannequin.js?v=0.7.63';
 import {normalizeRenderSettings,softwareRenderPasses} from './render-quality.js?v=0.7.0';
 import {yieldForPortraitPaint} from './mesh-bvh-worker.js?v=0.7.2';
 
@@ -64,7 +64,7 @@ function sampleMap(texture,pixels,uv,lod=0){
   }
   return result;
 }
-function prepareMaterials(materials){return materials.map(material=>({material,scalpHair:/^portrait_hair(?:\.\d+)?$/.test(material.name),map:prepareTexture(material.map),alphaMap:prepareTexture(material.alphaMap),normalMap:prepareTexture(material.normalMap)}));}
+function prepareMaterials(materials){return materials.map(material=>({material,eye:/^portrait_eyes\b/.test(material.name),skin:/^portrait_skin\b/.test(material.name),scalpHair:/^portrait_hair(?:\.\d+)?$/.test(material.name),map:prepareTexture(material.map),alphaMap:prepareTexture(material.alphaMap),normalMap:prepareTexture(material.normalMap)}));}
 function materialColor(info,uv,lod=0){
   const m=info.material,tex=sampleMap(m.map,info.map,uv,lod),color=m.color||{r:.5,g:.5,b:.5};
   const decode=m.map?.colorSpace===THREE.SRGBColorSpace;
@@ -150,7 +150,7 @@ function prepareLights(state,sampleCount,extraShadowSamples){
     // probe. Keep a separate disk sequence for the final floor shadow.
     const floorSamples=radius&&extraShadowSamples
       ?samples.concat(diskSamples(Math.max(0,Math.min(48,112-samples.length)),Math.PI/2)):samples;
-    return {...l,position,direction,samples,floorSamples,baseCount,strength:evToFactor(l.ev)*exp,color:hexToLinear(l.gel),beam:clamp(Number(l.beam)||(l.modifier==='snoot'?14:70),8,175)};
+    return {...l,position,direction,radius,samples,floorSamples,baseCount,strength:evToFactor(l.ev)*exp,color:hexToLinear(l.gel),beam:clamp(Number(l.beam)||(l.modifier==='snoot'?14:70),8,175)};
   });
 }
 function roomIntersection(origin,direction,room,windows){
@@ -174,6 +174,36 @@ function ceilingFill(state,room,sampleCount){
   const samples=areaSamples(corners,sampleCount);
   return {corners,samples,normal:[0,0,-1],radiance:Math.max(0,state.ambient||0),color:[1,1,1],width,height,ceiling:true};
 }
+// Reflect the viewing ray through the actual emitter plane. A small angular
+// transition approximates corneal roughness and the pixel footprint. This
+// avoids both a fixed painted glint and a separate bright dot for each probe.
+function eyeReflection(point,normal,view,source,footprint,visible){
+  const cosine=dot(normal,view);
+  if(cosine<=0)return 0;
+  const ray=normal.map((v,i)=>2*cosine*v-view[i]);
+  const axis=source.normal||source.direction,center=source.center||source.position;
+  const incidence=-dot(ray,axis);
+  if(incidence<=0)return 0;
+  const distance=dot(axis,point.map((v,i)=>v-center[i]))/incidence;
+  if(distance<=0)return 0;
+  const hit=point.map((v,i)=>v+distance*ray[i]),delta=hit.map((v,i)=>v-center[i]);
+  const blur=distance*(.028+Math.min(.32,footprint/.011));
+  let edge,energy;
+  if(source.center){
+    edge=Math.min(source.width/2-Math.abs(dot(delta,source.tangent)),source.height/2-Math.abs(dot(delta,source.bitangent)));
+    energy=source.radiance*Math.PI;
+  }else{
+    const r=source.radius||.009;
+    edge=r-Math.hypot(...delta);
+    const beam=beamFactor(incidence,source.beam,source.modifier,Boolean(source.grid));
+    energy=source.strength*beam/(r*r+blur*blur);
+  }
+  if(edge<=-blur||!energy)return 0;
+  const coverage=THREE.MathUtils.smoothstep(edge,-blur,blur);
+  const fresnel=.025+.975*(1-cosine)**5;
+  return energy*coverage*fresnel*DISPLAY_SCALE*visible(point,normal,hit);
+}
+
 export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,mesh:existingMesh}={}){
   samples=Math.max(1,Math.min(64,Math.round(Number(samples)||6)));
   extraShadowSamples=Math.max(0,Math.min(64,Math.round(Number(extraShadowSamples)||0)));
@@ -198,11 +228,19 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
       color=roomHit.wall==='back'?backdropReflectance(state.background,state.backdrop,point[0],point[2]):roomHit.wall==='floor'?[.22,.22,.22]:[.35,.35,.35];
     }else return [0,0,0];
     const rgb=[0,0,0],view=norm(origin.map((v,i)=>v-point[i]));
+    const eye=meshHit?.info.eye,skin=meshHit?.info.skin;
     for(const light of lights){
       let diffuse=0,specular=0,minVisibility=1,maxVisibility=0;
       const floor=!meshHit&&roomHit.wall==='floor';
       const probes=floor?light.floorSamples:light.samples;
       let count=light.baseCount;
+      // At a grazing angle the first disk probes can all be behind the
+      // tangent plane. Also check skin where every early ray was blocked.
+      if(skin&&count<probes.length){
+        const height=dot(normal,light.position.map((v,j)=>v-point[j]));
+        const tilt=dot(normal,light.direction);
+        if(height*height<light.radius**2*(1-tilt*tilt))count=probes.length;
+      }
       for(let i=0;i<count;i++){
         const source=probes[i];
         const vector=source.map((v,i)=>v-point[i]),distance=Math.hypot(...vector),wi=norm(vector),incidence=dot(normal,wi);
@@ -214,13 +252,18 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
           minVisibility=Math.min(minVisibility,transmission);
           maxVisibility=Math.max(maxVisibility,transmission);
           // On the floor also check dark patches for small gaps. Fully lit
-          // floors and the model itself keep their original sampling budget.
-          if(maxVisibility-minVisibility>.05||(floor&&minVisibility<.95))count=probes.length;
+          // floors retain their original sampling budget.
+          if(maxVisibility-minVisibility>.05||((floor||skin)&&minVisibility<.95))count=probes.length;
         }
         if(transmission<=0)continue;
         const value=light.strength*beam*transmission/Math.max(.0064,distance*distance);diffuse+=value*incidence;
-        if(meshHit){const half=norm(wi.map((v,i)=>v+view[i]));specular+=value*Math.max(0,dot(normal,half))**Math.max(8,2/(roughness*roughness+.015))*.035;}
+        if(meshHit&&!eye){
+          const half=norm(wi.map((v,i)=>v+view[i]));
+          const exponent=skin?2/(roughness**4)-2:Math.max(8,2/(roughness*roughness+.015));
+          specular+=value*Math.max(0,dot(normal,half))**exponent*(skin?.11*incidence:.035);
+        }
       }
+      if(eye)specular+=count*eyeReflection(point,normal,view,light,pixelCone*meshHit.distance,visible);
       for(let c=0;c<3;c++)rgb[c]+=(diffuse*color[c]*DISPLAY_SCALE+specular)*light.color[c]/count;
     }
     for(const window of daylight){
@@ -234,7 +277,8 @@ export function createCpuScene(character,state,{samples=6,extraShadowSamples=0,m
       // only, so nearby finite windows cannot exceed a diffuse hemisphere.
       let visibility=total>1e-12?unblocked/total:0;
       if(total<=1e-12){const corner=window.corners.reduce((a,b)=>dot(normal,b.map((v,i)=>v-point[i]))>dot(normal,a.map((v,i)=>v-point[i]))?b:a);visibility=visible(point,normal,corner);}
-      for(let c=0;c<3;c++)rgb[c]+=exact*visibility*continuous*color[c]*window.color[c]*DISPLAY_SCALE;
+      const glint=eye&&!window.ceiling?eyeReflection(point,normal,view,window,pixelCone*meshHit.distance,visible):0;
+      for(let c=0;c<3;c++)rgb[c]+=(exact*visibility*color[c]*DISPLAY_SCALE+glint)*continuous*window.color[c];
     }
     if(meshHit&&meshHit.alpha<.995&&depth<16&&throughput*(1-meshHit.alpha)>.005){
       const next=point.map((v,i)=>v+direction[i]*CONTINUATION_EPSILON),under=trace(next,direction,pixelCone,depth+1,throughput*(1-meshHit.alpha));
@@ -266,7 +310,7 @@ function writeDisplayPixel(data,pixel,rgb){
   data[i+3]=255;
 }
 
-export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.62')}={}){
+export async function createMeshCpuPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},loadCharacterModule=()=>import('./character-model.js?v=0.7.63')}={}){
   const {loadCharacter,applyCharacterPose,disposeCharacter}=await loadCharacterModule();
   let disposed=false,revision=0,asset=null,form='',mesh=null,meshKey='',jobTimer=null,pendingFirst=null;
   let lastRenderKey='',lastRenderJob=null;

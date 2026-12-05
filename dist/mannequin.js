@@ -1,9 +1,9 @@
-import {poseDrop,isSeated,poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.62';
+import {poseDrop,isSeated,seatOffset,seatedLimbs,poseFacing,templeArm,mannequinHeadPitch,schematicLeanOffset,rightShoulderLift,shoulderContourRise} from './pose-directions.js?v=0.7.63';
 // Analytic demonstration geometry, not an anatomical scan or a hair-fibre model.
 // Hair is made of clipped, overlapping volumes. It participates in the same
 // intersections and shadow rays as the clay bust; no rim is painted into it.
 import {hexToLinear} from './light-math.js';
-import {makeCameraRay} from './camera.js?v=0.7.62';
+import {makeCameraRay} from './camera.js?v=0.7.63';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 
@@ -105,6 +105,10 @@ export function createMannequin(subject={}){
   const posedRows=leaning?bodyRows.map(([z,width,depth,y])=>{
     const [,forward,drop]=schematicLeanOffset(.985+(z-.985)*.663);
     return [z+drop/.663,width,depth,y+forward];
+  }):seated?bodyRows.map(([z,width,depth,y])=>{
+    const shift=seatedLimbs(pose,0).shoulder;
+    const factor=Math.max(0,Math.min(1,(z-.54)/.36));
+    return [z+shift[2]*factor,width,depth,y+shift[1]*factor];
   }):bodyRows;
   const torso=profile(seated?[[.43,.21,.13,.03],...posedRows.slice(3)]:posedRows,MATERIAL.CLOTH);torso.selfShadow=true;
   const body=[torso];
@@ -114,9 +118,11 @@ export function createMannequin(subject={}){
   for(const side of [-1,1]){
     let a=[side*shoulder,.035,.90],b=[side*(shoulder+.035),-.005,.57],c=[side*(shoulder+.015),-.04,.18],tip=[side*(shoulder+.005),-.055,.065];
     if(seated){
-      b=[side*.22,-.04,.81];c=[side*.125,-.16,.69];tip=[side*.11,-.27,.62];
-      const knee=[side*.11,-.32,.46];
-      body.push(limb([side*.09,.01,.54],knee,.09,.11),limb(knee,[side*.14,-.30,-.02],.065,.075));
+      const parts=seatedLimbs(pose,side);
+      a=a.map((v,i)=>v+parts.shoulder[i]);
+      [b,c,tip]=parts.arm;
+      const [hip,knee,ankle]=parts.leg;
+      body.push(limb(hip,knee,.09,.11),limb(knee,ankle,.065,.075));
     }
     if(pose==='hand-hip'&&side===1){b=[.49,-.025,.64];c=[.25,-.14,.45];tip=[.23,-.15,.40];}
     if(pose==='hair-tuck'&&side===-1)[b,c,tip]=templeArm;
@@ -164,7 +170,7 @@ export function createMannequin(subject={}){
     head.forEach(s=>transformed(s,m,offset));
   }
   body.forEach(s=>poseTransform(s,bodyYaw,0,[0,0,.55],[0,0,-drop]));
-  const headShift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:[0,0,0];
+  const headShift=leaning?schematicLeanOffset(1.04):pose==='chin-down'?[0,-.018,-.006]:seatOffset(pose);
   headShift[2]-=drop;
   head.forEach(s=>poseTransform(s,headYaw,mannequinHeadPitch(pose),[0,0,1.08],headShift));
   return [...body,...head].map(setBound);

@@ -1,4 +1,4 @@
-import {getCameraPose} from './camera.js?v=0.7.62';
+import {getCameraPose} from './camera.js?v=0.7.63';
 import {normalizeRoom, normalizeWindows, windowFrame} from './room.js';
 import {lightMeasurement} from './studio-feedback.js?v=0.7.47';
 

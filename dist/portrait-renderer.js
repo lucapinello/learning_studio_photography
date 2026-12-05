@@ -1,10 +1,10 @@
-import {renderPortrait as renderCompatibilityPortrait} from './simulator.js?v=0.7.62';
+import {renderPortrait as renderCompatibilityPortrait} from './simulator.js?v=0.7.63';
 import {paintLoader} from './studio-loading.js?v=0.7.59';
 import {preloadCharacter,watchCharacter} from './character-source.js?v=0.7.59';
 
 // GPU and software rendering share the same rigged characters. Only a failed
 // character load falls back to the original simplified mannequin.
-export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.62'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.62'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
+export function createPortraitRenderer({loadGpu=()=>import('./mesh-renderer.js?v=0.7.63'),loadCpu=()=>import('./mesh-cpu-renderer.js?v=0.7.63'),renderCompatibility=renderCompatibilityPortrait,warmCharacter=form=>typeof window==='undefined'?Promise.resolve():preloadCharacter(form)}={}){
 const records=new WeakMap(),active=new Set();
 let gpuModule,cpuModule,gpuUnavailable=false;
 function loadModule(mode){
@@ -33,6 +33,15 @@ function status(record,message,finished=false){
   // Software previews are drawable before all shadow and hair passes finish.
   // Keep those frames available for comparison and name early exports explicitly.
   const draft=record.mode==='cpu'&&!finished;
+  const refining=draft||record.mode==='gpu'&&message.includes('Refining light');
+  record.canvas.dataset.renderDraft=String(refining);
+  const badge=pane?.querySelector('[data-portrait-quality]');
+  if(badge){
+    const samples=message.match(/(\d+) samples \/ (\d+)/);
+    const amount=samples?samples[1]+'/'+samples[2]:'';
+    badge.hidden=!refining;
+    badge.textContent='Draft · '+(amount||'Refining…');
+  }
   const download=pane?.querySelector('[data-action="save-portrait"]');
   const label=draft?'Save draft PNG':'Save portrait PNG';
   if(download&&download.textContent!==label)download.textContent=label;
@@ -43,6 +52,7 @@ function status(record,message,finished=false){
   const overlay=pane?.querySelector('[data-portrait-loader]');
   if(overlay){
     overlay.hidden=!loading||Boolean(record.hasImage);
+    if(badge&&!overlay.hidden)badge.hidden=true;
     overlay.style.top=record.canvas.offsetTop+'px';
     overlay.style.height=record.canvas.clientHeight+'px';
     if(!overlay.hidden)paintLoader(overlay,message,record.transfer);

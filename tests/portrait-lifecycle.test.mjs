@@ -314,3 +314,23 @@ test('changing engine or leaving the lab cancels a pending retry and ignores its
   renderer.disposePortraits();
  }
 });
+
+test('the live draft badge stays readable across software passes and vanishes on completion',async()=>{
+ const {parent}=canvasFixture(),badge={},canvas=parent.current;
+ const original=parent.querySelector;
+ parent.querySelector=selector=>selector==='[data-portrait-quality]'?badge:original(selector);
+ let status;
+ const renderer=createPortraitRenderer({loadCpu:async()=>({createMeshCpuPortraitRenderer:(_,callbacks)=>{
+   status=callbacks.onStatus;
+   return {update(){callbacks.onCaptureReady(true);},dispose(){}};
+ }})});
+ await renderer.renderPortrait(canvas,{},{engine:'software'});
+ for(const text of ['Refining detailed model · 95%','Refining detailed model · 0%','Refining hair detail']){
+   status(text);
+   assert.equal(badge.hidden,false);assert.equal(badge.textContent,'Draft · Refining…');
+   assert.equal(canvas.dataset.renderDraft,'true');
+ }
+ status('Detailed model ready',true);
+ assert.equal(badge.hidden,true);assert.equal(canvas.dataset.renderDraft,'false');
+ renderer.disposePortraits();
+});

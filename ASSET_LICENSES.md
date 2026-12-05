@@ -108,18 +108,18 @@ the left arm and wrist to each rig so the fingers rest along the front of the
 clothing. The source clip provides the torso, head and opposite arm.
 For Arms crossed, each rig has a fitted pair of upper arms, forearms and wrists.
 The source clip supplies its finger curl and the rest of the pose.
-Nine additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
+Twelve additional runtime clips use those same CC0 rigs. Side profile and Over the shoulder rotate the body and
 head. Hand near temple lifts the right arm while holding the head still. Slight
 chin lift rotates the neck and head while keeping the shoulders fixed. Three-quarter,
 face turned back keeps the original three-quarter body and turns the face 33°
 across the camera axis by rotating the neck and head. Lean slightly forward
 tilts the torso from the hips while the head stays level and the feet remain planted.
 The shoulder study rotates the right clavicle and preserves the hanging upper arm’s orientation.
-The two seated poses use fitted leg and hand rotations and lower the rig 0.26 m.
+Five seated poses use fitted leg and hand rotations and lower the rig 0.26 m. The forward lean, supported elbow and relaxed poses use additional spine and arm rotations. Seated shirt hems use pelvis weights in place of thigh weights.
 The app builds the stool from cylinders and tapers each boot shaft under the
 trousers. These poses require no additional model download. Skin is a portable textured
 PBR approximation; it does not simulate measured skin subsurface transport.
-Hair, eyebrows, eyelashes, and the eye shell use alpha masks. Fine strands,
+Hair, eyebrows and eyelashes use texture coverage. Both rigs use their own opaque eye texture with fitted convex normals for reflections. Fine strands,
 contact shadows, cloth deformation, and hand contact remain approximate.
 
 ## Landing-page preview
@@ -171,3 +171,8 @@ Nine original software portraits for lessons 3, 21, 52 and 53 use the rigged fem
 ## Seated comparisons in lesson 10
 
 Four original 400 × 500 renders show both CC0 figures seated square and turned on the same procedural stool. The comparison uses one face-aimed key at 1.39 m with a 0.99 m aim mark. Rebuild with `node scripts/render-lesson-studies.mjs seated-feminine.webp seated-turn-feminine.webp seated-masculine.webp seated-turn-masculine.webp`. No external photographs, textures or models were added.
+
+
+### Seated variations and eye reflections
+
+Six more 400 × 500 views compare the relaxed seat, forward lean and supported elbow on each rig. Two original eye crops show the upper key alone and lower fill added. All are workshop software renders using the same CC0 characters, lighting controls and textures. Rebuild in Bash with `node scripts/render-lesson-studies.mjs seated-{lean,elbow,relaxed}-{feminine,masculine}.webp catchlight-{upper,pair}.webp clamshell-{upper,lower-fill}.webp`.

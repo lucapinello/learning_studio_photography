@@ -101,6 +101,30 @@ export const seatedStudy = {
   ]
 };
 
+export const seatedLeanStudy = {
+  id:'seated-lean-study',
+  title:'Follow the hand as the sitter leans in',
+  caption:'Compare three frames of the same sitter at a time. Look first at the shoulder line, then at the space between the raised hand and the cheek. The stand and camera stay fixed. The softbox still points toward the face.',
+  images:['Female','Male'].flatMap((name,i)=>{
+    const form=i?'masculine':'feminine';
+    return [
+      image('seated-relaxed-'+form+'.webp',name+' · relaxed','One knee angles out on image right. The hand on that side hangs beside the thigh.'),
+      image('seated-lean-'+form+'.webp',name+' · leaning forward','Both hands rest near the knees, one farther forward. The shoulders come toward the lens.'),
+      image('seated-elbow-'+form+'.webp',name+' · elbow on knee','The elbow on image left rests just behind the knee. The hand turns edge-on below the cheek.')
+    ];
+  })
+};
+
+export const catchlightStudy = {
+  id:'clamshell-catchlights',
+  title:'Find the second reflection',
+  caption:'These matching crops show the eye on image left in the female model’s Hair and face detail view. Find the pale reflection just under the upper lid. With B on, a fainter reflection appears lower in the eye.',
+  images:[
+    image('catchlight-upper.webp','A alone · upper key','A pale reflection touches the upper edge of the iris.'),
+    image('catchlight-pair.webp','A with B at −2 EV','A second reflection appears beneath the pupil while the upper reflection stays in place.')
+  ]
+};
+
 export const hipArmShape = {
   id: 'hand-on-hip',
   title: 'Follow the space inside the elbow',

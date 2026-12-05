@@ -7,6 +7,7 @@ import { loadStudyCharacter, renderStudyPixels } from './software-study.mjs';
 import { applyCharacterPose, disposeCharacter } from '../dist/character-model.js';
 import { createCpuScene } from '../dist/mesh-cpu-renderer.js';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
+import { aimForPose } from '../dist/pose-directions.js';
 import { comparisonScene } from '../dist/study-state.js';
 import { normalizeRoom, normalizeWindow } from '../dist/room.js';
 import { editStudioCamera, resizeStudioRoom } from '../dist/studio-controls.js';
@@ -141,6 +142,11 @@ const frames = [
   ['cheek-balance-matched-b.webp', 'neutral', {}, 'detail', 'soft-loop', { ...cheekBalanceStudy, lightChanges: balancedB }],
   ['fill-side-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 65, crop: fillDirectionCrop }],
   ['fill-front-solo.webp', 'neutral', {}, 'detail', 'soft-loop', { openingLesson: 'fill-shadow-direction', soloFillAngle: 0, crop: fillDirectionCrop }],
+  ...[false,true].map(fill=>[
+    'catchlight-'+(fill?'pair':'upper')+'.webp','neutral',{},'detail','clamshell',
+    {openingLesson:'clamshell-beauty',hairTone:'light',lightChanges:[{id:'B',on:fill}],
+      crop:{fullWidth:1904,fullHeight:2380,left:572,top:920},samples:16,extraShadowSamples:32}
+  ]),
   ['clamshell-upper.webp', 'neutral', {}, 'portrait', 'clamshell', { openingLesson: 'clamshell-beauty', crop: clamshellCrop }],
   ['clamshell-lower-fill.webp', 'neutral', {}, 'portrait', 'clamshell', { crop: clamshellCrop }],
   ['hair-accent-on.webp', 'neutral', {}, 'portrait', 'three-light'],
@@ -163,8 +169,8 @@ const frames = [
   ['window-flash-160.webp', 'neutral', { on: true }, 'portrait', 'single-light', { openingLesson: 'window-flash-balance' }],
   ['torso-front.webp', 'neutral', {}, 'body', 'single-light', { openingLesson: 'face-body-contours', crop: torsoCrop, samples: 64 }],
   ['torso-side.webp', 'neutral', { x: keyDistance * Math.sin(sideAngle), y: -keyDistance * Math.cos(sideAngle) }, 'body', 'single-light', { openingLesson: 'face-body-contours', crop: torsoCrop, samples: 64 }],
-  ...['feminine','masculine'].flatMap(form=>['seated','seated-turn'].map(pose=>[
-    `${pose}-${form}.webp`,pose,{z:1.39,target:[0,0,.99]},'body','single-light',
+  ...['feminine','masculine'].flatMap(form=>['seated','seated-turn','seated-lean','seated-elbow','seated-relaxed'].map(pose=>[
+    `${pose}-${form}.webp`,pose,aimForPose([{z:1.39,target:[0,0,1.25]}],'neutral',pose)[0],'body','single-light',
     {openingLesson:'posing-and-light',form,hairTone:form==='feminine'?'light':'chestnut',samples:16,extraShadowSamples:48}
   ])),
   ['pose-front.webp', 'neutral', {}, 'body'],

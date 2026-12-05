@@ -1,5 +1,5 @@
-import {getCameraPose} from './camera.js?v=0.7.62';
-import {normalizeWindows} from './room.js';
+import {getCameraPose} from './camera.js?v=0.7.63';
+import {normalizeRoom,normalizeWindows} from './room.js';
 import {describePortraitRender} from './study-state.js?v=0.7.44';
 
 const sourceIds = ['A', 'B', 'C', 'D'];
@@ -67,7 +67,7 @@ function cameraPosition(scene) {
 
 // The title and label arguments come from stock course and control definitions.
 // Read numeric settings and slot letters from the scene, never saved setup or kit names.
-export function keptFrameMetadata({lessonTitle, presetTitle, formLabel, poseLabel, viewLabel, scene, selected, comparisonMode}) {
+export function keptFrameMetadata({lessonTitle, presetTitle, formLabel, poseLabel, viewLabel, draft=false, scene, selected, comparisonMode}) {
   const source = sourceIds.includes(selected) ? selected : null;
   const mode = source ? comparisonMode : '';
   const comparison = mode === 'solo' ? source + ' only' : mode === 'without' ? 'Without ' + source : 'Full setup';
@@ -85,6 +85,15 @@ export function keptFrameMetadata({lessonTitle, presetTitle, formLabel, poseLabe
   const placement = cameraPosition(scene || {});
   const facts = {pose: poseLabel, model: formLabel, view: viewLabel, ...placement.facts, ...exposure};
   const details = [...new Set([lessonTitle, presetTitle, formLabel, poseLabel, viewLabel].filter(Boolean))];
+  const tone=scene?.subject?.hairTone;
+  const hair=scene?.subject?.hair==='none'?'Hair off':
+    ['dark','chestnut','light'].includes(tone)?tone[0].toUpperCase()+tone.slice(1)+' hair':'';
+  if(hair){facts.hair=hair;details.push(hair);}
+  const room=normalizeRoom(scene?.room);
+  facts.wall='Back wall '+room.backdropY.toFixed(2)+' m';
+  facts.dimensions='Room '+[room.width,room.depth,room.height].map(n=>n.toFixed(2)).join(' × ')+' m';
+  details.push(facts.wall,facts.dimensions);
+  if(draft)details.unshift('Draft captured while refining');
   details.push(placement.detail, Object.values(exposure).filter(Boolean).join(', '));
   for (const light of lights) {
     const position = lightPosition(light), parts = Object.values(position);
@@ -110,19 +119,20 @@ export function keptFrameMetadata({lessonTitle, presetTitle, formLabel, poseLabe
     if (ambient > 0) details.push(facts.ambient);
   }
   return {
-    label: comparison + ' · ' + (outputs.join(', ') || 'Flashes off'),
+    draft, lessonTitle, label: comparison + ' · ' + (outputs.join(', ') || 'Flashes off'),
     detail: details.filter(Boolean).join(' · '),
     facts
   };
 }
 
-export function keptFrameSummary(frames) {
+export function keptFrameSummary(frames,{differenceFirst=false}={}) {
   const labels = frames.map(frame => frame?.label || '');
   const [first, second] = frames;
   if (!first || !second || first.label !== second.label) return {labels, note: ''};
   const key = Object.keys(first.facts || {}).find(name => first.facts[name] && second.facts?.[name]
     && first.facts[name] !== second.facts[name]);
-  if (key) return {labels: frames.map(frame => frame.label + ' · ' + frame.facts[key]), note: ''};
+  if (key) return {labels: frames.map(frame => differenceFirst
+    ? frame.facts[key] + ' · ' + frame.label : frame.label + ' · ' + frame.facts[key]), note: ''};
   return {labels, note: 'The settings shown in these summaries match.'};
 }
 
@@ -140,7 +150,7 @@ export function createKeptFrames(urls = URL) {
     return pending[slot] !== null;
   }
 
-  async function keep(slot, getBlob, {label, detail, facts}) {
+  async function keep(slot, getBlob, {label, detail, facts, draft, lessonTitle}) {
     checkSlot(slot);
     if (disposed) return 'cancelled';
     if (pending[slot]) return 'busy';
@@ -157,7 +167,7 @@ export function createKeptFrames(urls = URL) {
       const frameDetail = [detail, ...Object.values(renderFacts)].filter(Boolean).join(' · ');
       const previewUrl = urls.createObjectURL(blob);
       const replaced = frames[slot];
-      frames[slot] = Object.freeze({previewUrl, label, detail: frameDetail, facts: Object.freeze({...capturedFacts, ...renderFacts})});
+      frames[slot] = Object.freeze({previewUrl, label, draft, lessonTitle, detail: frameDetail, facts: Object.freeze({...capturedFacts, ...renderFacts})});
       if (replaced) urls.revokeObjectURL(replaced.previewUrl);
       return 'saved';
     } catch {

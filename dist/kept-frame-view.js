@@ -1,4 +1,4 @@
-import {createKeptFrames, keptFrameSummary} from './kept-frames.js?v=0.7.62';
+import {createKeptFrames, keptFrameSummary} from './kept-frames.js?v=0.7.63';
 import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=0.7.55';
 
 const store = createKeptFrames();
@@ -25,6 +25,11 @@ export function keptFramePanel(escape) {
   </section>`;
 }
 
+function displaySummary(){
+  const {labels,note}=keptFrameSummary(store.frames,{differenceFirst:true});
+  return {labels:labels.map((label,i)=>store.frames[i]?.draft?'Draft · '+label:label),note};
+}
+
 function refresh() {
   const panel = document.querySelector('#kept-frames');
   if (!panel) return;
@@ -48,16 +53,21 @@ function refresh() {
   summary.hidden = !count && !busy;
   compare.hidden = !full;
   compare.setAttribute('aria-disabled', String(busy));
-  const {labels, note} = keptFrameSummary(store.frames);
+  const {labels,note}=displaySummary();
+  const manage=panel.parentElement.querySelector('[data-action="manage-frames"]');
+  if(manage)manage.hidden=!count;
+  const lessons=[...new Set(store.frames.map(f=>f?.lessonTitle).filter(Boolean))];
+  if(quick&&full)quick.title=lessons.join(' / ');
+  else if(quick)quick.removeAttribute('title');
   const matchNote = panel.querySelector('[data-frame-match-note]');
   matchNote.textContent = note;
   matchNote.hidden = !note;
   for (const row of panel.querySelectorAll('.kept-frame-row')) {
     const slot = Number(row.dataset.slot), frame = store.frames[slot];
     row.hidden = !frame;
-    row.querySelector('[data-frame-label]').textContent = labels[slot];
+    row.querySelector('[data-frame-label]').textContent = [labels[slot],frame?.lessonTitle].filter(Boolean).join(' · ');
     const replace = row.querySelector('button');
-    replace.hidden = !full;
+    replace.hidden = !frame;
     replace.setAttribute('aria-disabled', String(busy));
   }
   const notice = panel.querySelector('.kept-frame-status');
@@ -68,13 +78,23 @@ function refresh() {
 
 export function mountKeptFrames(pane, capture, metadata) {
   const panel = pane.querySelector('#kept-frames');
-  const openViewer = mountFrameViewer(panel, () => pending() ? [] : store.frames.filter(Boolean).map(frame => ({
-    src:frame.previewUrl, label:frame.label, detail:frame.detail, alt:`Kept portrait. ${frame.label}`
-  })));
+  const openViewer = mountFrameViewer(panel, () => {
+    if(pending())return [];
+    const {labels}=displaySummary();
+    return store.frames.map((frame,i)=>frame&&({
+      src:frame.previewUrl, label:labels[i], detail:frame.detail, alt:'Kept portrait. '+labels[i]
+    })).filter(Boolean);
+  });
   pane.addEventListener('click', async event => {
     const button = event.target.closest('[data-action]');
     if (!button) return;
     let action = button.dataset.action;
+    if(action==='manage-frames'){
+      const first=panel.querySelector('[data-action="replace-frame"]');
+      if(first&&!first.hidden)first.focus();
+      panel.scrollIntoView({block:'center'});
+      return;
+    }
     if (action === 'live-frames') {
       if (nextSlot() === -1) return openViewer(button);
       action = 'keep-frame';
@@ -90,7 +110,8 @@ export function mountKeptFrames(pane, capture, metadata) {
     const replacing = action === 'replace-frame';
     const slot = replacing ? Number(button.dataset.slot) : nextSlot();
     if (slot < 0 || (replacing && !store.frames[slot])) return;
-    const task = store.keep(slot, capture, metadata());
+    const info=metadata();
+    const task = store.keep(slot, capture, info);
     message = `Keeping frame ${slot + 1}…`;
     refresh();
     const result = await task;
@@ -98,6 +119,7 @@ export function mountKeptFrames(pane, capture, metadata) {
     if (result === 'saved') {
       message = replacing ? `Frame ${slot + 1} replaced.`
         : slot === 0 ? 'Frame 1 kept. Keep a second frame to compare.' : 'Both frames are ready to compare.';
+      if(info.draft)message='Frame '+(slot+1)+' kept as a draft. For a sharper image, wait for refining to finish and replace it.';
     } else if (result === 'unavailable') {
       message = 'The portrait is updating. Try again when the image is ready.';
     }

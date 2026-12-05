@@ -5,18 +5,18 @@ import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy } from './visual-studies.js?v=0.7.62';
-import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.62';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=0.7.63';
+import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.7.63';
 import { minimalistPractice } from './minimalist-practice.js?v=0.7.50';
 import { fickEarlyStudies } from './fick-early-studies.js?v=0.7.58';
 import { fickMiddleLessons } from './fick-middle-studies.js?v=0.7.43';
 import { fickLateStudies } from './fick-late-studies.js?v=0.7.41';
-import { decodedPractice } from './decoded-practice.js?v=0.7.62';
+import { decodedPractice } from './decoded-practice.js?v=0.7.63';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.7.57';
 import { reflectionPractice } from './reflection-practice.js?v=0.7.2';
-import { crossedArmPractice } from './crossed-arm-practice.js?v=0.7.62';
+import { crossedArmPractice } from './crossed-arm-practice.js?v=0.7.63';
 import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.7.34';
-import { shoulderPractice } from './shoulder-practice.js?v=0.7.62';
+import { shoulderPractice } from './shoulder-practice.js?v=0.7.63';
 import { normalizeRoom, normalizeWindow } from './room.js';
 import { skinColorPractice } from './skin-color-practice.js?v=0.7.46';
 import { flashMeterPractice } from './flash-meter-practice.js?v=0.7.57';
@@ -193,6 +193,8 @@ const coreLessons = [
         text: 'For this detail study, use Reset starting setup. Choose Hair and face detail in Framing, leave A aimed at Face and keep Hair on in Chestnut. Under Pose, select Three-quarter turn and then Three-quarter, face turned back. Switch directly between the two to keep the shoulder angle fixed. Repeat the pair after changing Model. With a sitter, ask them to keep their shoulders comfortable and turn their nose a little toward the softbox.' },
       { heading: 'Bring the key down for a seated portrait', comparison: seatedStudy,
         text: 'Choose Reset starting setup and keep Upper body framing. Select Seated · hands on thighs. The automatic camera and Face aim move down 26 cm. The stand stays at 1.65 m, so the light now comes from a steeper angle. Look at the eyes and the shadow below the nose. Lower A to 1.39 m to restore its original angle and distance. Keep this frame, then change only Pose to Seated · angled toward camera. Compare the shoulders and the space around the elbows. Repeat with the other model. With a real sitter, measure the change in eye height and adjust by that amount.' },
+      { heading: 'Let the sitter lean toward the light', comparison: seatedLeanStudy,
+        text: 'Leave A at 1.39 m and use Upper body framing. Try Seated · relaxed, then Seated · leaning forward. Keep the second frame. Now choose Seated · elbow on knee and keep it beside the first. The face moves lower and closer to the lens. What happens to the shadow under the brow? If the eyes go dark, lower A a little and compare again. In person, let the sitter find a comfortable point of support and turn the broad palm slightly away from the camera.' },
       { heading: 'Give the arms a deliberate shape', comparison: hipArmShape,
         text: 'Choose Reset starting setup for the female model in Upper body framing and Straight-on reference. In Lights, select A. Move Direction around subject from −45° to +45° and change Aim at from Face to Upper body. Keep the 65 cm softbox there for both pictures. Find the arm on image right, then choose Hand on hip. Notice where the elbow reveals the wall and where the fingers overlap the clothing. Return to Straight-on reference before trying Arms crossed and looking for overlap or cast shadows. With a sitter, invite a light touch and a comfortable elbow position.' },
       { heading: 'Check the eyes when the chin changes',
@@ -302,6 +304,8 @@ const coreLessons = [
     sections: [
       { heading: 'Let the upper source lead', text: 'Reverse the box assignments for this exercise. Place the AD300 with the Lapgood 80 cm above the camera axis, tilted down toward a seated subject. Use the V100 with the Godox S65T 65 cm on its own Bowens bracket below the lens and tilt it up. Keep a clear shooting gap between them. A slight lateral offset can make the supports practical, but large offsets introduce a different left-to-right lighting pattern.' },
       { heading: 'Add lower fill slowly', text: 'The lab opens with only upper key A on. With lower fill B selected, inspect the shadows beneath the nose, lower lip, and chin. Switch B on at its starting output of −2 EV, then increase its output until those shadows open. If the lower source becomes too strong, it can create upward shadows, bright nostrils, or two competing directions. With a sitter, check for a second catchlight as the lower source comes on. Inspect its position and any reflections in glasses in the actual photograph. A small change in light height or angle can move a reflection away from the pupil.' },
+      { heading: 'Read the light in the eye', comparison: catchlightStudy,
+        text: 'A catchlight is a reflection of a light source in the eye. Reset the setup, choose Hair and face detail and keep a frame with A alone. Switch on B at −2 EV and wait for the image to sharpen before keeping the second frame. Check the reflection and the shadow below the nose together. An eyelid can hide the upper reflection, especially on the male model. Try lowering A slightly. The reflections are approximate, so judge the balance by the shadows on the face.' },
       { heading: 'Explore a crisper variant', text: 'For a separate test, switch off B and move its S65T to the upper light in place of the Lapgood. Photograph the diffused S65T first. If you have its deflector plate, follow the assembly instructions and repeat with the plate. Match cheek brightness and keep the upper stand fixed. Removing diffusion can change both brightness and character, so re-meter or retest. Do not assume a plate exactly duplicates a dedicated rigid beauty dish. A background or hair light is optional; this setup can succeed with just two sources.' }
     ],
     exercise: { title: 'Find the lower-fill limit', steps: ['Start with the upper key only and make a reference frame.', 'Switch on lower fill B at its starting output of −2 EV.', 'Increase B in small steps, watching for a shadow that starts to fall upward.', 'Compare the nose, chin and eye-socket shadows and return to your preferred balance. With a sitter, check the catchlights in the final photograph.'], success: 'You can recognize when lower fill supports the upper key and when it begins competing with it.' },

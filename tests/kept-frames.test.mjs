@@ -263,3 +263,19 @@ test('otherwise matched kept frames distinguish captured sampling and actual ren
   assert.deepEqual(store.frames[1].facts, base.facts);
   store.dispose();
 });
+
+test('compared portraits distinguish the back wall, visible hair tone and draft state',async()=>{
+  const input=jade(),{store}=fixture();
+  const meta=(tone='dark',wall=1.8,hair='sculpted')=>keptFrameMetadata({...input,draft:true,
+    scene:{...input.scene,room:{backdropY:wall},subject:{hair,hairTone:tone}}});
+  for(const [second,difference] of [[meta('light'),'Light hair'],[meta('dark',.7),'Back wall 0.70 m'],[meta('light',.7,'none'),'Hair off']]){
+    const summary=keptFrameSummary([meta(),second]);
+    assert.ok(summary.labels[1].endsWith(difference));
+    assert.ok(second.detail.includes(difference));
+  }
+  assert.deepEqual(meta('dark',1.8,'none').facts,meta('light',1.8,'none').facts);
+  await store.keep(0,png,meta());
+  assert.equal(store.frames[0].draft,true);
+  assert.equal(store.frames[0].lessonTitle,input.lessonTitle);
+  assert.match(store.frames[0].detail,/Draft/);
+});

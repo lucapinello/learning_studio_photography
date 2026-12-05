@@ -9,7 +9,7 @@ const notebook = overrides => ({completed:[], notes:{}, setups:[], kit:defaultKi
 const setup = overrides => ({name:'My key study',date:'11/30/2026',presetId:'single-light',scene:structuredClone(presets[0]),...overrides});
 
 test('a backup round trip keeps seated poses, three-quarter turns and a forward lean as distinct saved setups', () => {
-  const scenes = ['three-quarter', 'three-quarter-turn-back', 'forward-lean', 'seated', 'seated-turn'].map(pose => ({
+  const scenes = ['three-quarter', 'three-quarter-turn-back', 'forward-lean', 'seated', 'seated-turn', 'seated-lean', 'seated-elbow', 'seated-relaxed'].map(pose => ({
     ...structuredClone(presets[0]), subject:{form:'feminine', pose, hair:'sculpted', hairTone:'chestnut'}
   }));
   const stored = notebook({setups:scenes.map(scene => setup({scene}))});

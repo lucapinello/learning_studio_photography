@@ -1,4 +1,4 @@
-import { cameraPositionFromOrbit } from './camera.js?v=0.7.62';
+import { cameraPositionFromOrbit } from './camera.js?v=0.7.63';
 
 const target = [0, 0, 1.12];
 

@@ -1,4 +1,4 @@
-import {getCameraPose,cameraPositionFromOrbit} from './camera.js?v=0.7.62';
+import {getCameraPose,cameraPositionFromOrbit} from './camera.js?v=0.7.63';
 import {normalizeRoom,normalizeWindow,normalizeWindows} from './room.js';
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));

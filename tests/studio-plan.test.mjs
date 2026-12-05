@@ -341,3 +341,22 @@ test('both seated views align the floor plan, fallback, automatic camera and lig
     assert.deepEqual(aimForPose(aimed,pose,'neutral'),lights);
   }
 });
+
+test('seated changes move face aim and detail framing together, preserve body framing and round-trip wall and stand marks',()=>{
+  const lights=[{z:1.39,target:[0,0,1.25]},{z:1.6,target:[.04,.02,1.37]},{z:1.1,target:[.1,1.8,1.25]}];
+  let previous='neutral',next=lights;
+  for(const [pose,height] of [['seated-lean',.95],['seated-elbow',.85],['seated-relaxed',.99],['seated',.99]]){
+    const subject={pose,form:'feminine'},geometry=subjectPlanGeometry(subject);
+    next=aimForPose(next,previous,pose);
+    near(next[0].target[2],height);
+    next[0].target.forEach((n,i)=>near(n,geometry.head[i]));
+    assert.equal(next[0].z,1.39);assert.deepEqual(next[2],lights[2]);
+    const camera=getCameraPose({subject,view:'detail'});
+    near(camera.target[2],height-.005);near(camera.target[1],geometry.head[1]);
+    near(getCameraPose({subject,view:'body'}).target[2],.63);
+    const head=createMannequin(subject).find(s=>s.z===1.247);
+    transformPoint([0,-.22,1.25],head.transform).forEach((n,i)=>near(geometry.nose[i],n));
+    previous=pose;
+  }
+  assert.deepEqual(aimForPose(next,previous,'neutral'),lights);
+});

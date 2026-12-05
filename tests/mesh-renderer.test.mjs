@@ -417,7 +417,7 @@ for (const form of ['female', 'male']) test(`the ${form} right shoulder lifts wh
   assert.deepEqual(sampledVertices(asset), restingSurface);
 });
 
-for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and sixteen distinct skinned poses`,async()=>{
+for(const form of ['male','female'])test(`production ${form} GLB loads in Three with a face anchor and nineteen distinct skinned poses`,async()=>{
   const gltf=await geometryOnlyGlb(form),asset=prepareCharacter(gltf),marker=asset.source.getObjectByName('portrait_face_anchor');
   assert.ok(marker,'Export must carry its precise face-height anchor');
   near(marker.getWorldPosition(new THREE.Vector3()).y,1.25);
@@ -432,7 +432,7 @@ for(const form of ['male','female'])test(`production ${form} GLB loads in Three 
   applyCharacterPose(asset,{pose:'three-quarter'});
   const threeQuarterPoints = fixedBones.map(rigPosition), threeQuarterMesh = sampledVertices(asset);
   const facingAngles = {'seated-turn':[32,6],'three-quarter': [25,13], 'three-quarter-turn-back': [25,-20], 'side-profile': [-65,-88], 'over-shoulder': [106,43]};
-  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up','forward-lean','shoulder-lift','seated','seated-turn']){
+  for(const pose of ['three-quarter','three-quarter-turn-back','chin-down','hand-hip','arms-crossed','head-tilt','hand-chin','side-profile','over-shoulder','hair-tuck','chin-up','forward-lean','shoulder-lift','seated','seated-turn','seated-lean','seated-elbow','seated-relaxed']){
     assert.ok(asset.animations.some(clip=>clip.name===pose),`Missing authored ${pose} clip`);
     applyCharacterPose(asset,{pose});const posed=sampledVertices(asset);
     assert.equal(posed.length,neutral.length);
@@ -525,4 +525,38 @@ test('the seated portrait shows trousers at the visible shin instead of the boot
     const ray=makeCameraRay(camera,(x+.5)/400,(y+.5)/500);
     assert.match(mesh.hit(ray.origin,ray.direction).info.material.name,/trousers/);
   }
+});
+
+for(const form of ['female','male'])test(form+' lean and elbow poses fit the clothed surfaces and restore the standing hem',async t=>{
+  const asset=prepareCharacter(await geometryOnlyGlb(form));
+  t.after(()=>disposeCharacter(asset));
+  const get=name=>asset.source.getObjectByName(name),point=name=>get(name).getWorldPosition(new THREE.Vector3());
+  const shirt=get(form==='female'?'female_casualsuit01':'male_casualsuit06');
+  const trousers=get(shirt.name+'_1'),skin=get('Portrait_'+form+'_skin');
+  const standing=shirt.geometry.attributes.skinIndex,foot=point('ball_l').y;
+  const gap=(a,b,limit=.03)=>a.boundsTree.closestPointToGeometry(b,new THREE.Matrix4(),{},{},0,limit)?.distance??Infinity;
+  for(const pose of ['seated-lean','seated-elbow','seated-relaxed']){
+    applyCharacterPose(asset,{pose});
+    for(const side of ['l','r'])near(point('ball_'+side).y,foot);
+    assert.notEqual(shirt.geometry.attributes.skinIndex,standing);
+    const lap=skinnedSurface(trousers,/./);
+    for(const side of ['l','r']){
+      const hand=skinnedSurface(skin,new RegExp('^(hand|thumb|index|middle|ring|pinky).*_'+side+'$'));
+      const clearance=gap(hand,lap);
+      assert.ok(clearance>0,pose+' hands must clear trousers');
+      if(pose==='seated-lean'||(pose==='seated-relaxed'&&side==='r'))assert.ok(clearance<.006);
+      if(pose==='seated-elbow'&&side==='r'){
+        const face=skinnedSurface(skin,/^(head|neck)/);
+        const arm=skinnedSurface(skin,/^(lowerarm|upperarm).*_r$/);
+        const rest=gap(arm,lap);
+        assert.ok(rest>0&&rest<.005,'elbow rests on the thigh');
+        assert.ok(gap(hand,face)>.018,'fingers clear jaw');
+        face.dispose();arm.dispose();
+      }
+      hand.dispose();
+    }
+    lap.dispose();
+  }
+  applyCharacterPose(asset,{pose:'neutral'});
+  assert.equal(shirt.geometry.attributes.skinIndex,standing);
 });

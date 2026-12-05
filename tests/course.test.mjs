@@ -740,3 +740,18 @@ test('the seated study pairs both rigs under the same realigned face key',()=>{
   for(const {src} of comparison.images)
     assert.equal(readFileSync(new URL('../dist/'+src,import.meta.url)).toString('ascii',8,12),'WEBP');
 });
+
+test('the seated lean series and the clamshell eye pair have original frames for the instructed comparisons',()=>{
+  for(const [lessonId,id,files] of [
+    ['posing-and-light','seated-lean-study',['feminine','masculine'].flatMap(form=>['relaxed','lean','elbow'].map(pose=>'seated-'+pose+'-'+form))],
+    ['clamshell-beauty','clamshell-catchlights',['catchlight-upper','catchlight-pair']]
+  ]){
+    const lesson=lessons.find(l=>l.id===lessonId);
+    const images=lesson.sections.find(s=>s.comparison?.id===id).comparison.images;
+    assert.deepEqual(images.map(img=>img.src.split('/').at(-1)),files.map(f=>f+'.webp'));
+    for(const {src,alt} of images){
+      assert.ok(alt.length>36);
+      assert.equal(readFileSync(new URL('../dist/'+src,import.meta.url)).toString('ascii',8,12),'WEBP');
+    }
+  }
+});

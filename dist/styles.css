@@ -422,9 +422,10 @@ main:has(.lab-workspace){max-width:1540px;padding-top:1.2rem}
 .comparison-study{margin:2rem 0}
 .comparison-study h2{font-size:1.45rem;margin-bottom:.9rem}
 .comparison-study-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.45rem,1.5vw,1rem)}
-.comparison-study-images:has(> :where(:nth-child(3):last-child)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.comparison-study-images:has(> :where(:nth-child(3),:nth-child(6)):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media screen and (max-width:600px){
-  .comparison-study-images:has(> :where(:nth-child(3):last-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .comparison-study-images:has(> :where(:nth-child(3),:nth-child(6)):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .comparison-study-images:has(> :nth-child(6):last-child){grid-auto-flow:column;grid-template-rows:repeat(3,auto)}
 }
 @media screen and (max-width:480px){
   .comparison-study-images:has(img[src$=".svg"]){grid-template-columns:minmax(0,1fr)}
@@ -829,3 +830,11 @@ body:has(#plan-dialog[open]){overflow:hidden}
 .meter-row>span+span{height:.75rem;background:var(--line);border-radius:3px;overflow:hidden}
 .meter-row i{display:block;height:100%;background:var(--cyan)}
 .meter-row:first-child i{background:var(--accent)}
+
+/* Keep refinement visible with the image, including the sticky phone view. */
+.portrait-quality{position:absolute;left:.4rem;top:.4rem;padding:.22rem .45rem;border-radius:.35rem;background:#071019e8;color:#fff;font-size:.75rem;font-variant-numeric:tabular-nums;pointer-events:none}
+@media(max-width:570px){
+ .subject-bar>label:is([for=subject-pose],[for=subject-form]){grid-column:1/-1}
+ .live-actions [data-action=manage-frames]{font-size:.73rem}
+}
+.live-actions [hidden],.kept-frame-row button[hidden]{display:none}

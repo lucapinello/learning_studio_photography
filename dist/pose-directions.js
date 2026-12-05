@@ -37,7 +37,7 @@ export const facingStudies = {
 export const templeArm = [[-0.23, -0.19, 1.11], [-0.090, -0.170, 1.28], [-0.065, -0.125, 1.46]];
 
 export const seatDrop=.26;
-export const isSeated=pose=>pose==='seated'||pose==='seated-turn';
+export const isSeated=pose=>['seated','seated-turn','seated-lean','seated-elbow','seated-relaxed'].includes(pose);
 export const poseDrop=pose=>isSeated(pose)?seatDrop:0;
 const seatedTurn={bodyYaw:radians(32),headYaw:radians(6)};
 const straight = {bodyYaw: 0, headYaw: 0};
@@ -51,15 +51,47 @@ export function poseFacing(pose) {
   return Object.hasOwn(facingStudies, pose) ? facingStudies[pose] : straight;
 }
 
-// Move the aim marks with the sitter, keeping all stands and wall targets fixed.
+// Additional eye displacement for the two fitted rigs, rounded to the
+// centimetre. The original seated translation still positions the stool.
+export function seatOffset(pose){
+  switch(pose){
+    case 'seated-lean':return [0,-.16,-.04];
+    case 'seated-elbow':return [-.03,-.28,-.14];
+    case 'seated-relaxed':return [.04,-.02,0];
+    default:return [0,0,0];
+  }
+}
+export function poseMark(pose){
+  const p=seatOffset(pose);
+  p[2]-=poseDrop(pose);
+  return p;
+}
+
+// Shared approximate silhouettes for placement and the compatibility figure.
+// These heights are in the schematic's unscaled body coordinates.
+export function seatedLimbs(pose,side){
+  const elbow=pose==='seated-elbow',relaxed=pose==='seated-relaxed';
+  const hanging=side>0&&(relaxed||elbow);
+  const [x,y,z]=seatOffset(pose);
+  const shoulder=[x*.75,y*.72,(z*.77+(relaxed?-side*.02:elbow?side*.015:0))/.663];
+  let arm=[[side*.22,-.04,.81],[side*.125,-.16,.69],[side*.11,-.27,.62]];
+  if(pose==='seated-lean')arm=[[side*.22,-.12,.77],[side*.125,side<0?-.25:-.21,.64],[side*.11,side<0?-.36:-.32,.54]];
+  if(elbow&&side<0)arm=[[-.14,-.24,.62],[-.13,-.36,.84],[-.12,-.43,1.00]];
+  if(hanging)arm=[[.27,elbow?-.22:-.08,.71],[.24,elbow?-.29:-.10,.49],[.24,elbow?-.32:-.13,.32]];
+  const spread=side>0&&relaxed?.115:0;
+  const leg=[[side*.09,0,.54],[side*.11+spread,-.32+spread*.25,.46],[side*.14+spread,-.30+spread*.25,-.02]];
+  return {shoulder,arm,leg};
+}
+
+// Keep offsets from the subject mark and leave stands and wall aim alone.
 export function aimForPose(lights,previous,next){
-  const change=poseDrop(previous)-poseDrop(next);
-  if(!change)return lights;
+  const from=poseMark(previous),to=poseMark(next);
+  if(from.every((v,i)=>v===to[i]))return lights;
   return lights.map(light=>{
     const t=light.target;
-    if(!t||Math.abs(t[1])>.15)return light;
-    const height=Math.round((t[2]+change)*1e6)/1e6;
-    if(height<0||height>1.7)return light;
-    return {...light,target:[t[0],t[1],height]};
+    if(!t||Math.abs(t[1]-from[1])>.15)return light;
+    const target=t.map((v,i)=>Math.round((v+to[i]-from[i])*1e6)/1e6);
+    if(target[2]<0||target[2]>1.7)return light;
+    return {...light,target};
   });
 }

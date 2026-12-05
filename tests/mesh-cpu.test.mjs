@@ -107,3 +107,24 @@ test('pixel-footprint filtering averages fine cutout coverage while exact shadow
   root.add(plane({z:.1,mat:cutout}),plane({mat:behind}));const mesh=createCpuMesh(root),origin=[8/15-.5,-1,1];
   assert.equal(mesh.hit(origin,[0,1,0]).info.material,cutout);assert.equal(mesh.hit(origin,[0,1,0],Infinity,.5).info.material,behind);mesh.dispose();
 });
+
+test('corneal reflection tracks the emitting aperture, gel, size, visibility and window',()=>{
+  const eye=material({color:0x000000});eye.name='portrait_eyes.001';
+  const root=new THREE.Group();root.add(plane({mat:eye}));
+  const light={id:'A',on:true,x:0,y:-1,z:1,target:[0,0,1],modifier:'softbox',size:.6,ev:0,gel:'#ffffff'};
+  function sample(change={},windows=[]){
+    const scene=createCpuScene(root,{...daylight,windows,lights:[{...light,...change}]});
+    const rgb=scene.trace([0,-1.5,1],[0,1,0]);scene.dispose();return rgb;
+  }
+  assert.ok(sample()[0]>.1);
+  near(sample({x:.9})[0],0);near(sample({on:false})[0],0);
+  near(sample({gel:'#ff0000'})[1],0);
+  assert.ok(sample({x:.36,size:.8})[0]>sample({x:.36,size:.6})[0]);
+  assert.ok(sample({on:false},daylight.windows)[0]>0);
+  // Block just the reflected ray while leaving the oblique viewing ray clear.
+  const angled=()=>{const scene=createCpuScene(root,{...daylight,windows:[],lights:[{...light,x:-.5}]});
+    const value=scene.trace([.5,-1,1],[-1/Math.sqrt(5),2/Math.sqrt(5),0])[0];scene.dispose();return value;};
+  assert.ok(angled()>.1);
+  root.add(plane({x:-.25,z:.5,size:.18}));
+  near(angled(),0);
+});

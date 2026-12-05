@@ -1,4 +1,4 @@
-import { cameraPositionFromOrbit } from './camera.js?v=0.7.62';
+import { cameraPositionFromOrbit } from './camera.js?v=0.7.63';
 
 const fillRadius = Math.hypot(0.4, 1.2);
 const fillAngle = 65 * Math.PI / 180;

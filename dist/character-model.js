@@ -1,5 +1,5 @@
 // Character loading and authored poses shared by GPU and CPU portrait renderers.
-import {seatDrop,poseDrop,isSeated,poseFacing,facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.62';
+import {seatDrop,poseDrop,isSeated,poseFacing,facingStudies,turnBackYaw,upwardChinPitch,forwardLeanPitch} from './pose-directions.js?v=0.7.63';
 import {THREE,GLTFLoader} from './vendor/mesh-vendor.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -39,6 +39,33 @@ function fitBoots(asset){
   }
 }
 
+// The imported iris is a recessed, textured surface without a separate
+// cornea. Fit a convex shading normal over each eye in bind space so both
+// renderers follow the same smooth curvature as the head turns.
+function fitEyeNormals(mesh){
+  const {position:vertices,normal}=mesh.geometry.attributes;
+  if(!normal)return;
+  const world=mesh.matrixWorld,localNormal=new THREE.Matrix3().setFromMatrix4(world).transpose();
+  const point=new THREE.Vector3(),boxes=[new THREE.Box3(),new THREE.Box3()];
+  for(let i=0;i<vertices.count;i++){
+    point.fromBufferAttribute(vertices,i).applyMatrix4(world);
+    boxes[Number(point.x>0)].expandByPoint(point);
+  }
+  for(const box of boxes){
+    if(box.isEmpty())return;
+    const centre=box.getCenter(new THREE.Vector3());
+    const radius=(box.max.y-box.min.y)*.39;
+    centre.z=box.max.z-radius;
+    for(let i=0;i<vertices.count;i++){
+      point.fromBufferAttribute(vertices,i).applyMatrix4(world);
+      if(!box.containsPoint(point))continue;
+      point.sub(centre).applyMatrix3(localNormal).normalize();
+      normal.setXYZ(i,point.x,point.y,point.z);
+    }
+  }
+  normal.needsUpdate=true;
+}
+
 /** Normalize an imported character once, then preserve its authored mesh,
  * skinning and UV materials through all subsequent lighting experiments. */
 export function prepareCharacter(gltf){
@@ -52,7 +79,10 @@ export function prepareCharacter(gltf){
     if(!node.isMesh)return;
     node.frustumCulled=false;node.castShadow=node.receiveShadow=true;
     for(const mat of Array.isArray(node.material)?node.material:[node.material]){
-      mat.metalness=0;mat.roughness=clamp(finite(mat.roughness,.6),.32,.95);
+      const eyes=/^portrait_eyes\b/.test(mat.name);
+      mat.metalness=0;mat.roughness=clamp(finite(mat.roughness,.6),eyes?.13:.32,.95);
+      if(eyes)fitEyeNormals(node);
+      if(/^portrait_skin\b/.test(mat.name))mat.roughness=.48;
       mat.emissive?.setRGB(0,0,0);mat.emissiveIntensity=0;
       if(/hair|brow|lash/i.test(node.name+' '+mat.name)){
         // These cards encode strand coverage, including partially covered
@@ -307,6 +337,60 @@ function createSeatedClips(asset){
     rotated.push(thigh,knee,upper,lower,hand,thumb,index,middle,ring,pinky);
   }
   const seated=fixedPoseClip(base,'seated',rotated);
+  // Generate each variation from the same fitted seat. Work above the seat
+  // in standing coordinates until applyCharacterPose lowers the whole rig.
+  const variations=[];
+  const bones=['spine_01','spine_02','spine_03','clavicle_r','clavicle_l','neck_01','head','foot_l',...rotated.map(b=>b.name)].map(get);
+  if(bones.every(b=>b?.isBone)){
+    const saved=bones.map(b=>b.quaternion.clone());
+    const turn=(b,x,y,z,angle)=>applyWorldRotation(b,new Q().setFromAxisAngle(new V(x,y,z).normalize(),angle).multiply(worldRotation(b)));
+    for(const pose of ['seated-lean','seated-elbow','seated-relaxed']){
+      const elbow=pose==='seated-elbow',relaxed=pose==='seated-relaxed';
+      const pitch=elbow?.84:relaxed?.05:.42;
+      const roll=elbow?.095:relaxed?-.115:0;
+      const rests=['_r','_l'].map(s=>worldRotation(get('hand'+s)));
+      // Hinge above the planted pelvis. Distribute the bend and its
+      // compensation so the face stays directed towards the lens.
+      for(const [name,share] of [['spine_01',.65],['spine_02',.23],['spine_03',.12],['neck_01',-.53],['head',-.47]]){
+        turn(get(name),1,0,0,pitch*share);
+        turn(get(name),0,0,1,roll*share);
+      }
+      if(relaxed){
+        const knee=get('calf_l'),ankle=get('foot_l');
+        const calf=worldRotation(knee),foot=worldRotation(ankle);
+        turn(get('thigh_l'),0,1,0,.39);
+        applyWorldRotation(knee,calf);
+        applyWorldRotation(ankle,foot);
+      }
+      for(const [i,side] of [-1,1].entries()){
+        const [upper,lower,hand]=['upperarm','lowerarm','hand'].map(n=>get(n+(side===1?'_l':'_r')));
+        if(elbow&&side===-1){
+          turn(get('clavicle_r'),0,0,1,female?.092:.07);
+          const point=(b,child,direction)=>applyWorldRotation(b,new Q().setFromUnitVectors(
+            position(child).sub(position(b)).normalize(),direction.normalize()).multiply(worldRotation(b)));
+          point(upper,lower,new V(.10,-1,.10));
+          point(lower,hand,new V(.05,.8,.72));
+          applyWorldRotation(hand,rests[i]);
+          turn(hand,1,0,0,-1.48);
+          turn(hand,0,.8,.72,1.26);
+          for(const finger of ['index','middle','ring','pinky'])turn(get(finger+'_01_r'),0,0,1,-.32);
+          continue;
+        }
+        const hanging=side===1&&(relaxed||elbow);
+        const wrist=hanging?new V(elbow?.228:.265,elbow?.644:.698,elbow?.29:.102):
+          new V(side*.126,(female?.787:.803)-(relaxed?0:side===1?.020:.036),relaxed?.157:side===1?.21:.255);
+        placeArm(upper,lower,hand,wrist,new V(side*.245,.87,hanging?.095:.067));
+        applyWorldRotation(hand,rests[i]);
+        if(hanging){
+          turn(hand,1,0,0,1.06);
+          turn(hand,0,1,0,1.12);
+        }else if(!relaxed)turn(hand,1,0,0,side===1?.03:.10);
+      }
+      variations.push(fixedPoseClip(base,pose,bones));
+      bones.forEach((b,i)=>b.quaternion.copy(saved[i]));
+      asset.group.updateMatrixWorld(true);
+    }
+  }
   const {bodyYaw,headYaw}=poseFacing('seated-turn');
   for(const [name,angle] of [['Root',bodyYaw],['neck_01',(headYaw-bodyYaw)/2],['head',(headYaw-bodyYaw)/2]]){
     const bone=get(name);
@@ -315,7 +399,27 @@ function createSeatedClips(asset){
   }
   const turned=fixedPoseClip(base,'seated-turn',rotated);
   applyCharacterPose(asset,{pose:'neutral'});
-  return [seated,turned];
+  return [seated,turned,...variations];
+}
+
+// Shirt hems share weights with the thighs in the stock standing rigs.
+// On a seated figure those weights fold the fabric into the abdomen. Let
+// the pelvis carry just those influences, retaining every spine weight.
+function fitShirt(asset,seated){
+  if(!asset.hem){
+    const shirt=asset.source.getObjectByName('female_casualsuit01')||asset.source.getObjectByName('male_casualsuit06');
+    if(!shirt?.isSkinnedMesh)return;
+    const index=shirt.geometry.attributes.skinIndex;
+    const names=shirt.skeleton.bones.map(b=>b.name),pelvis=names.indexOf('pelvis');
+    if(pelvis<0)return;
+    const sitting=index.clone();
+    for(let i=0;i<sitting.array.length;i++){
+      if(/^thigh_[lr]$/.test(names[sitting.array[i]]))sitting.array[i]=pelvis;
+    }
+    asset.hem={shirt,standing:index,sitting};
+  }
+  const {shirt,standing,sitting}=asset.hem;
+  shirt.geometry.setAttribute('skinIndex',seated?sitting:standing);
 }
 
 function createStool(asset){
@@ -359,9 +463,15 @@ export function applyCharacterPose(asset,subject={}){
   if(clip){const action=asset.mixer.clipAction(clip);action.reset().play();action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;asset.mixer.update(0);}
   for(const {mat,color,hair} of asset.materials){
     mat.color.copy(color);
-    if(hair&&subject.hairTone){const tint={dark:'#30211a',chestnut:'#79523a',light:'#d3b985'}[subject.hairTone];if(tint)mat.color.multiply(new THREE.Color(tint));}
+    // The stock map already has brown pigment. Compensate in linear
+    // space for the lighter finish while keeping its strand variation.
+    if(hair&&subject.hairTone==='light')mat.color.multiply(new THREE.Color(1.85,2.12,1.92));
+    else if(hair&&['dark','chestnut'].includes(subject.hairTone)){
+      mat.color.multiply(new THREE.Color(subject.hairTone==='dark'?'#30211a':'#79523a'));
+    }
   }
   asset.source.traverse(node=>{if(node.isMesh&&/hair/i.test(node.name+' '+node.material?.name))node.visible=subject.hair!=='none';});
+  fitShirt(asset,isSeated(pose));
   if(isSeated(pose)&&!asset.stool)asset.stool=createStool(asset);
   if(asset.stool)asset.stool.visible=isSeated(pose);
   asset.group.position.y=-poseDrop(pose);
