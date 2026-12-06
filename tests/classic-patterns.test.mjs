@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {lessons, presets, createReferenceScene} from '../dist/course.js';
-import {classicGuide} from '../dist/lesson-library.js';
+import {classicFrames,playlists} from '../dist/lesson-library.js';
 import {allResources, filterResources} from '../dist/resources.js';
 import {lightFloorDistanceLimit} from '../dist/studio-controls.js';
 
@@ -53,8 +53,12 @@ test('the one sitter movement rehearsal preserves its old note key and permits a
 });
 
 test('the classic path adds one active source per step and starts the guide with the correct comparison', () => {
-  const guide = classicGuide(lessons, String);
-  const links = [...guide.matchAll(/href="#lesson\/([^"]+)"/g)].map(match=>match[1]);
+  const links = playlists.classic[1];
+  const frames = classicFrames(lessons);
+  assert.equal(frames.length,4);
+  assert.deepEqual(frames.slice(0,2),lessons[26].comparison.images.slice(0,2));
+  assert.equal(frames[2],lessons[31].comparison.images[1]);
+  assert.equal(frames[3],lessons[33].comparison.images[1]);
   assert.equal(links.length, new Set(links).size);
   for (const id of links) assert.ok(lessons.find(lesson=>lesson.id===id), id);
   assert.deepEqual(links.slice(0,4), ['first-observation','two-light-fill','third-light','four-light-separation']);

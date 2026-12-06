@@ -128,9 +128,17 @@ PBR approximation; it does not simulate measured skin subsurface transport.
 Hair, eyebrows and eyelashes use texture coverage. Both rigs use their own opaque eye texture with fitted convex normals for reflections. Fine strands,
 contact shadows, cloth deformation, and hand contact remain approximate.
 
-## Landing-page preview
+## Homepage illustration
 
-`dist/assets/one-light-female.webp` is an original workshop render of the CC0 female character described above, with its long ponytail, chestnut hair material and straight-on pose. It uses the **Meet one light** detail camera and its single 65 cm softbox at camera left. Rebuild it with `node scripts/render-landing-portrait.mjs` (Python and Pillow required). The script renders at twice the output dimensions with the lab’s software renderer, then downsamples to a 640 × 520 WebP. The home page displays this still before any interactive renderer loads.
+The featured portrait in `dist/assets/home/cinematic-portrait.webp` is a landscape crop rendered directly from the cinematic portrait setup in lesson 57. It uses the CC0 female character with light hair, the lesson’s three-quarter pose, 85 mm camera, neutral softbox and blue rim light. Rebuild it with `node scripts/render-home-cinematic.mjs` (Python and Pillow required).
+
+## Author photograph
+
+`dist/assets/home/luca-pinello.jpeg` is the unmodified [headshot selected by Luca Pinello](https://ds.dfci.harvard.edu/wp-content/uploads/2026/09/luca.jpeg) for his workshop biography. The CC0 designation for the simulator characters does not apply to this photograph.
+
+## Previous landing-page preview
+
+`dist/assets/one-light-female.webp` is an original workshop render of the CC0 female character described above, with its long ponytail, chestnut hair material and straight-on pose. It uses the **Meet one light** detail camera and its single 65 cm softbox at camera left. Rebuild it with `node scripts/render-landing-portrait.mjs` (Python and Pillow required). The script renders at twice the output dimensions with the lab’s software renderer, then downsamples to a 640 × 520 WebP.
 
 ## Softbox and crown studies
 
