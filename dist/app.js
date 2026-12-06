@@ -1,4 +1,4 @@
-import {homeIntro, workshopStory} from './home.js?v=1.0.1';
+import {homeIntro, workshopStory} from './home.js?v=1.0.3';
 import {heightStudy,sourceCounts,exerciseControl} from './lesson-adaptation.js?v=0.9.3';
 import {poseMark,aimForPose,isSeated} from './pose-directions.js?v=0.7.63';
 import {warmStudio} from './studio-loading.js?v=1.0.3';

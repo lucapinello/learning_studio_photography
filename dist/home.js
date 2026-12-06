@@ -43,6 +43,7 @@ export function workshopStory() {
         <p>I wanted to learn studio lighting so I could control the light I’d spent years waiting for. In the studio, I can raise a softbox a few inches, take another frame and see exactly how the shadow under the nose moves.</p>
         <p>I built this workshop so I could try out those ideas before setting up a single flash. I’m sharing it for free in the hope that it helps you find your own way with light, even if you’re starting with <a href="#lesson/window-light-portrait">just a window</a>.</p>
         <div class="story-links">
+          <a href="https://lucapinello.com/">Explore my photography portfolio →</a>
           <a href="https://www.facebook.com/lucapinelloph/">My photography on Facebook →</a>
         </div>
       </div>
