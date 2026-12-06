@@ -58,6 +58,10 @@ def check(page, root):
     headshot.evaluate("(image) => image.decode()")
     expect(locate(".story-print figcaption")).to_have_text("Luca Pinello")
     expect(locate(".story-print figcaption a")).to_have_attribute("href", linkedin)
+    portfolio = locate(".story-links a").first
+    expect(portfolio).to_have_attribute("href", "https://lucapinello.com/")
+    expect(portfolio).to_have_accessible_name("Explore my photography portfolio →")
+    expect(portfolio).to_be_visible()
     for url in ("https://pinellolab.org/",
                 "https://www.facebook.com/lucapinelloph/"):
         expect(locate(f'.story-copy a[href="{url}"]')).to_be_visible()
