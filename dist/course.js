@@ -1,6 +1,6 @@
 import { citeBook } from './book-citations.js?v=0.9.1';
-import { makeWorkshops } from './professional-workshops.js?v=0.9.4';
-import { introductions } from './lesson-introductions.js?v=0.9.2';
+import { makeWorkshops } from './professional-workshops.js?v=1.0.3';
+import { introductions } from './lesson-introductions.js?v=1.0.3';
 import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=0.8.3';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
 import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
@@ -103,8 +103,8 @@ export const presets = [
 
 const coreLessons = [
   {
-    id: 'know-your-lights', title: 'Know your four lights', eyebrow: 'Start with the equipment', duration: '25 min',
-    summary: 'Compare useful capabilities without turning incompatible specifications into a false power ranking.',
+    id: 'know-your-lights', labShortcut: 'ev', labFocus: 'A', labView: 'detail', title: 'Get to know your light', eyebrow: 'Output and coverage', duration: '25 min',
+    summary: 'Start with one light and learn to judge brightness and coverage. Try the optional two-flash test to compare recycling times.',
     sections: [
       { heading: 'Energy and beam are different', text: 'The AD300Pro II is rated at 300 Ws. The V100’s maximum is 100 Ws in manual mode. Watt-seconds describe flash energy; guide numbers describe reach for a particular beam and ISO. A tightly zoomed speedlight can deliver a bright central spot without matching a studio flash’s total energy. Do not convert the Nikon or Sigma guide number into a precise watt-second figure, or predict softbox exposure from it.' },
       { heading: 'Nikon versus Sigma', text: 'At ISO 100 and matched zoom, the SB-5000’s standard FX guide numbers are 34.5, 40.5, and 50 metres at 35, 50, and 105 mm. The Sigma EF-530 DG Super is 31, 40, and 53. Their output is close, and the small advantage changes with zoom. The Nikon’s quoted NiMH recycling is about 1.8 seconds versus about 4 seconds for the Sigma, with different battery test conditions. Faster recycling can matter more than this small output difference.' },
@@ -119,10 +119,13 @@ const coreLessons = [
       },
       { heading: 'Choose by the job', text: 'Use the AD300 when diffusion, distance, or a small aperture demands headroom. The V100 is convenient for frequent changes between a softbox and magnetic accessories. Either older speedlight can carry the small AK-R1 snoot via your SR adapter. For the separate Godox SN-04, use the AD300Pro II with the AD-AS adapter. These are example assignments: use Your kit to map your own flashes to A–D, preserve each exercise’s light roles, and test your actual modifiers. In the lab, EV is an illustrative relative output setting, not a measured output ranking, TTL compensation, or a physical power fraction.' }
     ],
-    labPreparation: 'Use the lab to rehearse changing A’s relative output while the camera and softbox stay put. Make the flash comparisons and recycling measurements with your own equipment.',
+    labPreparation: 'No flash? Keep a frame in the lab, lower A’s Relative output by 1 EV and compare the cheek and nose shadow. With one flash, try the same change at home.',
     exercise: {
-      title: 'Build your own output reference',
+      title: 'Choose a test for the gear you have',
       steps: [
+        'No flash? In the lab, choose Keep frame. Lower A’s Relative output by 1 EV, keep a second frame and compare. Find the nose shadow. Did its position change, or just its brightness? Record your observation and go to the quiz.',
+        'One flash? Set manual exposure within normal sync and check that a no-flash frame looks dark. Photograph a matte wall at 1/8 manual power, then at 1/16. Keep the flash position, zoom and camera settings fixed. Compare the same centre and edge patches in both frames. Where did the light fall off? Record your observation and go to the quiz.',
+        'Optional two-flash test. Use the remaining steps to compare two heads. The Nikon and Sigma are examples.',
         'Fix the camera square to the target, with manual exposure at normal sync, white balance and focus locked. Take a no-flash baseline. If the patches are lit, dim the room and retake it. Test any optical trigger alone and shield its spill while keeping the slave reliable.',
         'Bare pair at equal fraction. Put each flash window on the same mark, aimed at centre with the same orientation and panels stowed. Set both to 50 mm and the same manual fraction, Nikon on FX Standard. Fire one fully ready flash at a time using its tested trigger. Record both unclipped patches.',
         'Softbox pair at equal fraction. Try the Lapgood 80 cm with a Bowens speedlight bracket that fits both heads in turn. Keep the same box, diffusers, head zoom and insertion depth. Fix the front face and aim on their marks. Swap heads at the bare pair’s fraction and record both patches.',
@@ -139,7 +142,7 @@ const coreLessons = [
           ['Recycle · batteries, three times (s)', '', '']
         ]
       },
-      success: 'You can choose a flash using its working power setting, edge coverage and observed recycling time.'
+      success: 'You can explain how output changes brightness and how placement shapes shadows. With two flashes, you can compare coverage and recycling time at matched centre brightness.'
     },
     quiz: {
       question: 'You need the same softbox exposure for a series of staff portraits. At which settings should you time how soon each flash is ready again?',
@@ -476,9 +479,9 @@ const additionalLessons = [
       { heading: 'Use the lab, then the room', text: 'Open the one-light lab and move the active source. Notice the nose shadow, shaded cheek, and background. Repeat the same movement with your actual light. The study character uses approximate anatomy and materials; your face, room bounce, modifier beam, and skin will produce differences. Treat a mismatch as an observation to investigate rather than evidence that one picture is wrong.' }
     ],
     exercise: { title: 'Make three intentional frames', steps: [
-      'Open the lab. In Lights, A starts at −45° and only the 65 cm softbox is on. Look beneath the eye on image right and predict how bright that cheek will stay.',
-      'Set Direction around subject to −75°. Keep the light height, distance and output fixed. Compare the same cheek with the starting frame.',
-      'Keep the starting frame in slot 1. After each move, use slot 2 and compare. Choose Reset starting setup to bring A back to −45°. Now raise Light centre height from 1.65 m to 2.30 m. Look under the brow and chin.',
+      'Start with A at −45° and only the 65 cm softbox on. Before moving the light, choose Keep frame (or Keep when ready) and wait for frame 1. Predict what will happen to the cheek on image right.',
+      'In Lights, set Direction around subject to −75°. Keep height, distance and output fixed. Keep a second frame and compare the same cheek with frame 1.',
+      'Choose Reset starting setup to return A to −45°. Raise Light centre height from 1.65 m to 2.30 m. Choose Replace frame 2 (under Replace or clear on phones) and compare with frame 1 again. Look under the brow and chin.',
       'Repeat with a sitter only within a stable working range. The 2.30 m setting is for the simulator. Try a smaller height change in the room or stay in the lab. Start each move at the same place and record one shadow that distinguishes the two moves.'
     ], success: 'You can point to a visible change and name the single movement that caused it.' },
     quiz: { question: 'The lit cheek looks right. You want a deeper shadow on the opposite cheek. Which move should you try first?', options: ['Move A closer to the camera axis.', 'Lower A without changing its direction.', 'Move A farther around the face.'], answer: 2, hints: ["Moving toward the lens tends to brighten both cheeks. Which direction hides the far one?", "Height changes the brow shadow. Try changing the angle around the face.", null], explanation: 'Move A from −45° toward −75°. The far cheek turns away from the light. Raising A instead mainly changes the shadow under the brow.' },
@@ -824,13 +827,13 @@ const pathway = [
 const studyBriefs = {
   'first-observation': {
     lookFor: 'Watch the cheek below the eye on image right as the light moves sideways. After resetting, watch the shadow beneath the brow as the light moves up.',
-    change: 'In Lights, move A’s Direction around subject from −45° to −75°. Reset starting setup, then raise Light centre height from 1.65 m to 2.30 m.',
+    change: 'Keep the starting frame first. Move A’s Direction around subject from −45° to −75°. Reset starting setup, then raise Light centre height from 1.65 m to 2.30 m.',
     keepFixed: 'Keep the subject, camera, exposure, white balance, modifier, and other flashes unchanged while comparing one movement at a time.'
   },
   'know-your-lights': {
-    lookFor: 'When the two softbox photographs match at the centre, do the edges also look alike?',
-    change: 'First swap flashes at equal manual fractions. Then match the boxed centre by changing only output. Time recycling in a separate trial.',
-    keepFixed: 'Mark the camera, target, flash position and aim. Use the same frame, patches and processing. Keep the softbox front on its mark throughout the boxed trials.'
+    lookFor: 'When the light gets dimmer, does the nose shadow move? With a wall target, compare the centre and edge.',
+    change: 'Lower the output by one stop. If comparing two flashes, match the centre brightness before timing them.',
+    keepFixed: 'Keep the camera settings, subject, light position and aim fixed. Compare the same two areas in both frames.'
   },
   'shadow-direction': {
     lookFor: 'Follow the nose shadow and far cheek as the key moves; the shadow direction reveals where illumination originates.',

@@ -132,6 +132,8 @@ contact shadows, cloth deformation, and hand contact remain approximate.
 
 The featured portrait in `dist/assets/home/cinematic-portrait.webp` is a landscape crop rendered directly from the cinematic portrait setup in lesson 57. It uses the CC0 female character with light hair, the lesson’s three-quarter pose, 85 mm camera, neutral softbox and blue rim light. Rebuild it with `node scripts/render-home-cinematic.mjs` (Python and Pillow required).
 
+Lesson 57 uses the same model, pose and lighting. Run `node scripts/render-workshops.mjs 57` for the vertical pair and `node scripts/render-home-cinematic.mjs --key-only` for the wide comparison without the rim light. Run `python scripts/render-share-card.py` with Playwright and Chromium to typeset the link preview and export the touch icon from the workshop’s SVG mark.
+
 ## Author photograph
 
 `dist/assets/home/luca-pinello.jpeg` is the unmodified [headshot selected by Luca Pinello](https://ds.dfci.harvard.edu/wp-content/uploads/2026/09/luca.jpeg) for his workshop biography. The CC0 designation for the simulator characters does not apply to this photograph.

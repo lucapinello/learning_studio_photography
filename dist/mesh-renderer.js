@@ -198,6 +198,46 @@ export function patchMeshCoverageTraversal(material){
   material.fragmentShader=shader;material.userData.portraitCoverageTraversal=true;material.needsUpdate=true;
 }
 
+// Denoise the display quad only. Never feed a filtered pixel back into the
+// path tracer. The original display transform takes over at 64 samples.
+export function previewFilterStrength(samples){
+  return Math.min(.8, Math.max(0, (64 - samples) / 60));
+}
+
+export function installPreviewFilter(material){
+  const source = material?.fragmentShader;
+  const start = 'vec4 clampedTexelFatch(';
+  const main = 'void main()';
+  // Leave the vendor composite intact if its sampling interface changes.
+  if(!source?.includes(start) || !source.includes(main))return null;
+  const strength = {value:0};
+  material.uniforms.previewFilter = strength;
+  material.fragmentShader = source.replace(start, 'vec4 displayTexel(').replace(main, `
+    uniform float previewFilter;
+    vec4 clampedTexelFatch(sampler2D imageMap, ivec2 px, int lod) {
+      vec4 center = displayTexel(imageMap, px, lod);
+      if (previewFilter <= 0.0) return center;
+      // Small bilateral kernel in display space. Reject neighbours across
+      // sharp changes in colour or brightness, including tiny catchlights.
+      const ivec2 offsets[4] = ivec2[4](ivec2(1,0), ivec2(-1,0), ivec2(0,1), ivec2(0,-1));
+      ivec2 last = textureSize(imageMap, 0) - ivec2(1);
+      vec3 rgb = center.rgb;
+      float total = 1.0;
+      for (int i = 0; i < 4; ++i) {
+        ivec2 at = clamp(px + offsets[i], ivec2(0), last);
+        vec3 sampleColor = displayTexel(imageMap, at, lod).rgb;
+        vec3 diff = sampleColor - center.rgb;
+        float weight = 1.0 - smoothstep(0.0, 0.065, dot(diff, diff));
+        rgb += weight * sampleColor;
+        total += weight;
+      }
+      return vec4(mix(center.rgb, rgb / total, previewFilter), center.a);
+    }
+    void main()`);
+  material.needsUpdate = true;
+  return strength;
+}
+
 /** The caller supplies a fresh canvas. This controller owns its WebGL context.
  * A fallback must use a different canvas after context creation. */
 export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError=()=>{},onCaptureReady=()=>{},modelUrls=CHARACTER_URLS}={}){
@@ -228,8 +268,10 @@ export async function createMeshPortraitRenderer(canvas,{onStatus=()=>{},onError
   let disposed=false,animation=0,generation=0,roomObject=null,modelObject=null,modelAsset=null,lights=[],latestState=null;
   let lastSubject='',lastSubjectMaterial='',lastRoom='',lastRoomMaterial='',lastLights='',lastCamera='',lastSize='',ready=false,lastStatus=-1,renderSettings=null;
   let captureQuad = null;
+  const strength = installPreviewFilter(tracer._quad?.material);
   const composite = tracer.renderToCanvasCallback;
   tracer.renderToCanvasCallback = (target, activeRenderer, quad) => {
+    if(strength)strength.value = previewFilterStrength(tracer.samples);
     composite(target, activeRenderer, quad);
     // During the startup fade the displayed frame also includes the low-res pass.
     // Enable export once the regular composite represents the entire display.

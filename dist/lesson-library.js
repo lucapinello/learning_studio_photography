@@ -258,6 +258,7 @@ export function comparisonDialog(title, titleId, escape, focus) {
         <div class="comparison-viewer-image"><img alt=""></div>
         <div class="comparison-viewer-controls"><button type="button" class="quiet" data-compare-previous>Previous</button>
           ${focus ? `<button type="button" class="quiet" data-compare-focus aria-pressed="false" aria-label="Detail · ${escape(focus.label)}">Detail</button>` : ''}
+          ${focus?.wide ? '<button type="button" class="quiet" data-compare-wide aria-pressed="false">Homepage crop</button>' : ''}
           <button type="button" class="quiet" data-compare-next>Next</button></div>
         <p class="comparison-viewer-label" role="status" aria-atomic="true"></p>
       </dialog>`;
@@ -277,7 +278,8 @@ export function mountFrameViewer(root, getFrames, focus) {
   const image = dialog.querySelector('img');
   const label = dialog.querySelector('[role=status]');
   const toggle = dialog.querySelector('[data-compare-focus]');
-  let index = 0, magnified = false;
+  const wideToggle = dialog.querySelector('[data-compare-wide]');
+  let index = 0, magnified = false, wide = false;
   // Coordinates are percentages of each registered portrait. A floor plan or
   // elevation between portraits is always shown intact, even in detail mode.
   function updateFocus(frame) {
@@ -290,6 +292,11 @@ export function mountFrameViewer(root, getFrames, focus) {
     }
     toggle.hidden = !portrait;
     toggle.setAttribute('aria-pressed', String(active));
+    if (wideToggle) {
+      wideToggle.setAttribute('aria-pressed', String(wide));
+      image.parentElement.classList.toggle('show-wide', wide);
+      if (wide) label.textContent += ' · Homepage crop';
+    }
     image.parentElement.classList.toggle('show-detail', active);
     if (active) {
       image.style.transform = `scale(${focus.scale}) translate(${50 - (frame.focusX ?? focus.x)}%, ${50 - focus.y}%)`;
@@ -298,7 +305,13 @@ export function mountFrameViewer(root, getFrames, focus) {
       image.style.removeProperty('transform');
     }
   }
+  wideToggle?.addEventListener('click', () => {
+    magnified = false;
+    wide = !wide;
+    show(index);
+  });
   toggle?.addEventListener('click', () => {
+    wide = false;
     magnified = !magnified;
     show(index);
   });
@@ -312,7 +325,8 @@ export function mountFrameViewer(root, getFrames, focus) {
       image.height = frame.height;
     }
     image.alt = frame.alt;
-    if (image.getAttribute('src') !== frame.src) image.src = frame.src;
+    const src = wide ? focus.wide[index] : frame.src;
+    if (image.getAttribute('src') !== src) image.src = src;
     label.textContent = `${index + 1} of ${frames.length} · ${frame.label}`;
     updateFocus(frame);
     if (frame.detail) {
@@ -326,7 +340,7 @@ export function mountFrameViewer(root, getFrames, focus) {
   function open(button, start=0) {
     if (!getFrames().length) return;
     opener = button;
-    magnified = false;
+    wide = magnified = false;
     show(start);
     dialog.showModal();
   }

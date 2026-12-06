@@ -3,7 +3,7 @@
 export const introductions = {
   'first-observation': 'The main light in a portrait is called the key. Its position gives a face shape by lighting some surfaces and leaving others in shadow. Move just this one light and see if you can predict which cheek will darken and where the brow will cast a shadow.',
 
-  'know-your-lights': 'Which flash would you put inside a softbox for a busy portrait session? Two flashes set to half power can deliver different amounts of light. Test your own units on the same target, then compare how evenly they light it and how soon each can fire again.',
+  'know-your-lights': 'How much light does a flash deliver, and how evenly does it spread? The four flashes here are examples. Start with a single light in the lab or use one flash at home. If you have two, compare them at the same brightness to see which is ready sooner.',
 
   'shadow-direction': 'You can work out where a portrait light was placed by following the shadow of the nose. Start with the light above the camera, then move it around the face. Watch the shadow shift sideways until it joins the darker cheek.',
 
