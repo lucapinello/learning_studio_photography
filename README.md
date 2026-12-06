@@ -12,7 +12,7 @@ Ten lessons include a visual question with a fresh image or comparison. Try [cho
 
 - With a camera and a window, try [lesson 61](https://lucapinello.github.io/learning_studio_photography/#lesson/window-light-portrait). Choose **0 flashes · daylight** when starting a blank kit. In an unlit room, **Add a window** gives you a first source.
 
-- Start with **Lesson 01** and follow the course in order through lesson 65. Lesson 01 has a printable camera and flash check. Lesson 02 compares the four flashes.
+- Start with **Lesson 01** and follow the course in order through lesson 65. Lesson 01 has a printable camera and flash check. Lesson 02 has a virtual experiment, a one-flash exercise and an optional two-flash comparison.
 - In [Browse lessons](https://lucapinello.github.io/learning_studio_photography/#learn/library), the optional **Playlist** menu below search offers the 19-lesson guided course, classic setups, lighting patterns, posing and camera angles, cinematic light and color, window light and flash, and professional headshots. Your choice stays in this browser. Choose **All lessons in order** to return to the full course. All playlists share lesson numbers, notes and completion marks.
 - In [Lesson 06](https://lucapinello.github.io/learning_studio_photography/#lesson/relative-size), compare the 60, 80 and 65 cm crops on each face. Watch the nose shadow. The 60 cm option is a simulated comparison. The Godox reference remains 65 cm.
 - For two flashes, use [Lesson 28](https://lucapinello.github.io/learning_studio_photography/#lesson/combined-flash-reading) to compare sources at one mark, then [Lesson 30](https://lucapinello.github.io/learning_studio_photography/#lesson/balance-both-cheeks) to compare two marks with both flashes on.
@@ -82,7 +82,7 @@ On phones, keep two frames while adjusting the light beside the live preview. **
 
 ## Startup and renderer status
 
-Home shows a small rendered still. Once the page is visible and has had a chance to paint, it starts a low-priority download of the selected model and preloads the shared 3D library. Browsers reporting Data Saver or a slow connection (3G or below) wait until you open the Light lab. The renderer itself starts in the lab. Its loader distinguishes download, studio preparation and the first portrait. Percentages apply to the current step. The status beneath the portrait identifies GPU or Software. Open **Advanced rendering** to choose the direct-light software preview. If Automatic falls back to software, **Retry GPU preview** makes one fresh WebGL 2 attempt. You can keep adjusting or saving the software portrait while the GPU prepares the current scene.
+Home shows a small rendered still. After the page paints, desktop browsers can download the selected model and shared 3D library at low priority. Narrow screens (up to 760 px), coarse pointers and browsers reporting Data Saver, cellular service, 3G or slower, or a downlink below 5 Mbps wait for a 3D activity. The renderer itself starts in the lab. Its loader distinguishes download, studio preparation and the first portrait. Percentages apply to the current step. The status beneath the portrait identifies GPU or Software. Open **Advanced rendering** to choose the direct-light software preview. If Automatic falls back to software, **Retry GPU preview** makes one fresh WebGL 2 attempt. You can keep adjusting or saving the software portrait while the GPU prepares the current scene.
 
 In **Room & windows**, drag a dimension or enter metres to the nearest centimetre. The room panel reports floor area, the space in front of the sitter and the current lens. Automatic framing adapts to limited depth. During consecutive room edits, widening the space restores positions that were temporarily squeezed against the wall.
 
@@ -256,6 +256,8 @@ Open **Advanced rendering** below the portrait for Fast preview, Balanced, High 
 | Light / surface detail | 512 / 1024 / 2048 px texture detail | 3 / 8 / 16 softbox shadow samples, with matching window and ambient sampling grids |
 
 Balanced starts at 64 GPU samples, three bounces, and 75% resolution. If grain obscures a shadow or hair edge, use **Refine grain** below the GPU portrait. It increases the sample target while preserving the existing image and lighting. The additional samples take time to accumulate. A previously saved numeric target, including 32, is retained. Rendering settings and engine choice persist across browser visits, while saved/exported setups retain the rendering settings used for that study.
+
+A four-neighbour filter reduces grain in low-sample GPU previews. It fades to zero at 64 samples and leaves the accumulated lighting data intact. Kept frames use the same display treatment as the preview.
 
 To inspect grain on your device, open the [two-color hair study](https://lucapinello.github.io/learning_studio_photography/#lesson/opposite-color-hair-edges) and load its lab setup. Under **Advanced rendering**, choose **Fast preview** and wait for 16/16 samples. Save the PNG. Set **Target samples** to 32, wait for 32/32 and save again. Use **Refine grain** to reach 64/64 and save a third time. Compare the same patch of hair or wall at the same magnification. The WebGL filenames identify each count. A direct-light software capture carries its own renderer label.
 

@@ -1,9 +1,9 @@
 import {homeIntro, workshopStory} from './home.js?v=1.0.1';
 import {heightStudy,sourceCounts,exerciseControl} from './lesson-adaptation.js?v=0.9.3';
 import {poseMark,aimForPose,isSeated} from './pose-directions.js?v=0.7.63';
-import {warmStudio} from './studio-loading.js?v=0.7.59';
+import {warmStudio} from './studio-loading.js?v=1.0.3';
 import {lightingSheet, workshopSummary, sheetContent} from './workshop-sheet.js?v=0.9.4';
-import { lessons, presets, createReferenceScene } from './course.js?v=0.9.4';
+import { lessons, presets, createReferenceScene } from './course.js?v=1.0.3';
 import { mountFlashMeterCheck, mountCheekCheck } from './flash-meter-check.js?v=0.7.57';
 import { getCameraPose } from './camera.js?v=0.7.63';
 import { normalizeRoom, normalizeWindows } from './room.js';
@@ -14,20 +14,20 @@ import { assignmentAdvice, exerciseInstructions, sizeExercise, referenceLight, k
 import { mountKitEditor } from './kit-ui.js?v=0.9.3';
 import { equipment, comparison, technicalNotes, accessoryAdvice, modifierFit } from './equipment.js?v=0.7.54';
 import { LIGHT_COLORS } from './simulator.js?v=0.7.64';
-import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=0.9.4';
+import { renderPortrait, disposePortraits, capturePortraitFrame, retryGpuPreview } from './portrait-renderer.js?v=1.0.3';
 import { attachPlan } from './studio-plan.js?v=0.8.0';
 import {adaptStudio,fitChecks} from './studio-profiles.js?v=0.8.0';
 import {loadStudios,mountProfiles,showDimensions,showFit} from './studio-profile-view.js?v=0.8.0';
-import {mountChallenges} from './challenge-view.js?v=0.9.4';
+import {mountChallenges} from './challenge-view.js?v=1.0.3';
 import { comparisonScene, resumeKitComparison, applyBackdrop, BACKDROPS, portraitFilename } from './study-state.js?v=0.7.44';
 import {normalizePreviewPreferences} from './preview-preferences.js?v=0.7.60';
 import {nextGpuSampleTarget,normalizeRenderSettings} from './render-quality.js?v=0.7.0';
 import {renderDetailNote,renderingControls,updateRenderSetting} from './render-controls.js?v=0.9.3';
-import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=0.9.4';
+import {progressiveLessonPlan,addProgressiveLessonSource} from './progressive-study.js?v=1.0.3';
 
-import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=1.0.1';
+import { keptFramePanel, mountKeptFrames } from './kept-frame-view.js?v=1.0.3';
 import { keptFrameMetadata } from './kept-frames.js?v=0.9.3';
-import { readRoute, visitRoute, routeAction, lessonOnward, firstFrame, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=1.0.1';
+import { readRoute, visitRoute, routeAction, lessonOnward, firstFrame, lessonNumber, studioLink, mountLessonLibrary, comparisonFigure, mountComparisonViewer } from './lesson-library.js?v=1.0.3';
 
 const $ = (s, root = document) => root.querySelector(s);
 const main = $('#main');
@@ -743,6 +743,10 @@ function preparePreset(id,focus,study,temporary=false){
   mobileView='portrait';
   scene.subject={...scene.subject,form:previousSubject.form,hair:previousSubject.hair,hairTone:previousSubject.hairTone};
   if(study.view)scene.view=study.view;if(study.form)scene.subject={...subjectSettings(),form:study.form,hairTone:study.form===previousSubject.form?previousSubject.hairTone:preview.tones[study.form]};if(study.pose)scene.subject={...subjectSettings(),pose:study.pose};
+  if(activeLessonId==='cinematic-portrait'){
+    // Match the homepage render when loading the cinematic reference.
+    scene.subject={...scene.subject,hair:'sculpted',hairTone:'light'};
+  }
   if(activeLessonId)inspectorTab=lessonInspector(activeLessonId);
   useStudio(temporary?null:defaultStudio());
   selected=focus;cameraSelected=false;comparisonMode='';experimentStart={scene:clone(scene),focus,addition:false};return true;
@@ -863,7 +867,7 @@ function readingPage(id, restore) {
   main.innerHTML = '<p class="page-intro" role="status">Loading the reading map…</p>';
   const status = main.firstElementChild;
   const stillHere = () => status.isConnected && location.hash === route;
-  import('./reading-room.js?v=0.9.4').then(module => {
+  import('./reading-room.js?v=1.0.3').then(module => {
     readingRoom = module;
     if (stillHere()) module.renderReadingRoom(main, options);
   }, () => {

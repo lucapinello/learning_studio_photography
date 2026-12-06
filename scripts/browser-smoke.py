@@ -17,7 +17,7 @@ def check(page, root):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(10000)
-    page.set_viewport_size({"width": 390, "height": 844})
+    page.set_viewport_size({"width": 1366, "height": 768})
     locate = page.locator
     page.add_init_script("""Object.defineProperty(navigator, "connection", {
         configurable: true, value: {saveData: false, effectiveType: "4g"}
@@ -28,12 +28,26 @@ def check(page, root):
     expect(locate(".studio-warm")).to_contain_text("downloaded", timeout=30000)
     assert not any("mesh-renderer.js" in path or "mesh-cpu-renderer.js" in path for path in requests)
     assert [path for path in requests if ".glb" in path] == [root + "assets/characters/portrait-female.glb.gz"]
+    page.set_viewport_size({"width": 390, "height": 844})
     expect(locate(".cinematic-frame")).to_have_attribute("href", "#lesson/cinematic-portrait")
     expect(locate(".cinematic-example figcaption")).to_contain_text("Rendered in the Light lab")
     locate(".hero-portrait").evaluate("(image) => image.decode()")
     expect(locate(".hero button")).to_have_count(0)
     locate(".cinematic-frame").click()
     expect(locate("#lesson-heading")).to_have_text("Cinematic portrait with a cool edge")
+    expect(locate('.lesson-article [data-action="preset"]').first).to_have_attribute("data-form", "feminine")
+    locate('.comparison-study [data-compare-open]').first.click()
+    viewer = locate('.comparison-viewer[open]')
+    viewer.get_by_role("button", name="Homepage crop").click()
+    for image in ("cinematic-portrait.webp", "cinematic-key.webp"):
+        expect(viewer.locator("img")).to_have_attribute("src", "./assets/home/" + image)
+        viewer.locator("img").evaluate("img => img.decode()")
+        viewer.locator("[data-compare-next]").click()
+    viewer.locator("[data-compare-focus]").click()
+    expect(viewer.locator("[data-compare-wide]")).to_have_attribute("aria-pressed", "false")
+    expect(viewer.locator("[data-compare-focus]")).to_have_attribute("aria-pressed", "true")
+    expect(viewer.locator("img")).to_have_attribute("src", "./assets/lessons/cinematic-portrait-reference.webp")
+    page.keyboard.press("Escape")
     page.go_back()
     linkedin = "https://www.linkedin.com/in/luca-pinello/"
     expect(locate(f'.home-author a[href="{linkedin}"]')).to_have_text("Luca Pinello")
@@ -256,7 +270,12 @@ def check_practice(page, root):
     page.set_default_timeout(12000)
     page.set_viewport_size({"width": 390, "height": 844})
     find = page.locator
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
     page.goto(root + "#learn/library")
+    expect(find(".card-lesson")).to_have_count(65)
+    page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestIdleCallback(() => resolve(true))))")
+    assert not any(".glb" in url or "mesh-vendor.js" in url for url in requests)
     expect(find("[data-nav]")).to_have_count(6)
     about = find('nav [data-nav="about"]')
     expect(about).to_have_text("About")

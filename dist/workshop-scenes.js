@@ -14,7 +14,7 @@ export const workshopScenes = [
     {labBackground:.04,labLights:[{id:'A',x:-.93,y:-.62,z:1.62}],monochrome:true}),
   scene('beauty-campaign','clamshell','AB','F','head-tilt',camera(1.12,1.21),'B','ev',{ev:-.3},
     {labLights:[{id:'B',ev:-2.5}]}),
-  scene('cinematic-portrait','color-edge','AB','M','three-quarter-turn-back',camera(1.7,1.13,-.085),'B','without',{off:'B'},
+  scene('cinematic-portrait','color-edge','AB','F','three-quarter-turn-back',camera(1.7,1.13,-.085),'B','without',{off:'B'},
     {labBackground:.055,labLights:[{id:'B',ev:-.9,target:[.08,0,1.26]}]}),
   scene('environmental-portrait','single-light','A','F','hand-hip',{...camera(2.70,1,.16),shutter:200},'A','shutter',{shutter:60},
     {labWindows:{wall:'back',offset:.83,width:.64,windowHeight:1.05,height:1.07,ev:-2.9},labLights:[{id:'A',x:.78,y:-1.12,z:1.65,ev:0}]}),

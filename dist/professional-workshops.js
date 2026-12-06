@@ -1,5 +1,5 @@
 import {fromEyes,eyeHeight} from './field-plan.js?v=0.9.4';
-import {workshopScenes} from './workshop-scenes.js?v=0.9.0';
+import {workshopScenes} from './workshop-scenes.js?v=1.0.3';
 
 // Each assignment asks for a deliverable, a controlled test and a decision
 // the photographer can defend. Equipment positions come from the lab itself.
@@ -75,10 +75,10 @@ const briefs = {
     predict:'If the cool light vanishes, where will the outline merge into the wall?',
     cue:'Does the blue belong to an unseen light source?',
     images:[['Cool edge · A + B','A narrow blue edge outlines the image-right side of the neck and shoulder against a dark wall.'],['Neutral key · A','The same dark shoulder merges into the wall near the neck. The lit cheek is still neutral.']],
-    observe:'Follow the edge from ear to shoulder. Then look at the skin near the nose. The blue should suggest a light behind the sitter while the key still explains the face.',
+    observe:'Follow the blue edge from ear to shoulder. Does the skin near the nose stay neutral? Choose Compare at full size, then Homepage crop to see both frames as they appear in a wide composition.',
     change:'Choose Without B, then Full setup. Find the first place where blue returns along the silhouette.',
     fixed:'Keep the key, the head turned toward it, the dark wall, camera position and white balance steady.',
-    build:'Make a key-only frame with room on the side of the gaze. Imagine a cool doorway behind the opposite shoulder. Put the gelled grid there, aimed across the shoulder. Raise it from minimum output until you can follow the outline.',
+    build:'For the homepage look, use the female model with Light hair, the three-quarter turn back and the 85 mm camera in the reference. Leave room in the direction of her gaze. Imagine a cool doorway behind the opposite shoulder. Put the gelled grid there, aimed across the shoulder. Raise it from minimum output until you can follow the outline.',
     fix:'If the blue reaches the nose or casts a second facial shadow, move the accent farther behind the sitter and aim it away from the lens. If the blacks look milky, shield the lens from direct spill and retest.',
     variation:'Replace blue with warm amber and imagine a practical lamp at the same mark. Keep the neutral key identical. Which version suggests a different time of day?',
     assignment:'Make two stills from an imagined scene',
@@ -273,7 +273,7 @@ const details={
   'corporate-headshot':['Far eyelid and cheek',63,36,2.85],
   'dramatic-monochrome':['Light below the eye',56,39,2.85],
   'beauty-campaign':['Lower lip and jaw',51,55,2.85],
-  'cinematic-portrait':['Cool edge at the ear',74,38,2.7],
+  'cinematic-portrait':['Cool edge at the ear', 81, 35, 2.7],
   'environmental-portrait':['Window and lit cheek',54,33,1.62],
   'fine-art-profile':['Brow, nose and lip',45,37,2.85],
   'editorial-fashion':['Elbow and waist',69,60,2.55],
@@ -291,7 +291,9 @@ export function makeWorkshops(presets,createReferenceScene,references){
     const [label,x,y,scale]=details[plan.id];
     return {...plan,chapter:'Professional portrait workshops',eyebrow:'Professional workshop',
       title:b.title,summary:b.summary,duration:b.minutes+' min',references:references[b.reading],relatedLessonIds:b.related,
-      comparison:{title:b.cue,focus:{label,x,y,scale},caption:b.observe,circle:b.circle,images:b.images.map(([label,alt],i)=>({
+      comparison:{title:b.cue,focus:plan.id==='cinematic-portrait'
+        ? {label,x,y,scale,wide:['./assets/home/cinematic-portrait.webp','./assets/home/cinematic-key.webp']}
+        : {label,x,y,scale},caption:b.observe,circle:b.circle,images:b.images.map(([label,alt],i)=>({
         src:'./assets/lessons/'+plan.id+(i?'-test':'-reference')+'.webp',width:400,height:500,label,alt
       }))},
       studyBrief:{lookFor:b.predict,change:b.change,keepFixed:b.fixed},

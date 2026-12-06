@@ -2,7 +2,7 @@ import {detailStudy,solutionView} from './challenge-details.js?v=0.9.4';
 import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.9.3';
 import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.9.4';
 import {attachPlan} from './studio-plan.js?v=0.8.0';
-import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=0.9.4';
+import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=1.0.3';
 
 const store='workshop-lighting-scores-v1';
 function readScores(){

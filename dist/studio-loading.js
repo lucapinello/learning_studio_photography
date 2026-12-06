@@ -1,7 +1,10 @@
 import {preloadCharacter,watchCharacter} from './character-source.js?v=0.7.59';
 
-export function allowBackgroundModel(connection){
-  return !connection?.saveData&&!['slow-2g','2g','3g'].includes(connection?.effectiveType);
+export function allowBackgroundModel(connection, compact=false){
+  // Browsers without Network Information still avoid automatic 3D downloads on phones.
+  if(compact || connection?.saveData || connection?.type==='cellular')return false;
+  if(connection?.downlink > 0 && connection.downlink < 5)return false;
+  return !['slow-2g','2g','3g'].includes(connection?.effectiveType);
 }
 
 export function transferLabel({phase,loaded,total,plain}){
@@ -29,6 +32,11 @@ function fraction(state){
 // Give the hero and catalogue priority. Modulepreload fetches the shared
 // library without executing it or starting a renderer on the learning page.
 export function warmStudio(root,form){
+  const allowed=()=>allowBackgroundModel(navigator.connection,window.matchMedia('(max-width: 760px), (pointer: coarse)').matches);
+  if(!allowed()){
+    root.hidden=true;
+    return ()=>{};
+  }
   const label=root.querySelector('span'),bar=root.querySelector('progress');
   let frame,idle,timer,phase;
   const unwatch=watchCharacter(form,state=>{
@@ -36,7 +44,7 @@ export function warmStudio(root,form){
     const ready=phase==='ready';
     const detail=transferLabel(state);
     // Reserve the status line before idle time so the catalogue stays put.
-    const waiting=phase==='idle'&&allowBackgroundModel(navigator.connection);
+    const waiting=phase==='idle'&&allowed();
     root.hidden=!ready&&!detail&&!waiting;
     label.textContent=ready?'Studio model downloaded':waiting?'Preparing studio download…':`Studio model · ${detail}`;
     updateBar(bar,ready?1:fraction(state));
@@ -47,7 +55,7 @@ export function warmStudio(root,form){
       document.addEventListener('visibilitychange',schedule);
       return;
     }
-    if(!allowBackgroundModel(navigator.connection)){
+    if(!allowed()){
       if(phase==='idle')root.hidden=true;
       return;
     }
@@ -64,7 +72,7 @@ export function warmStudio(root,form){
   function schedule(){
     if(document.hidden)return;
     document.removeEventListener('visibilitychange',schedule);
-    if(!allowBackgroundModel(navigator.connection))return;
+    if(!allowed())return;
     frame=requestAnimationFrame(()=>{
       if(window.requestIdleCallback)idle=requestIdleCallback(start,{timeout:1200});
       else timer=setTimeout(start,150);
