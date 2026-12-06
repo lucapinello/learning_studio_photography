@@ -995,3 +995,20 @@ main:has(.home-intro){padding-top:clamp(1.5rem,3.5vw,3.5rem)}
   #lesson-library .course-filters select{margin-top:0;width:auto;min-height:2.75rem}
   .course-results-meta:has(.playlist-picker){padding:.6rem 0}
 }
+
+/* Keep the author link beside the brand when the navigation row is full. */
+@media(max-width:840px){
+  .site-header{flex-wrap:wrap;row-gap:.4rem}
+  .site-header nav{flex:1 1 100%;justify-content:space-between;gap:.25rem .5rem}
+}
+@media(max-width:500px){
+  .site-header{position:relative}
+  .site-header nav [data-nav="about"]{position:absolute;right:5vw;top:1rem;font-size:.9rem}
+  body:has(.lab-workspace,.lesson-article) .site-header nav [data-nav="about"]{top:.5rem}
+  .site-header nav a{font-size:.8125rem}
+}
+@media(max-width:374px){
+  .site-header nav{display:grid;grid-template-columns:repeat(3,auto);text-align:center}
+  .site-header nav [data-nav="about"]{position:static;font-size:.8125rem}
+  .site-header nav a{font-size:.8125rem}
+}
