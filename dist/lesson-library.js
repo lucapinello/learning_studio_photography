@@ -28,8 +28,8 @@ function lessonMatches(lesson, queryWords, flashes, illustrated) {
 
 export const lessonNumber = index => String(index + 1).padStart(2, '0');
 
-// Catalogue numbers and notebook IDs stay fixed. Both entry points share
-// the same ordered IDs for Home, lesson footers and optional detours.
+// The catalogue is the default course. Playlists only order existing lesson IDs,
+// so numbering, observations and completion marks are shared across views.
 export const portraitStages = [
   ['Control light', ['first-observation','exposure-control','shadow-direction','key-height-study']],
   ['Shape a face', ['butterfly-lighting','split-lighting','classic-shaping','rebuild-key-from-two-views']],
@@ -37,57 +37,64 @@ export const portraitStages = [
   ['Build a studio', ['two-light-fill','fill-shadow-direction','clamshell-beauty','third-light','four-light-separation']],
   ['Work to a brief', ['mood-brief','creative-capstone']]
 ];
-const paths = {
-  guided: portraitStages.flatMap(([,ids]) => ids),
-  classic: ['first-observation','two-light-fill','third-light','four-light-separation']
+export const playlists = {
+  guided: ['Guided portrait course', portraitStages.flatMap(([,ids]) => ids)],
+  classic: ['Classic setups', ['first-observation','two-light-fill','third-light','four-light-separation']],
+  patterns: ['Lighting patterns', ['butterfly-lighting','classic-shaping','split-lighting','broad-short-study','clamshell-beauty','rim-flare-test','low-key','high-key']],
+  posing: ['Posing and camera angles', ['posing-and-light','crossed-arm-view','release-near-shoulder','lean-from-hips','hand-shadow-study','camera-perspective']],
+  color: ['Cinematic light and color', ['low-key','rim-flare-test','color-spill','cinematic-portrait','gel-portrait','musician-portrait']],
+  daylight: ['Window light and flash', ['window-light-portrait','window-flash-balance','environmental-portrait','ambient-hss']],
+  headshots: ['Professional headshots', ['camera-perspective','broad-short-study','two-light-fill','corporate-headshot','linkedin-portrait']]
 };
-const pathNames = {guided:'Portrait course',classic:'Classic setups'};
-const routeKey = 'portrait-learning-route-v1';
-export function readRoute() {
+const isPlaylist = key => typeof key==='string' && Object.hasOwn(playlists,key);
+const orderedIds = (lessons,path) => isPlaylist(path) ? playlists[path][1] : lessons.map(l=>l.id);
+// Earlier versions implicitly enrolled everyone in the short route. Start in
+// catalogue order until the learner explicitly chooses a playlist here.
+const routeKey = 'portrait-learning-route-v2';
+export function readRoute(lessons) {
   try {
-    const route=JSON.parse(localStorage.getItem(routeKey));
-    if(Object.hasOwn(paths,route?.path) && paths[route.path].includes(route.id))return route;
+    const saved=JSON.parse(localStorage.getItem(routeKey));
+    if((saved?.path==='numbered'||isPlaylist(saved?.path)) &&
+       (saved.id===''||orderedIds(lessons,saved.path).includes(saved.id))) {
+      return {path:saved.path,id:saved.id};
+    }
   }catch{/* Browsing and deep links also work with storage disabled. */}
-  return {path:'guided',id:''};
+  return {path:'numbered',id:''};
 }
-export function visitRoute(route,id,path) {
-  if(Object.hasOwn(paths,path)&&paths[path].includes(id)) route.path=path;
-  if(!paths[route.path].includes(id))return;
+export function visitRoute(route,id,path=route.path) {
+  if(path!=='numbered' && (!isPlaylist(path) || (id && !playlists[path][1].includes(id))))return;
+  route.path=path;
   route.id=id;
   try{localStorage.setItem(routeKey,JSON.stringify(route));}catch{/* Keep the in-memory choice. */}
 }
-export function nextPortraitStep(completed, {path='guided',id=''}={}) {
-  const ids=paths[path];
+export function nextPortraitStep(lessons,completed,{path,id}) {
+  const ids=orderedIds(lessons,path);
   const start=Math.max(0,ids.indexOf(id));
   return [...ids.slice(start),...ids.slice(0,start)].find(step=>!completed(step));
 }
 export function routeAction(lessons,completed,route) {
-  const next=nextPortraitStep(completed,route);
-  if(!next)return '<a class="button primary" href="#journal">Review your field notes</a>';
-  const label=!route.id && next===paths.guided[0]?'Start with one light':
-    'Continue '+pathNames[route.path].toLowerCase()+' · '+lessonNumber(lessons.findIndex(l=>l.id===next));
+  const next=nextPortraitStep(lessons,completed,route);
+  const playlist=isPlaylist(route.path);
+  if(!next)return playlist ? '<a class="button primary" data-all-lessons href="#learn/library">All lessons in order →</a>' :
+    '<a class="button primary" href="#journal">Review your field notes</a>';
+  const number=lessonNumber(lessons.findIndex(l=>l.id===next));
+  const label=playlist ? playlists[route.path][0]+' · '+number :
+    (!route.id && next===lessons[0].id ? 'Start with lesson 01' : 'Continue to lesson '+number);
   return `<a class="button primary" data-route="${route.path}" href="#lesson/${next}">${label}</a>`;
 }
-export function firstPortraitPath(lessons, completed, current='', route={path:'guided',id:''}, escape=String) {
-  const number=id=>lessonNumber(lessons.findIndex(l=>l.id===id));
-  const link=(id,path='guided')=>`<a href="#lesson/${id}" data-route="${path}"><span>${number(id)}${completed(id)?' ✓':''}</span>${escape(lessons.find(l=>l.id===id).title)}</a>`;
-  if(current) {
-    const ids=paths[route.path],index=ids.indexOf(current);
-    if(index<0&&!route.id)return '';
-    const next=index<0?nextPortraitStep(completed,route):ids.slice(index+1).find(id=>!completed(id)) ||
-      ids.slice(0,index).find(id=>!completed(id));
-    const label=index<0?'Return to '+pathNames[route.path].toLowerCase():pathNames[route.path]+' · Step '+(index+1)+' of '+ids.length;
-    return `<nav class="portrait-onward" aria-label="${pathNames[route.path]}"><span>${label}</span>
-      ${next?link(next,route.path):'<a href="#journal">Review your field notes →</a>'}
-      ${current==='first-observation'?'<a class="course-alternate" href="#lesson/know-your-lights">Optional · 02 · Compare four flashes</a>':''}</nav>`;
-  }
-  const next=nextPortraitStep(completed,route.path==='guided'?route:undefined);
-  return `<details class="portrait-path">
-    <summary>Guided portrait course <span>${!next?'Complete ✓':(next===paths.guided[0]?'Start with ':'Continue at ')+number(next)}</span></summary>
-    <p>Start with one flash and finish with a cover portrait. Pick a stage or follow the sequence. Other lessons are optional.</p>
-    ${portraitStages.map(([name,ids],i)=>`<h3>${i+1}. ${name}</h3><nav aria-label="${name}">${ids.map(id=>link(id)).join('')}</nav>`).join('')}
-    <p>Optional detour · <a href="#lesson/know-your-lights">02 · Compare the workshop’s four flashes</a></p>
-  </details>`;
+export function lessonOnward(lessons, completed, current, route, escape=String) {
+  const ids=orderedIds(lessons,route.path);
+  const index=ids.indexOf(current);
+  const playlist=isPlaylist(route.path);
+  const next=index<0 ? nextPortraitStep(lessons,completed,route) : ids[index+1];
+  const label=playlist ? (index<0?'Return to '+playlists[route.path][0]:
+    playlists[route.path][0]+' · '+(index+1)+' of '+ids.length) : 'Next lesson';
+  if(!next)return playlist ? '<nav class="portrait-onward" aria-label="End of playlist"><a data-all-lessons href="#learn/library">All lessons in order →</a></nav>' :
+    '<nav class="portrait-onward" aria-label="End of course"><a href="#journal">Review your field notes →</a></nav>';
+  const number=lessonNumber(lessons.findIndex(l=>l.id===next));
+  const title=escape(lessons.find(l=>l.id===next).title);
+  return `<nav class="portrait-onward" aria-label="${label}"><span>${label}</span>
+    <a href="#lesson/${next}" data-route="${route.path}"><span>${number}${completed(next)?' ✓':''}</span>${title} →</a></nav>`;
 }
 
 export function firstFrame(lesson, print = false) {
@@ -99,31 +106,11 @@ export function firstFrame(lesson, print = false) {
     `<details class="first-frame"><summary>${title}</summary>${body}</details>`;
 }
 
-// Keep catalogue numbers stable while linking the same portrait through four setups.
-export function classicGuide(lessons, escape) {
-  const find = id => lessons.find(lesson => lesson.id === id);
-  const fill = find('two-light-fill');
-  const steps = [
-    ['first-observation', 'Key alone', fill.comparison.images[0]],
-    ['two-light-fill', 'Add fill', fill.comparison.images[1]],
-    ['third-light', 'Add a hair light', find('third-light').comparison.images[1]],
-    ['four-light-separation', 'Light the background', find('four-light-separation').comparison.images[1]]
-  ];
-  const patterns = [
-    ['butterfly-lighting','Butterfly / Paramount'], ['classic-shaping','Loop & Rembrandt'],
-    ['split-lighting','Split'], ['broad-short-study','Broad & short'],
-    ['clamshell-beauty','Clamshell'], ['rim-flare-test','Rim light'],
-    ['low-key','Low key'], ['high-key','High key']
-  ];
-  const number = id => lessonNumber(lessons.indexOf(find(id)));
-  return `<nav class="classic-guide" aria-label="Classic lighting setups">
-    <h3>Classic setups</h3>
-    <div class="setup-path">${steps.map(([id, name, frame], i) =>
-      `<a href="#lesson/${id}" data-route="classic"><img src="${escape(frame.src)}" alt="${escape(frame.alt)}" width="400" height="500">
-        <span><small>${i+1} ${i?'lights':'light'} · #${number(id)}</small>${name}</span></a>`).join('')}</div>
-    <div class="pattern-links">${patterns.map(([id,name])=>
-      `<a href="#lesson/${id}">${name} <span>#${number(id)}</span></a>`).join('')}</div>
-  </nav>`;
+// Use the same sitter throughout the four-step classic lighting sequence.
+export function classicFrames(lessons) {
+  const pictures = id => lessons.find(lesson => lesson.id === id).comparison.images;
+  return [pictures('two-light-fill')[0], pictures('two-light-fill')[1],
+    pictures('third-light')[1], pictures('four-light-separation')[1]];
 }
 
 export function studioLink(lesson, escape) {
@@ -131,11 +118,13 @@ export function studioLink(lesson, escape) {
     aria-label="Open studio in new tab for ${escape(lesson.title)}">Open studio in new tab <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M4 4h8v8"/></svg></a>`;
 }
 
-export function mountLessonLibrary(root, lessons, { completed, escape, workshopsOnly=false }) {
+export function mountLessonLibrary(root, lessons, {
+  completed, escape, workshopsOnly=false, route={path:'numbered',id:''}, onPlaylistChange
+}) {
   const filters=workshopsOnly?chapterFilters:libraryFilters;
   const catalog=workshopsOnly?lessons.filter(l=>l.chapter):lessons;
   const chapterLink=lessons.some(l=>l.chapter)
-    ? (workshopsOnly?'<a href="#learn/library">All lessons</a>':'<a href="#learn/workshops">Portrait workshops →</a>') : '';
+    ? (workshopsOnly?'<a data-all-lessons href="#learn/library">All lessons</a>':'<a data-all-lessons href="#learn/workshops">Portrait workshops →</a>') : '';
   const counts = [...new Set(catalog.map(lesson => lesson.lightCount))].sort((a, b) => a - b);
   root.innerHTML = `
     <div class="course-filters">
@@ -151,6 +140,11 @@ export function mountLessonLibrary(root, lessons, { completed, escape, workshops
       <label class="course-illustrated"${lessons.every(hasIllustration)?' hidden':''}><input type="checkbox" aria-controls="course-results"> Illustrated only</label>
     </div>
     <div class="course-results-meta">
+      ${workshopsOnly?'':`<label class="playlist-picker">Playlist
+        <select aria-controls="course-results" data-playlist>
+          <option value="numbered">All lessons in order</option>
+          ${Object.entries(playlists).map(([key,[name,ids]])=>`<option value="${key}">${name} (${ids.length})</option>`).join('')}
+        </select></label>`}
       <p class="small" role="status" aria-live="polite"></p>
       ${chapterLink}
       <button type="button" class="quiet" hidden>Clear filters</button>
@@ -162,6 +156,8 @@ export function mountLessonLibrary(root, lessons, { completed, escape, workshops
   const illustratedOnly = root.querySelector('input[type=checkbox]');
   const status = root.querySelector('[role=status]');
   const clear = root.querySelector('button');
+  const picker = workshopsOnly ? null : root.querySelector('[data-playlist]');
+  if(picker)picker.value=route.path;
   const results = root.querySelector('.lesson-grid');
   flashSelect.value = filters.flashes;
   illustratedOnly.checked = filters.illustrated && !lessons.every(hasIllustration);
@@ -175,10 +171,15 @@ export function mountLessonLibrary(root, lessons, { completed, escape, workshops
     const terms = query.slice(numbered?.[0].length || 0);
     const count = terms.match(/^([0-4])\s*(?:lights?|flash(?:es)?)\b/);
     const words = terms.slice(count?.[0].length || 0).split(/\s+/).filter(Boolean);
+    const path = picker?.value;
+    const selected = isPlaylist(path) ? playlists[path][1] : null;
     const visible = lessons.map((lesson,index) => ({lesson,index})).filter(({lesson,index}) =>
+      (!selected || selected.includes(lesson.id)) &&
       (!workshopsOnly || lesson.chapter) && (!numbered || Number(numbered[1]) === index + 1) &&
       (!count || lesson.lightCount === Number(count[1])) && lessonMatches(lesson, words, filters.flashes, filters.illustrated));
-    if(words.length){
+    if(selected){
+      visible.sort((a,b)=>selected.indexOf(a.lesson.id)-selected.indexOf(b.lesson.id));
+    }else if(words.length){
       const phrase=words.join(' ');
       const score=({lesson})=>{
         const title=searchable(lesson.title);
@@ -193,22 +194,31 @@ export function mountLessonLibrary(root, lessons, { completed, escape, workshops
     clear.hidden = !filters.query && !filters.flashes && !filters.illustrated;
     status.textContent = visible.length === 0
       ? 'No matching lessons. Try another search or clear the filters.'
-      : `${visible.length} of ${catalog.length} lessons`;
+      : `${visible.length} of ${selected?.length ?? catalog.length} lessons`;
     const chapterStart = visible.find(({lesson})=>lesson.chapter);
+    const frames=path==='classic'?classicFrames(lessons):null;
     results.innerHTML = visible.map(({lesson,index}) => {
       const flashLabel = lesson.lightCount===0?'Window only':`${lesson.lightCount} ${lesson.lightCount === 1 ? 'flash' : 'flashes'}`;
       const format = hasIllustration(lesson) ? ' · Illustrated' : '';
-      const divider=!workshopsOnly && !words.length && visible[0]!==chapterStart && chapterStart?.index===index
+      const stage=path==='guided' && clear.hidden && portraitStages.find(([,ids])=>ids[0]===lesson.id);
+      const thumbnail=frames ? frames[selected.indexOf(lesson.id)] : (workshopsOnly ? lesson.comparison.images[0] : null);
+      const divider=stage ? `<h3 class="chapter-heading">${escape(stage[0])}</h3>` :
+        !selected && !workshopsOnly && !words.length && visible[0]!==chapterStart && chapterStart?.index===index
         ? `<h3 class="chapter-heading">${escape(lesson.chapter)}</h3>` : '';
-      return `${divider}<article class="lesson-card"><a class="card-lesson" href="#lesson/${escape(lesson.id)}">
+      return `${divider}<article class="lesson-card"><a class="card-lesson" href="#lesson/${escape(lesson.id)}"${selected?` data-route="${path}"`:''}>
         <div class="card-meta"><span class="lesson-number"><span class="visually-hidden">Lesson </span>${lessonNumber(index)}</span><span>${escape(lesson.eyebrow)}</span><span class="light-count">${flashLabel}</span></div>
-        ${workshopsOnly?`<div class="brief-title"><img src="${escape(lesson.comparison.images[0].src)}" alt="" width="72" height="90" loading="lazy"><h3>${escape(lesson.title)}</h3></div>`:`<h3>${escape(lesson.title)}</h3>`}
+        ${thumbnail?`<div class="brief-title"><img src="${escape(thumbnail.src)}" alt="" width="72" height="90" loading="lazy"><h3>${escape(lesson.title)}</h3></div>`:`<h3>${escape(lesson.title)}</h3>`}
         <p>${escape(lesson.summary)}</p>
         <div class="card-bottom"><span>${escape(lesson.duration)}${format}</span><span>${completed(lesson.id) ? 'Completed ✓' : 'Open lesson →'}</span></div>
       </a>${studioLink(lesson,escape)}</article>`;
     }).join('');
   }
 
+  picker?.addEventListener('change', () => {
+    visitRoute(route,'',picker.value);
+    update();
+    onPlaylistChange?.();
+  });
   search.addEventListener('input', update);
   flashSelect.addEventListener('change', update);
   illustratedOnly.addEventListener('change', update);
