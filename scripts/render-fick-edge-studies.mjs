@@ -5,7 +5,7 @@ import { applyCharacterPose, disposeCharacter } from '../dist/character-model.js
 import { createReferenceScene, presets } from '../dist/course.js';
 import { fickEarlyStudies } from '../dist/fick-early-studies.js';
 import { createCpuScene } from '../dist/mesh-cpu-renderer.js';
-import { loadStudyCharacter, renderStudyPixels } from './software-study.mjs';
+import { loadStudyCharacter, renderStudyPixels, refineEdges } from './software-study.mjs';
 
 const lesson = fickEarlyStudies.find(study => study.id === 'read-both-sides-of-an-edge');
 const setup = createReferenceScene(presets.find(preset => preset.id === lesson.presetId), lesson);
@@ -20,6 +20,7 @@ for (const [index, target] of [rear.target, [0.04, 0.02, 1.37]].entries()) {
   rear.target = target;
   const scene = createCpuScene(character.group, setup, { samples: 32 });
   const pixels = renderStudyPixels(scene, setup, 400, 500, crop);
+  refineEdges(scene, setup, pixels, 400, 500, crop);
   scene.dispose();
   const destination = new URL('../dist/' + lesson.comparison.images[index].src, import.meta.url);
   execFileSync('python3', ['-c', encode, fileURLToPath(destination)], { input: pixels });

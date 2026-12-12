@@ -28,7 +28,7 @@ export const patternLessons = [{
     focus: {label: 'Eyes and nose', x: 50, y: 55, scale: 2.1},
     images: [portrait('butterfly-high', '0° · 2.05 m high', 'The nose shadow sits below both nostrils. Darker bands frame the eyes and cross the neck.'),
       portrait('butterfly-middle', '0° · 1.85 m high', 'The nose shadow stays centred. Light reaches farther below the brows and less of the neck is dark.'), front],
-    caption: 'Lowering the key lightens the eye sockets and shortens the chin shadow. Look for the small centred shadow in both portraits. The lower source is also a little closer to the face.'
+    caption: 'Lowering the key lightens the eye sockets and shortens the chin shadow. Compare the small centred shadow at all three heights. The lower source is also a little closer to the face.'
   },
   studyBrief: {
     lookFor: 'Start beneath the nose. Is the shadow centred? Can you still see both upper lids?',

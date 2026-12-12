@@ -2,6 +2,7 @@ import {poseMark} from './pose-directions.js?v=0.7.63';
 import {normalizeRoom,normalizeWindows} from './room.js';
 import {resizeStudioRoom} from './studio-controls.js?v=0.7.63';
 import {getCameraPose,makeCameraRay} from './camera.js?v=0.7.63';
+import {aimFrame} from './studio-plan.js?v=1.0.4';
 import {BACKDROPS} from './study-state.js?v=0.7.44';
 
 export const storageKey='workshop-studios-v1';
@@ -91,6 +92,30 @@ function coversFrame(scene,p,room){
   }
   return true;
 }
+// Check the emitting disk against the portrait frustum, separately from
+// conservative stand footprints. A hidden lamp behind the sitter is allowed.
+export function blocksView(camera,light){
+  if(light.modifier!=='softbox')return false;
+  const {origin,direction:n,u,v}=aimFrame(light);
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const relative=p=>p.map((x,i)=>x-camera.position[i]);
+  const far=dot(relative(camera.target),camera.forward);
+  const r=light.size/2,center=relative(origin);
+  const d=dot(center,camera.forward);
+  if(d+r<=0||d-r>=far)return false;
+  // Catch a large box covering the entire frame.
+  const t=dot(center,n)/dot(camera.forward,n);
+  if(t>0&&t<far&&Math.hypot(...center.map((x,i)=>x-camera.forward[i]*t))<r)return true;
+  // Sample the rim, including the near and far depth limits.
+  for(let i=0;i<64;i++){
+    const a=i*Math.PI/32;
+    const p=center.map((x,k)=>x+r*(u[k]*Math.cos(a)+v[k]*Math.sin(a)));
+    const depth=dot(p,camera.forward);
+    if(depth>0&&depth<far&&Math.abs(dot(p,camera.right))*2*camera.focalLength<depth*camera.sensorWidth&&
+      Math.abs(dot(p,camera.up))*2*camera.focalLength<depth*camera.sensorHeight)return true;
+  }
+  return false;
+}
 export function fitChecks(scene,p,kitScene=scene){
   const room=normalizeRoom(scene.room),issues=[],zones=floorZones(p,room);
   const outside=(x,y,w,d)=>Math.abs(x)+w>room.width/2+.001||y+d>room.backdropY+.001||y-d<room.backdropY-room.depth-.001;
@@ -98,7 +123,7 @@ export function fitChecks(scene,p,kitScene=scene){
   const overlaps=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r-.001;
   if(p.width>room.width||p.height>room.height)issues.push('Backdrop exceeds the wall dimensions.');
   if(!coversFrame(scene,p,room))issues.push('The backdrop may leave edges visible in a 4×5 portrait.');
-  const [x,y,z]=getCameraPose(scene).position;
+  const camera=getCameraPose(scene),[x,y,z]=camera.position;
   const [hx,hy,hz]=poseMark(scene.subject?.pose);
   const objects=[{x,y,r:.15,label:'Camera'},{x:0,y:0,r:.23,label:'Sitter'}];
   const lights=kitScene.lights.filter(l=>l.on);
@@ -108,6 +133,7 @@ export function fitChecks(scene,p,kitScene=scene){
   }
   for(const l of lights){
     const r=radius(l),stand=standFor(l,p);
+    if(blocksView(camera,l))issues.push(l.id+' softbox enters the camera frame. Move it up or to the side and check the lens view.');
     if(Math.hypot(l.x-hx,l.y-hy,l.z-1.25-hz)<r+.14)issues.push(l.id+' modifier may touch the sitter’s head.');
     if(Math.hypot(l.x-x,l.y-y,l.z-z)<r+.12)issues.push(l.id+' modifier may touch the camera.');
     if(outside(l.x,l.y,r,r)||l.z+r>room.height+.001||l.z-r<0)issues.push(l.id+' modifier extends outside the room.');

@@ -1,5 +1,5 @@
 import {normalizeRoom} from './room.js';
-import {storageKey,readProfiles,normalizeProfile,fitChecks} from './studio-profiles.js?v=0.8.0';
+import {storageKey,readProfiles,normalizeProfile,fitChecks} from './studio-profiles.js?v=1.0.4';
 
 export function loadStudios(){
   try{return readProfiles(localStorage.getItem(storageKey));}catch{return readProfiles(null);}
@@ -9,6 +9,8 @@ export function mountProfiles(root,{store,active,getScene,apply,notice,esc}){
   const $=selector=>root.querySelector(selector);
   const number=(key,label,value,min,max,step='any')=>`<label>${label}<input type="number" required name="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
   const pair=(...items)=>'<div class="studio-pair">'+items.join('')+'</div>';
+  // The visible indices belong to this form, even if another tab changes the list.
+  const displayed=store.profiles;
   const current=getScene();
   const p=active||normalizeProfile({...current,name:''});
   root.innerHTML=`<details class="profile"><summary>My Studio${active?' · '+esc(active.name):''}</summary>
@@ -61,20 +63,33 @@ export function mountProfiles(root,{store,active,getScene,apply,notice,esc}){
     const b=e.target.closest('button[type="button"]');if(!b)return;
     if(b.dataset.add){addZone(normalizeProfile({zones:[{kind:b.dataset.add}]}).zones[0]);return;}
     if(b.hasAttribute('data-remove')){b.parentElement.remove();return;}
-    const chosen=store.profiles[n('choose')];
-    if(b.hasAttribute('data-use'))save(store.profiles,chosen.name,'Loaded '+chosen.name+'.');
-    if(b.hasAttribute('data-off'))save(store.profiles,'','Studio off. New lessons use the workshop room.');
+    const chosen=displayed[n('choose')];
+    const latest=loadStudios();
+    const found=latest.profiles.find(s=>s.name===chosen?.name);
+    if(b.hasAttribute('data-off')){
+      save(latest.profiles,'','Studio off. New lessons use the workshop room.');
+      return;
+    }
+    if(!found){notice('This studio was removed in another tab. Reopen the lab to refresh.');return;}
+    if(b.hasAttribute('data-use'))save(latest.profiles,found.name,'Loaded '+chosen.name+'.');
+    if(b.hasAttribute('data-delete')&&JSON.stringify(found)!==JSON.stringify(chosen)){
+      notice('This studio changed in another tab. Load it before deleting.');return;
+    }
     if(b.hasAttribute('data-delete')&&confirm('Delete studio “'+chosen.name+'” from this browser?')){
-      save(store.profiles.filter(s=>s!==chosen),store.active===chosen.name?'':store.active,'Studio deleted.');
+      save(latest.profiles.filter(s=>s!==found),latest.active===found.name?'':latest.active,'Studio deleted.');
     }
   };
   form.onsubmit=e=>{
     e.preventDefault();
     const name=value('studioName').trim();
     if(!name){notice('Enter a studio name.');return;}
-    const existing=store.profiles.find(s=>s.name===name);
-    if(!existing&&store.profiles.length>=12){notice('Up to twelve studios. Delete one to make room.');return;}
-    if(existing&&existing!==active&&!confirm('Replace saved studio “'+name+'”?'))return;
+    const {profiles}=loadStudios();
+    const existing=profiles.find(s=>s.name===name);
+    const original=active?.name===name?active:displayed.find(s=>s.name===name);
+    const stale=JSON.stringify(original)!==JSON.stringify(existing);
+    if(!existing&&profiles.length>=12){notice('Up to twelve studios. Delete one to make room.');return;}
+    if(stale&&!confirm('“'+name+'” changed in another tab. Replace it with this draft? Cancel to keep both by saving under a new name.'))return;
+    if(!stale&&existing&&active?.name!==name&&!confirm('Replace saved studio “'+name+'”?'))return;
     const scene=getScene();
     const zones=Array.from(root.querySelectorAll('[data-zone]'),el=>{
       const {zone:id,kind}=el.dataset;
@@ -85,7 +100,7 @@ export function mountProfiles(root,{store,active,getScene,apply,notice,esc}){
     const profile=normalizeProfile({...scene,name,width:n('width'),height:n('height'),stands:n('stands'),
       maxHeight:n('maxHeight'),diameter:n('diameter'),booms,zones,backdrop:{...scene.backdrop,tint},
       backdropPreset:tint===(scene.backdrop?.tint||'#ffffff')?scene.backdropPreset:'custom'});
-    save([...store.profiles.filter(s=>s!==existing),profile],name,'Saved '+name+' in this browser.');
+    save([...profiles.filter(s=>s!==existing),profile],name,'Saved '+name+' in this browser.');
   };
 }
 
@@ -98,12 +113,13 @@ export function showDimensions(root,scene){
 }
 
 export function showFit(root,scene,kitScene,profile,notes,esc){
-  root.hidden=!profile;if(!profile)return;
-  const issues=fitChecks(scene,profile,kitScene);
-  const title=profile.name+' · '+(issues.length?issues.length+' fit warning'+(issues.length===1?'':'s'):notes.length?'Setup adjusted':'Fit checked');
+  const issues=fitChecks(scene,profile||normalizeProfile({room:scene.room}),kitScene)
+    .filter(s=>profile||/camera|stand overlaps|enters the frame/i.test(s));
+  root.hidden=!profile&&!issues.length;if(root.hidden)return;
+  const title=(profile?.name||'On location')+' · '+(issues.length?issues.length+' fit warning'+(issues.length===1?'':'s'):notes.length?'Setup adjusted':'Fit checked');
   root.classList.toggle('warning',issues.length>0);
   const markup=`<summary>${esc(title)}</summary>${[...issues,...notes].map(s=>'<p>'+esc(s)+'</p>').join('')}
-    <p>Approximate floor and framing checks. Verify clearances and support limits on site.</p>
+    <p>Approximate floor and framing checks. The preview hides equipment. Verify clearances on site. When stands overlap, try offsetting the base with a rated, counterweighted boom.</p>
     <button class="quiet" data-edit-profile>Edit My Studio</button>`;
   if(root.lastMarkup!==markup){root.innerHTML=markup;root.lastMarkup=markup;}
 }

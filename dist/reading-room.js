@@ -1,10 +1,10 @@
-import { lessons } from './course.js?v=1.0.3';
-import { allResources, filterResources } from './resources.js?v=1.0.3';
+import { lessons } from './course.js?v=1.0.4';
+import { allResources, filterResources } from './resources.js?v=1.0.4';
 import { godoxCoverage } from './godox-reading.js?v=0.7.27';
 import { nikonCoverage } from './nikon-extra-reading.js';
 import { educatorCoverage } from './educator-reading.js?v=0.7.50';
 import { bookCoverage } from './book-reading.js?v=0.9.1';
-import { studioBooks } from './studio-book-map.js?v=0.9.2';
+import { studioBooks } from './studio-book-map.js?v=1.0.4';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 // Tab-local catalogue state is separate from exported notes and kit data.

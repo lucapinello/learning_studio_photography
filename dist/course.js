@@ -1,22 +1,22 @@
 import { citeBook } from './book-citations.js?v=0.9.1';
-import { makeWorkshops } from './professional-workshops.js?v=1.0.3';
-import { introductions } from './lesson-introductions.js?v=1.0.3';
-import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=0.8.3';
+import { makeWorkshops } from './professional-workshops.js?v=1.0.4';
+import { introductions } from './lesson-introductions.js?v=1.0.4';
+import { directionStudy, frontKey, sideKey, patternLessons, practicePortrait } from './classic-patterns.js?v=1.0.4';
 import { sn04Study } from './sn04-study.js?v=0.7.46';
 import { creativeCapstoneStudy } from './creative-capstone-study.js?v=0.7.40';
 // Original course content. Simulator EV values are illustrative relative output,
 // not flash exposure compensation or a conversion of manufacturer power ratings.
 
-import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=0.9.2';
+import { visualStudies, lessonComparisons, fixedShoulderTurn, hipArmShape, seatedStudy, seatedLeanStudy, catchlightStudy } from './visual-studies.js?v=1.0.4';
 import { studioArtPractice, leanFromHipsPractice } from './studio-art-practice.js?v=0.9.2';
 import { minimalistPractice } from './minimalist-practice.js?v=0.9.1';
-import { fickEarlyStudies } from './fick-early-studies.js?v=0.9.2';
-import { fickMiddleLessons } from './fick-middle-studies.js?v=0.9.1';
+import { fickEarlyStudies } from './fick-early-studies.js?v=1.0.4';
+import { fickMiddleLessons } from './fick-middle-studies.js?v=1.0.4';
 import { fickLateStudies } from './fick-late-studies.js?v=0.9.1';
 import { decodedPractice } from './decoded-practice.js?v=0.9.1';
 import { moodPractice, cheekBalancePractice } from './mood-practice.js?v=0.9.1';
 import { reflectionPractice } from './reflection-practice.js?v=0.9.1';
-import { crossedArmPractice } from './crossed-arm-practice.js?v=0.8.3';
+import { crossedArmPractice } from './crossed-arm-practice.js?v=1.0.4';
 import { backgroundShadowEdge } from './background-shadow-practice.js?v=0.9.1';
 import { shoulderPractice } from './shoulder-practice.js?v=0.7.63';
 import { normalizeRoom, normalizeWindow } from './room.js';
@@ -42,7 +42,7 @@ function softboxPortraits(model){
 
 const baseLights = () => [
   { id: 'A', unit: 'ad300', name: 'AD300Pro II', role: 'Key', on: true, x: -0.8, y: -0.8, z: 1.65, ev: 0, modifier: 'softbox', size: 0.65, gel: '#ffffff', target: [...face], beam: 100 },
-  { id: 'B', unit: 'v100', name: 'V100', role: 'Fill', on: false, x: 0.4, y: -1.2, z: 1.3, ev: -2, modifier: 'softbox', size: 0.8, gel: '#ffffff', target: [...face], beam: 100 },
+  { id: 'B', unit: 'v100', name: 'V100', role: 'Fill', on: false, x: 0.6, y: -Math.sqrt(1.24), z: 1.3, ev: -2, modifier: 'softbox', size: 0.8, gel: '#ffffff', target: [...face], beam: 100 },
   { id: 'C', unit: 'nikon', name: 'SB-5000', role: 'Background', on: false, x: 0.6, y: 0.8, z: 1.05, ev: -1, modifier: 'bare', size: 0.07, gel: '#ffffff', target: [...backgroundTarget], beam: 70 },
   { id: 'D', unit: 'sigma', name: 'Sigma EF-530', role: 'Hair accent', on: false, x: 0.6, y: 0.3, z: 1.55, ev: 0, modifier: 'snoot', size: 0.06, gel: '#ffffff', target: [...hair], beam: 24 }
 ];
@@ -88,7 +88,7 @@ export const presets = [
     'The V100 supplies a controlled blue background patch while the other flashes preserve neutral facial lighting.',
     'The native magnetic head makes the V100 convenient for the gel holder and grid. Nikon moves into the Lapgood 80 cm fill softbox. The AK-R1 snoot goes on the Sigma’s SR adapter.',
     ['AD300 + S65T + grid: keep white key light off the backdrop.', 'V100 + V11C gel + AK-R1 holder/grid: aim at a patch of backdrop behind the head.', 'SB-5000 + Lapgood 80 cm: weak fill. Sigma + SR adapter + AK-R1 snoot: a neutral hair accent.'],
-    [{ grid: true, beam: 60 }, { on: true, role: 'Colored background', x: 0.6, y: 0.75, z: 1.05, ev: -0.8, modifier: 'grid', size: 0.075, gel: '#50a5ff', target: [...backgroundTarget], beam: 45 }, { on: true, role: 'Soft fill', x: 0.4, y: -1.2, z: 1.3, ev: -2.2, modifier: 'softbox', size: 0.8, target: [...face], beam: 100 }, { on: true, ev: -1.5 }]),
+    [{ grid: true, beam: 60 }, { on: true, role: 'Colored background', x: 0.6, y: 0.75, z: 1.05, ev: -0.8, modifier: 'grid', size: 0.075, gel: '#50a5ff', target: [...backgroundTarget], beam: 45 }, { on: true, role: 'Soft fill', x: 0.6, y: -Math.sqrt(1.24), z: 1.3, ev: -2.2, modifier: 'softbox', size: 0.8, target: [...face], beam: 100 }, { on: true, ev: -1.5 }]),
   recipe('color-edge', 'Color along the edge', 'Creative',
     'A blue rim traces the far shoulder while a neutral soft key keeps the face readable.',
     'Color lives on a different surface from the main facial light. The V100 carries the gel; the two rectangular speedlights can remain off until a specific gap needs filling.',
@@ -106,24 +106,26 @@ const coreLessons = [
     id: 'know-your-lights', labShortcut: 'ev', labFocus: 'A', labView: 'detail', title: 'Get to know your light', eyebrow: 'Output and coverage', duration: '25 min',
     summary: 'Start with one light and learn to judge brightness and coverage. Try the optional two-flash test to compare recycling times.',
     sections: [
-      { heading: 'Energy and beam are different', text: 'The AD300Pro II is rated at 300 Ws. The V100’s maximum is 100 Ws in manual mode. Watt-seconds describe flash energy; guide numbers describe reach for a particular beam and ISO. A tightly zoomed speedlight can deliver a bright central spot without matching a studio flash’s total energy. Do not convert the Nikon or Sigma guide number into a precise watt-second figure, or predict softbox exposure from it.' },
-      { heading: 'Nikon versus Sigma', text: 'At ISO 100 and matched zoom, the SB-5000’s standard FX guide numbers are 34.5, 40.5, and 50 metres at 35, 50, and 105 mm. The Sigma EF-530 DG Super is 31, 40, and 53. Their output is close, and the small advantage changes with zoom. The Nikon’s quoted NiMH recycling is about 1.8 seconds versus about 4 seconds for the Sigma, with different battery test conditions. Faster recycling can matter more than this small output difference.' },
+      { heading: 'One stop halves the light', text: 'In the lab, keep a frame at 0 EV. Lower A’s Relative output to −1 EV. That one-stop reduction halves the light from A. Keep a second frame. Compare the brightness of the lit cheek, then find the tip of the nose shadow in each portrait. Leave the pose, light position and camera settings alone.' },
+      { optional:true, heading: 'Energy and beam are different', text: 'The AD300Pro II is rated at 300 Ws. The V100’s maximum is 100 Ws in manual mode. Watt-seconds describe flash energy; guide numbers describe reach for a particular beam and ISO. A tightly zoomed speedlight can deliver a bright central spot without matching a studio flash’s total energy. Do not convert the Nikon or Sigma guide number into a precise watt-second figure, or predict softbox exposure from it.' },
+      { optional:true, heading: 'Nikon versus Sigma', text: 'At ISO 100 and matched zoom, the SB-5000’s standard FX guide numbers are 34.5, 40.5, and 50 metres at 35, 50, and 105 mm. The Sigma EF-530 DG Super is 31, 40, and 53. Their output is close, and the small advantage changes with zoom. The Nikon’s quoted NiMH recycling is about 1.8 seconds versus about 4 seconds for the Sigma, with different battery test conditions. Faster recycling can matter more than this small output difference.' },
       {
         heading: 'Read the same two patches',
-        text: 'Fill the camera frame with one matte target of uniform colour. Choose two equal squares, one at the centre and one toward the edge, both fully on the target. Keep focus, framing and processing fixed. By eye, compare the centres across photographs, then each edge against its own centre. For a numeric comparison, average one unclipped, black-level-corrected linear RAW channel in each square. Subtract each square’s no-flash baseline. Divide edge by centre only when both corrected readings are clearly above noise.',
+        text: 'Fill the camera frame with one matte target of uniform colour. Choose two equal squares, one at the centre and one toward the edge, both fully on the target. Keep focus, framing and processing fixed. By eye, compare the centres across photographs, then each edge against its own centre.',
         illustration: {
           src: './assets/lessons/flash-target-patches.svg?v=0.7.46', width: 360, height: 316,
           alt: 'Two equal squares lie halfway down a matte target. Their centres are 50% and 85% across the frame from the left.',
           caption: 'Use these positions if both squares fall on the target. Choose a nearer edge sample before the first frame if needed.'
         }
       },
-      { heading: 'Choose by the job', text: 'Use the AD300 when diffusion, distance, or a small aperture demands headroom. The V100 is convenient for frequent changes between a softbox and magnetic accessories. Either older speedlight can carry the small AK-R1 snoot via your SR adapter. For the separate Godox SN-04, use the AD300Pro II with the AD-AS adapter. These are example assignments: use Your kit to map your own flashes to A–D, preserve each exercise’s light roles, and test your actual modifiers. In the lab, EV is an illustrative relative output setting, not a measured output ranking, TTL compensation, or a physical power fraction.' }
+      { optional:true, heading: 'Measure the two patches in a RAW file', text: 'For a numeric comparison, average one unclipped, black-level-corrected linear RAW channel in each square. Subtract each square’s no-flash baseline. Divide edge by centre only when both corrected readings are clearly above noise.' },
+      { optional:true, heading: 'Choose by the job', text: 'Use the AD300 when diffusion, distance, or a small aperture demands headroom. The V100 is convenient for frequent changes between a softbox and magnetic accessories. Either older speedlight can carry the small AK-R1 snoot via your SR adapter. For the separate Godox SN-04, use the AD300Pro II with the AD-AS adapter. These are example assignments: use Your kit to map your own flashes to A–D, preserve each exercise’s light roles, and test your actual modifiers. In the lab, EV is an illustrative relative output setting, not a measured output ranking, TTL compensation, or a physical power fraction.' }
     ],
     labPreparation: 'No flash? Keep a frame in the lab, lower A’s Relative output by 1 EV and compare the cheek and nose shadow. With one flash, try the same change at home.',
     exercise: {
       title: 'Choose a test for the gear you have',
       steps: [
-        'No flash? In the lab, choose Keep frame. Lower A’s Relative output by 1 EV, keep a second frame and compare. Find the nose shadow. Did its position change, or just its brightness? Record your observation and go to the quiz.',
+        'No flash? In the lab, choose Keep frame. Lower A’s Relative output by 1 EV, keep a second frame and compare. If both slots are full, use Replace frame 1 for the starting portrait and Replace frame 2 for the darker one. Find the nose shadow. Did its position change, or just its brightness? Record your observation and go to the quiz.',
         'One flash? Set manual exposure within normal sync and check that a no-flash frame looks dark. Photograph a matte wall at 1/8 manual power, then at 1/16. Keep the flash position, zoom and camera settings fixed. Compare the same centre and edge patches in both frames. Where did the light fall off? Record your observation and go to the quiz.',
         'Optional two-flash test. Use the remaining steps to compare two heads. The Nikon and Sigma are examples.',
         'Fix the camera square to the target, with manual exposure at normal sync, white balance and focus locked. Take a no-flash baseline. If the patches are lit, dim the room and retake it. Test any optical trigger alone and shield its spill while keeping the slave reliable.',
@@ -145,9 +147,9 @@ const coreLessons = [
       success: 'You can explain how output changes brightness and how placement shapes shadows. With two flashes, you can compare coverage and recycling time at matched centre brightness.'
     },
     quiz: {
-      question: 'You need the same softbox exposure for a series of staff portraits. At which settings should you time how soon each flash is ready again?',
-      options: ['Set both units to half power in the box.', 'Match the centre brightness through the same box.', 'Use the same zoom and fire both at full power.'],
-      answer: 1, explanation: 'Time each flash at the output the portrait needs. Half power on different units can give different exposures. Check the edges too, since equal centres can hide uneven coverage.'
+      question: 'One flash lights the face. You halve its output without moving it or changing the camera settings. What happens?',
+      options: ['The nose shadow moves toward the ear.', 'The cheek darkens and the nose shadow stays in place.', 'The cheek stays as bright and the shadow edge softens.'],
+      answer: 1, explanation: 'One stop down halves the flash output. The cheek receives less light. The shadow stays in place because the direction of the light has stayed the same.'
     },
     presetId: 'single-light'
   },
@@ -196,7 +198,7 @@ const coreLessons = [
         'In Lights, select A. Use Keep frame at 65 cm · S65T before changing Softbox diameter to 80 cm · Lapgood. Keep the second frame. Leave A at 0.0 EV. Compare the edge under the nose. The 1.13 m floor distance gives 1.20 m from the diffuser centre to the Face aim point.',
         'In the room, put each diffuser centre 1.20 m from the same cheek in turn. Keep the angle fixed. Match cheek brightness with flash output and photograph each box.',
         'For the second pair, mark 1.00 m for the 80 cm box and 81.25 cm for the 65 cm box. Match cheek brightness again. Photograph both without moving the sitter.',
-        'Compare the edge above the lip in each pair. Which pair looks more alike? Record the distances and power settings, even if the difference is slight.'
+        'Compare the edge above the lip in each pair. Which pair looks more alike? Record the distances and power settings, even if the difference is slight. Before the next lesson, predict what raising the light will do to the eye sockets and the nose shadow. Then test your prediction.'
       ],
       success: 'You can place a smaller box to match the apparent size of a larger one and show whether the shadow edges agree at matched cheek brightness.'
     },
@@ -230,7 +232,7 @@ const coreLessons = [
       { heading: 'Give the arms a deliberate shape', comparison: hipArmShape,
         text: 'Choose Reset starting setup for the female model in Upper body framing and Straight-on reference. In Lights, select A. Move Direction around subject from −45° to +45° and change Aim at from Face to Upper body. Keep the 65 cm softbox there for both pictures. Find the arm on image right, then choose Hand on hip. Notice where the elbow reveals the wall and where the fingers overlap the clothing. Return to Straight-on reference before trying Arms crossed and looking for overlap or cast shadows. With a sitter, invite a light touch and a comfortable elbow position.' },
       { optional:true, heading: 'Check the eyes when the chin changes',
-        illustration: {src: './assets/lessons/chin-pitch-both-rigs.webp', width: 840, height: 792,
+        illustration: {strips:['Female model','Male model'], src: './assets/lessons/chin-pitch-both-rigs.webp', width: 840, height: 792,
           alt: 'Two rows show the female and male models. In each row the shoulders stay level. From left to right, the chin rises away from the collar and more of the underside of the nose becomes visible.',
           caption: 'From left to right, each row shows Chin forward and down, Straight-on reference and Slight chin lift. The same 65 cm key is aimed at Face throughout.'},
         text: 'For the pictured chin study, use Hair and face detail framing, A aimed at Face and the same camera position for all three poses. Compare Chin forward and down, Straight-on reference and Slight chin lift. Inspect the brow, eye area, nose shadow, and space below the jaw. With a person, ask for a small chin adjustment without pressing it into the chest or tensing the neck; check comfort and eye visibility. A slight lift toward a high key can help the eyes receive light, so choose the direction that serves the picture. The app deforms a rigged mesh but does not reproduce individual mobility, expression, gaze, or calibrated eye reflections. Refine those details with the person in front of you.' }
@@ -571,7 +573,7 @@ const additionalLessons = [
     },
     presetId: 'rembrandt', labFocus: 'C', labShortcut: 'modifier', labView: 'body', labPose: 'neutral', labStartingFlashes: ['C'],
     labCamera: { position: [0, -2.1, 1.25], target: [0.55, 1.8, 1.25], focalLength: 65 },
-    labLights: [{ id: 'C', role: 'Background patch', modifier: 'grid', beam: 40, size: 0.08, target: [0.8, 1.8, 1.25] }]
+    labLights: [{ id: 'C', role: 'Background patch', x: 1.15, modifier: 'grid', beam: 40, size: 0.08, target: [0.8, 1.8, 1.25] }]
   },
   {
     id: 'low-key', title: 'Make darkness intentional', eyebrow: 'Low-key portraiture', duration: '25 min', lightCount: 2,
@@ -593,7 +595,7 @@ const additionalLessons = [
       { heading: 'Raise only what needs raising', text: 'Increase the background lights until the desired tone is reached in the finished frame. A pure-white background may require the backdrop to record brighter than the face, but there is no universal power fraction or meter offset for every material and room. Check the image and histogram. Excessive background output can bounce around the subject, reduce contrast, wash out edges, and create lens flare.' },
       { heading: 'Keep the face dimensional', text: 'High key does not require equal key and fill or a shadowless face. Keep a gentle difference between the cheeks and watch the chin line. Move the subject away from the backdrop when possible and aim the background sources away from the face. If one side of the wall is darker, correct that source’s coverage rather than raising all four lights. Pale clothing and hair may need particular attention to retain separation.' }
     ],
-    exercise: { title: 'Find the minimum useful background exposure', steps: ['Start with A and B on the face. Both wall lights are off. Keep this frame and pick a patch of wall on each side of the head.', 'In Lights, switch C on. Which patch brightened more? C aims across the wall. A patch closer to C can still be brighter, since light falls off with distance even within the beam. Check that the lit cheek stayed steady.', 'Select D and switch it on. Alternate Without D and Full setup. Does the extra light even out the wall without losing the edge of the face?', 'Raise only background output in small increments and stop before contrast and edges become washed out.'], success: 'The backdrop is as bright and even as intended while the face retains shape and clear edges.' },
+    exercise: { title: 'Find the minimum useful background exposure', steps: ['Start with A and B on the face. Both wall lights are off. Keep this frame and pick a patch of wall on each side of the head.', 'In Lights, switch C on. Which patch brightened more? C aims across the wall. A patch closer to C can still be brighter, since light falls off with distance even within the beam. Check that the lit cheek stayed steady.', 'Select D and switch it on. Alternate Without D and Full setup. Does the extra light even out the wall without losing the edge of the face?', 'Finish the lab comparison when both wall patches look evenly lit. With a real camera, raise the wall lights in small steps. Check the histogram and clipping warnings. Compare a dark fold of clothing with the wall lights off and on. If the fold loses contrast, check for flare and shield the lens from stray light.'], success: 'The backdrop is as bright and even as intended while the face retains shape and clear edges.' },
     quiz: { question: 'Why can excessive background flash hurt a high-key portrait?', options: ['It moves the key shadow higher on the face', 'It makes the key appear smaller to the sitter', 'Spill or flare can flatten the face'], answer: 2, explanation: 'Light bouncing from a bright backdrop or entering the lens can wash out contrast and edges.' },
     presetId: 'high-key', labFocus: 'C', labShortcut: 'on', labView: 'portrait', labForm: 'feminine', labPose: 'neutral', labStartingFlashes: ['A', 'B']
   }

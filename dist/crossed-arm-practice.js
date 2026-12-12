@@ -8,7 +8,7 @@ export const crossedArmPractice = {
   summary: 'With the sitter’s arms comfortably folded, move the camera around them. Which view shows the upper hand more clearly? Which reveals more of the tucked hand?',
   presetId: 'single-light', labFocus: 'A', labShortcut: 'cameraDirection',
   labForm: 'feminine', labPose: 'arms-crossed', labView: 'body',
-  labLights: [{id: 'A', x: 0, y: -1.13, z: 1.06, size: .8, ev: -.2, target: [0, 0, 1.05]}],
+  labLights: [{id: 'A', x: 0, y: -1.13, z: 1.84, size: .8, ev: .35, target: [0, 0, 1.05]}],
   labCamera: {
     position: cameraPositionFromOrbit({azimuth: -32, distance: 25 / 12, height: 0.89, target}),
     target, focalLength: 50
@@ -22,7 +22,7 @@ export const crossedArmPractice = {
   comparison: {
     title: 'Which viewpoint shows enough of both hands?',
     focus: {label: 'Wrists and fingers', x: 50, y: 65, scale: 1.55},
-    caption: 'Follow the upper wrist from left to right through the three pictures. Then read them in reverse, watching the tucked fingers. The 80 cm softbox stays in front at 1.06 m, aimed at the fold.',
+    caption: 'Follow the upper wrist from left to right through the three pictures. Then read them in reverse, watching the tucked fingers. The 80 cm softbox stays in front at 1.84 m, angled down toward the fold.',
     images: [
       {src: './assets/lessons/crossed-arm-left.webp?v=0.8.3', focusX: 66, width: 400, height: 500, label: '−32° · Upper hand broad', alt: 'The upper hand rests across the opposite arm. Its broad back and fingers are easy to follow, with the lower hand tucked underneath.'},
       {src: './assets/lessons/crossed-arm-centre.webp', width: 400, height: 500, label: '0° · Straight ahead', alt: 'The front view shows the upper hand across the shirt and the lower fingers beneath the forearm.'},
@@ -38,7 +38,7 @@ export const crossedArmPractice = {
     steps: [
       'Open the pictured setup. The camera starts at −32°, with Arms crossed and Upper body framing. Only A is on, with the 80 cm softbox aimed at 1.05 m. When the portrait settles, choose Keep frame for the first view.',
       'Choose Find camera direction and set Camera direction to 0°. Check whether you can follow both wrists. Continue to +32°. Keep the lens at 50 mm and leave the other camera controls alone. Choose Keep frame again, then Compare my frames. Use Left and Right to follow the same upper wrist and tucked hand. If both slots were already in use, pick which stored frames to replace or use the three lesson pictures.',
-      'In the room, invite a relaxed fold and leave the feet, shoulders and softbox on their marks. Choose a lens, such as an 85 mm if available. Find a distance that includes both elbows and wrists. Mark two camera positions on opposite sides at that same distance from the sitter.',
+      'In the room, invite a relaxed fold and leave the feet, shoulders and softbox on their marks. Choose a lens, such as an 85 mm if available. Find a distance that includes both elbows and wrists. Use a suitable offset support with a counterweight and a clear path for the lens. Check the frame edges from all three views. Mark two camera positions on opposite sides at that same distance from the sitter.',
       'Photograph from each mark with the same lens, height, aim point and manual exposure. Refocus on the near eye for each. Pick the frame that best shows the hand you want to emphasize and note what you can still see of the other hand.'
     ],
     success: 'You can choose a viewpoint for one hand and describe how much of the other hand remains visible in that frame.'

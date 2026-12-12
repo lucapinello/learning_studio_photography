@@ -58,6 +58,6 @@ export function normalizeScene(input) {
   if(input.view) scene.view=pick(input.view,['body','portrait','detail'],'portrait');
   if(input.render) scene.render=normalizeRenderSettings(input.render);
   if(input.backdrop) scene.backdrop={style:pick(input.backdrop.style,['canvas','paper','plaster'],'paper'),tint:color(input.backdrop.tint)};
-  if(input.backdropPreset!==undefined) scene.backdropPreset=pick(input.backdropPreset,['black','gray','white','canvas','plaster'],'');
+  if(input.backdropPreset!==undefined) scene.backdropPreset=pick(input.backdropPreset,['custom','black','gray','white','canvas','plaster'],'');
   return scene;
 }

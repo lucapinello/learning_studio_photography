@@ -1,5 +1,5 @@
 import {createKeptFrames, keptFrameSummary} from './kept-frames.js?v=0.9.3';
-import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=1.0.3';
+import {comparisonDialog, mountFrameViewer} from './lesson-library.js?v=1.0.4';
 
 const store = createKeptFrames();
 let message = '';
@@ -82,6 +82,10 @@ function refresh() {
 
 export function mountKeptFrames(pane, capture, metadata) {
   const panel = pane.querySelector('#kept-frames');
+  const current=metadata().lessonTitle;
+  if(nextSlot()===-1&&!pending()&&current&&store.frames.some(frame=>frame.lessonTitle!==current)){
+    message='Both slots are full. Use Replace frame 1 for the first view and Replace frame 2 for the second, or clear the old pair to use Keep frame.';
+  }
   const openViewer = mountFrameViewer(panel, () => {
     if(pending())return [];
     const {labels}=displaySummary();

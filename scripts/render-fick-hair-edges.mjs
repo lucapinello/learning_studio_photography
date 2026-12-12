@@ -6,7 +6,7 @@ import {createReferenceScene, presets} from '../dist/course.js';
 import {fickLateStudies} from '../dist/fick-late-studies.js';
 import {createCpuMesh, createCpuScene} from '../dist/mesh-cpu-renderer.js';
 import {comparisonScene} from '../dist/study-state.js';
-import {loadStudyCharacter, renderStudyPixels} from './software-study.mjs';
+import {loadStudyCharacter, renderStudyPixels, refineEdges} from './software-study.mjs';
 
 const lesson = fickLateStudies.find(item => item.id === 'opposite-color-hair-edges');
 const preset = presets.find(item => item.id === lesson.presetId);
@@ -36,6 +36,7 @@ try {
     const scene = createCpuScene(character.group, frame, {mesh, samples: 32});
     try {
       const pixels = renderStudyPixels(scene, frame, width, height);
+      refineEdges(scene, frame, pixels, width, height);
       execFileSync('python3', ['-c', encodeWebP, String(width), String(height), fileURLToPath(output)], {input: pixels});
     } finally {
       scene.dispose();

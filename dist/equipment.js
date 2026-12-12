@@ -153,6 +153,7 @@ export function modifierFit(light) {
   const ad300 = light.unit === 'ad300';
   if (light.modifier === 'softbox') {
     if(Number(light.size)===.6)return '60 cm comparison · Simulated softbox. For your own sizes, edit Your kit.';
+    if(Number.isFinite(light.size)&&![.65,.8].includes(light.size))return Math.round(light.size*100)+' cm custom softbox · Check the mount and clearance for your modifier.';
     const box = Number(light.size) === .8 ? 'Lapgood 32″ / 80 cm' : 'Godox S65T 65 cm';
     const mount = ad300 ? 'Use a compatible Bowens mount such as the S3 bracket.' : 'Use a Bowens bracket that fits this speedlight.';
     return box + ' · ' + mount;

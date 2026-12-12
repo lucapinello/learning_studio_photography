@@ -237,7 +237,7 @@ export function comparisonFigure(comparison, escape, { print = false } = {}) {
   const titleId = comparison.id ? 'comparison-viewer-title-' + comparison.id : 'comparison-viewer-title';
   const images = comparison.images.map((image,index) => `
     <figure class="comparison-study-frame">
-      ${print?'':`<button class="study-zoom" data-open-frame="${index}" aria-label="Enlarge ${escape(image.label)}" aria-haspopup="dialog">`}
+      ${print?'':`<button class="study-zoom" data-open-frame="${index}" aria-label="Enlarge ${escape(image.label)}" aria-description="${escape(image.alt)}" aria-haspopup="dialog">`}
       <img src="${escape(image.src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"
         loading="${print ? 'eager' : 'lazy'}" decoding="async">${print?'':'</button>'}
       <figcaption>${escape(image.label)}</figcaption>
@@ -329,6 +329,12 @@ export function mountFrameViewer(root, getFrames, focus) {
     if (image.getAttribute('src') !== src) image.src = src;
     label.textContent = `${index + 1} of ${frames.length} · ${frame.label}`;
     updateFocus(frame);
+    if(frame.alt&&!frame.detail){
+      const description=document.createElement('span');
+      description.className='frame-description';
+      description.textContent=' '+frame.alt;
+      label.append(description);
+    }
     if (frame.detail) {
       const detail = document.createElement('span');
       detail.className = 'frame-view-detail';

@@ -1,6 +1,6 @@
 import { editions } from './book-citations.js?v=0.9.1';
-import { fickEarlyReadings } from './fick-early-studies.js?v=0.9.2';
-import { fickMiddleReadings } from './fick-middle-studies.js?v=0.9.1';
+import { fickEarlyReadings } from './fick-early-studies.js?v=1.0.4';
+import { fickMiddleReadings } from './fick-middle-studies.js?v=1.0.4';
 import { fickLateReadings } from './fick-late-studies.js?v=0.9.1';
 
 // Original reading prompts for selected pages of John Fick's 2012 book.

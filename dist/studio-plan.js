@@ -3,7 +3,7 @@ import {LIGHT_COLORS} from './simulator.js?v=0.7.64';
 import {getCameraPose} from './camera.js?v=0.7.63';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
 
-import {floorZones,standFor} from './studio-profiles.js?v=0.8.0';
+import {floorZones,standFor} from './studio-profiles.js?v=1.0.4';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const rad=v=>v*Math.PI/180;

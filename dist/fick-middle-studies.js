@@ -63,7 +63,7 @@ export const fickMiddleLessons = [{
   }
 }, {
   id: monoId, title: 'Keep the sleeve edge in a monochrome portrait', eyebrow: 'Black-and-white portrait editing', duration: '12 min',
-  summary: 'Two colors that look distinct can become nearly the same gray. Choose a monochrome mix for the boundary between a teal sleeve and a warm forearm.',
+  summary: 'Two colors that look distinct can become nearly the same gray. Choose a monochrome mix for the boundary between a teal sleeve and a warm upper arm.',
   lightCount: 1, presetId: 'single-light', labFocus: 'A', labView: 'portrait', labForm: 'feminine', labPose: 'neutral',
   labLights: [{id: 'A', x: -0.65, y: -1.00, z: 1.65}],
   labPreparation: 'Save the color portrait from the lab. The three lesson pictures show the comparison. Use a monochrome channel mixer in your editor to make your own versions.',
@@ -78,18 +78,18 @@ export const fickMiddleLessons = [{
     caption: 'Three versions of one workshop render. We mixed the exported 8-bit RGB channel values directly, then used that gray value in all three channels. Each mix totals 100%, so neutral pixels keep their value. An editor working in linear light or using color-range sliders can give different tones.',
     images: [
       {src: './assets/lessons/fick-mono-color.webp', width: 400, height: 500, label: 'Reference · Color', alt: 'Front-facing sitter in a teal shirt. The shirt sleeve ends against warm skin on image left, below a neutral gray wall.'},
-      {src: './assets/lessons/fick-mono-red.webp', width: 400, height: 500, label: 'Red 80% · Green 15% · Blue 5%', alt: 'The image-left forearm is lighter than the sleeve. Follow the hem toward the torso where fabric meets skin.'},
+      {src: './assets/lessons/fick-mono-red.webp', width: 400, height: 500, label: 'Red 80% · Green 15% · Blue 5%', alt: 'The image-left upper arm is lighter than the sleeve. Follow the hem toward the torso where fabric meets skin.'},
       {src: './assets/lessons/fick-mono-blue.webp', width: 400, height: 500, label: 'Red 5% · Green 15% · Blue 80%', alt: 'The same skin and sleeve take on similar grays along the image-left hem as it approaches the torso. The facial outline and the neutral wall hold their positions.'}
     ]
   },
   sections: [
-    {heading: 'Predict from the color frame', text: 'A warm forearm reflects proportionally more red light than the teal fabric beside it. Giving more weight to the red channel opens a tonal gap at the hem. Giving most weight to blue brings part of the sleeve much closer to the forearm. Use the neutral wall to check whether the whole picture shifted in brightness.'},
+    {heading: 'Predict from the color frame', text: 'Skin on the upper arm reflects proportionally more red light than the teal fabric beside it. Giving more weight to the red channel opens a tonal gap at the hem. Giving most weight to blue brings part of the sleeve much closer to the upper arm. Use the neutral wall to check whether the whole picture shifted in brightness.'},
     {heading: 'Check the edge at delivery size', text: 'Shrink both conversions to the size of a profile picture. Can you still follow the sleeve hem from one side of the arm to the other? If it disappears, move a little weight from blue to red and recheck the face. The two mixes here are workshop test settings. Pick the least adjustment that keeps the sleeve distinct without making skin look too bright.'}
   ],
   exercise: {
     title: 'Make two readings of the same sleeve',
     steps: [
-      'Find the image-left sleeve hem in the three lesson pictures. Predict which mix preserves its boundary best. Compare the nearby forearm, then the clear patch of wall beside the head.',
+      'Find the image-left sleeve hem in the three lesson pictures. Predict which mix preserves its boundary best. Compare the nearby upper arm, then the clear patch of wall beside the head.',
       'Open the pictured lab setup. Keep Head and shoulders framing, the female reference model, Straight-on reference and A alone. Use Save portrait PNG once the preview settles. Make two copies of that color file in your editor.',
       'In a monochrome RGB channel mixer, set the first copy to 80% red, 15% green and 5% blue. Set the second to 5% red, 15% green and 80% blue. Use identical tone settings and zero offset for both. If you use an editor with different color-range sliders, move the warm and teal ranges in opposite directions and compare the same patches.',
       'Open the two versions at the same magnification. Trace the hem from the outside of the arm toward the torso. Compare its outer and inner ends. Where does the boundary first become hard to follow? Pick a mix for the clothing, then inspect the face before accepting it. Repeat with a real color portrait containing warm skin and a cool-colored sleeve, developing both copies from the same file.'
@@ -97,7 +97,7 @@ export const fickMiddleLessons = [{
     success: 'You can show a local change in the separation between skin and cloth while the neutral wall stays steady, and choose a monochrome treatment for the portrait.'
   },
   quiz: {
-    question: 'The neutral wall stays the same gray while the teal sleeve becomes lighter relative to the forearm. What best explains this comparison?',
+    question: 'The neutral wall stays the same gray while the teal sleeve becomes lighter relative to the upper arm. What best explains this comparison?',
     options: ['The key moved closer to the sleeve between the photographs.', 'A brighter wall changed the camera’s automatic exposure.', 'The monochrome mix weighted the two colors differently.'],
     answer: 2, explanation: 'Both versions use the same exposure and pixels. Changing channel weights changes the gray assigned to a colored surface while a neutral pixel retains its value when those weights sum to one.'
   }
@@ -113,6 +113,6 @@ export const fickMiddleReadings = [{
   id: 'fick-monochrome-edge', title: 'Read separation after removing color', pages: 'Printed pp. 81–82',
   lessonId: monoId, fit: 'Adaptable',
   takeaway: 'Find an edge you can recognize by color alone. Predict whether you will still see it when the picture is reduced to gray tones.',
-  exercise: 'Use one original color portrait. Compare two full monochrome conversions at a sleeve and forearm. Find a treatment that keeps the edge as legible as your brief requires.',
+  exercise: 'Use one original color portrait. Compare two full monochrome conversions at a sleeve and upper arm. Find a treatment that keeps the edge as legible as your brief requires.',
   kitNote: 'Use the lab color PNG or a single-flash color portrait made with the Zf. Make the two conversions in an image editor. This workshop tests the conversion using a different portrait and lighting arrangement.'
 }];

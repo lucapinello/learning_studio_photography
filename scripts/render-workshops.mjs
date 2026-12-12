@@ -1,29 +1,11 @@
 // node scripts/render-workshops.mjs [54 55 ...]   (requires Pillow)
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {loadStudyCharacter,renderStudyPixels} from './software-study.mjs';
+import {loadStudyCharacter,renderStudyPixels,refineEdges} from './software-study.mjs';
 import {workshopScenes} from '../dist/workshop-scenes.js';
 import {createReferenceScene,presets} from '../dist/course.js';
 import {applyCharacterPose,disposeCharacter} from '../dist/character-model.js';
-import {getCameraPose,makeCameraRay} from '../dist/camera.js';
-import {createCpuScene,cpuDisplayChannel} from '../dist/mesh-cpu-renderer.js';
-// Recast four subpixel rays only where neighbouring centre samples disagree.
-// Combine linear radiance before the display transform, including along hair cards.
-function refineEdges(world,state,pixels,width,height){
-  const aspect=width/height,cam=getCameraPose(state,aspect),cone=cam.sensorHeight/cam.focalLength/height;
-  const source=Buffer.from(pixels);
-  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
-    const i=3*(y*width+x);
-    if(![-3,3,-3*width,3*width].some(j=>Math.abs(source[i+1]-source[i+j+1])>20))continue;
-    const mean=[0,0,0];
-    for(const [u,v] of [[.125,.375],[.625,.125],[.875,.625],[.375,.875]]){
-      const ray=makeCameraRay(cam,(x+u)/width,(y+v)/height,aspect);
-      const radiance=world.trace(ray.origin,ray.direction,cone*.5);
-      for(let c=0;c<3;c++)mean[c]+=radiance[c]/4;
-    }
-    for(let c=0;c<3;c++)pixels[i+c]=cpuDisplayChannel(mean[c]);
-  }
-}
+import {createCpuScene} from '../dist/mesh-cpu-renderer.js';
 const preview=Boolean(process.env.PREVIEW);
 const width=preview?144:400, height=width*5/4;
 const picks=process.argv.slice(2).map(Number);
