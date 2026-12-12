@@ -21,7 +21,11 @@ test('a paper plan reports real stand positions, clearance warnings and subject-
   assert.match(view.rows[0][2],/7 cm below eyes/);
   assert.match(view.rows[2][1],/40 cm above eyes/);
   assert.match(view.rows[3][1],/5 cm above eyes/);
-  assert.ok(view.plan.issues.includes('B stand overlaps Camera.'));
+  assert.ok(!view.plan.issues.includes('B stand overlaps Camera.'));
+  const crowded=structuredClone(scene);
+  const fill=crowded.lights.find(l=>l.id==='B');
+  [fill.x,fill.y]=scene.camera.position;
+  assert.ok(fieldPlan(crowded).issues.includes('B stand overlaps Camera.'));
   const profile=normalizeProfile({name:'PRIVATE ROOM',booms:{B:{reach:.4,angle:90}},diameter:.56});
   const custom=fieldPlan(scene,profile);
   assert.equal(custom.lamps[1].stand.r,.28);

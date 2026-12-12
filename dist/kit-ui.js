@@ -1,4 +1,4 @@
-import {normalizeModifiers,starterKit,defaultKit,normalizeKit,serializeKit,parseKitJSON,KIT_SLOTS,KIT_LIMITS} from './kit.js?v=0.9.3';
+import {normalizeModifiers,starterKit,defaultKit,normalizeKit,serializeKit,parseKitJSON,KIT_SLOTS,KIT_LIMITS} from './kit.js?v=1.0.4';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const option=(id,name,current)=>`<option value="${esc(id)}"${id===current?' selected':''}>${esc(name)}</option>`;
@@ -48,12 +48,17 @@ export function kitEditorMarkup(input,selectedId){
 /** The host owns persistence. The editor keeps unsaved changes in a local draft. */
 export function mountKitEditor(container,{getKit,onChange,onNotice=()=>{},returnLesson}){
   let draft=normalizeKit(getKit()),selectedId=draft.lights[0]?.id||'',disposed=false,isDirty=false;
+  let original=JSON.stringify(draft);
   const status=text=>{const el=container.querySelector('.kit-status');if(el)el.textContent=text;};
   const dirty=()=>{isDirty=true;container.querySelector('[data-kit-open]').hidden=true;status('Unsaved changes. Select Save kit to apply them.');};
   const render=()=>{if(!disposed){container.innerHTML=kitEditorMarkup(draft,selectedId);if(isDirty)dirty();}};
   const selected=()=>draft.lights.find(light=>light.id===selectedId);
   function commit(kit,message){
-    const next=normalizeKit(kit);onChange(next);draft=next;isDirty=false;
+    const next=normalizeKit(kit);
+    const latest=JSON.stringify(normalizeKit(getKit()));
+    if(original!==latest&&latest!==JSON.stringify(next)&&
+        !confirm('Your kit changed in another tab. Replace that kit with this draft? Cancel to keep the saved kit.'))return;
+    onChange(next);draft=next;isDirty=false;original=JSON.stringify(next);
     if(!draft.lights.some(light=>light.id===selectedId))selectedId=draft.lights[0]?.id||'';
     render();
     const link=container.querySelector('[data-kit-open]');
@@ -103,7 +108,12 @@ export function mountKitEditor(container,{getKit,onChange,onNotice=()=>{},return
       if(file.size>KIT_LIMITS.bytes){onNotice('The kit file is too large.');target.value='';return;}
       file.text().then(text=>{
         if(disposed)return;
-        commit(parseKitJSON(text),'Kit imported. Review the source assignments before opening the lab.');
+        const incoming=parseKitJSON(text);
+        if(isDirty&&!confirm('Replace your unsaved kit draft with the imported file?'))return;
+        draft=incoming;selectedId=draft.lights[0]?.id||'';
+        isDirty=true;render();
+        const message='Imported '+draft.lights.length+' light'+(draft.lights.length===1?'':'s')+' as a draft. Review assignments, then choose Save kit to replace your saved kit.';
+        status(message);onNotice(message);
       }).catch(error=>{if(!disposed){status(error.message||'Could not import that kit.');onNotice(error.message||'Could not import that kit.');}})
         .finally(()=>{if(!disposed)target.value='';});
     }
@@ -139,5 +149,9 @@ export function mountKitEditor(container,{getKit,onChange,onNotice=()=>{},return
   }
   function submit(event){event.preventDefault();try{commit(draft,draft.useCustom?'Your kit is active. Open a lesson or the light lab.':'Example kit active. Enable Use my kit to apply your own equipment.');}catch(error){status(error.message||'Could not save the kit.');onNotice(error.message||'Could not save the kit.');}}
   container.addEventListener('input',input);container.addEventListener('change',change);container.addEventListener('click',click);container.addEventListener('submit',submit);render();
-  return {redraw(){draft=normalizeKit(getKit());selectedId=draft.lights[0]?.id||'';isDirty=false;render();},destroy(){disposed=true;container.removeEventListener('input',input);container.removeEventListener('change',change);container.removeEventListener('click',click);container.removeEventListener('submit',submit);}};
+  return {externalChange(){
+    if(isDirty){status('Kit changed in another tab. Your draft is still here. Review it before saving.');return;}
+    this.redraw();
+    status('Kit updated from another tab.');
+  },redraw(){draft=normalizeKit(getKit());original=JSON.stringify(draft);selectedId=draft.lights[0]?.id||'';isDirty=false;render();},destroy(){disposed=true;container.removeEventListener('input',input);container.removeEventListener('change',change);container.removeEventListener('click',click);container.removeEventListener('submit',submit);}};
 }

@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadStudyCharacter, renderStudyPixels } from './software-study.mjs';
+import { loadStudyCharacter, renderStudyPixels, refineEdges } from './software-study.mjs';
 import { applyCharacterPose, disposeCharacter } from '../dist/character-model.js';
 import { createCpuScene } from '../dist/mesh-cpu-renderer.js';
 import { createReferenceScene, lessons, presets } from '../dist/course.js';
@@ -48,6 +48,7 @@ async function renderFrame(filename, pose, keyChange, view = 'detail', preset = 
 
   const scene = createCpuScene(character.group, setup, { samples, extraShadowSamples });
   const pixels = renderStudyPixels(scene, setup, width, height, crop);
+  if(openingLesson==='crossed-arm-view') refineEdges(scene, setup, pixels, width, height, crop);
   scene.dispose();
   const encode = "import sys;from PIL import Image;Image.frombytes('RGB',(int(sys.argv[1]),int(sys.argv[2])),sys.stdin.buffer.read()).save(sys.argv[3],quality=90,method=6)";
   execFileSync('python3', ['-c', encode, String(width), String(height), fileURLToPath(new URL(filename, output))], { input: pixels });

@@ -1,5 +1,5 @@
-import {normalizeScene} from './scene-data.js?v=0.7.63';
-import {defaultKit, normalizeKit} from './kit.js?v=0.9.3';
+import {normalizeScene} from './scene-data.js?v=1.0.4';
+import {defaultKit, normalizeKit} from './kit.js?v=1.0.4';
 
 export const NOTEBOOK_LIMITS = Object.freeze({
   bytes: 2_000_000, notes: 200, noteChars: 200_000, mergedNoteChars: 200_000,
@@ -49,7 +49,7 @@ function checkedSetup(value, fallbackKit, validLessonIds) {
 
 // Dates describe when a copy was saved, not a different lighting configuration.
 const setupIdentity = (setup, fallbackKit, validLessonIds) => canonical({
-  name: setup.name, presetId: setup.presetId, scene: setup.scene,
+  name: setup.name, presetId: setup.presetId, scene: normalizeScene(setup.scene),
   kit: normalizeKit(setup.kit ?? fallbackKit), study: normalizeSetupStudy(setup.study, validLessonIds)
 });
 
@@ -145,7 +145,11 @@ export function mergeNotebook(current, imported, {validLessonIds} = {}) {
   data.completed = [...new Set([...localCompleted, ...imported.completed].filter(id => typeof id === 'string' && validIds.has(id)))];
   stats.completedAdded = data.completed.filter(id => !localCompleted.includes(id)).length;
   data.setups = copy(Array.isArray(current.setups) ? current.setups : []);
-  const known = new Set(data.setups.map(setup => setupIdentity(setup, currentKit, validIds)));
+  const known = new Set();
+  for(const setup of data.setups){
+    try{known.add(setupIdentity(checkedSetup(setup,currentKit,validIds),currentKit,validIds));}
+    catch{/* Preserve unavailable originals without blocking a valid restore. */}
+  }
   for (const value of imported.setups) {
     const setup = checkedSetup(value, incomingKit, validIds);
     const identity = setupIdentity(setup, incomingKit, validIds);

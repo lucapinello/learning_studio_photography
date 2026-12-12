@@ -475,7 +475,7 @@ test('the folded-arm comparison keeps the key, pose and lens fixed as the camera
   const [key] = start.lights;
   assert.deepEqual(start.lights.filter(light => light.on).map(light => light.id), ['A']);
   assert.deepEqual([key.x, key.y, key.z, key.modifier, key.size, key.grid, key.ev, key.target],
-    [0, -1.13, 1.06, 'softbox', .8, false, -.2, [0, 0, 1.05]]);
+    [0, -1.13, 1.84, 'softbox', .8, false, .35, [0, 0, 1.05]]);
   assert.deepEqual({...finish, camera:{...finish.camera, position:start.camera.position}}, start);
   assert.deepEqual(preset, before);
 });

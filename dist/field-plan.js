@@ -1,7 +1,7 @@
 import {poseMark} from './pose-directions.js?v=0.7.63';
 import {getCameraPose} from './camera.js?v=0.7.63';
 import {normalizeRoom,normalizeWindows,windowFrame} from './room.js';
-import {fitChecks,normalizeProfile,standFor} from './studio-profiles.js?v=0.8.0';
+import {fitChecks,normalizeProfile,standFor} from './studio-profiles.js?v=1.0.4';
 
 export const eyeHeight=pose=>1.25+poseMark(pose)[2];
 export function fromEyes(height,pose){

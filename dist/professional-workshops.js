@@ -1,5 +1,5 @@
-import {fromEyes,eyeHeight} from './field-plan.js?v=0.9.4';
-import {workshopScenes} from './workshop-scenes.js?v=1.0.3';
+import {fromEyes,eyeHeight} from './field-plan.js?v=1.0.4';
+import {workshopScenes} from './workshop-scenes.js?v=1.0.4';
 
 // Each assignment asks for a deliverable, a controlled test and a decision
 // the photographer can defend. Equipment positions come from the lab itself.
@@ -65,7 +65,7 @@ const briefs = {
     assignment:'Deliver a beauty crop and a texture check',
     steps:['Agree on the product and close-up with the sitter. Photograph a neutral card under the upper light and lock white balance. Include both eyes and the chin in the crop.',
       'Photograph the actual product with restrained lower fill, then stronger fill. Keep the head angle, camera settings and upper key fixed. Check that highlights retain color.',
-      'Compare the lip and cheek at 100%, then at the final crop size. Choose a frame and export it without skin smoothing.'],
+      'Compare the lip and cheek at 100%, then at the final crop size. Export the finished portrait without smoothing and a close crop that shows the product texture.'],
     slots:['Lower fill restrained','Lower fill strong'],success:'The product has visible color and texture, the lip edge reads and the jaw remains distinct from the neck.',
     quiz:['The upper key gives a good nose shadow. After adding B the lip loses its lower edge. What should change?',2,'Move both boxes closer.','Increase the lower light further.','Reduce B.','A weaker lower source lets the upper key describe the lip again while retaining some fill.']
   },
@@ -103,7 +103,7 @@ const briefs = {
     assignment:'Show a person and a clue to their work',
     steps:['Choose one ordinary object that explains the work. Ask the sitter to show how they use it and remove distractions from the edges.',
       'Make a fast and a slow normal-sync frame with the same flash power. Use a shutter speed your camera and trigger can sync cleanly. Ask the sitter to hold the gesture for the slower exposure.',
-      'Choose the photograph where the face reads first and the object second. Make a second crop without the object and explain what the viewer loses.'],
+      'Choose the photograph where the face reads first and the object second. Show a second crop without the object to someone else. Can they still tell what the sitter does?'],
     slots:['Window restrained','More room light'],success:'A viewer can identify the work from one clue. The window stays separate from the head and the face remains the first point of attention.',
     quiz:['The flash-lit face is right but the window is too bright at 1/60 s. What is the first controlled test?',0,'Try a faster synced shutter.','Reduce manual flash output.','Open the lens by one stop.','A shorter exposure reduces continuous light. At normal sync the whole short flash pulse can still reach the sensor.']
   },
@@ -141,7 +141,7 @@ const briefs = {
     assignment:'Deliver a vertical fashion selection',
     steps:['Choose a garment with a visible seam or weave. Ask the sitter to hold a comfortable bend and clear the fingers from the frame edge.',
       'Build the look one source at a time. Shoot with and without the broad fill. With three flashes, leave out C and keep the hair against a lighter part of the wall.',
-      'Lay a 4:5 crop over both files. Check the hem, fingertips and fabric texture, then leave breathing room for the editor to tighten the crop.'],
+      'Lay a 4:5 crop over both files. Check the hem, fingertips and fabric texture. Try a 10% tighter crop. If it cuts off the fingers, step back and reshoot.'],
     slots:['All lights','Fill off'],success:'The outline reads at page size. At full size you can still see the chosen fabric detail, and the crop keeps the fingertips intact.',
     quiz:['The chin shadow is right, but you lose the fabric under the elbow. Which change would reveal the seam and keep that shadow edge?',0,'Increase fill A’s output slightly.','Move hard key B closer to the lens.','Aim the hair light C at the shirt.','Leave hard key B fixed. Increase the output of broad fill A and check the seam at full size. Stop if the chin shadow starts to disappear.']
   },
@@ -227,9 +227,9 @@ const briefs = {
     summary:'Deliver a bright, even backdrop for a layout while protecting pale hair, shoulder edges and facial shape.',
     predict:'Which patch of wall depends most on D? Make a prediction before switching it off.',
     cue:'Which corner still needs the second wall light?',
-    images:[['Both wall lights · A + B + C + D','A pale backdrop extends to both sides of the head. The hairline and teal sleeves have distinct edges.'],['Without D · one wall light','The wall becomes less even across the frame. The upper left corner turns gray and a smaller dark patch appears at the top right.']],
-    observe:'Compare the two top corners, then the pale edge of the hair. A bright wall can still have a gradient. The software preview compresses highlights, so judge clipping on your own file.',
-    change:'Choose Without D to leave C on the wall. Return to Full setup and check the upper left corner. Notice how much of the wall receives light from both beams.',
+    images:[['Both wall lights · A + B + C + D','A pale backdrop extends to both sides of the head. The hairline and teal sleeves have distinct edges.'],['Without D · one wall light','The wall becomes less even across the frame. The lower right corner darkens most. A broad patch to the left of the head also dims.']],
+    observe:'Which of the four corners darkens most without D? Compare the larger area to the left of the head, then trace the hairline. A bright wall can still have a gradient. The software preview compresses highlights, so judge clipping on your own file.',
+    change:'Choose Without D to leave C on the wall. Return to Full setup and check the lower right corner. Notice how much of the wall receives light from both beams.',
     fixed:'Keep A and B, the pose, the wall distance, camera exposure and C’s aim unchanged.',
     build:'Work on the face first with A, then add B until the shadow cheek has detail. Aim C from camera right toward the left half of the wall. Add D from the other side to cover the right half. Compare corners after each addition.',
     fix:'If a shoulder fades, turn off the wall lights and verify the edge. Bring them back at lower power or increase the sitter’s distance from the wall. Recheck the corners before increasing exposure on the face.',
@@ -251,15 +251,15 @@ function referenceCard(plan,scene) {
   const shift=n=>m(n)+(n<0?' left':' right');
   const power=n=>(n>0?'+':'')+n+' EV';
   const rows=[
-    ['Camera',`Nikon Zf · ${focalLength} mm · f/${aperture} · 1/${shutter} s · ISO ${iso}. Centre the lens ${m(position[1])} from the sitter’s floor mark, ${m(position[2])} high (${fromEyes(position[2],plan.labPose)}). ${target[0]?'Aim '+shift(target[0])+' of centre.':'Aim straight ahead.'}`]
+    ['Camera',`Nikon Zf · ${focalLength} mm · f/${aperture} · 1/${shutter} s · ISO ${iso}. Centre the lens ${m(position[1])} from the sitter’s floor mark, ${m(position[2])} high (${fromEyes(position[2],plan.labPose)}). ${target[0]?'Aim '+shift(target[0])+' of centre.':'Aim straight ahead.'} Place the backdrop ${m(scene.room?.backdropY??1.8)} behind the sitter.`]
   ];
   for(const l of scene.lights.filter(l=>l.on)){
     const angle=Math.round(Math.atan2(l.x,-l.y)*180/Math.PI);
-    const modifier=l.modifier==='softbox'?(l.grid?'gridded ':'')+Math.round(100*l.size)+' cm softbox':
-      l.modifier==='bare'?'bare head':l.modifier+' · '+l.beam+'°';
+    const modifier=l.modifier==='softbox'?(l.grid?'gridded ':'')+Math.round(100*l.size)+' cm softbox'+(l.grid?' · '+l.beam+'°':''):
+      (l.modifier==='bare'?'bare head':l.modifier)+' · '+l.beam+'°';
     const [x,y,z]=l.target;
-    const aim=(y>1?'wall':'sitter')+(x?', '+shift(x):'')+', '+m(z)+' high';
-    rows.push([l.id+' · '+l.name,`${modifier}${l.gel!=='#ffffff'?' with blue gel':''} · ${power(l.ev)}. ${angle}° at ${m(Math.hypot(l.x,l.y))} on the floor, centre ${m(l.z)} high (${fromEyes(l.z,plan.labPose)}). Aim at the ${aim}.`]);
+    const aim=(y>1?'wall':'sitter')+(x?', '+shift(x):'')+', '+m(z)+' high ('+fromEyes(z,plan.labPose)+')';
+    rows.push([l.id+' · '+l.name,`${modifier}${l.gel!=='#ffffff'?' with blue gel':''} · ${power(l.ev)}. ${angle}° at ${m(Math.hypot(l.x,l.y))} on the floor, centre ${m(l.z)} high (${fromEyes(l.z,plan.labPose)}). Aim at the ${aim}.${Math.abs(l.x)<.18&&l.y<0?" Keep the stand off the lens axis with a rated, counterweighted boom.":""}`]);
   }
   for(const w of scene.windows||[]){
     rows.push(['Window',`${w.wall==='back'?'Rear':'Left'} wall · ${m(w.width)} wide by ${m(w.windowHeight)} high. Centre ${m(w.height)} above the floor${w.offset?', '+shift(w.offset)+' of the wall centre':''} · ${power(w.ev)}.`]);

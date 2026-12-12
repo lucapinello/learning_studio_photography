@@ -1,7 +1,7 @@
-import {challengeScene,gels} from './challenges.js?v=0.9.3';
-import {applyKitToScene,referenceLight} from './kit.js?v=0.9.3';
-import {adaptStudio,fitChecks} from './studio-profiles.js?v=0.8.0';
-import {lightingSheet} from './workshop-sheet.js?v=0.9.4';
+import {challengeScene,gels} from './challenges.js?v=1.0.4';
+import {applyKitToScene,referenceLight} from './kit.js?v=1.0.4';
+import {adaptStudio,fitChecks} from './studio-profiles.js?v=1.0.4';
+import {lightingSheet} from './workshop-sheet.js?v=1.0.4';
 
 // Work on a fresh reference so a setup check never changes scoring or the lab.
 export function planChallenge(c,{profile,kit}={}){

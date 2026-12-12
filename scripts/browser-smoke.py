@@ -163,6 +163,9 @@ def check(page, root):
 
     page.goto(root + "#lesson/two-light-fill")
     expect(locate(".quiz .quiz-photos img")).to_have_count(3)
+    locate(".quiz-gallery [data-open-frame]").nth(2).click()
+    expect(locate("dialog[open] [role=status]")).to_contain_text("3 of 3")
+    page.keyboard.press("Escape")
     locate(".quiz-options button").nth(2).click()
     expect(locate(".quiz-feedback")).to_contain_text("Check the shadow around the eye")
     locate(".quiz-options button").first.click()
@@ -308,14 +311,22 @@ def check_practice(page, root):
     expect(find("#guess")).to_be_focused()
     assert find("#guess").bounding_box()["y"] >= find(".match-layout .match-pair").bounding_box()["height"]
     find("#guess").select_option(label="Butterfly")
+    find("[data-match=angle]").fill("0")
+    find("[data-hint]").click()
+    find("[data-hint]").click()
+    expect(find("[data-clue]")).to_contain_text("Raise")
+    height = page.get_by_role("slider", name="Height", exact=True)
+    height.fill("2.3")
+    expect(height).to_have_attribute("aria-valuetext", "2.3 m")
+    expect(find("[data-clue]")).not_to_contain_text("Raise")
+    find("[data-match=distance]").fill("1.1")
+    find("[data-match=ev]").fill("0")
     find("[data-check]").click()
-    expect(find("[data-result]")).to_contain_text("key height")
-    for key, value in [("height", "2"), ("distance", "1.1"), ("ev", "0")]:
-        find(f"[data-match={key}]").fill(value)
+    expect(find("[data-result]")).to_contain_text("Lower the key height")
+    expect(find("[data-clue]")).not_to_contain_text("Raise")
+    height.fill("2")
     find("[data-check]").click()
     expect(find("[data-result]")).to_contain_text("100/100")
-    find("[data-hint]").click()
-    find("[data-hint]").click()
     expect(find("[data-clue]")).to_contain_text("softbox")
     find("[data-reveal]").click()
     expect(find(".match-solution h2")).to_have_text("Butterfly")
@@ -401,6 +412,85 @@ def check_practice(page, root):
     assert not errors, errors
 
 
+def check_saved_work(browser, root):
+    with browser.new_context() as context:
+        errors, dialogs = [], []
+        first, second = context.new_page(), context.new_page()
+        def dismiss_dialog(dialog):
+            dialogs.append(dialog.message)
+            dialog.dismiss()
+
+        for tab in (first, second):
+            tab.set_default_timeout(12000)
+            tab.on("pageerror", lambda error: errors.append(str(error)))
+            tab.on("dialog", dismiss_dialog)
+            tab.goto(root + "#lab/my-studio")
+            expect(tab.locator("#my-studio form")).to_be_visible()
+        for tab, name in [(first, "Living room"), (second, "Attic")]:
+            tab.locator("[name=studioName]").fill(name)
+            tab.locator("#my-studio [type=submit]").click()
+        first.reload()
+        expect(first.locator("[name=choose] option")).to_have_text(["Living room", "Attic"])
+
+        first.goto(root + "#lab/first-observation")
+        swap = first.locator("[data-action=switch-study-kit]")
+        expect(swap).to_have_text("Try workshop setup")
+        swap.click()
+        expect(swap).to_have_text("Restore my setup")
+        swap.click()
+        expect(swap).to_have_text("Try workshop setup")
+        expect(first.locator("#portrait")).to_have_attribute("data-capture-ready", "true", timeout=30000)
+        keep = first.locator("[data-action=keep-frame]")
+        keep.click()
+        expect(first.locator(".kept-frame-row:visible")).to_have_count(1, timeout=25000)
+        keep.click()
+        expect(first.locator(".kept-frame-row:visible")).to_have_count(2, timeout=25000)
+        first.goto(root + "#lab/know-your-lights")
+        expect(first.locator(".kept-frame-status")).to_contain_text("Replace frame 1")
+        expect(first.locator(".kept-frame-row:visible")).to_have_count(2)
+
+        # A valid exported kit must first open as a draft.
+        first.goto(root + "#equipment")
+        first.locator("[data-kit-count]").select_option("1")
+        first.locator("[data-kit-action=start]").click()
+        with first.expect_download() as download:
+            first.locator("[data-kit-action=export]").click()
+        first.reload()
+        expect(first.locator(".kit-item")).to_have_count(4)
+        first.locator("[data-kit-file]").set_input_files(download.value.path())
+        expect(first.locator(".kit-status")).to_contain_text("as a draft")
+        expect(first.locator(".kit-item")).to_have_count(1)
+        second.goto(root + "#equipment")
+        expect(second.locator(".kit-item")).to_have_count(4)
+        second.locator("[name=kit-name]").fill("My draft")
+        first.locator(".kit-actions [type=submit]").click()
+        expect(second.locator(".kit-status")).to_contain_text("another tab")
+        expect(second.locator("[name=kit-name]")).to_have_value("My draft")
+        second.locator(".kit-actions [type=submit]").click()
+        assert len(dialogs) == 1 and "another tab" in dialogs[0], dialogs
+        second.reload()
+        expect(second.locator(".kit-item")).to_have_count(1)
+
+        second.goto(root + "#lesson/know-your-lights")
+        second.locator("#lesson-note").fill("Shadow stayed put")
+        second.reload()
+        expect(second.locator("#lesson-note")).to_have_value("Shadow stayed put")
+        # Changing a kit elsewhere cannot silently change the visible experiment.
+        second.goto(root + "#lab/first-observation")
+        expect(second.locator("#portrait")).to_be_visible()
+        first.locator("[data-kit-count]").select_option("0")
+        first.locator("[data-kit-action=start]").click()
+        first.locator(".kit-actions [type=submit]").click()
+        expect(second.locator("#toast")).to_contain_text("original lights")
+        second.remove_listener("dialog", dismiss_dialog)
+        second.once("dialog", lambda d: d.accept("First setup"))
+        second.locator("[data-action=save-setup]").first.click()
+        notebook = second.evaluate("JSON.parse(localStorage.getItem('learning-studio-photography-v1'))")
+        assert not notebook["kit"]["lights"]
+        assert len(notebook["setups"][-1]["kit"]["lights"]) == 1
+        assert not errors, errors
+
+
 if __name__ == "__main__":
     dist = Path(__file__).resolve().parents[1] / "dist"
     handler = partial(QuietHandler, directory=str(dist))
@@ -408,6 +498,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"), args=["--disable-webgl"])
         try:
+            check_saved_work(browser, f"http://127.0.0.1:{server.server_port}/")
             check(browser.new_page(), f"http://127.0.0.1:{server.server_port}/")
             check_practice(browser.new_page(), f"http://127.0.0.1:{server.server_port}/")
             print("Workshop browser checks passed")

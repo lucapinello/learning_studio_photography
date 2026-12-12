@@ -112,7 +112,7 @@ export const seatedLeanStudy = {
   images:['Female','Male'].flatMap((name,i)=>{
     const form=i?'masculine':'feminine';
     return [
-      image('seated-relaxed-'+form+'.webp',name+' · relaxed','One knee angles out on image right. The hand on that side hangs beside the thigh.'),
+      image('seated-relaxed-'+form+'.webp',name+' · relaxed','One knee angles out on image right. The thigh hides the hand on that side.'),
       image('seated-lean-'+form+'.webp',name+' · leaning forward','Both hands rest near the knees, one farther forward. The shoulders come toward the lens.'),
       image('seated-elbow-'+form+'.webp',name+' · elbow on knee','The elbow on image left rests just behind the knee. The hand turns edge-on below the cheek.')
     ];

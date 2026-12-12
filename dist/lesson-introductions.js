@@ -3,7 +3,7 @@
 export const introductions = {
   'first-observation': 'The main light in a portrait is called the key. Its position gives a face shape by lighting some surfaces and leaving others in shadow. Move just this one light and see if you can predict which cheek will darken and where the brow will cast a shadow.',
 
-  'know-your-lights': 'How much light does a flash deliver, and how evenly does it spread? The four flashes here are examples. Start with a single light in the lab or use one flash at home. If you have two, compare them at the same brightness to see which is ready sooner.',
+  'know-your-lights': 'How do you darken a cheek without moving the nose shadow? Leave the light where it is and lower its output by one stop. You can try this with a single light in the lab or one flash at home.',
 
   'shadow-direction': 'You can work out where a portrait light was placed by following the shadow of the nose. Start with the light above the camera, then move it around the face. Watch the shadow shift sideways until it joins the darker cheek.',
 
@@ -97,7 +97,7 @@ export const introductions = {
 
   'two-passive-returns': 'Two reflectors can send light from one flash into different shadows. A board beside the face can lift a cheek, while a reflector below can reach under the chin. Try each separately to find out what the second reflector contributes.',
 
-  'monochrome-separation': 'A teal sleeve and a warm forearm can blend into the same gray in a black and white portrait. A channel mixer lets you choose how much each color contributes to the final brightness. Use it to make the sleeve edge easier to see while keeping skin tones believable.',
+  'monochrome-separation': 'A teal sleeve and a warm upper arm can blend into the same gray in a black and white portrait. A channel mixer lets you choose how much each color contributes to the final brightness. Use it to make the sleeve edge easier to see while keeping skin tones believable.',
 
   'opposite-color-hair-edges': 'Two colored lights behind the sitter can trace opposite sides of the hair while a neutral key lights the face. Switch off one color at a time to see where each beam lands. Check the ears and forehead for unwanted color on the skin.',
 

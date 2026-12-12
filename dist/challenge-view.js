@@ -1,7 +1,7 @@
 import {detailStudy,solutionView} from './challenge-details.js?v=0.9.4';
-import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=0.9.3';
-import {planChallenge,challengeSheet} from './challenge-plan.js?v=0.9.4';
-import {attachPlan} from './studio-plan.js?v=0.8.0';
+import {challenges,stages,modifiers,gels,aims,startingLights,challengeScene,assessChallenge,sliders,restoreAttempt} from './challenges.js?v=1.0.4';
+import {planChallenge,challengeSheet} from './challenge-plan.js?v=1.0.4';
+import {attachPlan} from './studio-plan.js?v=1.0.4';
 import {renderPortrait,disposePortraits} from './portrait-renderer.js?v=1.0.3';
 
 const store='workshop-lighting-scores-v1';
@@ -53,7 +53,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
       <div class="match-lights" ${c.stage?'':'hidden'}>${[...letters].map((l,i)=>`<button class="quiet" data-slot="${i}">${l}</button>`).join('')}<label><input type="checkbox" data-match="on"><span data-switch></span></label></div>
       <fieldset><legend class="small">Position and shape</legend>
       <label>Modifier<select data-match="shape">${options(modifiers,k=>modifiers[k][0])}</select></label>
-      ${sliders.map(([k,name,min,max,step])=>`<label>${name}<output data-value="${k}"></output><input type="range" min="${min}" max="${max}" step="${step}" data-match="${k}"></label>`).join('')}
+      ${sliders.map(([k,name,min,max,step])=>`<label for="match-${k}">${name}<output aria-hidden="true" data-value="${k}"></output><input id="match-${k}" type="range" min="${min}" max="${max}" step="${step}" data-match="${k}"></label>`).join('')}
       ${c.stage?`<div class="match-extra"><label>Aim<select data-match="aim">${options(aims)}</select></label><label>Gel<select data-match="gel">${options(gels)}</select></label></div>`:''}
       </fieldset>
       <div class="match-buttons"><button data-check>Compare</button><button class="quiet" data-hint>Hint</button><button class="quiet" data-reveal aria-describedby="practice-rule">Reveal</button></div><small id="practice-rule">After Reveal, comparisons are practice only. Your best unaided score stays saved.</small>
@@ -116,7 +116,10 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
     }
     $('[data-switch]').textContent='Enable '+letters[index];
     $('fieldset').disabled=!l.on;
-    sliders.forEach(([k,,,,,unit])=>$('[data-value="'+k+'"]').textContent=l[k]+unit);
+    sliders.forEach(([k,,,,,unit])=>{
+      $('[data-value="'+k+'"]').textContent=l[k]+unit;
+      $('[data-match="'+k+'"]').setAttribute('aria-valuetext',l[k]+unit);
+    });
   }
   function renderAttempt(){
     const scene=challengeScene(c,lights);
@@ -129,6 +132,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
   function draw(){
     checked=false;result.textContent='';
     sync();
+    if(hints)showHint();
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>{
       // Both frames use direct software lighting for a like-for-like comparison.
@@ -165,6 +169,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
     const breakdown=document.createElement('small');
     breakdown.textContent='Pattern '+pattern+'/15 · Lighting '+lighting+'/85'+(solution?' · Practice only':'')+' · This score compares setups. A different arrangement can give a similar portrait.';
     result.replaceChildren(summary,document.createTextNode(tip),breakdown);
+    if(hints)showHint();
     if(saveScore&&!solution){
       const scores=readScores();
       scores[id]=Math.max(scores[id]||0,score);
@@ -249,7 +254,7 @@ export function mountChallenges(main,id,{profile,kit,fromStudio=false}={}){
   }
   root.oninput=e=>{
     const t=e.target,k=t.dataset.match;
-    if(t===guess){checked=false;result.textContent='';remember();return;}
+    if(t===guess){checked=false;result.textContent='';if(hints)showHint();remember();return;}
     if(!k)return;
     lights[index][k]=t.type==='checkbox'?t.checked:t.type==='range'?Number(t.value):t.value;
     draw();remember();
